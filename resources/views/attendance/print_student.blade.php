@@ -35,6 +35,11 @@
         .progress { width: 100%; background: #eee; height: 10px; border-radius: 6px; overflow: hidden; }
         .progress > div { height: 100%; background: #2563eb; }
         .chip { display:inline-block; padding: 2px 6px; border-radius: 9999px; background:#eee; margin-right:6px; font-size:11px; }
+        .status { padding:2px 6px; border-radius:9999px; font-size:11px; font-weight:bold; }
+        .status-present { background:#e6f4ea; color:#137333; }
+        .status-late { background:#fff4e5; color:#b06000; }
+        .status-excused { background:#fffde7; color:#8a6d00; }
+        .status-absent { background:#fdecea; color:#b3261e; }
         @page { size: A4; margin: 12mm 10mm; }
         @media print {
             .print-btn { display: none; }
@@ -132,7 +137,7 @@
                     <div>OJT Progress</div>
                     <div>{{ $stats['required'] }} / {{ $stats['completed'] }} hours ({{ $stats['progressPct'] }}%)</div>
                 </div>
-                <div class="progress"><div style="width: {{ $stats['progressPct'] }}%"></div></div>
+                <div class="progress"><div style="width: {{ min(100, $stats['progressPct']) }}%"></div></div>
                 <div style="margin-top:4px; font-size:11px; color:var(--muted);">Remaining hours: {{ $stats['remaining'] }}</div>
             </div>
             @php
@@ -162,7 +167,7 @@
                 </tr>
                 <tr>
                     <th>OJT Dates</th>
-                    <td class="nowrap">{{ $ojt->ojt_start_date ?? '—' }} — {{ $ojt->ojt_end_date ?? '—' }}</td>
+                    <td class="nowrap">{{ $ojt->ojt_start_date ? \Carbon\Carbon::parse($ojt->ojt_start_date)->format('Y-m-d') : '—' }} — {{ $ojt->ojt_end_date ? \Carbon\Carbon::parse($ojt->ojt_end_date)->format('Y-m-d') : '—' }}</td>
                     <th>OJT Status</th>
                     <td>{{ $ojt->ojt_status_overall ?? '—' }}</td>
                 </tr>
@@ -197,12 +202,24 @@
             <tbody>
             @forelse($rows as $r)
                 <tr>
-                    <td class="nowrap">{{ $r->attendance_date }}</td>
+                    <td class="nowrap">{{ \Carbon\Carbon::parse($r->attendance_date)->format('Y-m-d') }}</td>
                     <td class="nowrap">{{ $r->time_in }}</td>
                     <td class="nowrap">{{ $r->time_out }}</td>
                     <td class="nowrap">{{ $r->hours }}</td>
                     <td class="nowrap">{{ $r->total_hours }}</td>
-                    <td>{{ $r->attendance_status }}</td>
+                    <td>
+                      @php
+                        $st = $r->attendance_status;
+                        $cls = match($st){
+                          'Present' => 'status status-present',
+                          'Late' => 'status status-late',
+                          'Excused' => 'status status-excused',
+                          'Absent' => 'status status-absent',
+                          default => 'status'
+                        };
+                      @endphp
+                      <span class="{{ $cls }}">{{ $st }}</span>
+                    </td>
                     <td>{{ $r->attendance_office }}</td>
                 </tr>
             @empty

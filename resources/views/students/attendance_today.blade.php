@@ -6,8 +6,14 @@
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="text-xl font-semibold">Today's Attendance ({{ $today }})</h2>
-          
+          <h2 class="text-xl font-semibold">Today's Attendance — {{ $today }}</h2>
+          <form method="GET" class="flex items-center gap-2">
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Search student, office, status" class="border rounded px-3 py-2 text-sm" />
+            <button type="submit" class="px-3 py-2 bg-gray-800 text-white rounded text-sm">Search</button>
+            @if(request('q'))
+              <a href="{{ url()->current() }}" class="px-3 py-2 bg-gray-200 rounded text-sm">Clear</a>
+            @endif
+          </form>
         </div>
 
         @if (session('status'))

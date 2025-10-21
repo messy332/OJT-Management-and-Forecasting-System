@@ -7,7 +7,14 @@
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold">Students – Personal Information</h2>
-          <div class="space-x-2">
+          <div class="flex items-center gap-2">
+            <form method="GET" class="flex items-center gap-2">
+              <input type="text" name="q" value="{{ request('q') }}" placeholder="Search ID, name, email" class="border rounded px-3 py-2 text-sm" />
+              <button type="submit" class="px-3 py-2 bg-gray-800 text-white rounded text-sm">Search</button>
+              @if(request('q'))
+                <a href="{{ url()->current() }}" class="px-3 py-2 bg-gray-200 rounded text-sm">Clear</a>
+              @endif
+            </form>
             <button @click="openAdd=true" class="inline-block px-3 py-2 bg-blue-600 text-white rounded">Add Student</button>
           </div>
         </div>
@@ -36,19 +43,23 @@
                   <td class="p-2">{{ $p->email }}</td>
                   <td class="p-2">{{ $p->contact_number }}</td>
                   <td class="p-2">{{ $p->address }}</td>
-                  <td class="p-2 space-x-2">
-                    <a href="{{ route('admin.attendance.print_student', $p->per_id) }}" class="inline-flex items-center justify-center p-2 bg-gray-600 text-white rounded hover:bg-gray-700" title="Print Attendance" target="_blank">
+                  <td class="p-2 space-x-1">
+                    <a href="{{ route('reports.profile', $p->per_id) }}" class="inline-flex items-center justify-center p-1 text-blue-600 hover:text-blue-700" title="Generate Profile Report" target="_blank">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
+                      <span class="sr-only">Report</span>
+                    </a>
+                    <a href="{{ route('admin.attendance.print_student', $p->per_id) }}" class="inline-flex items-center justify-center p-1 text-gray-700 hover:text-gray-900" title="Print Attendance" target="_blank">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v3h-2V4H6v3H4V4z"/><path d="M4 9a2 2 0 00-2 2v3h4v4h8v-4h4v-3a2 2 0 00-2-2H4zm6 8H8v-3h2v3z"/></svg>
                       <span class="sr-only">Print</span>
                     </a>
-                    <a href="{{ route('students.edit', $p->per_id) }}" class="inline-flex items-center justify-center p-2 bg-yellow-500 text-white rounded hover:bg-yellow-600" title="Edit">
+                    <a href="{{ route('students.edit', $p->per_id) }}" class="inline-flex items-center justify-center p-1 text-yellow-600 hover:text-yellow-700" title="Edit">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                       <span class="sr-only">Edit</span>
                     </a>
                     <form action="{{ route('students.destroy', $p->per_id) }}" method="POST" class="inline">
                       @csrf
                       @method('DELETE')
-                      <button type="submit" class="inline-flex items-center justify-center p-2 bg-red-600 text-white rounded hover:bg-red-700" title="Delete" onclick="return confirm('Delete this student? This will remove related records due to cascading FKs.')">
+                      <button type="submit" class="inline-flex items-center justify-center p-1 text-red-600 hover:text-red-700" title="Delete" onclick="return confirm('Delete this student? This will remove related records due to cascading FKs.')">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                         <span class="sr-only">Delete</span>
                       </button>
