@@ -7,9 +7,7 @@
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold">Today's Attendance ({{ $today }})</h2>
-          <div class="space-x-2">
-            <button onclick="window.print()" class="inline-block px-3 py-2 bg-gray-600 text-white rounded">Print</button>
-          </div>
+          
         </div>
 
         @if (session('status'))

@@ -7,9 +7,7 @@
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-semibold">Students – School Information</h2>
-          <div class="space-x-2">
-            <button onclick="window.print()" class="inline-block px-3 py-2 bg-gray-600 text-white rounded">Print</button>
-          </div>
+          
         </div>
 
         @if (session('status'))
@@ -25,7 +23,6 @@
                 <th class="text-left p-2">Department</th>
                 <th class="text-left p-2">Course / Year</th>
                 <th class="text-left p-2">Semester / Section</th>
-                <th class="text-left p-2">Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -39,14 +36,6 @@
                   <td class="p-2">{{ $s->department }}</td>
                   <td class="p-2">{{ $s->course }} / {{ $s->year_level }}</td>
                   <td class="p-2">{{ $s->semester }} / {{ $s->section }}</td>
-                  <td class="p-2 space-x-2">
-                    <!-- Edit route can be added later if needed -->
-                    <form action="{{ route('students.school.destroy', $s->school_id) }}" method="POST" class="inline">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="px-3 py-1 bg-red-600 text-white rounded" onclick="return confirm('Delete this school record?')">Delete</button>
-                    </form>
-                  </td>
                 </tr>
               @empty
                 <tr>

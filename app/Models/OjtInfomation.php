@@ -46,4 +46,20 @@ class OjtInfomation extends Model
     {
         return $this->hasMany(Attendance::class, 'ojt_id', 'ojt_id');
     }
+
+    protected static function booted()
+    {
+        static::saving(function (self $model) {
+            $req = (int) ($model->required_ojt_hours ?? 0);
+            $rnd = (int) ($model->hours_rendered ?? 0);
+
+            if ($rnd <= 0) {
+                $model->ojt_status = 'Pending';
+            } elseif ($rnd < $req) {
+                $model->ojt_status = 'Ongoing';
+            } else {
+                $model->ojt_status = 'Completed';
+            }
+        });
+    }
 }

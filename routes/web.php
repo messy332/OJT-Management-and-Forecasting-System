@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentsController;
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/students/school', [StudentsController::class, 'schoolIndex'])->name('students.school.index');
     Route::get('/students/ojt', [StudentsController::class, 'ojtIndex'])->name('students.ojt.index');
     Route::get('/students/attendance/today', [StudentsController::class, 'attendanceTodayIndex'])->name('students.attendance.today');
+    Route::get('/students/attendance/{perId}', [StudentsController::class, 'attendanceByStudent'])->name('students.attendance.student');
 
     // Students: Add OJT
     Route::get('/students/{perId}/ojt/create', [StudentsController::class, 'createOjt'])->name('students.ojt.create');
@@ -42,5 +44,7 @@ Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
+    Route::get('/admin/attendance/print', [AdminController::class, 'printAttendance'])->name('admin.attendance.print');
+    Route::get('/admin/attendance/print/{perId}', [AdminController::class, 'printStudentReport'])->name('admin.attendance.print_student');
 });
 require __DIR__.'/auth.php';

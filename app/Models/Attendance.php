@@ -34,4 +34,26 @@ class Attendance extends Model
     {
         return $this->belongsTo(OjtInfomation::class, 'ojt_id', 'ojt_id');
     }
+
+    protected static function booted()
+    {
+        static::saving(function (self $model) {
+            // Determine daily status: Present, Absent, Late
+            $status = 'Absent';
+            if (!empty($model->time_in)) {
+                $status = 'Present';
+                // Consider late if time_in after 09:00
+                try {
+                    $in = new \DateTime($model->time_in);
+                    $threshold = new \DateTime(date('Y-m-d', strtotime($model->date ?: 'today')).' 09:00:00');
+                    if ($in > $threshold) {
+                        $status = 'Late';
+                    }
+                } catch (\Exception $e) {
+                    // keep computed status
+                }
+            }
+            $model->ojt_status = $status;
+        });
+    }
 }
