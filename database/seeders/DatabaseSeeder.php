@@ -8,12 +8,13 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
- public function run()
-{
-    $this->call([
-        RolesTableSeeder::class, // If you create this separately
-        AdminUserSeeder::class,
-    ]);
-}
+    public function run()
+    {
+        $this->call([
+            RolesTableSeeder::class,
+            AdminUserSeeder::class,
+            StudentsDataSeeder::class,
+        ]);
+    }
 
 }

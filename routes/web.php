@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StudentsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -15,6 +16,27 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Students sub-pages
+    Route::get('/students/personal', [StudentsController::class, 'personalIndex'])->name('students.personal.index');
+    Route::get('/students/personal/create', [StudentsController::class, 'personalCreate'])->name('students.personal.create');
+    Route::post('/students/personal', [StudentsController::class, 'personalStore'])->name('students.personal.store');
+    Route::get('/students/school', [StudentsController::class, 'schoolIndex'])->name('students.school.index');
+    Route::get('/students/ojt', [StudentsController::class, 'ojtIndex'])->name('students.ojt.index');
+    Route::get('/students/attendance/today', [StudentsController::class, 'attendanceTodayIndex'])->name('students.attendance.today');
+
+    // Students: Add OJT
+    Route::get('/students/{perId}/ojt/create', [StudentsController::class, 'createOjt'])->name('students.ojt.create');
+    Route::post('/students/{perId}/ojt', [StudentsController::class, 'storeOjt'])->name('students.ojt.store');
+
+    // Students: Edit personal info
+    Route::get('/students/{perId}/edit', [StudentsController::class, 'edit'])->name('students.edit');
+    Route::put('/students/{perId}', [StudentsController::class, 'update'])->name('students.update');
+
+    // Students: Delete
+    Route::delete('/students/{perId}', [StudentsController::class, 'destroy'])->name('students.destroy');
+    Route::delete('/students/school/{schoolId}', [StudentsController::class, 'destroySchool'])->name('students.school.destroy');
+    Route::delete('/students/ojt/{ojtId}', [StudentsController::class, 'destroyOjt'])->name('students.ojt.destroy');
 });
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::get('/admin/dashboard', function () {

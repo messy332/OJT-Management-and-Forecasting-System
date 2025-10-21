@@ -38,6 +38,23 @@
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
+                        <!-- App Sections -->
+                        <x-dropdown-link :href="route('dashboard')">
+                            {{ __('Dashboard – overview') }}
+                        </x-dropdown-link>
+                        <x-dropdown-link :href="route('students.personal.index')">
+                            {{ __('Personal Information') }}
+                        </x-dropdown-link>
+                        <x-dropdown-link :href="route('students.school.index')">
+                            {{ __('School Information') }}
+                        </x-dropdown-link>
+                        <x-dropdown-link :href="route('students.ojt.index')">
+                            {{ __('OJT Information') }}
+                        </x-dropdown-link>
+                        <x-dropdown-link :href="route('students.attendance.today')">
+                            {{ __("Today's Attendance") }}
+                        </x-dropdown-link>
+
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf

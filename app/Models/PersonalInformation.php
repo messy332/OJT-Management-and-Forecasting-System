@@ -1,0 +1,43 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class PersonalInformation extends Model
+{
+    use HasFactory;
+
+    protected $table = 'personal_information';
+
+    protected $primaryKey = 'per_id';
+
+    public $incrementing = false;
+
+    protected $keyType = 'int';
+
+    protected $fillable = [
+        'per_id',
+        'student_id',
+        'fname',
+        'lname',
+        'age',
+        'date_of_birth',
+        'gender',
+        'address',
+        'contact_number',
+        'email',
+        'username',
+        'password',
+        'person_contact',
+        'person_contact_number',
+        'created_at',
+        'updated_at',
+    ];
+
+    public function schoolInformation()
+    {
+        return $this->hasMany(SchoolInformation::class, 'per_id', 'per_id');
+    }
+}
