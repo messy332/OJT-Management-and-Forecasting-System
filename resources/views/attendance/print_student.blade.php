@@ -27,9 +27,14 @@
         th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
         th { background: var(--bg-th); }
         tbody tr:nth-child(even) { background: #fafafa; }
+        tbody tr:hover { background: #f0f7ff; }
         .nowrap { white-space: nowrap; }
         .print-btn { margin: 10px 0; text-align: right; }
         .footer { margin-top: 10px; color: var(--muted); font-size: 11px; display: flex; justify-content: space-between; }
+        .panel { border: 1px solid var(--border); border-radius: 4px; padding: 8px; }
+        .progress { width: 100%; background: #eee; height: 10px; border-radius: 6px; overflow: hidden; }
+        .progress > div { height: 100%; background: #2563eb; }
+        .chip { display:inline-block; padding: 2px 6px; border-radius: 9999px; background:#eee; margin-right:6px; font-size:11px; }
         @page { size: A4; margin: 12mm 10mm; }
         @media print {
             .print-btn { display: none; }
@@ -45,7 +50,26 @@
     </div>
 
     <div class="print-btn">
-        <button onclick="window.print()">Print</button>
+        <form method="GET" class="flex items-center gap-6" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" />
+            <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" />
+            <select name="status">
+                <option value="">All Status</option>
+                @foreach(['Present','Late','Absent','Excused'] as $s)
+                  <option value="{{ $s }}" @selected(($filters['status'] ?? '')===$s)>{{ $s }}</option>
+                @endforeach
+            </select>
+            <input type="text" name="office" placeholder="Office" value="{{ $filters['office'] ?? '' }}" />
+            <select name="sort">
+                <option value="date_desc" @selected(($filters['sort'] ?? '')==='date_desc')>Date ⬇</option>
+                <option value="date_asc" @selected(($filters['sort'] ?? '')==='date_asc')>Date ⬆</option>
+                <option value="status" @selected(($filters['sort'] ?? '')==='status')>Status</option>
+                <option value="office" @selected(($filters['sort'] ?? '')==='office')>Office</option>
+            </select>
+            <button type="submit">Apply</button>
+            <a href="{{ url()->current() }}">Reset</a>
+            <button type="button" onclick="window.print()">Print</button>
+        </form>
     </div>
 
     <div class="meta">
@@ -94,53 +118,134 @@
     </div>
 
     <div class="section">
-        <h3>OJT &amp; Attendance</h3>
+        <h3>Attendance Summary</h3>
+        <div class="panel">
+            <div style="margin-bottom:6px;">
+                <span class="chip">Total Days Attended: <strong>{{ $stats['present'] + $stats['late'] }}</strong></span>
+                <span class="chip">Total Days Late: <strong>{{ $stats['late'] }}</strong></span>
+                <span class="chip">Total Days Excused: <strong>{{ $stats['excused'] }}</strong></span>
+                <span class="chip">Total Days Absent: <strong>{{ $stats['absent'] }}</strong></span>
+                <span class="chip">Attendance Rate: <strong>{{ number_format($stats['attendanceRate'], 1) }}%</strong></span>
+            </div>
+            <div style="margin:8px 0;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold;">
+                    <div>OJT Progress</div>
+                    <div>{{ $stats['required'] }} / {{ $stats['completed'] }} hours ({{ $stats['progressPct'] }}%)</div>
+                </div>
+                <div class="progress"><div style="width: {{ $stats['progressPct'] }}%"></div></div>
+                <div style="margin-top:4px; font-size:11px; color:var(--muted);">Remaining hours: {{ $stats['remaining'] }}</div>
+            </div>
+            @php
+              $alerts = [];
+              if (($stats['attendanceRate'] ?? 0) < 75) { $alerts[] = '🔴 Attendance rate below threshold'; }
+              if (!empty($ojt?->ojt_end_date) && \Carbon\Carbon::parse($ojt->ojt_end_date)->diffInDays(now(), false) >= -7) { $alerts[] = '📅 OJT end date is approaching'; }
+            @endphp
+            @if(!empty($alerts))
+              <ul style="margin-top:6px; padding-left:18px;">
+                @foreach($alerts as $a)
+                  <li>{{ $a }}</li>
+                @endforeach
+              </ul>
+            @endif
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>OJT Summary</h3>
+        <table>
+            <tbody>
+                <tr>
+                    <th style="width: 20%">Assigned Office</th>
+                    <td style="width: 30%">{{ $ojt->assigned_office ?? '—' }}</td>
+                    <th style="width: 20%">OJT Hours (Required / Completed)</th>
+                    <td style="width: 30%" class="nowrap">{{ ($ojt->required_ojt_hours ?? '—') }} / {{ ($ojt->hours_rendered ?? '—') }}</td>
+                </tr>
+                <tr>
+                    <th>OJT Dates</th>
+                    <td class="nowrap">{{ $ojt->ojt_start_date ?? '—' }} — {{ $ojt->ojt_end_date ?? '—' }}</td>
+                    <th>OJT Status</th>
+                    <td>{{ $ojt->ojt_status_overall ?? '—' }}</td>
+                </tr>
+                <tr>
+                    <th>Supervisor</th>
+                    <td>{{ $ojt->supervisor_fname ?? '—' }}</td>
+                    <th>Coordinator</th>
+                    <td>{{ $ojt->coordinator_fname ?? '—' }} @if(!empty($ojt->coordinator_contact_number)) ({{ $ojt->coordinator_contact_number }}) @endif</td>
+                </tr>
+                <tr>
+                    <th>Skills</th>
+                    <td colspan="3">{{ $ojt->skills_specialization ?? '—' }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="section">
+        <h3>Attendance</h3>
         <table>
             <thead>
             <tr>
-                <th>Assigned Office</th>
-                <th>OJT Hours (Required / Completed)</th>
-                <th>OJT Dates</th>
-                <th>Supervisor</th>
-                <th>Coordinator</th>
-                <th>Skills</th>
-                <th>OJT Status</th>
                 <th class="nowrap">Attendance Date</th>
                 <th class="nowrap">Time In</th>
                 <th class="nowrap">Time Out</th>
-                <th>Attendance Status</th>
-                <th>Attendance Office</th>
+                <th>Hours</th>
+                <th>Total Hours</th>
+                <th>Status</th>
+                <th>Office</th>
             </tr>
             </thead>
             <tbody>
             @forelse($rows as $r)
                 <tr>
-                    <td>{{ $r->assigned_office }}</td>
-                    <td class="nowrap">{{ $r->required_ojt_hours }} / {{ $r->hours_rendered }}</td>
-                    <td class="nowrap">{{ $r->ojt_start_date }} — {{ $r->ojt_end_date }}</td>
-                    <td>{{ $r->supervisor_fname }}</td>
-                    <td>{{ $r->coordinator_fname }} ({{ $r->coordinator_contact_number }})</td>
-                    <td>{{ $r->skills_specialization }}</td>
-                    <td>{{ $r->ojt_status_overall }}</td>
                     <td class="nowrap">{{ $r->attendance_date }}</td>
                     <td class="nowrap">{{ $r->time_in }}</td>
                     <td class="nowrap">{{ $r->time_out }}</td>
+                    <td class="nowrap">{{ $r->hours }}</td>
+                    <td class="nowrap">{{ $r->total_hours }}</td>
                     <td>{{ $r->attendance_status }}</td>
                     <td>{{ $r->attendance_office }}</td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="12" style="text-align:center">No OJT/attendance data.</td>
+                    <td colspan="7" style="text-align:center">No attendance data.</td>
                 </tr>
             @endforelse
             </tbody>
         </table>
     </div>
 
-    <div class="footer">
-        <div>Prepared by: ____________________</div>
-        <div>Signature: ____________________</div>
-        <div>Date: ____________</div>
+    <div class="section">
+      <h3>Remarks / Notes</h3>
+      <div class="panel">
+        <div><strong>Supervisor Comments:</strong> {{ $ojt->remarks ?? '—' }}</div>
+        <div style="margin-top:6px;"><strong>Student Notes:</strong> ______________________________</div>
+        <div style="margin-top:6px;"><strong>Special Accommodations / Explanations:</strong> ______________________________</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <table style="width:100%; border:0;">
+        <tr>
+          <td style="width:50%; vertical-align:top;">
+            Prepared by: ____________________<br/>
+            Date: ___________
+          </td>
+          <td style="width:50%; vertical-align:top;">
+            Supervisor: ____________________<br/>
+            Date: ___________
+          </td>
+        </tr>
+        <tr>
+          <td style="width:50%; vertical-align:top; padding-top:10px;">
+            Coordinator: ____________________<br/>
+            Date: ___________
+          </td>
+          <td style="width:50%; vertical-align:top; padding-top:10px;">
+            Student: ____________________<br/>
+            Date: ___________
+          </td>
+        </tr>
+      </table>
     </div>
 </div>
 </body>

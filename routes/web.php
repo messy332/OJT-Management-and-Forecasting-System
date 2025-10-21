@@ -39,6 +39,10 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::delete('/students/{perId}', [StudentsController::class, 'destroy'])->name('students.destroy');
     Route::delete('/students/school/{schoolId}', [StudentsController::class, 'destroySchool'])->name('students.school.destroy');
     Route::delete('/students/ojt/{ojtId}', [StudentsController::class, 'destroyOjt'])->name('students.ojt.destroy');
+
+    // Reports (Phase 1)
+    Route::get('/reports/profile/{perId}', [\App\Http\Controllers\ReportController::class, 'profile'])->name('reports.profile');
+    Route::get('/reports/ojt/{perId}', [\App\Http\Controllers\ReportController::class, 'ojt'])->name('reports.ojt');
 });
 Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () {
     Route::get('/admin/dashboard', function () {

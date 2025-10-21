@@ -54,6 +54,14 @@ class Attendance extends Model
                 }
             }
             $model->ojt_status = $status;
+
+            // Default assigned_office to OJT assigned_office if empty
+            if (empty($model->assigned_office) && !empty($model->ojt_id)) {
+                $ojt = OjtInfomation::find($model->ojt_id);
+                if ($ojt && !empty($ojt->assigned_office)) {
+                    $model->assigned_office = $ojt->assigned_office;
+                }
+            }
         });
     }
 }
