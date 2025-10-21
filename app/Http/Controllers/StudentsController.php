@@ -14,31 +14,91 @@ class StudentsController extends Controller
 {
     public function ojtIndex()
     {
+        $q = trim((string) request('q', ''));
         $ojts = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('assigned_office', 'like', "%$q%")
+                      ->orWhere('ojt_status', 'like', "%$q%")
+                      ->orWhere('skills_specialization', 'like', "%$q%")
+                      ->orWhereHas('schoolInformation.personalInformation', function ($p) use ($q) {
+                          $p->where('student_id', 'like', "%$q%")
+                            ->orWhere('fname', 'like', "%$q%")
+                            ->orWhere('lname', 'like', "%$q%")
+                            ->orWhere('email', 'like', "%$q%");
+                      });
+                });
+            })
             ->orderByDesc('ojt_start_date')
-            ->paginate(15);
+            ->paginate(15)
+            ->appends(['q' => $q]);
         return view('students.ojt', compact('ojts'));
     }
 
     public function personalIndex()
     {
-        $people = PersonalInformation::orderBy('lname')->paginate(15);
+        $q = trim((string) request('q', ''));
+        $people = PersonalInformation::when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('student_id', 'like', "%$q%")
+                      ->orWhere('fname', 'like', "%$q%")
+                      ->orWhere('lname', 'like', "%$q%")
+                      ->orWhere('email', 'like', "%$q%");
+                });
+            })
+            ->orderBy('lname')
+            ->paginate(15)
+            ->appends(['q' => $q]);
         return view('students.personal', compact('people'));
     }
 
     public function schoolIndex()
     {
-        $schools = SchoolInformation::with('personalInformation')->orderBy('school_name')->paginate(15);
+        $q = trim((string) request('q', ''));
+        $schools = SchoolInformation::with('personalInformation')
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('school_name', 'like', "%$q%")
+                      ->orWhere('department', 'like', "%$q%")
+                      ->orWhere('course', 'like', "%$q%")
+                      ->orWhere('year_level', 'like', "%$q%")
+                      ->orWhere('semester', 'like', "%$q%")
+                      ->orWhere('section', 'like', "%$q%")
+                      ->orWhereHas('personalInformation', function ($p) use ($q) {
+                          $p->where('student_id', 'like', "%$q%")
+                            ->orWhere('fname', 'like', "%$q%")
+                            ->orWhere('lname', 'like', "%$q%")
+                            ->orWhere('email', 'like', "%$q%");
+                      });
+                });
+            })
+            ->orderBy('school_name')
+            ->paginate(15)
+            ->appends(['q' => $q]);
         return view('students.school', compact('schools'));
     }
 
     public function attendanceTodayIndex()
     {
         $today = now()->toDateString();
+        $q = trim((string) request('q', ''));
         $records = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
             ->whereDate('date', $today)
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('assigned_office', 'like', "%$q%")
+                      ->orWhere('ojt_status', 'like', "%$q%")
+                      ->orWhereHas('ojtInfomation.schoolInformation.personalInformation', function ($p) use ($q) {
+                          $p->where('student_id', 'like', "%$q%")
+                            ->orWhere('fname', 'like', "%$q%")
+                            ->orWhere('lname', 'like', "%$q%")
+                            ->orWhere('email', 'like', "%$q%");
+                      });
+                });
+            })
             ->orderByDesc('time_in')
-            ->paginate(20);
+            ->paginate(20)
+            ->appends(['q' => $q]);
         return view('students.attendance_today', compact('records', 'today'));
     }
 
@@ -225,8 +285,10 @@ class StudentsController extends Controller
 
     public function edit($perId)
     {
-        $personal = PersonalInformation::with('schoolInformation')->findOrFail($perId);
-        return view('students.personal_edit', compact('personal'));
+        $personal = PersonalInformation::with('schoolInformation.ojtInfomations')->findOrFail($perId);
+        $school = $personal->schoolInformation->first();
+        $ojt = $school ? $school->ojtInfomations->sortByDesc('ojt_start_date')->first() : null;
+        return view('students.personal_edit', compact('personal', 'school', 'ojt'));
     }
 
     public function update(Request $request, $perId)
@@ -235,12 +297,105 @@ class StudentsController extends Controller
         $validated = $request->validate([
             'fname' => 'required|string|max:64',
             'lname' => 'required|string|max:64',
+            'age' => 'nullable|integer|min:0',
+            'date_of_birth' => 'nullable|date',
+            'gender' => 'nullable|string|in:Male,Female,Other',
             'email' => 'nullable|email|max:64',
             'contact_number' => 'nullable|string|max:64',
             'address' => 'nullable|string|max:64',
+            'username' => 'nullable|string|max:40|unique:personal_information,username,'.$perId.',per_id',
+            'person_contact' => 'nullable|string|max:64',
+            'person_contact_number' => 'nullable|string|max:25',
+            // remarks (optional) for completed OJT only
+            'remarks' => 'nullable|string',
+
+            // School (editable)
+            'school_name' => 'nullable|string|max:64',
+            'department' => 'nullable|string|max:64',
+            'course' => 'nullable|string|max:64',
+            'year_level' => 'nullable|string|max:40',
+            'semester' => 'nullable|string|max:40',
+            'section' => 'nullable|string|max:40',
+            'student_type' => 'nullable|string|max:40',
+            'academic_year' => 'nullable|string|max:40',
+
+            // OJT (editable except hours_rendered & ojt_status)
+            'assigned_office' => 'nullable|string|max:40',
+            'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
+            'required_ojt_hours' => 'nullable|integer|min:0',
+            'ojt_start_date' => 'nullable|date',
+            'ojt_end_date' => 'nullable|date|after_or_equal:ojt_start_date',
+            'supervisor_fname' => 'nullable|string|max:64',
+            'coordinator_fname' => 'nullable|string|max:64',
+            'coordinator_contact_number' => 'nullable|string|max:25',
+            'skills_specialization' => 'nullable|string|max:40',
         ]);
-        $personal->fill($validated);
+
+        $personal->fname = $validated['fname'];
+        $personal->lname = $validated['lname'];
+        $personal->age = $validated['age'] ?? $personal->age;
+        $personal->date_of_birth = $validated['date_of_birth'] ?? $personal->date_of_birth;
+        $personal->gender = $validated['gender'] ?? $personal->gender;
+        $personal->email = $validated['email'] ?? $personal->email;
+        $personal->contact_number = $validated['contact_number'] ?? $personal->contact_number;
+        $personal->address = $validated['address'] ?? $personal->address;
+        $personal->username = $validated['username'] ?? $personal->username;
+        $personal->person_contact = $validated['person_contact'] ?? $personal->person_contact;
+        $personal->person_contact_number = $validated['person_contact_number'] ?? $personal->person_contact_number;
         $personal->save();
+
+        // Update School (if exists)
+        $school = SchoolInformation::where('per_id', $perId)->first();
+        if ($school) {
+            $school->school_name = $validated['school_name'] ?? $school->school_name;
+            $school->department = $validated['department'] ?? $school->department;
+            $school->course = $validated['course'] ?? $school->course;
+            $school->year_level = $validated['year_level'] ?? $school->year_level;
+            $school->semester = $validated['semester'] ?? $school->semester;
+            $school->section = $validated['section'] ?? $school->section;
+            $school->student_type = $validated['student_type'] ?? $school->student_type;
+            $school->academic_year = $validated['academic_year'] ?? $school->academic_year;
+            $school->save();
+
+            // Update latest OJT (if exists)
+            $ojt = OjtInfomation::where('school_id', $school->school_id)
+                ->orderByDesc('ojt_start_date')
+                ->first();
+            if ($ojt) {
+                if (array_key_exists('assigned_office', $validated)) {
+                    $ojt->assigned_office = ($validated['assigned_office'] === 'Other')
+                        ? ($validated['assigned_office_other'] ?? $ojt->assigned_office)
+                        : ($validated['assigned_office'] ?: $ojt->assigned_office);
+                }
+                if (array_key_exists('required_ojt_hours', $validated) && $validated['required_ojt_hours'] !== null) {
+                    $ojt->required_ojt_hours = $validated['required_ojt_hours'];
+                }
+                if (!empty($validated['ojt_start_date'])) {
+                    $ojt->ojt_start_date = $validated['ojt_start_date'];
+                }
+                if (!empty($validated['ojt_end_date'])) {
+                    $ojt->ojt_end_date = $validated['ojt_end_date'];
+                }
+                if (array_key_exists('supervisor_fname', $validated)) {
+                    $ojt->supervisor_fname = $validated['supervisor_fname'] ?? $ojt->supervisor_fname;
+                }
+                if (array_key_exists('coordinator_fname', $validated)) {
+                    $ojt->coordinator_fname = $validated['coordinator_fname'] ?? $ojt->coordinator_fname;
+                }
+                if (array_key_exists('coordinator_contact_number', $validated)) {
+                    $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? $ojt->coordinator_contact_number;
+                }
+                if (array_key_exists('skills_specialization', $validated)) {
+                    $ojt->skills_specialization = $validated['skills_specialization'] ?? $ojt->skills_specialization;
+                }
+                // Remarks only if completed
+                if ($ojt->ojt_status === 'Completed' && array_key_exists('remarks', $validated)) {
+                    $ojt->remarks = $validated['remarks'];
+                }
+                // Do not touch hours_rendered or ojt_status (auto-managed)
+                $ojt->save();
+            }
+        }
 
         return redirect()->route('students.personal.index')->with('status', 'Student updated.');
     }

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use App\Models\PersonalInformation;
 
 class AdminController extends Controller
 {
@@ -60,5 +62,24 @@ class AdminController extends Controller
             'student' => $student,
             'rows' => $ojtAndAttendance,
         ]);
+    }
+
+    public function searchStudents(Request $request)
+    {
+        $q = trim((string) $request->input('q', ''));
+        $students = PersonalInformation::with(['schoolInformation', 'schoolInformation.ojtInfomations'])
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('student_id', 'like', "%$q%")
+                      ->orWhere('fname', 'like', "%$q%")
+                      ->orWhere('lname', 'like', "%$q%")
+                      ->orWhere('email', 'like', "%$q%");
+                });
+            })
+            ->orderBy('lname')
+            ->paginate(15)
+            ->appends(['q' => $q]);
+
+        return view('admin.students_search', compact('students', 'q'));
     }
 }

@@ -13,7 +13,7 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -40,11 +40,12 @@ Route::middleware('auth')->group(function () {
     Route::delete('/students/school/{schoolId}', [StudentsController::class, 'destroySchool'])->name('students.school.destroy');
     Route::delete('/students/ojt/{ojtId}', [StudentsController::class, 'destroyOjt'])->name('students.ojt.destroy');
 });
-Route::middleware(['auth', 'admin'])->group(function () {
+Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () {
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
     })->name('admin.dashboard');
     Route::get('/admin/attendance/print', [AdminController::class, 'printAttendance'])->name('admin.attendance.print');
     Route::get('/admin/attendance/print/{perId}', [AdminController::class, 'printStudentReport'])->name('admin.attendance.print_student');
+    Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
 });
 require __DIR__.'/auth.php';
