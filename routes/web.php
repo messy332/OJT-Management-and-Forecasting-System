@@ -43,6 +43,7 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     // Reports (Phase 1)
     Route::get('/reports/profile/{perId}', [\App\Http\Controllers\ReportController::class, 'profile'])->name('reports.profile');
     Route::get('/reports/ojt/{perId}', [\App\Http\Controllers\ReportController::class, 'ojt'])->name('reports.ojt');
+    Route::get('/reports/overview/{perId}', [\App\Http\Controllers\ReportController::class, 'overview'])->name('reports.overview');
 });
 Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () {
     Route::get('/admin/dashboard', function () {
