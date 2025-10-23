@@ -73,11 +73,11 @@
 
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
             <div class="text-center">
-                <div class="inline-block mb-4 px-4 py-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 rounded-full">
+                <!-- <div class="inline-block mb-4 px-4 py-2 bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/20 rounded-full">
                     <span class="text-sm font-medium bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
                         ✨ Welcome to the Future of Data Management
                     </span>
-                </div>
+                </div> -->
                 <h2 class="text-5xl md:text-7xl font-extrabold mb-6 leading-tight">
                     <span class="bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent">
                         Elevate Your
