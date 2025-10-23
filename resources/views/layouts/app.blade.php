@@ -20,7 +20,10 @@
               <div class="h-full flex flex-col">
                 <div class="px-4 py-3 flex items-center space-x-3">
                   <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 rtl:space-x-reverse">
-                    <img src="{{ asset('images/logo.png') }}" class="h-12 object-contain drop-shadow-md saturate-150 contrast-125" alt="Logo" />
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center font-bold text-xl text-white color-white">
+    N
+</div>
+                    <!-- <img src="{{ asset('images/logo.png') }}" class="h-12 object-contain drop-shadow-md saturate-150 contrast-125" alt="Logo" /> -->
                     <span class="text-xl font-semibold whitespace-nowrap text-white">NGIPA</span>
                   </a>
                 </div>
@@ -37,7 +40,10 @@
                   <form method="POST" action="{{ route('logout') }}">
                     @csrf
                     <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded hover:bg-gray-800">
-                      <img class="w-8 h-8 rounded-full" src="{{ asset('images/logo.png') }}" alt="user photo">
+                      <!-- <img class="w-8 h-8 rounded-full" src="{{ asset('images/logo.png') }}" alt="user photo"> -->
+                                           <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center font-bold text-xl text-white color-white">
+    N
+</div>
                       <div class="text-left">
                         <div class="text-sm text-white">{{ auth()->user()->name ?? 'Admin' }}</div>
                         <div class="text-xs text-gray-300 truncate">Logout</div>
