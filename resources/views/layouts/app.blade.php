@@ -14,8 +14,8 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased">
-        <div class="min-h-screen bg-gray-100 pl-56 pb-20 pt-4">
+    <body class="font-sans antialiased bg-gray-950 text-white">
+        <div class="min-h-screen bg-transparent pl-56 pb-20 pt-4">
             <nav class="bg-gray-900 fixed top-0 left-0 h-screen w-56 z-50 overflow-y-auto">
               <div class="h-full flex flex-col">
                 <div class="px-4 py-3 flex items-center space-x-3">
@@ -50,7 +50,7 @@
 
             <!-- Page Heading -->
             @isset($header)
-                <header class="bg-white shadow">
+                <header class="bg-gray-900 border-b border-gray-800">
                     <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
                         {{ $header }}
                     </div>

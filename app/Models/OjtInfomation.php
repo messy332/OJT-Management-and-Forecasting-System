@@ -12,7 +12,7 @@ class OjtInfomation extends Model
     protected $table = 'ojt_infomation';
 
     protected $primaryKey = 'ojt_id';
-
+    
     public $incrementing = false;
 
     protected $keyType = 'int';
