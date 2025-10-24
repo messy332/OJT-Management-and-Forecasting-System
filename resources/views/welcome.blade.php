@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NGIPA</title>
+    <title>NGIPA - NextGen Internship Progress and Assessment System</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+<body class="bg-gray-50 text-slate-900 min-h-screen flex flex-col">
     
-    <!-- Navigation -->
+    <!-- Navigation (Kept the same) -->
     <nav class="absolute top-0 w-full z-50 bg-transparent">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
@@ -45,607 +45,671 @@
     </nav>
 
     <!-- Hero Section -->
-    <main class="flex-grow relative overflow-hidden">
-
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-16">
-            <!-- Hero gallery (organized static images) -->
-            <div class="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div class="overflow-hidden rounded-2xl border border-slate-200">
-                    <img src="{{ asset('images/hero1.jpg') }}" alt="Students collaborating" class="w-full h-64 object-cover" loading="lazy">
-                </div>
-                <div class="overflow-hidden rounded-2xl border border-slate-200">
-                    <img src="{{ asset('images/hero2.jpg') }}" alt="Partner offices" class="w-full h-64 object-cover" loading="lazy">
-                </div>
-                <div class="overflow-hidden rounded-2xl border border-slate-200">
-                    <img src="{{ asset('images/hero3.jpg') }}" alt="On-the-job training" class="w-full h-64 object-cover" loading="lazy">
-                </div>
+    <main class="flex-grow relative overflow-hidden bg-white">
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
+            <!-- Trust Badge -->
+            <div class="mb-8">
+                <span class="inline-flex items-center px-4 py-2 rounded-full bg-blue-50 text-blue-600 text-sm font-medium">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    Trusted by Leading Organizations
+                </span>
             </div>
 
-            <div class="text-center">
-                <h2 class="text-5xl md:text-6xl font-extrabold mb-6 leading-tight text-slate-900">
-                    Elevate Your
-                    <br/>
-                    <span class="text-blue-600">Workflow Experience</span>
-                </h2>
-                <p class="mt-6 max-w-2xl mx-auto text-xl text-slate-600 leading-relaxed">
-                    NGIPA transforms the way you manage data with cutting-edge technology, 
-                    intuitive design, and enterprise-grade security.
-                </p>
-                <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
-                    @guest
-                        <button onclick="openRegisterModal()" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow">
-                            Get Started
-                        </button>
-                        <button onclick="openLoginModal()" class="px-8 py-4 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-lg font-semibold transition duration-200">
-                            Sign In
-                        </button>
-                    @else
-                        <a href="{{ route('dashboard') }}" class="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow">
-                            Go to Dashboard
-                        </a>
-                    @endguest
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <!-- Left Content -->
+                <div>
+                    <h2 class="text-5xl md:text-6xl font-extrabold leading-tight text-slate-900 mb-6">
+                        NextGen <span class="text-blue-600">Internship Progress</span> and Assessment System
+                    </h2>
+                    <p class="text-xl text-slate-600 leading-relaxed mb-8">
+                        Revolutionize internship management with advanced progress tracking, automated assessments, and real-time analytics. Empower supervisors and interns with cutting-edge tools for excellence.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        @guest
+                            <button onclick="openRegisterModal()" class="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow-lg inline-flex items-center justify-center">
+                                Get Started Free
+                                <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                            <button class="px-8 py-4 bg-white border-2 border-slate-300 hover:bg-slate-50 rounded-xl text-lg font-semibold transition duration-200">
+                                Watch Demo
+                            </button>
+                        @else
+                            <a href="{{ route('dashboard') }}" class="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow-lg inline-block text-center">
+                                Go to Dashboard
+                            </a>
+                        @endguest
+                    </div>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-slate-200">
+                        <div>
+                            <div class="text-4xl font-bold text-blue-600 mb-1">{{ number_format($stats['activeInternships']) }}+</div>
+                            <div class="text-sm text-slate-600">Active Internships</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-blue-600 mb-1">{{ number_format($stats['totalStudents']) }}+</div>
+                            <div class="text-sm text-slate-600">Students Tracked</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl font-bold text-blue-600 mb-1">{{ $stats['completionRate'] }}%</div>
+                            <div class="text-sm text-slate-600">Success Rate</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Image -->
+                <div class="relative">
+                    <div class="rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
+                        <img src="{{ asset('images/hero1.jpg') }}" alt="Internship collaboration" class="w-full h-auto object-cover" loading="lazy">
+                    </div>
+                    <!-- Floating Stats Card -->
+                    <div class="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-xl p-6 border border-slate-200 max-w-xs">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-slate-900">{{ number_format($stats['activeInterns']) }}</div>
+                                <div class="text-sm text-slate-600">Active Interns</div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
 
         <!-- Features Section -->
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="group relative bg-white border border-slate-200 rounded-2xl p-8 hover:border-blue-300 transition duration-200 hover:shadow">
-                    <div class="relative">
-                        <div class="w-14 h-14 bg-blue-600 rounded-xl flex items-center justify-center mb-6 text-white">
-                            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                            </svg>
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Lightning Fast</h3>
-                        <p class="text-slate-600 leading-relaxed">
-                            Experience blazing-fast performance with our optimized infrastructure designed for speed and reliability.
-                        </p>
-                    </div>
+        <div class="bg-gray-50 py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
+                        Everything You Need to <span class="text-blue-600">Succeed</span>
+                    </h2>
+                    <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                        Advanced features engineered to optimize internship programs and maximize learning outcomes.
+                    </p>
                 </div>
 
-                <div class="group relative bg-white border border-slate-200 rounded-2xl p-8 hover:border-blue-300 transition duration-200 hover:shadow">
-                    <div class="relative">
-                        <div class="w-14 h-14 bg-green-600 rounded-xl flex items-center justify-center mb-6 text-white">
-                            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Feature 1 -->
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Fort Knox Security</h3>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Advanced Analytics</h3>
                         <p class="text-slate-600 leading-relaxed">
-                            Military-grade encryption and advanced security protocols keep your data safe from any threat.
+                            Monitor intern progress with interactive dashboards and AI-powered insights that update in real-time.
                         </p>
                     </div>
-                </div>
 
-                <div class="group relative bg-white border border-slate-200 rounded-2xl p-8 hover:border-blue-300 transition duration-200 hover:shadow">
-                    <div class="relative">
-                        <div class="w-14 h-14 bg-teal-600 rounded-xl flex items-center justify-center mb-6 text-white">
-                            <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" />
+                    <!-- Feature 2 -->
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Always Available</h3>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Smart Scheduling</h3>
                         <p class="text-slate-600 leading-relaxed">
-                            Round-the-clock support and 99.9% uptime guarantee ensures you're never left in the dark.
+                            Automate internship schedules, rotations, and task assignments with intelligent workflow management.
+                        </p>
+                    </div>
+
+                    <!-- Feature 3 -->
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Multi-Level Access</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Granular permissions for administrators, supervisors, mentors, and interns with role-based controls.
+                        </p>
+                    </div>
+
+                    <!-- Feature 4 -->
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Digital Assessments</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Create, manage, and evaluate performance reviews with comprehensive assessment tools and templates.
+                        </p>
+                    </div>
+
+                    <!-- Feature 5 -->
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Intelligent Alerts</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Automated notifications for milestones, deadlines, evaluations, and critical progress updates.
+                        </p>
+                    </div>
+
+                    <!-- Feature 6 -->
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
+                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Enterprise Security</h3>
+                        <p class="text-slate-600 leading-relaxed">
+                            Bank-level encryption, secure data storage, and full compliance with educational data standards.
                         </p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Stats Section -->
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-            <div class="bg-blue-50 border border-blue-200 rounded-3xl p-12">
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+        <!-- Why Choose Section -->
+        <div class="bg-white py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                    <!-- Left Content -->
                     <div>
-                        <div class="text-5xl font-bold text-blue-600 mb-2">99.9%</div>
-                        <div class="text-slate-600 text-lg">Uptime Guarantee</div>
+                        <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
+                            Why Universities & Companies Choose <span class="text-blue-600">NGIPA</span>
+                        </h2>
+                        <p class="text-lg text-slate-600 mb-8">
+                            Built by education technology experts for academic institutions and corporate partners. NGIPA transforms how organizations manage and assess internship programs.
+                        </p>
+
+                        <div class="space-y-4 mb-8">
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <p class="ml-3 text-lg text-slate-700">Reduce administrative overhead by up to 80%</p>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <p class="ml-3 text-lg text-slate-700">Improve intern completion and satisfaction rates</p>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <p class="ml-3 text-lg text-slate-700">Generate comprehensive performance reports instantly</p>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <p class="ml-3 text-lg text-slate-700">Ensure compliance with academic and industry standards</p>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <p class="ml-3 text-lg text-slate-700">Enhance collaboration between supervisors and interns</p>
+                            </div>
+                            <div class="flex items-start">
+                                <div class="flex-shrink-0">
+                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                <p class="ml-3 text-lg text-slate-700">Access from any device, anywhere, anytime</p>
+                            </div>
+                        </div>
+
+                        <button onclick="openRegisterModal()" class="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow-lg inline-flex items-center">
+                            Start Your Free Trial
+                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
                     </div>
-                    <div>
-                        <div class="text-5xl font-bold text-blue-600 mb-2">10k+</div>
-                        <div class="text-slate-600 text-lg">Active Users</div>
+
+                    <!-- Right Stats Card -->
+                    <div class="bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-bold text-slate-900">Quick Stats</h3>
+                            <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-semibold">Live Data</span>
+                        </div>
+
+                        <div class="space-y-8">
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-slate-600">Active Interns</span>
+                                    <span class="text-3xl font-bold text-blue-600">{{ number_format($stats['activeInterns']) }}</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    @php
+                                        $activePercentage = $stats['totalStudents'] > 0 ? min(($stats['activeInterns'] / $stats['totalStudents']) * 100, 100) : 0;
+                                    @endphp
+                                    <div class="bg-gradient-to-r from-blue-500 to-teal-400 h-3 rounded-full" style="width: {{ $activePercentage }}%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-slate-600">Completion Rate</span>
+                                    <span class="text-3xl font-bold text-green-600">{{ $stats['completionRate'] }}%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    <div class="bg-gradient-to-r from-green-500 to-blue-400 h-3 rounded-full" style="width: {{ $stats['completionRate'] }}%"></div>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-slate-600">Avg. Internship Duration</span>
+                                    <span class="text-3xl font-bold text-blue-600">{{ $stats['avgDuration'] }} weeks</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    @php
+                                        $durationPercentage = min(($stats['avgDuration'] / 16) * 100, 100); // Assuming max 16 weeks
+                                    @endphp
+                                    <div class="bg-gradient-to-r from-blue-500 to-cyan-400 h-3 rounded-full" style="width: {{ $durationPercentage }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activities -->
+                        @if($stats['recentActivities']->count() > 0)
+                        <div class="mt-8">
+                            <h4 class="text-lg font-semibold text-slate-900 mb-4">Recent Activities</h4>
+                            <div class="space-y-3">
+                                @foreach($stats['recentActivities']->take(3) as $activity)
+                                <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                                        <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                                        </svg>
+                                    </div>
+                                    <div class="flex-1">
+                                        <p class="text-sm font-medium text-slate-900">
+                                            {{ $activity->schoolInformation->personalInformation->fname ?? 'Student' }} {{ $activity->schoolInformation->personalInformation->lname ?? '' }}
+                                        </p>
+                                        <p class="text-xs text-slate-600">Started OJT at {{ $activity->assigned_office ?? 'Office' }}</p>
+                                    </div>
+                                    <span class="text-xs text-slate-500">{{ $activity->created_at->diffForHumans() }}</span>
+                                </div>
+                                @endforeach
+                            </div>
+                        </div>
+                        @endif
+
+                        <!-- Additional Images -->
+                        <div class="grid grid-cols-2 gap-4 mt-8">
+                            <div class="rounded-xl overflow-hidden border border-slate-200">
+                                <img src="{{ asset('images/hero2.jpg') }}" alt="Partner offices" class="w-full h-32 object-cover" loading="lazy">
+                            </div>
+                            <div class="rounded-xl overflow-hidden border border-slate-200">
+                                <img src="{{ asset('images/hero3.jpg') }}" alt="Training session" class="w-full h-32 object-cover" loading="lazy">
+                            </div>
+                        </div>
                     </div>
-                    <div>
-                        <div class="text-5xl font-bold text-blue-600 mb-2">24/7</div>
-                        <div class="text-slate-600 text-lg">Expert Support</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="bg-white py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
+                        Real-Time <span class="text-blue-600">Statistics</span>
+                    </h2>
+                    <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+                        Live data from our internship management system showing current activity and performance metrics.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                    <!-- Today's Attendance -->
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-8 text-center">
+                        <div class="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-bold text-blue-600 mb-2">{{ $stats['todayAttendance'] }}</h3>
+                        <p class="text-slate-600 font-medium">Today's Attendance</p>
                     </div>
+
+                    <!-- Monthly Attendance -->
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-2xl p-8 text-center">
+                        <div class="w-16 h-16 bg-green-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-bold text-green-600 mb-2">{{ number_format($stats['monthlyAttendance']) }}</h3>
+                        <p class="text-slate-600 font-medium">This Month's Attendance</p>
+                    </div>
+
+                    <!-- Total Internships -->
+                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-2xl p-8 text-center">
+                        <div class="w-16 h-16 bg-purple-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-bold text-purple-600 mb-2">{{ number_format($stats['totalInternships']) }}</h3>
+                        <p class="text-slate-600 font-medium">Total Internships</p>
+                    </div>
+
+                    <!-- Completed Internships -->
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-2xl p-8 text-center">
+                        <div class="w-16 h-16 bg-orange-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-3xl font-bold text-orange-600 mb-2">{{ number_format($stats['completedInternships']) }}</h3>
+                        <p class="text-slate-600 font-medium">Completed Internships</p>
+                    </div>
+                </div>
+
+                <!-- Office and School Statistics -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                    <!-- Top Offices -->
+                    @if($stats['officeStats']->count() > 0)
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-6">Top Partner Offices</h3>
+                        <div class="space-y-4">
+                            @foreach($stats['officeStats'] as $office)
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-slate-900">{{ $office->assigned_office }}</p>
+                                        <p class="text-sm text-slate-600">{{ $office->count }} interns</p>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+
+                    <!-- Top Schools -->
+                    @if($stats['schoolStats']->count() > 0)
+                    <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200">
+                        <h3 class="text-2xl font-bold text-slate-900 mb-6">Partner Schools</h3>
+                        <div class="space-y-4">
+                            @foreach($stats['schoolStats'] as $school)
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-slate-900">{{ $school->school_name }}</p>
+                                        <p class="text-sm text-slate-600">{{ $school->count }} students</p>
+                                    </div>
+                                </div>
+                            </div>
+                            @endforeach
+                        </div>
+                    </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        <!-- Final CTA Section -->
+        <div class="bg-gradient-to-br from-blue-600 to-blue-800 py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                    Ready to Transform Your Internship Program?
+                </h2>
+                <p class="text-xl text-blue-100 mb-10 max-w-3xl mx-auto">
+                    Join hundreds of universities and companies already using NGIPA to create exceptional internship experiences.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="openRegisterModal()" class="px-10 py-4 bg-white text-blue-600 hover:bg-gray-100 rounded-xl text-lg font-semibold transition duration-200 shadow-lg">
+                        Get Started Free
+                    </button>
+                    <button class="px-10 py-4 bg-blue-700 hover:bg-blue-600 text-white border-2 border-white rounded-xl text-lg font-semibold transition duration-200">
+                        Schedule a Demo
+                    </button>
                 </div>
             </div>
         </div>
     </main>
 
     <!-- Footer -->
-    <footer class="bg-blue-600 text-white">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm">
-            © 2025. All rights reserved in NGIPA.
+    <footer class="bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Company Info -->
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
+                            N
+                        </div>
+                        <h3 class="text-xl font-bold">NGIPA</h3>
+                    </div>
+                    <p class="text-slate-600 text-sm mb-4">
+                        NextGen Internship Progress and Assessment System - Empowering institutions with intelligent internship management.
+                    </p>
+                </div>
+
+                <!-- Product Links -->
+                <div>
+                    <h4 class="font-semibold text-slate-900 mb-4">Product</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Features</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Pricing</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Demo</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Documentation</a></li>
+                    </ul>
+                </div>
+
+                <!-- Support Links -->
+                <div>
+                    <h4 class="font-semibold text-slate-900 mb-4">Support</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Help Center</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Contact Us</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Status</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Community</a></li>
+                    </ul>
+                </div>
+
+                <!-- Company Links -->
+                <div>
+                    <h4 class="font-semibold text-slate-900 mb-4">Company</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">About</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Blog</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Careers</a></li>
+                        <li><a href="#" class="text-slate-600 hover:text-blue-600 text-sm">Privacy</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-8 mt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-slate-600 text-sm">
+                        © 2024 NGIPA. All rights reserved.
+                    </p>
+                    <div class="flex space-x-6 mt-4 md:mt-0">
+                        <a href="#" class="text-slate-400 hover:text-blue-600">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-slate-400 hover:text-blue-600">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                            </svg>
+                        </a>
+                        <a href="#" class="text-slate-400 hover:text-blue-600">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
     </footer>
 
     <!-- Login Modal -->
-    <div id="loginModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <!-- Background overlay -->
-            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeLoginModal()"></div>
-
-            <!-- Modal panel -->
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    <div class="sm:flex sm:items-start">
-                        <div class="w-full">
-                            <!-- Modal header -->
-                            <div class="flex items-center justify-between mb-6">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
-                                        N
-                                    </div>
-                                    <h3 class="text-2xl font-bold text-gray-900">Sign In to NGIPA</h3>
-                                </div>
-                                <button onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-600 transition duration-200">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <!-- Login form -->
-                            <form method="POST" action="{{ route('login') }}" class="space-y-6">
-                                @csrf
-                                
-                                <!-- Session Status -->
-                                @if (session('status'))
-                                    <div class="mb-4 p-3 bg-green-50 text-green-700 rounded-md text-sm">
-                                        {{ session('status') }}
-                                    </div>
-                                @endif
-
-                                <!-- Email Address -->
-                                <div>
-                                    <label for="modal_email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                                    <input id="modal_email" 
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror" 
-                                           type="email" 
-                                           name="email" 
-                                           value="{{ old('email') }}" 
-                                           required 
-                                           autofocus 
-                                           autocomplete="username"
-                                           placeholder="Enter your email"
-                                           onblur="validateEmail(this)">
-                                    @error('email')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                    <div id="modal_email_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Password -->
-                                <div>
-                                    <label for="modal_password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
-                                    <div class="relative">
-                                        <input id="modal_password" 
-                                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 pr-10 @error('password') border-red-500 @enderror" 
-                                               type="password" 
-                                               name="password" 
-                                               required 
-                                               autocomplete="current-password"
-                                               placeholder="Enter your password"
-                                               onblur="validatePassword(this)">
-                                        <button type="button" 
-                                                onclick="togglePassword('modal_password')" 
-                                                class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                                                id="password-toggle-btn">
-                                            <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                            </svg>
-                                            <svg id="eye-off-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    @error('password')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                    <div id="modal_password_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Remember Me -->
-                                <div class="flex items-center justify-between">
-                                    <div class="flex items-center">
-                                        <input id="modal_remember_me" 
-                                               type="checkbox" 
-                                               class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded" 
-                                               name="remember">
-                                        <label for="modal_remember_me" class="ml-2 block text-sm text-gray-900">
-                                            Remember me
-                                        </label>
-                                    </div>
-                                    @if (Route::has('password.request'))
-                                        <button type="button" onclick="openForgotPasswordModal()" class="text-sm text-blue-600 hover:text-blue-500">
-                                            Forgot password?
-                                        </button>
-                                    @endif
-                                </div>
-
-                                <!-- Submit button -->
-                                <div class="flex flex-col space-y-3">
-                                    <button type="submit" 
-                                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
-                                        Sign In
-                                    </button>
-                                    <div class="text-center">
-                                        <span class="text-sm text-gray-600">Don't have an account? </span>
-                                        <a onclick="openRegisterModal()" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
-                                            Register here
-                                        </a>
-                                    </div>
-                                </div>
-                            </form>
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Welcome Back</h3>
+                    <button onclick="closeLoginModal()" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <form method="POST" action="{{ route('login') }}">
+                    @csrf
+                    <div class="space-y-4">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
+                            <input type="email" id="email" name="email" required 
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Enter your email">
                         </div>
+                        
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                            <input type="password" id="password" name="password" required 
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Enter your password">
+                        </div>
+                        
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <input type="checkbox" id="remember" name="remember" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                                <label for="remember" class="ml-2 block text-sm text-slate-700">Remember me</label>
+                            </div>
+                            <a href="#" class="text-sm text-blue-600 hover:text-blue-500">Forgot password?</a>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            Sign In
+                        </button>
                     </div>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-slate-600">Don't have an account? 
+                        <button onclick="closeLoginModal(); openRegisterModal();" class="text-blue-600 hover:text-blue-500 font-medium">
+                            Sign up here
+                        </button>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Register Modal -->
-    <div id="registerModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <!-- Background overlay -->
-            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeRegisterModal()"></div>
-
-            <!-- Modal panel -->
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    <div class="sm:flex sm:items-start">
-                        <div class="w-full">
-                            <!-- Modal header -->
-                            <div class="flex items-center justify-between mb-6">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
-                                        N
-                                    </div>
-                                    <h3 class="text-2xl font-bold text-gray-900">Create Account</h3>
-                                </div>
-                                <button onclick="closeRegisterModal()" class="text-gray-400 hover:text-gray-600 transition duration-200">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <!-- Register form -->
-                            <form method="POST" action="{{ route('register') }}" class="space-y-6">
-                                @csrf
-                                
-                                <!-- Session Status -->
-                                @if (session('status'))
-                                    <div class="mb-4 p-3 bg-green-50 text-green-700 rounded-md text-sm">
-                                        {{ session('status') }}
-                                    </div>
-                                @endif
-
-                                <!-- Name -->
-                                <div>
-                                    <label for="register_name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-                                    <input id="register_name" 
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('name') border-red-500 @enderror" 
-                                           type="text" 
-                                           name="name" 
-                                           value="{{ old('name') }}" 
-                                           required 
-                                           autofocus 
-                                           autocomplete="name"
-                                           placeholder="Enter your full name"
-                                           onblur="validateName(this)">
-                                    @error('name')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                    <div id="register_name_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Email Address -->
-                                <div>
-                                    <label for="register_email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                                    <input id="register_email" 
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror" 
-                                           type="email" 
-                                           name="email" 
-                                           value="{{ old('email') }}" 
-                                           required 
-                                           autocomplete="email"
-                                           placeholder="Enter your email"
-                                           onblur="validateEmail(this)">
-                                    @error('email')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                    <div id="register_email_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Password -->
-                                <div>
-                                    <label for="register_password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
-                                    <div class="relative">
-                                        <input id="register_password" 
-                                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 pr-10 @error('password') border-red-500 @enderror" 
-                                               type="password" 
-                                               name="password" 
-                                               required 
-                                               autocomplete="new-password"
-                                               placeholder="Create a password"
-                                               onblur="validateRegisterPassword(this)">
-                                        <button type="button" 
-                                                onclick="togglePassword('register_password')" 
-                                                class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                                                id="register-password-toggle-btn">
-                                            <svg id="register-eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                            </svg>
-                                            <svg id="register-eye-off-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
-                                            </svg>
-                                        </button>
-                                    </div>
-                                    @error('password')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                    <div id="register_password_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Confirm Password -->
-                                <div>
-                                    <label for="register_password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
-                                    <input id="register_password_confirmation" 
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
-                                           type="password" 
-                                           name="password_confirmation" 
-                                           required 
-                                           autocomplete="new-password"
-                                           placeholder="Confirm your password"
-                                           onblur="validatePasswordConfirmation(this)">
-                                    <div id="register_password_confirmation_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Submit button -->
-                                <div class="flex flex-col space-y-3">
-                                    <button type="submit" 
-                                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
-                                        Create Account
-                                    </button>
-                                    <div class="text-center">
-                                        <span class="text-sm text-gray-600">Already have an account? </span>
-                                        <button type="button" onclick="switchToLoginModal()" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
-                                            Sign in here
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
+    <div id="registerModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Create Account</h3>
+                    <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+                
+                <form method="POST" action="{{ route('register') }}">
+                    @csrf
+                    <div class="space-y-4">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-slate-700 mb-2">Full Name</label>
+                            <input type="text" id="name" name="name" required 
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Enter your full name">
                         </div>
+                        
+                        <div>
+                            <label for="reg_email" class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
+                            <input type="email" id="reg_email" name="email" required 
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Enter your email">
+                        </div>
+                        
+                        <div>
+                            <label for="reg_password" class="block text-sm font-medium text-slate-700 mb-2">Password</label>
+                            <input type="password" id="reg_password" name="password" required 
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Create a password">
+                        </div>
+                        
+                        <div>
+                            <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-2">Confirm Password</label>
+                            <input type="password" id="password_confirmation" name="password_confirmation" required 
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Confirm your password">
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <input type="checkbox" id="terms" name="terms" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                            <label for="terms" class="ml-2 block text-sm text-slate-700">
+                                I agree to the <a href="#" class="text-blue-600 hover:text-blue-500">Terms of Service</a> and <a href="#" class="text-blue-600 hover:text-blue-500">Privacy Policy</a>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            Create Account
+                        </button>
                     </div>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-slate-600">Already have an account? 
+                        <button onclick="closeRegisterModal(); openLoginModal();" class="text-blue-600 hover:text-blue-500 font-medium">
+                            Sign in here
+                        </button>
+                    </p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Forgot Password Modal -->
-    <div id="forgotPasswordModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-            <!-- Background overlay -->
-            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeForgotPasswordModal()"></div>
-
-            <!-- Modal panel -->
-            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                    <div class="sm:flex sm:items-start">
-                        <div class="w-full">
-                            <!-- Modal header -->
-                            <div class="flex items-center justify-between mb-6">
-                                <div class="flex items-center space-x-3">
-                                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
-                                        N
-                                    </div>
-                                    <h3 class="text-2xl font-bold text-gray-900">Reset Password</h3>
-                                </div>
-                                <button onclick="closeForgotPasswordModal()" class="text-gray-400 hover:text-gray-600 transition duration-200">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                                    </svg>
-                                </button>
-                            </div>
-
-                            <!-- Description -->
-                            <div class="mb-6">
-                                <p class="text-sm text-gray-600">
-                                    Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.
-                                </p>
-                            </div>
-
-                            <!-- Forgot password form -->
-                            <form method="POST" action="{{ route('password.email') }}" class="space-y-6">
-                                @csrf
-                                
-                                <!-- Session Status -->
-                                @if (session('status'))
-                                    <div class="mb-4 p-3 bg-green-50 text-green-700 rounded-md text-sm">
-                                        {{ session('status') }}
-                                    </div>
-                                @endif
-
-                                <!-- Email Address -->
-                                <div>
-                                    <label for="forgot_email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
-                                    <input id="forgot_email" 
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror" 
-                                           type="email" 
-                                           name="email" 
-                                           value="{{ old('email') }}" 
-                                           required 
-                                           autofocus 
-                                           autocomplete="email"
-                                           placeholder="Enter your email address"
-                                           onblur="validateEmail(this)">
-                                    @error('email')
-                                        <p class="mt-1 text-sm text-red-600 flex items-center">
-                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            {{ $message }}
-                                        </p>
-                                    @enderror
-                                    <div id="forgot_email_error" class="mt-1 text-sm text-red-600 hidden"></div>
-                                </div>
-
-                                <!-- Submit button -->
-                                <div class="flex flex-col space-y-3">
-                                    <button type="submit" 
-                                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
-                                        Email Password Reset Link
-                                    </button>
-                                    <div class="text-center">
-                                        <span class="text-sm text-gray-600">Remember your password? </span>
-                                        <button type="button" onclick="switchToLoginModal()" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
-                                            Sign in here
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
+    <!-- JavaScript -->
     <script>
-        // Validation functions
-        function validateEmail(input) {
-            const email = input.value.trim();
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            const errorDiv = document.getElementById(input.id + '_error');
-            
-            if (!email) {
-                showFieldError(input, errorDiv, 'Email is required');
-                return false;
-            } else if (!emailRegex.test(email)) {
-                showFieldError(input, errorDiv, 'Please enter a valid email address');
-                return false;
-            } else {
-                clearFieldError(input, errorDiv);
-                return true;
-            }
-        }
-
-        function validateName(input) {
-            const name = input.value.trim();
-            const nameRegex = /^[A-Za-z\s]{2,50}$/;
-            const errorDiv = document.getElementById(input.id + '_error');
-            
-            if (!name) {
-                showFieldError(input, errorDiv, 'Full name is required');
-                return false;
-            } else if (!nameRegex.test(name)) {
-                showFieldError(input, errorDiv, 'Name must be 2-50 letters and spaces only');
-                return false;
-            } else {
-                clearFieldError(input, errorDiv);
-                return true;
-            }
-        }
-
-        function validatePassword(input) {
-            const password = input.value;
-            const errorDiv = document.getElementById(input.id + '_error');
-            
-            if (!password) {
-                showFieldError(input, errorDiv, 'Password is required');
-                return false;
-            } else if (password.length < 8) {
-                showFieldError(input, errorDiv, 'Password must be at least 8 characters');
-                return false;
-            } else {
-                clearFieldError(input, errorDiv);
-                return true;
-            }
-        }
-
-        function validateRegisterPassword(input) {
-            const password = input.value;
-            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
-            const errorDiv = document.getElementById(input.id + '_error');
-            
-            if (!password) {
-                showFieldError(input, errorDiv, 'Password is required');
-                return false;
-            } else if (password.length < 8) {
-                showFieldError(input, errorDiv, 'Password must be at least 8 characters');
-                return false;
-            } else if (!passwordRegex.test(password)) {
-                showFieldError(input, errorDiv, 'Password must contain uppercase, lowercase, number, and special character');
-                return false;
-            } else {
-                clearFieldError(input, errorDiv);
-                return true;
-            }
-        }
-
-        function validatePasswordConfirmation(input) {
-            const password = document.getElementById('register_password').value;
-            const confirmation = input.value;
-            const errorDiv = document.getElementById(input.id + '_error');
-            
-            if (!confirmation) {
-                showFieldError(input, errorDiv, 'Please confirm your password');
-                return false;
-            } else if (password !== confirmation) {
-                showFieldError(input, errorDiv, 'Passwords do not match');
-                return false;
-            } else {
-                clearFieldError(input, errorDiv);
-                return true;
-            }
-        }
-
-        function showFieldError(input, errorDiv, message) {
-            input.classList.add('border-red-500');
-            input.classList.remove('border-gray-300');
-            errorDiv.textContent = message;
-            errorDiv.classList.remove('hidden');
-        }
-
-        function clearFieldError(input, errorDiv) {
-            input.classList.remove('border-red-500');
-            input.classList.add('border-gray-300');
-            errorDiv.classList.add('hidden');
-        }
-
-        // Modal functions
         function openLoginModal() {
             document.getElementById('loginModal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -666,82 +730,26 @@
             document.body.style.overflow = 'auto';
         }
 
-        function openForgotPasswordModal() {
-            document.getElementById('forgotPasswordModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
-
-        function closeForgotPasswordModal() {
-            document.getElementById('forgotPasswordModal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
-        }
-
-        function switchToLoginModal() {
-            closeRegisterModal();
-            closeForgotPasswordModal();
-            openLoginModal();
-        }
-
-        function togglePassword(inputId) {
-            const input = document.getElementById(inputId);
+        // Close modals when clicking outside
+        document.addEventListener('click', function(event) {
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
             
-            if (inputId === 'modal_password') {
-                const eyeIcon = document.getElementById('eye-icon');
-                const eyeOffIcon = document.getElementById('eye-off-icon');
-                
-                if (input.getAttribute('type') === 'password') {
-                    input.setAttribute('type', 'text');
-                    eyeIcon.classList.add('hidden');
-                    eyeOffIcon.classList.remove('hidden');
-                } else {
-                    input.setAttribute('type', 'password');
-                    eyeIcon.classList.remove('hidden');
-                    eyeOffIcon.classList.add('hidden');
-                }
-            } else if (inputId === 'register_password') {
-                const eyeIcon = document.getElementById('register-eye-icon');
-                const eyeOffIcon = document.getElementById('register-eye-off-icon');
-                
-                if (input.getAttribute('type') === 'password') {
-                    input.setAttribute('type', 'text');
-                    eyeIcon.classList.add('hidden');
-                    eyeOffIcon.classList.remove('hidden');
-                } else {
-                    input.setAttribute('type', 'password');
-                    eyeIcon.classList.remove('hidden');
-                    eyeOffIcon.classList.add('hidden');
-                }
+            if (event.target === loginModal) {
+                closeLoginModal();
             }
-        }
+            if (event.target === registerModal) {
+                closeRegisterModal();
+            }
+        });
 
-        // Close modal on Escape key
+        // Close modals with Escape key
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 closeLoginModal();
                 closeRegisterModal();
-                closeForgotPasswordModal();
-            }
-        });
-
-        // Close modal when clicking outside
-        document.getElementById('loginModal').addEventListener('click', function(event) {
-            if (event.target === this) {
-                closeLoginModal();
-            }
-        });
-
-        document.getElementById('registerModal').addEventListener('click', function(event) {
-            if (event.target === this) {
-                closeRegisterModal();
-            }
-        });
-
-        document.getElementById('forgotPasswordModal').addEventListener('click', function(event) {
-            if (event.target === this) {
-                closeForgotPasswordModal();
             }
         });
     </script>
-
 </body>
 </html>

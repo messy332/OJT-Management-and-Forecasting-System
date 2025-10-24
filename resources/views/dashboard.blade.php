@@ -1,176 +1,315 @@
 <x-app-layout>
-    <x-slot name="header">
-    </x-slot>
-
-    <div class="py-0">
-        <!-- Hero Slider: full width, half viewport height -->
-        <section class="w-full h-[50vh] relative overflow-hidden mt-[-50px]">
-            <div x-data="{i:0, slides:[
-                {src:'{{ asset('images/slide1.jpg') }}', alt:'Online OJT students working'},
-                {src:'{{ asset('images/slide2.jpg') }}', alt:'Student presenting progress'},
-                {src:'{{ asset('images/slide3.jpg') }}', alt:'Collaboration or internship activity'}
-            ], timer:null, start(){ this.stop(); this.timer=setInterval(()=>this.next(),5000) }, stop(){ if(this.timer){ clearInterval(this.timer); this.timer=null } }, next(){ this.i=(this.i+1)%this.slides.length }, prev(){ this.i=(this.i-1+this.slides.length)%this.slides.length } }"
-                 x-init="start()" @mouseenter="stop()" @mouseleave="start()" class="absolute inset-0">
-                <template x-for="(s,idx) in slides" :key="idx">
-                    <div x-show="i===idx" x-transition.opacity class="absolute inset-0">
-                        <img :src="s.src" :alt="s.alt" class="w-full h-full object-cover" loading="lazy" />
-                    </div>
-                </template>
-                <div class="absolute inset-0 bg-black/30"></div>
-                <!-- Overlay heading -->
-                <div class="absolute inset-0 flex items-center justify-center text-center px-6">
+    <div class="py-6">
+        <!-- Classic Header Section -->
+        <div class="bg-gradient-to-r from-blue-900 to-blue-700 mt-[-45px] shadow-lg mb-6">
+            <div class="px-10 py-12">
+                <div class="flex items-center justify-between">
                     <div>
-                        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">Next Gen Internship Assessment System</h1>
-                        <p class="mt-3 text-white/90 text-sm sm:text-base md:text-lg">Empowering Student Learning through Real-Time Internship Monitoring.</p>
+                        <h1 class="text-3xl font-bold text-white mb-3">NextGen Internship Progress & Assessment</h1>
+                        <p class="text-blue-100 text-lg">Comprehensive OJT Management System</p>
+                    </div>
+                    <div class="hidden md:block">
+                        <div class="bg-white/10 backdrop-blur-sm rounded-lg p-5 mr-2">
+                            <div class="text-white text-sm">System Status</div>
+                            <div class="text-white text-2xl font-bold">Active</div>
+                            <div class="text-blue-200 text-xs">All systems operational</div>
+                        </div>
                     </div>
                 </div>
-                <!-- Controls -->
-                <button type="button" @click="prev()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 rounded-full p-2 shadow" aria-label="Previous slide">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L8.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
-                </button>
-                <button type="button" @click="next()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 rounded-full p-2 shadow" aria-label="Next slide">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 4.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 11-1.414-1.414L11.586 10 7.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                </button>
             </div>
-        </section>
+        </div>
 
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 py-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+        <!-- Quick Navigation Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <a href="{{ route('students.personal.index') }}" class="group">
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-blue-500">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-blue-600">Personal Information</h3>
+                                <p class="text-sm text-gray-600">Manage student profiles</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ route('students.school.index') }}" class="group">
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-green-500">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-green-600">School Information</h3>
+                                <p class="text-sm text-gray-600">Academic details</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ route('students.ojt.index') }}" class="group">
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-purple-500">
+                    <div class="p-6">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-purple-600">OJT Information</h3>
+                                <p class="text-sm text-gray-600">Internship tracking</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+
+            <a href="{{ route('students.attendance.today') }}" class="group">
+                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-orange-500">
                 <div class="p-6">
-                    <div class="flex items-center justify-between mb-4">
-                        <div class="flex items-center gap-2">
-                            <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center text-white" aria-hidden="true">
-                                <!-- Chart icon -->
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                  <path d="M3 3a1 1 0 00-1 1v12a1 1 0 001 1h14a1 1 0 100-2H4V4a1 1 0 00-1-1z"/>
-                                  <path d="M7 11a1 1 0 011-1h1v4H8a1 1 0 01-1-1v-2zM11 8a1 1 0 011-1h1v7h-1a1 1 0 01-1-1V8zM15 6h1a1 1 0 011 1v7h-2V6z"/>
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0">
+                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                                </div>
+                            </div>
+                            <div class="ml-4">
+                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-orange-600">Attendance</h3>
+                                <p class="text-sm text-gray-600">Time tracking</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <!-- System Statistics -->
+        <div class="bg-white rounded-lg shadow-md mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-900">System Overview</h3>
+                    </div>
+                    <span class="text-sm text-gray-500">Real-time statistics</span>
+                </div>
+            </div>
+            <div class="p-6">
+
+                <!-- Statistics Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Total Students -->
+                    <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-blue-600 uppercase tracking-wide">Total Students</p>
+                                <p class="text-3xl font-bold text-blue-900 mt-2">{{ number_format($metrics['total_students'] ?? 0) }}</p>
+                                <p class="text-sm text-blue-700 mt-1">Registered students</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"/>
                                 </svg>
                             </div>
-                            <h3 class="text-lg font-semibold text-slate-900">System Analysis</h3>
-                        </div>
-                        <span class="text-sm text-slate-500">Live summary of students and OJT statuses</span>
-                    </div>
-
-                    <!-- System Analysis Cards -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-500 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 10a4 4 0 100-8 4 4 0 000 8z"/><path fill-rule="evenodd" d="M.458 16.042A8 8 0 0116 12a8 8 0 01-15.542 4.042z" clip-rule="evenodd"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">Total Students</p>
-                            </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['total_students'] ?? 0) }}</p>
-                        </div>
-                        <div class="rounded-xl border border-green-200 bg-green-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-green-600 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-7.364 7.364a1 1 0 01-1.414 0L3.293 10.435a1 1 0 111.414-1.414l3.222 3.222 6.657-6.657a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">OJT Completed</p>
-                            </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['ojt_completed'] ?? 0) }}</p>
-                        </div>
-                        <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-500 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M4 3a2 2 0 00-2 2v3h2V5h12v3h2V5a2 2 0 00-2-2H4z"/><path d="M4 9a2 2 0 00-2 2v4a2 2 0 002 2h3v-3h6v3h3a2 2 0 002-2v-4a2 2 0 00-2-2H4z"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">OJT Ongoing</p>
-                            </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['ojt_ongoing'] ?? 0) }}</p>
-                        </div>
-                        <div class="rounded-xl border border-green-200 bg-green-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-green-500 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 2a8 8 0 100 16 8 8 0 000-16zM9 5h2v5H9V5zm0 6h2v2H9v-2z"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">OJT Pending</p>
-                            </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['ojt_pending'] ?? 0) }}</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
-                        <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-500 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M13 7a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M4 13a4 4 0 018 0v1H4v-1z"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">Total Supervisors</p>
+                    <!-- OJT Completed -->
+                    <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border border-green-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-green-600 uppercase tracking-wide">Completed OJT</p>
+                                <p class="text-3xl font-bold text-green-900 mt-2">{{ number_format($metrics['ojt_completed'] ?? 0) }}</p>
+                                <p class="text-sm text-green-700 mt-1">Successfully finished</p>
                             </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['total_supervisors'] ?? 0) }}</p>
-                        </div>
-                        <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-blue-500 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M10 3a2 2 0 00-2 2v1H6a2 2 0 00-2 2v1h12V8a2 2 0 00-2-2h-2V5a2 2 0 00-2-2z"/><path d="M4 11h12v3a2 2 0 01-2 2H6a2 2 0 01-2-2v-3z"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">Total Coordinators</p>
+                            <div class="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
                             </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['total_coordinators'] ?? 0) }}</p>
-                        </div>
-                        <div class="rounded-xl border border-green-200 bg-green-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-green-600 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M6 2a2 2 0 00-2 2v12h12a2 2 0 002-2V6l-4-4H6z"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">Partner Offices</p>
-                            </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['total_partner_offices'] ?? 0) }}</p>
-                        </div>
-                        <div class="rounded-xl border border-green-200 bg-green-50 p-4">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-green-500 text-white" aria-hidden="true">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M3 3h14v2H3V3zm2 4h12v2H5V7zm3 4h9v2H8v-2zm3 4h6v2h-6v-2z"/></svg>
-                                </span>
-                                <p class="text-sm text-slate-600">Avg Completion Rate</p>
-                            </div>
-                            <p class="text-2xl font-bold text-slate-900">{{ number_format($metrics['avg_completion_pct'] ?? 0, 1) }}%</p>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
-                        <div class="rounded-xl border border-slate-200 bg-white p-4">
-                            <p class="text-sm text-slate-600 mb-2">Total OJT Hours (Rendered vs Required)</p>
+                    <!-- OJT Ongoing -->
+                    <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-6 border border-purple-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-purple-600 uppercase tracking-wide">Ongoing OJT</p>
+                                <p class="text-3xl font-bold text-purple-900 mt-2">{{ number_format($metrics['ojt_ongoing'] ?? 0) }}</p>
+                                <p class="text-sm text-purple-700 mt-1">Currently active</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- OJT Pending -->
+                    <div class="bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg p-6 border border-orange-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-orange-600 uppercase tracking-wide">Pending OJT</p>
+                                <p class="text-3xl font-bold text-orange-900 mt-2">{{ number_format($metrics['ojt_pending'] ?? 0) }}</p>
+                                <p class="text-sm text-orange-700 mt-1">Awaiting start</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.732-.833-2.5 0L4.268 16.5c-.77.833.192 2.5 1.732 2.5z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
+                <!-- Additional Statistics -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Supervisors</p>
+                                <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($metrics['total_supervisors'] ?? 0) }}</p>
+                            </div>
+                            <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Coordinators</p>
+                                <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($metrics['total_coordinators'] ?? 0) }}</p>
+                            </div>
+                            <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Partner Offices</p>
+                                <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($metrics['total_partner_offices'] ?? 0) }}</p>
+                            </div>
+                            <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-gray-600">Completion Rate</p>
+                                <p class="text-2xl font-bold text-gray-900 mt-1">{{ number_format($metrics['avg_completion_pct'] ?? 0, 1) }}%</p>
+                            </div>
+                            <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+
+                <!-- Progress Overview -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8">
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4">OJT Hours Progress</h4>
                             @php
                                 $req = max(1, (int) ($metrics['total_required_hours'] ?? 0));
                                 $ren = (int) ($metrics['total_hours_rendered'] ?? 0);
                                 $pct = min(100, round(($ren / $req) * 100, 1));
                             @endphp
-                            <div class="w-full h-3 bg-slate-100 rounded">
-                                <div class="h-3 bg-blue-500 rounded" style="width: {{ $pct }}%"></div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm text-gray-600 mb-2">
+                                    <span>Hours Rendered</span>
+                                    <span>{{ number_format($ren) }} / {{ number_format($req) }}</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-3">
+                                    <div class="bg-gradient-to-r from-blue-500 to-blue-600 h-3 rounded-full transition-all duration-300" style="width: {{ $pct }}%"></div>
+                                </div>
+                                <div class="text-center mt-2">
+                                    <span class="text-2xl font-bold text-blue-600">{{ $pct }}%</span>
+                                    <span class="text-sm text-gray-600 ml-2">Complete</span>
                             </div>
-                            <div class="mt-2 text-sm text-slate-700">
-                                <span class="font-semibold">{{ number_format($ren) }}</span> / {{ number_format($req) }} hours ({{ $pct }}%)
                             </div>
                         </div>
-                        <div class="rounded-xl border border-slate-200 bg-white p-4">
-                            <p class="text-sm text-slate-600 mb-2">Completed vs Incomplete OJTs</p>
-                            <div class="flex items-center gap-6">
-                                <div>
-                                    <p class="text-xs text-slate-600">Completed</p>
-                                    <p class="text-xl font-bold text-slate-900">{{ number_format($metrics['ojt_completed'] ?? 0) }}</p>
+                    </div>
+
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4">OJT Status Summary</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                    <span class="text-sm font-medium text-gray-700">Completed</span>
                                 </div>
-                                <div>
-                                    <p class="text-xs text-slate-600">Incomplete</p>
-                                    <p class="text-xl font-bold text-slate-900">{{ number_format($metrics['incomplete_ojts'] ?? 0) }}</p>
+                                <span class="text-lg font-bold text-green-600">{{ number_format($metrics['ojt_completed'] ?? 0) }}</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-yellow-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                                    <span class="text-sm font-medium text-gray-700">Incomplete</span>
+                                </div>
+                                <span class="text-lg font-bold text-yellow-600">{{ number_format($metrics['incomplete_ojts'] ?? 0) }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
-                        <div class="rounded-xl border border-slate-200 bg-white p-4">
-                            <p class="text-sm text-slate-600 mb-2">OJT Status Distribution</p>
+                <!-- Analytics Charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4">OJT Status Distribution</h4>
+                        <div class="h-64">
                             <canvas id="statusChart" aria-label="OJT Status Distribution" role="img"></canvas>
                         </div>
-                        <div class="rounded-xl border border-slate-200 bg-white p-4">
-                            <p class="text-sm text-slate-600 mb-2">Students per Department (Top 10)</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4">Students by Department</h4>
+                        <div class="h-64">
                             <canvas id="deptChart" aria-label="Students per Department" role="img"></canvas>
                         </div>
-                        <div class="rounded-xl border border-slate-200 bg-white p-4">
-                            <p class="text-sm text-slate-600 mb-2">Monthly Completions</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-6 border border-gray-200 shadow-sm">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4">Monthly Completions</h4>
+                        <div class="h-64">
                             <canvas id="monthlyChart" aria-label="Monthly Completions" role="img"></canvas>
                         </div>
                     </div>
