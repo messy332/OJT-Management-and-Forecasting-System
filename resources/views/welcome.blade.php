@@ -286,7 +286,7 @@
                                     </button>
                                     <div class="text-center">
                                         <span class="text-sm text-gray-600">Don't have an account? </span>
-                                        <a href="{{ route('register') }}" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
+                                        <a onclick="openRegisterModal()" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
                                             Register here
                                         </a>
                                     </div>

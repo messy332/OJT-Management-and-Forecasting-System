@@ -15,7 +15,7 @@
                 <a href="{{ url()->current() }}" class="px-3 py-2 bg-gray-200 rounded text-sm">Clear</a>
               @endif
             </form>
-            <button @click="openAdd=true" class="inline-block px-3 py-2 bg-blue-600 text-white rounded">Add Student</button>
+            <button @click="openAdd=true" class="inline-block px-3 py-2 bg-blue-600 text-white rounded mt-[-12px]">Add Student</button>
           </div>
         </div>
 
