@@ -79,7 +79,7 @@ DB_CONFIG = {
     'host': SERVER_HOST,
     'user': 'root',
     'password': '',
-    'database': 'qr_system',
+    'database': 'nextgen',
     'port': 3306,
     'charset': 'utf8mb4',
     'autocommit': True
@@ -154,69 +154,75 @@ def ensure_db():
         cursor = connection.cursor()
         cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_CONFIG['database']} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
         cursor.execute(f"USE {DB_CONFIG['database']}")
-        
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS students (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                student_id VARCHAR(50) UNIQUE NOT NULL,
-                name VARCHAR(255) NOT NULL,
-                age INT NULL,
-                date_of_birth DATE NULL,
-                gender VARCHAR(20) NULL,
-                address TEXT NULL,
-                contact_number VARCHAR(20) NULL,
-                email VARCHAR(100) NULL,
-                emergency_contact_name VARCHAR(255) NULL,
-                emergency_contact_number VARCHAR(20) NULL,
-                school_name VARCHAR(255) NOT NULL,
-                course VARCHAR(100) NOT NULL,
-                department VARCHAR(255) NULL,
-                year_level VARCHAR(50) NOT NULL,
-                student_type VARCHAR(50) NULL,
-                academic_year VARCHAR(20) NULL,
-                semester VARCHAR(50) NULL,
-                section VARCHAR(50) NULL,
-                office VARCHAR(100) NOT NULL,
-                ojt_supervisor VARCHAR(255) NULL,
-                required_hours INT DEFAULT 500,
-                ojt_start_date DATE NULL,
-                ojt_end_date DATE NULL,
-                ojt_coordinator VARCHAR(255) NULL,
-                skills_specialization TEXT NULL,
-                created_at DATETIME NOT NULL,
-                updated_at DATETIME NOT NULL,
-                INDEX idx_student_id (student_id),
-                INDEX idx_office (office),
-                INDEX idx_name (name),
-                INDEX idx_school (school_name)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        """)
-        
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS attendance (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                student_id VARCHAR(50) NOT NULL,
-                time_in DATETIME NULL,
-                time_out DATETIME NULL,
-                date DATE NOT NULL,
-                status ENUM('IN', 'OUT', 'COMPLETE') DEFAULT 'IN',
-                office VARCHAR(100) NOT NULL,
-                created_at DATETIME NOT NULL,
-                FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
-                INDEX idx_student_id (student_id),
-                INDEX idx_date (date),
-                INDEX idx_office (office),
-                UNIQUE KEY unique_daily_attendance (student_id, date)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        """)
-        
+        # Verify Laravel tables exist; do not create custom tables
+        required = ['personal_information', 'school_information', 'ojt_infomation', 'attendance']
+        cursor.execute("SHOW TABLES")
+        existing = {row[0] for row in cursor.fetchall()}
+        missing = [t for t in required if t not in existing]
+        if missing:
+            raise Error(f"Missing required tables: {', '.join(missing)}. Run Laravel migrations.")
         connection.commit()
         cursor.close()
         connection.close()
-        print("✅ Enhanced database and tables created successfully!")
+        print("✅ Database ready. Laravel tables detected.")
     except Error as e:
         print(f"❌ Error setting up database: {e}")
         messagebox.showerror("Database Error", f"Failed to setup MySQL database: {e}")
+
+def get_student_profile(student_id):
+    """Return dict: student_id, name, course, year_level, assigned_office, ojt_id"""
+    try:
+        conn = get_mysql_connection()
+        if not conn:
+            return None
+        cur = conn.cursor(dictionary=True)
+        cur.execute(
+            """
+            SELECT pi.student_id, pi.fname, pi.lname
+            FROM personal_information pi
+            WHERE pi.student_id = %s
+            LIMIT 1
+            """,
+            (student_id,)
+        )
+        pi = cur.fetchone()
+        if not pi:
+            cur.close(); conn.close();
+            return None
+        cur.execute(
+            """
+            SELECT si.course, si.year_level
+            FROM school_information si
+            WHERE si.student_id = %s
+            ORDER BY si.updated_at DESC, si.created_at DESC
+            LIMIT 1
+            """,
+            (student_id,)
+        )
+        si = cur.fetchone() or {}
+        cur.execute(
+            """
+            SELECT oi.ojt_id, oi.assigned_office
+            FROM ojt_infomation oi
+            WHERE oi.student_id = %s
+            ORDER BY oi.register_at DESC, oi.updated_at DESC, oi.created_at DESC
+            LIMIT 1
+            """,
+            (student_id,)
+        )
+        oi = cur.fetchone() or {}
+        cur.close(); conn.close()
+        name = f"{(pi.get('fname') or '').strip()} {(pi.get('lname') or '').strip()}".strip()
+        return {
+            'student_id': pi['student_id'],
+            'name': name,
+            'course': si.get('course') if si else '',
+            'year_level': si.get('year_level') if si else '',
+            'assigned_office': oi.get('assigned_office') if oi else '',
+            'ojt_id': oi.get('ojt_id') if oi else None,
+        }
+    except Exception:
+        return None
 
 # =============================================================================
 # MAIN APPLICATION CLASS
@@ -311,6 +317,9 @@ class QRApp:
         
         self.btn_check_out = ttk.Button(frm_att, text="Check OUT", command=self.check_out_student, state=tk.DISABLED)
         self.btn_check_out.grid(row=8, column=1, sticky="w", pady=8)
+
+        self.btn_register = ttk.Button(frm_att, text="Register Student", command=self.open_registration)
+        self.btn_register.grid(row=9, column=0, sticky="w", pady=8)
 
     
 
@@ -418,12 +427,21 @@ class QRApp:
             if not connection:
                 return False, "Database connection failed"
             cursor = connection.cursor()
-            cursor.execute("SELECT office FROM students WHERE student_id = %s", (student_id,))
+            cursor.execute(
+                """
+                SELECT assigned_office
+                FROM ojt_infomation
+                WHERE student_id = %s
+                ORDER BY register_at DESC, updated_at DESC, created_at DESC
+                LIMIT 1
+                """,
+                (student_id,)
+            )
             result = cursor.fetchone()
             cursor.close()
             connection.close()
-            if not result:
-                return False, f"Student ID '{student_id}' not found. Please register first."
+            if not result or not result[0]:
+                return False, f"Student ID '{student_id}' not found or no assigned office. Please register first."
             assigned_office = result[0]
             assigned_clean = assigned_office.strip().lower()
             qr_clean = qr_office.strip().lower()
@@ -535,36 +553,34 @@ class QRApp:
             connection = get_mysql_connection()
             if not connection: 
                 return
+            profile = get_student_profile(student_id)
             cursor = connection.cursor()
-            cursor.execute("""
-                SELECT student_id, name, course, year_level, office 
-                FROM students 
-                WHERE student_id = %s
-            """, (student_id,))
-            student = cursor.fetchone()
-            if not student:
+            if not profile:
                 for k in self.fields:
                     self.fields[k].set("")
                 self.fields["status"].set("Student not registered")
                 self.btn_check_in.config(state=tk.DISABLED)
                 self.btn_check_out.config(state=tk.DISABLED)
-                cursor.close()
-                connection.close()
+                cursor.close(); connection.close()
                 return
-            self.fields["student_id"].set(student[0])
-            self.fields["name"].set(student[1])
-            self.fields["course"].set(student[2])
-            self.fields["year_level"].set(student[3])
-            self.fields["office"].set(student[4])
+            self.fields["student_id"].set(profile['student_id'])
+            self.fields["name"].set(profile['name'])
+            self.fields["course"].set(profile['course'] or "")
+            self.fields["year_level"].set(profile['year_level'] or "")
+            self.fields["office"].set(profile['assigned_office'] or "")
             today = get_philippine_time().date()
-            cursor.execute("""
-                SELECT time_in, time_out, status 
-                FROM attendance 
+            cursor.execute(
+                """
+                SELECT time_in, time_out
+                FROM attendance
                 WHERE student_id = %s AND date = %s
-            """, (student_id, today))
+                LIMIT 1
+                """,
+                (student_id, today)
+            )
             attendance = cursor.fetchone()
             if attendance:
-                time_in, time_out, status = attendance
+                time_in, time_out = attendance
                 if time_in and not time_out:
                     self.fields["status"].set("IN")
                     self.fields["last_action"].set(f"Checked IN at {time_in.strftime('%H:%M:%S')}")
@@ -598,14 +614,23 @@ class QRApp:
                 messagebox.showerror("Database Error", "Cannot connect to MySQL database.")
                 return
             cursor = connection.cursor()
+            profile = get_student_profile(student_id)
+            if not profile or not profile.get('ojt_id'):
+                messagebox.showerror("Registration Error", "No OJT assignment found for this student. Please register in the web app.")
+                cursor.close(); connection.close()
+                return
             today = get_philippine_time().date()
-            cursor.execute("""
-                SELECT id, time_out FROM attendance 
+            cursor.execute(
+                """
+                SELECT time_out FROM attendance
                 WHERE student_id = %s AND date = %s AND time_in IS NOT NULL
-            """, (student_id, today))
+                LIMIT 1
+                """,
+                (student_id, today)
+            )
             existing_record = cursor.fetchone()
             if existing_record:
-                record_id, time_out = existing_record
+                time_out = existing_record[0]
                 if time_out is None:
                     messagebox.showwarning("Already Checked In", 
                         "Student has already checked in today.")
@@ -618,15 +643,18 @@ class QRApp:
                     cursor.close()
                     connection.close()
                     return
-            cursor.execute("SELECT office FROM students WHERE student_id = %s", (student_id,))
-            office_result = cursor.fetchone()
-            office = office_result[0] if office_result else DEFAULT_OFFICE
+            office = profile.get('assigned_office') or DEFAULT_OFFICE
             now = get_philippine_time()
-            cursor.execute("""
-                INSERT INTO attendance (student_id, time_in, date, status, office, created_at)
-                VALUES (%s, %s, %s, 'IN', %s, %s)
-                ON DUPLICATE KEY UPDATE time_in = %s, status = 'IN', office = %s
-            """, (student_id, now, today, office, now, now, office))
+            # Compute ojt_status similar to Laravel model boot logic
+            nine_am = datetime.strptime(f"{today} 09:00:00", "%Y-%m-%d %H:%M:%S").replace(tzinfo=PH_TZ)
+            ojt_status = 'Late' if now > nine_am else 'Present'
+            cursor.execute(
+                """
+                INSERT INTO attendance (student_id, date, time_in, ojt_status, assigned_office, ojt_id, created_at, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (student_id, today, now, ojt_status, office, profile.get('ojt_id'), now, now)
+            )
             connection.commit()
             cursor.close()
             connection.close()
@@ -641,6 +669,13 @@ class QRApp:
         except Exception as e:
             messagebox.showerror("Error", f"Unexpected error:\n\n{e}")
 
+    def open_registration(self):
+        try:
+            webbrowser.open(WEB_REGISTRATION_URL)
+            self.var_status.set("Opened registration page in your browser.")
+        except Exception as e:
+            messagebox.showerror("Open Registration Failed", str(e))
+
     def check_out_student(self):
         student_id = self.fields["student_id"].get()
         if not student_id:
@@ -653,10 +688,14 @@ class QRApp:
                 return
             cursor = connection.cursor()
             today = get_philippine_time().date()
-            cursor.execute("""
-                SELECT id, time_in FROM attendance 
+            cursor.execute(
+                """
+                SELECT time_in FROM attendance
                 WHERE student_id = %s AND date = %s AND time_in IS NOT NULL AND time_out IS NULL
-            """, (student_id, today))
+                LIMIT 1
+                """,
+                (student_id, today)
+            )
             record = cursor.fetchone()
             if not record:
                 messagebox.showwarning("Not Checked In", 
@@ -665,11 +704,14 @@ class QRApp:
                 connection.close()
                 return
             now = get_philippine_time()
-            cursor.execute("""
-                UPDATE attendance 
-                SET time_out = %s, status = 'COMPLETE' 
-                WHERE student_id = %s AND date = %s
-            """, (now, student_id, today))
+            cursor.execute(
+                """
+                UPDATE attendance
+                SET time_out = %s, updated_at = %s
+                WHERE student_id = %s AND date = %s AND time_out IS NULL
+                """,
+                (now, now, student_id, today)
+            )
             connection.commit()
             cursor.close()
             connection.close()
