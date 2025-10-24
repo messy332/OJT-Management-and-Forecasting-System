@@ -2,38 +2,41 @@
     <x-slot name="header">
     </x-slot>
 
-    <div class="py-8">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-0">
+        <!-- Hero Slider: full width, half viewport height -->
+        <section class="w-full h-[50vh] relative overflow-hidden">
+            <div x-data="{i:0, slides:[
+                {src:'{{ asset('images/slide1.jpg') }}', alt:'Online OJT students working'},
+                {src:'{{ asset('images/slide2.jpg') }}', alt:'Student presenting progress'},
+                {src:'{{ asset('images/slide3.jpg') }}', alt:'Collaboration or internship activity'}
+            ], timer:null, start(){ this.stop(); this.timer=setInterval(()=>this.next(),5000) }, stop(){ if(this.timer){ clearInterval(this.timer); this.timer=null } }, next(){ this.i=(this.i+1)%this.slides.length }, prev(){ this.i=(this.i-1+this.slides.length)%this.slides.length } }"
+                 x-init="start()" @mouseenter="stop()" @mouseleave="start()" class="absolute inset-0">
+                <template x-for="(s,idx) in slides" :key="idx">
+                    <div x-show="i===idx" x-transition.opacity class="absolute inset-0">
+                        <img :src="s.src" :alt="s.alt" class="w-full h-full object-cover" loading="lazy" />
+                    </div>
+                </template>
+                <div class="absolute inset-0 bg-black/30"></div>
+                <!-- Overlay heading -->
+                <div class="absolute inset-0 flex items-center justify-center text-center px-6">
+                    <div>
+                        <h1 class="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white">Next Gen Internship Assessment System</h1>
+                        <p class="mt-3 text-white/90 text-sm sm:text-base md:text-lg">Empowering Student Learning through Real-Time Internship Monitoring.</p>
+                    </div>
+                </div>
+                <!-- Controls -->
+                <button type="button" @click="prev()" class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 rounded-full p-2 shadow" aria-label="Previous slide">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L8.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
+                </button>
+                <button type="button" @click="next()" class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 rounded-full p-2 shadow" aria-label="Next slide">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 4.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 11-1.414-1.414L11.586 10 7.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                </button>
+            </div>
+        </section>
+
+        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 py-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <!-- Slideshow -->
-                    <div x-data="{i:0, slides:[
-                        {src:'{{ asset('images/slide2.jpg') }}', alt:'Student engagement'},
-                        {src:'{{ asset('images/slide2.jpg') }}', alt:'Student engagement'},
-                        {src:'{{ asset('images/slide3.jpg') }}', alt:'OJT activities'}
-                    ], timer:null, start(){ this.stop(); this.timer=setInterval(()=>this.next(),5000) }, stop(){ if(this.timer){ clearInterval(this.timer); this.timer=null } }, next(){ this.i=(this.i+1)%this.slides.length }, prev(){ this.i=(this.i-1+this.slides.length)%this.slides.length } }"
-                         x-init="start()" @mouseenter="stop()" @mouseleave="start()"
-                         class="mb-5 relative overflow-hidden rounded-xl border border-slate-200">
-                        <template x-for="(s,idx) in slides" :key="idx">
-                            <div x-show="i===idx" x-transition.opacity class="h-56 sm:h-64 bg-slate-100 flex items-center justify-center">
-                                <img :src="s.src" :alt="s.alt" class="w-full h-full object-cover" loading="lazy" />
-                            </div>
-                        </template>
-                        <!-- Controls -->
-                        <button type="button" @click="prev()" class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 rounded-full p-2 shadow" aria-label="Previous slide">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M12.707 15.707a1 1 0 01-1.414 0l-5-5a1 1 0 010-1.414l5-5a1 1 0 111.414 1.414L8.414 10l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/></svg>
-                        </button>
-                        <button type="button" @click="next()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-slate-800 rounded-full p-2 shadow" aria-label="Next slide">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M7.293 4.293a1 1 0 011.414 0l5 5a1 1 0 010 1.414l-5 5a1 1 0 11-1.414-1.414L11.586 10 7.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                        </button>
-                        <!-- Indicators -->
-                        <div class="absolute bottom-2 inset-x-0 flex items-center justify-center gap-2">
-                            <template x-for="(s,idx) in slides" :key="'dot-'+idx">
-                                <button @click="i=idx" :class="i===idx ? 'bg-blue-600' : 'bg-slate-300'" class="w-2.5 h-2.5 rounded-full transition" aria-label="Go to slide" />
-                            </template>
-                        </div>
-                    </div>
-
                     <div class="flex items-center justify-between mb-4">
                         <div class="flex items-center gap-2">
                             <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-green-500 flex items-center justify-center text-white" aria-hidden="true">
@@ -43,13 +46,12 @@
                                   <path d="M7 11a1 1 0 011-1h1v4H8a1 1 0 01-1-1v-2zM11 8a1 1 0 011-1h1v7h-1a1 1 0 01-1-1V8zM15 6h1a1 1 0 011 1v7h-2V6z"/>
                                 </svg>
                             </div>
-                            <h3 class="text-lg font-semibold text-slate-900">Reports Overview</h3>
+                            <h3 class="text-lg font-semibold text-slate-900">System Analysis</h3>
                         </div>
                         <span class="text-sm text-slate-500">Live summary of students and OJT statuses</span>
                     </div>
 
-                    
-
+                    <!-- System Analysis Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="rounded-xl border border-blue-200 bg-blue-50 p-4">
                             <div class="flex items-center gap-2 mb-1">
@@ -158,16 +160,16 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mt-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-6">
                         <div class="rounded-xl border border-slate-200 bg-white p-4">
                             <p class="text-sm text-slate-600 mb-2">OJT Status Distribution</p>
                             <canvas id="statusChart" aria-label="OJT Status Distribution" role="img"></canvas>
                         </div>
-                        <div class="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-2">
+                        <div class="rounded-xl border border-slate-200 bg-white p-4">
                             <p class="text-sm text-slate-600 mb-2">Students per Department (Top 10)</p>
                             <canvas id="deptChart" aria-label="Students per Department" role="img"></canvas>
                         </div>
-                        <div class="rounded-xl border border-slate-200 bg-white p-4 lg:col-span-3">
+                        <div class="rounded-xl border border-slate-200 bg-white p-4">
                             <p class="text-sm text-slate-600 mb-2">Monthly Completions</p>
                             <canvas id="monthlyChart" aria-label="Monthly Completions" role="img"></canvas>
                         </div>

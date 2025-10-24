@@ -14,7 +14,7 @@
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="font-sans antialiased bg-gray-950 text-white">
+    <body class="font-sans antialiased bg-slate-50 text-slate-900">
         <div class="min-h-screen flex flex-col sm:justify-center items-center pt-6 sm:pt-0">
             <div>
                 <a href="/">
@@ -22,7 +22,7 @@
                 </a>
             </div>
 
-            <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-gray-900/80 border border-gray-800 shadow-lg overflow-hidden sm:rounded-2xl backdrop-blur-sm">
+            <div class="w-full sm:max-w-md mt-6 px-6 py-6 bg-white border border-slate-200 shadow overflow-hidden sm:rounded-2xl">
                 {{ $slot }}
             </div>
         </div>
