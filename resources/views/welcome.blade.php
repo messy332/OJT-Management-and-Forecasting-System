@@ -35,9 +35,9 @@
                         <button onclick="openLoginModal()" class="text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg text-sm font-medium transition duration-300">
                             Login
                         </button>
-                        <a href="{{ route('register') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition duration-200 shadow">
-                          Get Started
-                        </a>
+                        <button onclick="openRegisterModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition duration-200 shadow">
+                          Register
+                        </button>
                     @endauth
                 </div>
             </div>
@@ -73,9 +73,9 @@
                 </p>
                 <div class="mt-10 flex flex-col sm:flex-row gap-4 justify-center items-center">
                     @guest
-                        <a href="{{ route('register') }}" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow">
+                        <button onclick="openRegisterModal()" class="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow">
                             Get Started
-                        </a>
+                        </button>
                         <button onclick="openLoginModal()" class="px-8 py-4 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl text-lg font-semibold transition duration-200">
                             Sign In
                         </button>
@@ -204,17 +204,24 @@
                                 <div>
                                     <label for="modal_email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
                                     <input id="modal_email" 
-                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror" 
                                            type="email" 
                                            name="email" 
                                            value="{{ old('email') }}" 
                                            required 
                                            autofocus 
                                            autocomplete="username"
-                                           placeholder="Enter your email">
+                                           placeholder="Enter your email"
+                                           onblur="validateEmail(this)">
                                     @error('email')
-                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </p>
                                     @enderror
+                                    <div id="modal_email_error" class="mt-1 text-sm text-red-600 hidden"></div>
                                 </div>
 
                                 <!-- Password -->
@@ -222,12 +229,13 @@
                                     <label for="modal_password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
                                     <div class="relative">
                                         <input id="modal_password" 
-                                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 pr-10" 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 pr-10 @error('password') border-red-500 @enderror" 
                                                type="password" 
                                                name="password" 
                                                required 
                                                autocomplete="current-password"
-                                               placeholder="Enter your password">
+                                               placeholder="Enter your password"
+                                               onblur="validatePassword(this)">
                                         <button type="button" 
                                                 onclick="togglePassword('modal_password')" 
                                                 class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
@@ -242,8 +250,14 @@
                                         </button>
                                     </div>
                                     @error('password')
-                                        <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </p>
                                     @enderror
+                                    <div id="modal_password_error" class="mt-1 text-sm text-red-600 hidden"></div>
                                 </div>
 
                                 <!-- Remember Me -->
@@ -285,7 +299,353 @@
         </div>
     </div>
 
+    <!-- Register Modal -->
+    <div id="registerModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeRegisterModal()"></div>
+
+            <!-- Modal panel -->
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="w-full">
+                            <!-- Modal header -->
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
+                                        N
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-gray-900">Create Account</h3>
+                                </div>
+                                <button onclick="closeRegisterModal()" class="text-gray-400 hover:text-gray-600 transition duration-200">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Register form -->
+                            <form method="POST" action="{{ route('register') }}" class="space-y-6">
+                                @csrf
+                                
+                                <!-- Session Status -->
+                                @if (session('status'))
+                                    <div class="mb-4 p-3 bg-green-50 text-green-700 rounded-md text-sm">
+                                        {{ session('status') }}
+                                    </div>
+                                @endif
+
+                                <!-- Name -->
+                                <div>
+                                    <label for="register_name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <input id="register_name" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('name') border-red-500 @enderror" 
+                                           type="text" 
+                                           name="name" 
+                                           value="{{ old('name') }}" 
+                                           required 
+                                           autofocus 
+                                           autocomplete="name"
+                                           placeholder="Enter your full name"
+                                           onblur="validateName(this)">
+                                    @error('name')
+                                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
+                                    <div id="register_name_error" class="mt-1 text-sm text-red-600 hidden"></div>
+                                </div>
+
+                                <!-- Email Address -->
+                                <div>
+                                    <label for="register_email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                                    <input id="register_email" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror" 
+                                           type="email" 
+                                           name="email" 
+                                           value="{{ old('email') }}" 
+                                           required 
+                                           autocomplete="email"
+                                           placeholder="Enter your email"
+                                           onblur="validateEmail(this)">
+                                    @error('email')
+                                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
+                                    <div id="register_email_error" class="mt-1 text-sm text-red-600 hidden"></div>
+                                </div>
+
+                                <!-- Password -->
+                                <div>
+                                    <label for="register_password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                                    <div class="relative">
+                                        <input id="register_password" 
+                                               class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 pr-10 @error('password') border-red-500 @enderror" 
+                                               type="password" 
+                                               name="password" 
+                                               required 
+                                               autocomplete="new-password"
+                                               placeholder="Create a password"
+                                               onblur="validateRegisterPassword(this)">
+                                        <button type="button" 
+                                                onclick="togglePassword('register_password')" 
+                                                class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                                                id="register-password-toggle-btn">
+                                            <svg id="register-eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                            <svg id="register-eye-off-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L3 3m6.878 6.878L21 21"></path>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    @error('password')
+                                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
+                                    <div id="register_password_error" class="mt-1 text-sm text-red-600 hidden"></div>
+                                </div>
+
+                                <!-- Confirm Password -->
+                                <div>
+                                    <label for="register_password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                                    <input id="register_password_confirmation" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500" 
+                                           type="password" 
+                                           name="password_confirmation" 
+                                           required 
+                                           autocomplete="new-password"
+                                           placeholder="Confirm your password"
+                                           onblur="validatePasswordConfirmation(this)">
+                                    <div id="register_password_confirmation_error" class="mt-1 text-sm text-red-600 hidden"></div>
+                                </div>
+
+                                <!-- Submit button -->
+                                <div class="flex flex-col space-y-3">
+                                    <button type="submit" 
+                                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
+                                        Create Account
+                                    </button>
+                                    <div class="text-center">
+                                        <span class="text-sm text-gray-600">Already have an account? </span>
+                                        <button type="button" onclick="switchToLoginModal()" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
+                                            Sign in here
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgotPasswordModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Background overlay -->
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeForgotPasswordModal()"></div>
+
+            <!-- Modal panel -->
+            <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+                    <div class="sm:flex sm:items-start">
+                        <div class="w-full">
+                            <!-- Modal header -->
+                            <div class="flex items-center justify-between mb-6">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
+                                        N
+                                    </div>
+                                    <h3 class="text-2xl font-bold text-gray-900">Reset Password</h3>
+                                </div>
+                                <button onclick="closeForgotPasswordModal()" class="text-gray-400 hover:text-gray-600 transition duration-200">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-6">
+                                <p class="text-sm text-gray-600">
+                                    Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.
+                                </p>
+                            </div>
+
+                            <!-- Forgot password form -->
+                            <form method="POST" action="{{ route('password.email') }}" class="space-y-6">
+                                @csrf
+                                
+                                <!-- Session Status -->
+                                @if (session('status'))
+                                    <div class="mb-4 p-3 bg-green-50 text-green-700 rounded-md text-sm">
+                                        {{ session('status') }}
+                                    </div>
+                                @endif
+
+                                <!-- Email Address -->
+                                <div>
+                                    <label for="forgot_email" class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                                    <input id="forgot_email" 
+                                           class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 @error('email') border-red-500 @enderror" 
+                                           type="email" 
+                                           name="email" 
+                                           value="{{ old('email') }}" 
+                                           required 
+                                           autofocus 
+                                           autocomplete="email"
+                                           placeholder="Enter your email address"
+                                           onblur="validateEmail(this)">
+                                    @error('email')
+                                        <p class="mt-1 text-sm text-red-600 flex items-center">
+                                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            {{ $message }}
+                                        </p>
+                                    @enderror
+                                    <div id="forgot_email_error" class="mt-1 text-sm text-red-600 hidden"></div>
+                                </div>
+
+                                <!-- Submit button -->
+                                <div class="flex flex-col space-y-3">
+                                    <button type="submit" 
+                                            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200">
+                                        Email Password Reset Link
+                                    </button>
+                                    <div class="text-center">
+                                        <span class="text-sm text-gray-600">Remember your password? </span>
+                                        <button type="button" onclick="switchToLoginModal()" class="text-sm text-blue-600 hover:text-blue-500 font-medium">
+                                            Sign in here
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // Validation functions
+        function validateEmail(input) {
+            const email = input.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            const errorDiv = document.getElementById(input.id + '_error');
+            
+            if (!email) {
+                showFieldError(input, errorDiv, 'Email is required');
+                return false;
+            } else if (!emailRegex.test(email)) {
+                showFieldError(input, errorDiv, 'Please enter a valid email address');
+                return false;
+            } else {
+                clearFieldError(input, errorDiv);
+                return true;
+            }
+        }
+
+        function validateName(input) {
+            const name = input.value.trim();
+            const nameRegex = /^[A-Za-z\s]{2,50}$/;
+            const errorDiv = document.getElementById(input.id + '_error');
+            
+            if (!name) {
+                showFieldError(input, errorDiv, 'Full name is required');
+                return false;
+            } else if (!nameRegex.test(name)) {
+                showFieldError(input, errorDiv, 'Name must be 2-50 letters and spaces only');
+                return false;
+            } else {
+                clearFieldError(input, errorDiv);
+                return true;
+            }
+        }
+
+        function validatePassword(input) {
+            const password = input.value;
+            const errorDiv = document.getElementById(input.id + '_error');
+            
+            if (!password) {
+                showFieldError(input, errorDiv, 'Password is required');
+                return false;
+            } else if (password.length < 8) {
+                showFieldError(input, errorDiv, 'Password must be at least 8 characters');
+                return false;
+            } else {
+                clearFieldError(input, errorDiv);
+                return true;
+            }
+        }
+
+        function validateRegisterPassword(input) {
+            const password = input.value;
+            const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+            const errorDiv = document.getElementById(input.id + '_error');
+            
+            if (!password) {
+                showFieldError(input, errorDiv, 'Password is required');
+                return false;
+            } else if (password.length < 8) {
+                showFieldError(input, errorDiv, 'Password must be at least 8 characters');
+                return false;
+            } else if (!passwordRegex.test(password)) {
+                showFieldError(input, errorDiv, 'Password must contain uppercase, lowercase, number, and special character');
+                return false;
+            } else {
+                clearFieldError(input, errorDiv);
+                return true;
+            }
+        }
+
+        function validatePasswordConfirmation(input) {
+            const password = document.getElementById('register_password').value;
+            const confirmation = input.value;
+            const errorDiv = document.getElementById(input.id + '_error');
+            
+            if (!confirmation) {
+                showFieldError(input, errorDiv, 'Please confirm your password');
+                return false;
+            } else if (password !== confirmation) {
+                showFieldError(input, errorDiv, 'Passwords do not match');
+                return false;
+            } else {
+                clearFieldError(input, errorDiv);
+                return true;
+            }
+        }
+
+        function showFieldError(input, errorDiv, message) {
+            input.classList.add('border-red-500');
+            input.classList.remove('border-gray-300');
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+
+        function clearFieldError(input, errorDiv) {
+            input.classList.remove('border-red-500');
+            input.classList.add('border-gray-300');
+            errorDiv.classList.add('hidden');
+        }
+
+        // Modal functions
         function openLoginModal() {
             document.getElementById('loginModal').classList.remove('hidden');
             document.body.style.overflow = 'hidden';
@@ -296,19 +656,61 @@
             document.body.style.overflow = 'auto';
         }
 
+        function openRegisterModal() {
+            document.getElementById('registerModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function openForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeForgotPasswordModal() {
+            document.getElementById('forgotPasswordModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function switchToLoginModal() {
+            closeRegisterModal();
+            closeForgotPasswordModal();
+            openLoginModal();
+        }
+
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
-            const eyeIcon = document.getElementById('eye-icon');
-            const eyeOffIcon = document.getElementById('eye-off-icon');
             
-            if (input.getAttribute('type') === 'password') {
-                input.setAttribute('type', 'text');
-                eyeIcon.classList.add('hidden');
-                eyeOffIcon.classList.remove('hidden');
-            } else {
-                input.setAttribute('type', 'password');
-                eyeIcon.classList.remove('hidden');
-                eyeOffIcon.classList.add('hidden');
+            if (inputId === 'modal_password') {
+                const eyeIcon = document.getElementById('eye-icon');
+                const eyeOffIcon = document.getElementById('eye-off-icon');
+                
+                if (input.getAttribute('type') === 'password') {
+                    input.setAttribute('type', 'text');
+                    eyeIcon.classList.add('hidden');
+                    eyeOffIcon.classList.remove('hidden');
+                } else {
+                    input.setAttribute('type', 'password');
+                    eyeIcon.classList.remove('hidden');
+                    eyeOffIcon.classList.add('hidden');
+                }
+            } else if (inputId === 'register_password') {
+                const eyeIcon = document.getElementById('register-eye-icon');
+                const eyeOffIcon = document.getElementById('register-eye-off-icon');
+                
+                if (input.getAttribute('type') === 'password') {
+                    input.setAttribute('type', 'text');
+                    eyeIcon.classList.add('hidden');
+                    eyeOffIcon.classList.remove('hidden');
+                } else {
+                    input.setAttribute('type', 'password');
+                    eyeIcon.classList.remove('hidden');
+                    eyeOffIcon.classList.add('hidden');
+                }
             }
         }
 
@@ -316,6 +718,8 @@
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 closeLoginModal();
+                closeRegisterModal();
+                closeForgotPasswordModal();
             }
         });
 
@@ -323,6 +727,18 @@
         document.getElementById('loginModal').addEventListener('click', function(event) {
             if (event.target === this) {
                 closeLoginModal();
+            }
+        });
+
+        document.getElementById('registerModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeRegisterModal();
+            }
+        });
+
+        document.getElementById('forgotPasswordModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeForgotPasswordModal();
             }
         });
     </script>
