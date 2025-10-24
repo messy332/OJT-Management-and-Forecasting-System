@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-8" x-data="{ openAdd:false, assignedOffice: '{{ old('assigned_office', request('office')) }}' }">
+<div class="py-8" x-data="{ openAdd: {{ $errors->any() ? 'true' : 'false' }}, assignedOffice: '{{ old('assigned_office', request('office')) }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
@@ -176,7 +176,13 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Year Level</label>
-                <input name="year_level" class="w-full border rounded px-3 py-2" required />
+                <select name="year_level" class="w-full border rounded px-3 py-2" required>
+                  <option value="">Select</option>
+                  <option value="4th Year" @selected(old('year_level')==='4th Year')>4th Year</option>
+                </select>
+                @error('year_level')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Semester</label>
@@ -214,7 +220,13 @@
                   <option value="IT Department">IT Department</option>
                   <option value="Other">Other</option>
                 </select>
-                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" />
+                @error('assigned_office')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other') }}" />
+                @error('assigned_office_other')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours</label>
@@ -222,7 +234,10 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Hours Rendered</label>
-                <input type="number" min="0" name="hours_rendered" class="w-full border rounded px-3 py-2" />
+                <input type="number" min="0" name="hours_rendered" class="w-full border rounded px-3 py-2" required />
+                @error('hours_rendered')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
 
               <div>
@@ -253,7 +268,15 @@
 
               <div>
                 <label class="block text-sm text-gray-700">OJT Status</label>
-                <input name="ojt_status" class="w-full border rounded px-3 py-2" required />
+                <select name="ojt_status" class="w-full border rounded px-3 py-2" required>
+                  <option value="">Select status</option>
+                  <option value="Ongoing" @selected(old('ojt_status')==='Ongoing')>Ongoing</option>
+                  <option value="Completed" @selected(old('ojt_status')==='Completed')>Completed</option>
+                  <option value="Pending" @selected(old('ojt_status')==='Pending')>Pending</option>
+                </select>
+                @error('ojt_status')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div class="col-span-3">
                 <label class="block text-sm text-gray-700">Remarks</label>

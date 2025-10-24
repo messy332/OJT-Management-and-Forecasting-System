@@ -19,7 +19,25 @@
             </ul>
           </div>
         @endif
-
+<style>
+  input, select, textarea {
+    color: #000 !important;
+    caret-color: #000 !important;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #111 !important;
+    opacity: 1 !important;
+  }
+  /* Fix Chrome/Safari autofill making text hard to see */
+  input:-webkit-autofill,
+  select:-webkit-autofill,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: #000 !important;
+    caret-color: #000 !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+</style>
         <form method="POST" action="{{ route('students.update', $personal->per_id) }}" class="space-y-8">
           @csrf
           @method('PUT')
