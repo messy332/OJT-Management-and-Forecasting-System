@@ -4,7 +4,7 @@
 
     <div class="py-0">
         <!-- Hero Slider: full width, half viewport height -->
-        <section class="w-full h-[50vh] relative overflow-hidden">
+        <section class="w-full h-[50vh] relative overflow-hidden mt-[-50px]">
             <div x-data="{i:0, slides:[
                 {src:'{{ asset('images/slide1.jpg') }}', alt:'Online OJT students working'},
                 {src:'{{ asset('images/slide2.jpg') }}', alt:'Student presenting progress'},

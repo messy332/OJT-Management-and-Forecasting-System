@@ -70,7 +70,7 @@
             </main>
 
             <footer class="fixed bottom-0 inset-x-0 z-40 bg-blue-600 md:pl-56 text-white">
-              <div class="max-w-screen-xl mx-auto px-4 py-3 text-center text-sm">
+              <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm">
                 © 2025. All rights reserved in NGIPA.
               </div>
             </footer>
