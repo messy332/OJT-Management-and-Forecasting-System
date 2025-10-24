@@ -10,8 +10,20 @@
           <div>
             <h1 class="text-2xl font-bold text-white mb-2">Today's Attendance</h1>
             <p class="text-orange-100">Track daily attendance and time records</p>
-            <p class="text-orange-200 text-sm">{{ $today }}</p>
+            <p class="text-orange-200 text-sm">{{ $today }} - <span id="current-time"></span></p>
           </div>
+          
+          <script>
+            function updateCurrentTime() {
+              const now = new Date();
+              const timeString = now.toLocaleTimeString();
+              document.getElementById('current-time').textContent = timeString;
+            }
+            
+            // Update time immediately and then every second
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+          </script>
           <div class="hidden md:block">
             <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
               <div class="text-white text-sm">Total Records</div>

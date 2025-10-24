@@ -80,10 +80,11 @@ class StudentsController extends Controller
 
     public function attendanceTodayIndex()
     {
-        $today = now()->toDateString();
+        $today = now()->toDateString(); // Get current date
         $q = trim((string) request('q', ''));
         $records = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-            ->whereDate('date', $today)
+            ->whereDate('date', $today) // Filter by current date
+            ->whereNotNull('time_in')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('assigned_office', 'like', "%$q%")
