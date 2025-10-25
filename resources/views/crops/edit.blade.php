@@ -1,0 +1,179 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="mb-6">
+        <h1 class="text-3xl font-bold text-gray-900">Edit Crop</h1>
+        <p class="text-gray-600 mt-2">Update {{ $crop->crop_name }} information</p>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6">
+        <form action="{{ route('crops.update', $crop) }}" method="POST">
+            @csrf
+            @method('PUT')
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Farmer Selection -->
+                <div class="md:col-span-2">
+                    <label for="farmer_id" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
+                    <select name="farmer_id" id="farmer_id" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                            required>
+                        <option value="">Choose a farmer</option>
+                        @foreach($farmers as $farmer)
+                            <option value="{{ $farmer->id }}" {{ old('farmer_id', $crop->farmer_id) == $farmer->id ? 'selected' : '' }}>
+                                {{ $farmer->name }} ({{ $farmer->email }})
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('farmer_id')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Crop Information -->
+                <div class="md:col-span-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Crop Information</h3>
+                </div>
+                
+                <div>
+                    <label for="crop_name" class="block text-sm font-medium text-gray-700 mb-2">Crop Name</label>
+                    <input type="text" name="crop_name" id="crop_name" value="{{ old('crop_name', $crop->crop_name) }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                           required>
+                    @error('crop_name')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Variety</label>
+                    <input type="text" name="variety" id="variety" value="{{ old('variety', $crop->variety) }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('variety')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="area_planted" class="block text-sm font-medium text-gray-700 mb-2">Area Planted (hectares)</label>
+                    <input type="number" name="area_planted" id="area_planted" value="{{ old('area_planted', $crop->area_planted) }}" step="0.01" min="0.01"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                           required>
+                    @error('area_planted')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="season" class="block text-sm font-medium text-gray-700 mb-2">Season</label>
+                    <select name="season" id="season" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                            required>
+                        <option value="">Select Season</option>
+                        <option value="wet" {{ old('season', $crop->season) === 'wet' ? 'selected' : '' }}>Wet Season</option>
+                        <option value="dry" {{ old('season', $crop->season) === 'dry' ? 'selected' : '' }}>Dry Season</option>
+                        <option value="year-round" {{ old('season', $crop->season) === 'year-round' ? 'selected' : '' }}>Year-round</option>
+                    </select>
+                    @error('season')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <select name="status" id="status" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                            required>
+                        <option value="planted" {{ old('status', $crop->status) === 'planted' ? 'selected' : '' }}>Planted</option>
+                        <option value="growing" {{ old('status', $crop->status) === 'growing' ? 'selected' : '' }}>Growing</option>
+                        <option value="harvested" {{ old('status', $crop->status) === 'harvested' ? 'selected' : '' }}>Harvested</option>
+                        <option value="failed" {{ old('status', $crop->status) === 'failed' ? 'selected' : '' }}>Failed</option>
+                    </select>
+                    @error('status')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Dates -->
+                <div class="md:col-span-2 mt-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Planting Schedule</h3>
+                </div>
+
+                <div>
+                    <label for="planting_date" class="block text-sm font-medium text-gray-700 mb-2">Planting Date</label>
+                    <input type="date" name="planting_date" id="planting_date" value="{{ old('planting_date', $crop->planting_date->format('Y-m-d')) }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                           required>
+                    @error('planting_date')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date</label>
+                    <input type="date" name="expected_harvest_date" id="expected_harvest_date" 
+                           value="{{ old('expected_harvest_date', $crop->expected_harvest_date ? $crop->expected_harvest_date->format('Y-m-d') : '') }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('expected_harvest_date')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="actual_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Actual Harvest Date</label>
+                    <input type="date" name="actual_harvest_date" id="actual_harvest_date" 
+                           value="{{ old('actual_harvest_date', $crop->actual_harvest_date ? $crop->actual_harvest_date->format('Y-m-d') : '') }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('actual_harvest_date')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Yield Information -->
+                <div class="md:col-span-2 mt-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Yield Information</h3>
+                </div>
+
+                <div>
+                    <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg)</label>
+                    <input type="number" name="expected_yield" id="expected_yield" value="{{ old('expected_yield', $crop->expected_yield) }}" step="0.01" min="0"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('expected_yield')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="actual_yield" class="block text-sm font-medium text-gray-700 mb-2">Actual Yield (kg)</label>
+                    <input type="number" name="actual_yield" id="actual_yield" value="{{ old('actual_yield', $crop->actual_yield) }}" step="0.01" min="0"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    @error('actual_yield')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                    <textarea name="notes" id="notes" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('notes', $crop->notes) }}</textarea>
+                    @error('notes')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="flex justify-end space-x-4 mt-8">
+                <a href="{{ route('crops.show', $crop) }}" 
+                   class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
+                    Update Crop
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+@endsection

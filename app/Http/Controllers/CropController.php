@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Crop;
+use App\Models\Farmer;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+
+class CropController extends Controller
+{
+    public function index(): View
+    {
+        $crops = Crop::with(['farmer', 'latestProgressLog'])
+            ->withCount('progressLogs')
+            ->paginate(15);
+
+        return view('crops.index', compact('crops'));
+    }
+
+    public function show(Crop $crop): View
+    {
+        $crop->load(['farmer', 'progressLogs' => function($query) {
+            $query->orderBy('log_date', 'desc');
+        }]);
+
+        return view('crops.show', compact('crop'));
+    }
+
+    public function create(): View
+    {
+        $farmers = Farmer::where('status', 'active')->get();
+        return view('crops.create', compact('farmers'));
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        try {
+            $validated = $request->validate([
+                'farmer_id' => 'required|exists:farmers,id',
+                'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+                'variety' => 'nullable|string|max:255',
+                'area_planted' => 'required|numeric|min:0.01|max:1000',
+                'planting_date' => 'required|date|before_or_equal:today|after:2020-01-01',
+                'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
+                'season' => 'required|in:wet,dry,year-round',
+                'expected_yield' => 'nullable|numeric|min:0|max:100000',
+                'notes' => 'nullable|string|max:1000',
+            ], [
+                'farmer_id.required' => 'Please select a farmer.',
+                'farmer_id.exists' => 'Selected farmer does not exist.',
+                'crop_name.required' => 'Crop name is required.',
+                'crop_name.regex' => 'Crop name should only contain letters and spaces.',
+                'area_planted.required' => 'Area planted is required.',
+                'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
+                'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
+                'planting_date.required' => 'Planting date is required.',
+                'planting_date.before_or_equal' => 'Planting date cannot be in the future.',
+                'planting_date.after' => 'Planting date must be after 2020.',
+                'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
+                'expected_harvest_date.before' => 'Expected harvest date must be before 2030.',
+                'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
+                'notes.max' => 'Notes cannot exceed 1,000 characters.',
+            ]);
+
+            // Check if farmer exists and is active
+            $farmer = Farmer::find($validated['farmer_id']);
+            if ($farmer->status !== 'active') {
+                return back()->withErrors(['farmer_id' => 'Cannot add crops to inactive farmers.'])->withInput();
+            }
+
+            // Check if farmer's total crop area doesn't exceed farm size
+            if ($farmer->farm_size) {
+                $totalCropArea = $farmer->crops()->sum('area_planted') + $validated['area_planted'];
+                if ($totalCropArea > $farmer->farm_size) {
+                    return back()->withErrors(['area_planted' => 'Total crop area would exceed farmer\'s farm size.'])->withInput();
+                }
+            }
+
+            $crop = Crop::create($validated);
+
+            return redirect()->route('crops.show', $crop)
+                ->with('success', 'Crop registered successfully!');
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'An error occurred while saving the crop. Please try again.'])->withInput();
+        }
+    }
+
+    public function edit(Crop $crop): View
+    {
+        $farmers = Farmer::where('status', 'active')->get();
+        return view('crops.edit', compact('crop', 'farmers'));
+    }
+
+    public function update(Request $request, Crop $crop): RedirectResponse
+    {
+        try {
+            $validated = $request->validate([
+                'farmer_id' => 'required|exists:farmers,id',
+                'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+                'variety' => 'nullable|string|max:255',
+                'area_planted' => 'required|numeric|min:0.01|max:1000',
+                'planting_date' => 'required|date|before_or_equal:today|after:2020-01-01',
+                'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
+                'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date|before_or_equal:today',
+                'season' => 'required|in:wet,dry,year-round',
+                'status' => 'required|in:planted,growing,harvested,failed',
+                'expected_yield' => 'nullable|numeric|min:0|max:100000',
+                'actual_yield' => 'nullable|numeric|min:0|max:100000',
+                'notes' => 'nullable|string|max:1000',
+            ], [
+                'farmer_id.required' => 'Please select a farmer.',
+                'farmer_id.exists' => 'Selected farmer does not exist.',
+                'crop_name.required' => 'Crop name is required.',
+                'crop_name.regex' => 'Crop name should only contain letters and spaces.',
+                'area_planted.required' => 'Area planted is required.',
+                'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
+                'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
+                'planting_date.required' => 'Planting date is required.',
+                'planting_date.before_or_equal' => 'Planting date cannot be in the future.',
+                'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
+                'actual_harvest_date.after_or_equal' => 'Actual harvest date must be after planting date.',
+                'actual_harvest_date.before_or_equal' => 'Actual harvest date cannot be in the future.',
+                'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
+                'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
+                'notes.max' => 'Notes cannot exceed 1,000 characters.',
+            ]);
+
+            // Validate status transitions
+            if ($validated['status'] === 'harvested' && !$validated['actual_harvest_date']) {
+                return back()->withErrors(['actual_harvest_date' => 'Actual harvest date is required when status is harvested.'])->withInput();
+            }
+
+            if ($validated['status'] === 'harvested' && !$validated['actual_yield']) {
+                return back()->withErrors(['actual_yield' => 'Actual yield is required when status is harvested.'])->withInput();
+            }
+
+            // Check if farmer exists and is active
+            $farmer = Farmer::find($validated['farmer_id']);
+            if ($farmer->status !== 'active') {
+                return back()->withErrors(['farmer_id' => 'Cannot assign crops to inactive farmers.'])->withInput();
+            }
+
+            // Check farm size constraint (excluding current crop area)
+            if ($farmer->farm_size) {
+                $otherCropsArea = $farmer->crops()->where('id', '!=', $crop->id)->sum('area_planted');
+                $totalCropArea = $otherCropsArea + $validated['area_planted'];
+                if ($totalCropArea > $farmer->farm_size) {
+                    return back()->withErrors(['area_planted' => 'Total crop area would exceed farmer\'s farm size.'])->withInput();
+                }
+            }
+
+            $crop->update($validated);
+
+            return redirect()->route('crops.show', $crop)
+                ->with('success', 'Crop updated successfully!');
+
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'An error occurred while updating the crop. Please try again.'])->withInput();
+        }
+    }
+
+    public function destroy(Crop $crop): RedirectResponse
+    {
+        try {
+            // Check if crop has progress logs
+            $logsCount = $crop->progressLogs()->count();
+            
+            if ($logsCount > 0) {
+                return redirect()->route('crops.index')
+                    ->with('error', 'Cannot delete crop with existing progress logs. Please remove logs first.');
+            }
+
+            // Check if crop is currently being harvested
+            if ($crop->status === 'harvested' && $crop->actual_yield > 0) {
+                return redirect()->route('crops.index')
+                    ->with('error', 'Cannot delete harvested crop with recorded yield. This data is important for records.');
+            }
+
+            $cropName = $crop->crop_name;
+            $crop->delete();
+
+            return redirect()->route('crops.index')
+                ->with('success', "Crop '{$cropName}' deleted successfully!");
+
+        } catch (\Exception $e) {
+            return redirect()->route('crops.index')
+                ->with('error', 'An error occurred while deleting the crop. Please try again.');
+        }
+    }
+}
