@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,41 +8,55 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         .hero-gradient {
-            background: linear-gradient(135deg, rgba(34, 197, 94, 0.9) 0%, rgba(22,  0.9) 50%, rgb, 61, 0.9) 100%),
-                        url('data:imaginaywisel,<svg xmlns="https://i.pinimg.com/1200x/40/73/d4/4073d4378fad895860ee2285fedf3a74.jpg" viewBox="0 0s.j00 600"><defs><pattern ="farm" patts="userSpaceOnUse" width="10 heigh><rect wid height="100" fill="%232rcle cx="20" cy="20" r="3" fill="%23166534"/><circle cx="80" cy="30" r="2" fill="%23166534"/><circle cx="50" cy="70" r="4" fill="%23166534"/><circle cx="10" cy="80" r="2" fill="%23166534"/><circle cx="90" cy="60" r="3" fill="%23166534"/></pattern></defs><rect width="1200" height="600" fill="url(%23farm)"/><path fill="%23166534" opacity="0.3" d="M0 300L50 320L100 300L150 330L200 310L250 340L300 320L350 350L400 330L450 360L500 340L550 370L600 350L650 380L700 360L750 390L800 370L850 400L900 380L950 410L1000 390L1050 420L1100 400L1150 430L1200 410V600H0Z"/></svg>') center/cover;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.6) 0%, rgba(22, 101, 52, 0.6) 100%),
+                url('https://i.pinimg.com/1200x/40/73/d4/4073d4378fad895860ee2285fedf3a74.jpg') center/cover no-repeat;
         }
-        
+
         .hero-pattern {
-            background-image: 
+            background-image:
                 radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
                 radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
         }
-        
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
+
+        /* When both classes are applied, keep the photo visible beneath the pattern */
+        .hero-gradient.hero-pattern {
+            background:
+                linear-gradient(135deg, rgba(104, 110, 106, 0.504) 0%, rgba(216, 227, 220, 0.084) 100%),
+                url('https://i.pinimg.com/736x/5f/13/61/5f136137410ed81df130e97c45156068.jpg') center/cover no-repeat;
         }
-        
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
         .float-animation {
             animation: float 6s ease-in-out infinite;
         }
-        
+
         .hero-text {
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
         }
-        
+
         .hero-buttons {
             position: relative;
-            z-index: 30;
+            z-index: 40;
         }
-        
+
         .hero-buttons button,
         .hero-buttons a {
             cursor: pointer;
             position: relative;
             z-index: 31;
         }
-        
+
         .modal {
             display: none;
             position: fixed;
@@ -53,72 +68,96 @@
             background-color: rgba(0, 0, 0, 0.5);
             animation: fadeIn 0.3s;
         }
-        
+
         .modal.active {
             display: flex;
             align-items: center;
             justify-content: center;
         }
-        
+
         .modal-content {
             animation: slideUp 0.3s;
         }
-        
+
         @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
         }
-        
+
         @keyframes slideUp {
-            from { transform: translateY(50px); opacity: 0; }
-            to { transform: translateY(0); opacity: 1; }
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
         }
-        
+
         .stat-card {
             transition: transform 0.3s;
         }
-        
+
         .stat-card:hover {
             transform: translateY(-5px);
         }
+
+        /* Ensure overlay container never blocks clicks if Tailwind utilities are missing */
+        .pointer-events-none {
+            pointer-events: none;
+        }
     </style>
 </head>
+
 <body class="bg-white">
     <!-- Navigation -->
     <nav class="bg-white shadow-sm sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center space-x-2">
-<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-  <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25" />
-</svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="size-6">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25" />
+                    </svg>
 
 
                     <span class="text-2xl font-bold text-gray-900">FarmTrack</span>
                 </div>
-                
+
                 <div class="hidden md:flex items-center space-x-8">
                     <a href="#features" class="text-gray-600 hover:text-gray-900 transition">Features</a>
                     <a href="#how-it-works" class="text-gray-600 hover:text-gray-900 transition">How It Works</a>
                     <a href="#contact" class="text-gray-600 hover:text-gray-900 transition">Contact</a>
                 </div>
-                
+
                 <div class="flex items-center space-x-4 hero-buttons">
                     @auth
-                        <a href="{{ route('dashboard') }}" class="text-gray-700 hover:text-gray-900 px-4 py-2 rounded-lg transition">
+                        <a href="{{ route('dashboard') }}"
+                            class="text-gray-700 hover:text-gray-900 px-4 py-2 rounded-lg transition">
                             Dashboard
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
-                            <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition shadow-md">
+                            <button type="submit"
+                                class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition shadow-md">
                                 Logout
                             </button>
                         </form>
                     @else
-                        <button onclick="openModal('loginModal')" class="text-gray-700 hover:text-gray-900 px-4 py-2 rounded-lg transition">
+                        <button onclick="openModal('loginModal')"
+                            class="text-gray-700 hover:text-gray-900 px-4 py-2 rounded-lg transition">
                             Sign In
                         </button>
-                        <button onclick="openModal('registerModal')" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition shadow-md">
+                        <button onclick="openModal('registerModal')"
+                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition shadow-md">
                             Get Started
                         </button>
                     @endauth
@@ -128,56 +167,67 @@
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero-gradient hero-pattern min-h-[600px] flex items-center justify-center text-center px-4 relative overflow-hidden">
+    <section
+        class="hero-gradient hero-pattern min-h-[600px] flex items-center justify-center text-center px-4 relative overflow-hidden">
         <!-- Floating Farm Elements -->
         <div class="absolute inset-0 overflow-hidden pointer-events-none">
             <div class="absolute top-20 left-10 opacity-20 float-animation" style="animation-delay: 0s;">
                 <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z"/>
+                    <path
+                        d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z" />
                 </svg>
             </div>
             <div class="absolute top-32 right-20 opacity-20 float-animation" style="animation-delay: 1s;">
                 <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z"/>
+                    <path
+                        d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z" />
                 </svg>
             </div>
             <div class="absolute bottom-32 left-20 opacity-20 float-animation" style="animation-delay: 2s;">
                 <svg class="w-10 h-10 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z"/>
+                    <path
+                        d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z" />
                 </svg>
             </div>
             <div class="absolute bottom-20 right-10 opacity-20 float-animation" style="animation-delay: 0.5s;">
                 <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
-                    <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z"/>
+                    <path
+                        d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z" />
                 </svg>
             </div>
         </div>
-        
+
         <div class="max-w-4xl relative z-20">
             <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 hero-text">
                 Monitor Your Farm,<br>
                 <span class="text-green-300">Grow Your Success</span>
             </h1>
             <p class="text-xl text-white mb-8 max-w-2xl mx-auto">
-                Track farmers, manage crops, and optimize your agricultural operations with real-time monitoring and insights.
+                Track farmers, manage crops, and optimize your agricultural operations with real-time monitoring and
+                insights.
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center hero-buttons">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg flex items-center justify-center">
+                    <a href="{{ route('dashboard') }}"
+                        class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg flex items-center justify-center">
                         Go to Dashboard
                         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
                     </a>
                 @else
-                    <button onclick="openModal('registerModal')" class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg flex items-center justify-center">
+                    <button onclick="openModal('registerModal')"
+                        class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg flex items-center justify-center">
                         Start Free Trial
                         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
                     </button>
                 @endauth
-                <button class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold transition">
+                <button
+                    class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold transition">
                     Watch Demo
                 </button>
             </div>
@@ -189,19 +239,23 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
                 <div class="stat-card">
-                    <div class="text-5xl font-bold mb-2">{{ number_format($stats['total_farmers'] ?? 0) }}+</div>
+                    <div id="stat-total-farmers" class="text-5xl font-bold mb-2">
+                        {{ number_format($stats['total_farmers'] ?? 0) }}+</div>
                     <div class="text-lg">Active Farmers</div>
                 </div>
                 <div class="stat-card">
-                    <div class="text-5xl font-bold mb-2">{{ number_format($stats['total_farm_area'] ?? 0, 1) }}+</div>
+                    <div id="stat-total-farm-area" class="text-5xl font-bold mb-2">
+                        {{ number_format($stats['total_farm_area'] ?? 0, 1) }}+</div>
                     <div class="text-lg">Hectares Monitored</div>
                 </div>
                 <div class="stat-card">
-                    <div class="text-5xl font-bold mb-2">{{ number_format($stats['active_crops'] ?? 0) }}+</div>
+                    <div id="stat-active-crops" class="text-5xl font-bold mb-2">
+                        {{ number_format($stats['active_crops'] ?? 0) }}+</div>
                     <div class="text-lg">Active Crops</div>
                 </div>
                 <div class="stat-card">
-                    <div class="text-5xl font-bold mb-2">{{ number_format($stats['total_logs'] ?? 0) }}+</div>
+                    <div id="stat-total-logs" class="text-5xl font-bold mb-2">
+                        {{ number_format($stats['total_logs'] ?? 0) }}+</div>
                     <div class="text-lg">Progress Logs</div>
                 </div>
             </div>
@@ -217,97 +271,121 @@
                     Powerful features designed to help you monitor, manage, and grow your agricultural operations.
                 </p>
             </div>
-            
+
             <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                 <!-- Farmer Management -->
                 <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition">
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-3">Farmer Management</h3>
-                    <p class="text-gray-600">Track and manage all farmers in your network with detailed profiles and activity logs.</p>
+                    <p class="text-gray-600">Track and manage all farmers in your network with detailed profiles and
+                        activity logs.</p>
                 </div>
 
                 <!-- Crop Monitoring -->
                 <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition">
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-3">Crop Monitoring</h3>
-                    <p class="text-gray-600">Real-time monitoring of crop growth, health, and harvest schedules across all fields.</p>
+                    <p class="text-gray-600">Real-time monitoring of crop growth, health, and harvest schedules across
+                        all fields.</p>
                 </div>
 
                 <!-- Analytics Dashboard -->
                 <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition">
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-3">Analytics Dashboard</h3>
-                    <p class="text-gray-600">Comprehensive insights and reports to make data-driven agricultural decisions.</p>
+                    <p class="text-gray-600">Comprehensive insights and reports to make data-driven agricultural
+                        decisions.</p>
                 </div>
 
                 <!-- Location Tracking -->
                 <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition">
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-3">Location Tracking</h3>
-                    <p class="text-gray-600">GPS-enabled field mapping and location-based monitoring for precise management.</p>
+                    <p class="text-gray-600">GPS-enabled field mapping and location-based monitoring for precise
+                        management.</p>
                 </div>
 
                 <!-- Smart Alerts -->
                 <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition">
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-3">Smart Alerts</h3>
-                    <p class="text-gray-600">Get notified about critical events, weather changes, and important milestones.</p>
+                    <p class="text-gray-600">Get notified about critical events, weather changes, and important
+                        milestones.</p>
                 </div>
 
                 <!-- Yield Optimization -->
                 <div class="bg-white rounded-2xl p-8 shadow-lg hover:shadow-xl transition">
                     <div class="w-16 h-16 bg-green-100 rounded-xl flex items-center justify-center mb-6">
-                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                         </svg>
                     </div>
                     <h3 class="text-2xl font-bold text-gray-900 mb-3">Yield Optimization</h3>
-                    <p class="text-gray-600">Maximize productivity with AI-powered recommendations and best practices.</p>
+                    <p class="text-gray-600">Maximize productivity with AI-powered recommendations and best practices.
+                    </p>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- CTA Section -->
-    <section class="bg-blue-600 py-20">
+    <section id="how-it-works" class="bg-blue-600 py-20">
         <div class="max-w-4xl mx-auto text-center px-4">
             <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">Ready to Transform Your Farm Management?</h2>
             <p class="text-xl text-blue-100 mb-8">
-                Join thousands of farmers who are already using FarmTrack to monitor their crops and increase productivity.
+                Join thousands of farmers who are already using FarmTrack to monitor their crops and increase
+                productivity.
             </p>
             @auth
-                <a href="{{ route('dashboard') }}" class="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg inline-flex items-center">
+                <a href="{{ route('dashboard') }}"
+                    class="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg inline-flex items-center">
                     Go to Dashboard
                     <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                 </a>
             @else
-                <button onclick="openModal('registerModal')" class="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg inline-flex items-center">
+                <button onclick="openModal('registerModal')"
+                    class="bg-white text-blue-600 hover:bg-gray-100 px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg inline-flex items-center">
                     Get Started Now
                     <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                 </button>
             @endauth
@@ -315,40 +393,50 @@
     </section>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-gray-200 py-12">
+    <footer id="contact" class="bg-white border-t border-gray-200 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
                 <div>
                     <div class="flex items-center space-x-2 mb-4">
-                        <svg class="w-8 h-8 text-green-600" fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2L13.09 8.26L22 9L13.09 9.74L12 16L10.91 9.74L2 9L10.91 8.26L12 2M12 8C10.9 8 10 8.9 10 10S10.9 12 12 12 14 11.1 14 10 13.1 8 12 8M12 14C10.34 14 9 15.34 9 17S10.34 20 12 20 15 18.66 15 17 13.66 14 12 14M7 18C6.45 18 6 18.45 6 19S6.45 20 7 20 8 19.55 8 19 7.55 18 7 18M17 18C16.45 18 16 18.45 16 19S16.45 20 17 20 18 19.55 18 19 17.55 18 17 18Z"/>
-                        </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25" />
+                          </svg>
                         <span class="text-xl font-bold text-gray-900">FarmTrack</span>
                     </div>
-                    <p class="text-gray-600">The complete solution for monitoring farmers and managing crops with precision and ease.</p>
+                    <p class="text-gray-600">The complete solution for monitoring farmers and managing crops with
+                        precision and ease.</p>
                 </div>
-                
+
                 <div>
                     <h3 class="font-bold text-gray-900 mb-4">Product</h3>
                     <ul class="space-y-2">
                         <li><a href="#features" class="text-gray-600 hover:text-gray-900">Features</a></li>
-                        <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a></li>
+                        <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a>
+                        </li>
                         <li><a href="#" class="text-gray-600 hover:text-gray-900">FAQ</a></li>
                     </ul>
                 </div>
-                
+
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4">Company</h3>
-                    <ul class="space-y-2">
+                    <h3 class="font-bold text-gray-900 mb-4 ml-[-250px]">Company</h3>
+                    <ul class="space-y-2 ml-[-250px]">
                         <li><a href="#" class="text-gray-600 hover:text-gray-900">About</a></li>
                         <li><a href="#contact" class="text-gray-600 hover:text-gray-900">Contact</a></li>
                         <li><a href="#" class="text-gray-600 hover:text-gray-900">Privacy</a></li>
                     </ul>
                 </div>
+
+                <div>
+                    <h3 class="font-bold text-gray-900 mb-4">Contact</h3>
+                    <ul class="space-y-2">
+                        <li><a href="tel:+639123456789" class="text-gray-600 hover:text-gray-900">+63 912 345 6789</a></li>
+                        <li><a href="mailto:support@farmtrack.com" class="text-gray-600 hover:text-gray-900">support@farmtrack.com</a></li>
+                    </ul>
+                </div>
             </div>
-            
-            <div class="border-t border-gray-200 pt-8 text-center">
-                <p class="text-gray-500">© 2025 FarmTrack. All rights reserved.</p>
+
+            <div class="border-t border-gray-200 pt-4 text-center">
+                <p class="text-gray-500 mb-[-30px]">© 2025 FarmTrack. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -360,16 +448,17 @@
                 <h2 class="text-2xl font-bold text-gray-900">Sign In</h2>
                 <button onclick="closeModal('loginModal')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
-            
+
             <!-- Display Errors -->
-            @if($errors->any())
+            @if ($errors->any())
                 <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
                     <ul class="text-red-600 text-sm">
-                        @foreach($errors->all() as $error)
+                        @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
@@ -380,44 +469,41 @@
                 @csrf
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('email') border-red-500 @enderror">
+                    <input type="email" name="email" value="{{ old('email') }}" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('email') border-red-500 @enderror">
                     @error('email')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                
+
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Password</label>
-                    <input type="password" name="password" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('password') border-red-500 @enderror">
+                    <input type="password" name="password" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('password') border-red-500 @enderror">
                     @error('password')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                
-                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
+
+                <button type="submit"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
                     Sign In
                 </button>
-                
+
                 <div class="text-center">
                     <p class="text-gray-600 text-sm">
-                        Don't have an account? 
-                        <button type="button" onclick="switchModal('loginModal', 'registerModal')" class="text-green-600 hover:text-green-700 font-semibold">
+                        Don't have an account?
+                        <button type="button" onclick="switchModal('loginModal', 'registerModal')"
+                            class="text-green-600 hover:text-green-700 font-semibold">
                             Register here
                         </button>
                     </p>
                     <p class="text-gray-600 text-sm mt-2">
-                        <button type="button" onclick="switchModal('loginModal', 'forgotModal')" class="text-green-600 hover:text-green-700 font-semibold">
+                        <button type="button" onclick="switchModal('loginModal', 'forgotModal')"
+                            class="text-green-600 hover:text-green-700 font-semibold">
                             Forgot Password?
                         </button>
                     </p>
-                </div>
-                
-                <div class="mt-6 p-4 bg-gray-50 rounded-lg">
-                    <p class="text-xs text-gray-600 mb-2">Demo Credentials:</p>
-                    <p class="text-xs text-gray-500">Email: admin@gmail.com</p>
-                    <p class="text-xs text-gray-500">Password: admin_1010</p>
                 </div>
             </form>
         </div>
@@ -430,54 +516,57 @@
                 <h2 class="text-2xl font-bold text-gray-900">Create Account</h2>
                 <button onclick="closeModal('registerModal')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
-            
+
             <form method="POST" action="{{ route('register') }}">
                 @csrf
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Full Name</label>
-                    <input type="text" name="name" value="{{ old('name') }}" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('name') border-red-500 @enderror">
+                    <input type="text" name="name" value="{{ old('name') }}" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('name') border-red-500 @enderror">
                     @error('name')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                
+
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('email') border-red-500 @enderror">
+                    <input type="email" name="email" value="{{ old('email') }}" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('email') border-red-500 @enderror">
                     @error('email')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                
+
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Password</label>
-                    <input type="password" name="password" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('password') border-red-500 @enderror">
+                    <input type="password" name="password" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('password') border-red-500 @enderror">
                     @error('password')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
                 </div>
-                
+
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Confirm Password</label>
-                    <input type="password" name="password_confirmation" required 
-                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="password" name="password_confirmation" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
                 </div>
-                
-                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
+
+                <button type="submit"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
                     Create Account
                 </button>
-                
+
                 <div class="text-center">
                     <p class="text-gray-600 text-sm">
-                        Already have an account? 
-                        <button type="button" onclick="switchModal('registerModal', 'loginModal')" class="text-green-600 hover:text-green-700 font-semibold">
+                        Already have an account?
+                        <button type="button" onclick="switchModal('registerModal', 'loginModal')"
+                            class="text-green-600 hover:text-green-700 font-semibold">
                             Sign in here
                         </button>
                     </p>
@@ -493,30 +582,34 @@
                 <h2 class="text-2xl font-bold text-gray-900">Reset Password</h2>
                 <button onclick="closeModal('forgotModal')" class="text-gray-400 hover:text-gray-600">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
                     </svg>
                 </button>
             </div>
-            
+
             <div class="mb-4 text-center">
                 <p class="text-gray-600">Enter your email address and we'll send you a password reset link.</p>
             </div>
-            
+
             <form method="POST" action="{{ route('password.email') }}">
                 @csrf
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email Address</label>
-                    <input type="email" name="email" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <input type="email" name="email" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
                 </div>
-                
-                <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
+
+                <button type="submit"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
                     Send Reset Link
                 </button>
-                
+
                 <div class="text-center">
                     <p class="text-gray-600 text-sm">
-                        Remember your password? 
-                        <button type="button" onclick="switchModal('forgotModal', 'loginModal')" class="text-green-600 hover:text-green-700 font-semibold">
+                        Remember your password?
+                        <button type="button" onclick="switchModal('forgotModal', 'loginModal')"
+                            class="text-green-600 hover:text-green-700 font-semibold">
                             Back to Sign In
                         </button>
                     </p>
@@ -528,15 +621,21 @@
     <script>
         // Check if external image loads, if not use fallback
         function checkImageLoad() {
+            const heroSection = document.querySelector('.hero-gradient');
+            if (!heroSection) return;
             const img = new Image();
+            const src = 'https://i.pinimg.com/1200x/40/73/d4/4073d4378fad895860ee2285fedf3a74.jpg';
             img.onload = function() {
                 // Image loaded successfully, keep current background
             };
             img.onerror = function() {
-                // Image failed to load, use SVG pattern fallback
-                if (heroSection) {
-                    heroSection.style.background = `
-                        linear-gradient(rgba(0l,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%2322c55e" width="1200" height="600"/><path fill="%23166534" d="M0 300L50 320L100 300L150 330L200 310L250 340L300 320L350 350L400 330L450 360L500 340L550 370L600 350L650 380L700 360L750 390L800 370L850 400L900 380L950 410L1000 390L1050 420L1100 400L1150 430L1200 410V600H0Z"/></svg>') center/cover
+                // Image failed to load, use gradient-only fallback
+                heroSection.style.background =
+                    'linear-gradient(135deg, rgba(34, 197, 94, 0.85) 0%, rgba(22, 101, 52, 0.85) 100%)';
+            };
+            img.src = src;
+        }
+
         function openModal(modalId) {
             document.getElementById(modalId).classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -562,36 +661,75 @@
 
         // Smooth scroll for anchor links
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
+            anchor.addEventListener('click', function(e) {
                 e.preventDefault();
                 const target = document.querySelector(this.getAttribute('href'));
                 if (target) {
-                    target.scrollIntoView({ behavior: 'smooth' });
+                    target.scrollIntoView({
+                        behavior: 'smooth'
+                    });
                 }
             });
         });
 
         // Handle form errors - show appropriate modal if there are validation errors
         document.addEventListener('DOMContentLoaded', function() {
-            @if($errors->any())
-                @if(request()->routeIs('login'))
+            checkImageLoad();
+            @if ($errors->any())
+                @if (request()->routeIs('login'))
                     openModal('loginModal');
-                @elseif(request()->routeIs('register'))
+                @elseif (request()->routeIs('register'))
                     openModal('registerModal');
-                @elseif(request()->routeIs('password.email'))
+                @elseif (request()->routeIs('password.email'))
                     openModal('forgotModal');
                 @endif
             @endif
 
             // Handle success messages
-            @if(session('status'))
+            @if (session('status'))
                 openModal('forgotModal');
                 // Show success message
                 setTimeout(() => {
                     alert('{{ session('status') }}');
                 }, 500);
             @endif
+
+            // Realtime-like polling for stats
+            function formatNumber(n) {
+                if (n === null || n === undefined) return '0';
+                return n.toLocaleString(undefined);
+            }
+
+            function updateStatsUI(data) {
+                const elFarmers = document.getElementById('stat-total-farmers');
+                const elArea = document.getElementById('stat-total-farm-area');
+                const elCrops = document.getElementById('stat-active-crops');
+                const elLogs = document.getElementById('stat-total-logs');
+                if (elFarmers) elFarmers.textContent = `${formatNumber(data.total_farmers)}+`;
+                if (elArea) elArea.textContent =
+                    `${Number(data.total_farm_area).toLocaleString(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 })}+`;
+                if (elCrops) elCrops.textContent = `${formatNumber(data.active_crops)}+`;
+                if (elLogs) elLogs.textContent = `${formatNumber(data.total_logs)}+`;
+            }
+            async function fetchStats() {
+                try {
+                    const res = await fetch('{{ route('stats.summary') }}', {
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        cache: 'no-store'
+                    });
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    updateStatsUI(data);
+                } catch (e) {
+                    /* ignore network errors */ }
+            }
+            // Initial fetch and interval
+            fetchStats();
+            setInterval(fetchStats, 15000);
         });
     </script>
 </body>
+
 </html>

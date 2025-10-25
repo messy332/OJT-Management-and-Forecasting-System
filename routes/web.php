@@ -6,9 +6,13 @@ use App\Http\Controllers\FarmerController;
 use App\Http\Controllers\CropController;
 use App\Http\Controllers\ProgressLogController;
 use App\Http\Controllers\WelcomeController;
+use App\Http\Controllers\StatsController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+
+// Public stats endpoint for landing page polling
+Route::get('/stats/summary', [StatsController::class, 'summary'])->name('stats.summary');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth'])
