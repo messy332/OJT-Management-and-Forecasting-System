@@ -34,6 +34,9 @@
                     <li><a href="{{ route('farmers.index') }}" class="block py-2 px-3 rounded text-white hover:bg-green-700">Farmers</a></li>
                     <li><a href="{{ route('crops.index') }}" class="block py-2 px-3 rounded text-white hover:bg-green-700">Crops</a></li>
                     <li><a href="{{ route('progress-logs.index') }}" class="block py-2 px-3 rounded text-white hover:bg-green-700">Progress Logs</a></li>
+                    <li class="pt-2 border-t border-green-500/30"></li>
+                    <li><a href="{{ route('help') }}" class="block py-2 px-3 rounded text-white/90 hover:bg-green-700">Help / Guide</a></li>
+                    <li><a href="{{ route('about') }}" class="block py-2 px-3 rounded text-white/90 hover:bg-green-700">About / System Info</a></li>
                   </ul>
                 </div>
                 <div class="mt-auto px-2 pb-4">

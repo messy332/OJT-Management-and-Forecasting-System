@@ -27,5 +27,9 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('farmers', FarmerController::class);
     Route::resource('crops', CropController::class);
     Route::resource('progress-logs', ProgressLogController::class);
+
+    // Static pages
+    Route::view('/help', 'static.help')->name('help');
+    Route::view('/about', 'static.about')->name('about');
 });
 require __DIR__.'/auth.php';

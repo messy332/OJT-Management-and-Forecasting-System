@@ -83,11 +83,13 @@ class FarmerController extends Controller
             $validated['address'] = $validated['address'] ?? null;
             $validated['farm_type'] = $validated['farm_type'] ?? null;
 
-            // Validate age matches birthdate
-            $calculatedAge = now()->diffInYears($validated['birthdate']);
-            if (abs($calculatedAge - $validated['age']) > 1) {
+            // Validate age matches birthdate using Carbon age calculation
+            $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
+            if ((int)$validated['age'] !== (int)$calculatedAge) {
                 return back()->withErrors(['age' => 'Age does not match the birth date.'])->withInput();
             }
+            // Align saved age to calculated age
+            $validated['age'] = $calculatedAge;
 
             // Ensure default status
             $validated['status'] = 'active';
@@ -140,11 +142,13 @@ class FarmerController extends Controller
             ]);
 
         try {
-            // Validate age matches birthdate
-            $calculatedAge = now()->diffInYears($validated['birthdate']);
-            if (abs($calculatedAge - $validated['age']) > 1) {
+            // Validate age matches birthdate using Carbon age calculation
+            $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
+            if ((int)$validated['age'] !== (int)$calculatedAge) {
                 return back()->withErrors(['age' => 'Age does not match the birth date.'])->withInput();
             }
+            // Align saved age to calculated age
+            $validated['age'] = $calculatedAge;
 
             $farmer->update($validated);
 
