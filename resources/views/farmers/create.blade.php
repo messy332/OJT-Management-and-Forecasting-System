@@ -8,6 +8,20 @@
     </div>
 
     <div class="bg-white rounded-lg shadow p-6">
+        @if(session('error'))
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+                {{ session('error') }}
+            </div>
+        @endif
+        @if($errors->any())
+            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
+                <ul class="list-disc list-inside text-sm">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <form action="{{ route('farmers.store') }}" method="POST">
             @csrf
             
@@ -21,10 +35,11 @@
                     <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
                     <input type="text" name="name" id="name" value="{{ old('name') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
-                           required>
+                           autocomplete="name" spellcheck="false" required>
                     @error('name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="nameHint" class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p>
                 </div>
 
                 <div>
@@ -40,10 +55,11 @@
                 <div>
                     <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
                     <input type="text" name="phone" id="phone" value="{{ old('phone') }}" 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" inputmode="numeric" maxlength="15">
                     @error('phone')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p class="text-gray-500 text-xs mt-1">Digits only, 10–15 digits.</p>
                 </div>
 
                 <div>
@@ -54,16 +70,18 @@
                     @error('birthdate')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="birthdateHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
                     <label for="age" class="block text-sm font-medium text-gray-700 mb-2">Age</label>
-                    <input type="number" name="age" id="age" value="{{ old('age') }}" min="18" max="100"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                    <input type="number" name="age" id="age" value="{{ old('age') }}" min="18" max="100" readonly
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-gray-50" 
                            required>
                     @error('age')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="ageHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
@@ -96,11 +114,12 @@
 
                 <div>
                     <label for="farm_size" class="block text-sm font-medium text-gray-700 mb-2">Farm Size (hectares)</label>
-                    <input type="number" name="farm_size" id="farm_size" value="{{ old('farm_size') }}" step="0.01" min="0"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <input type="text" name="farm_size" id="farm_size" value="{{ old('farm_size') }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" inputmode="decimal" placeholder="e.g. 2.50">
                     @error('farm_size')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p class="text-gray-500 text-xs mt-1">Number between 0.01 and 10000, up to 2 decimals.</p>
                 </div>
 
                 <div>
@@ -131,4 +150,92 @@
         </form>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const birthdateInput = document.getElementById('birthdate');
+    const ageInput = document.getElementById('age');
+    const ageHint = document.getElementById('ageHint');
+    const birthdateHint = document.getElementById('birthdateHint');
+    const nameInput = document.getElementById('name');
+    const phoneInput = document.getElementById('phone');
+    const farmSizeInput = document.getElementById('farm_size');
+    function calcAge(dateStr) {
+        if (!dateStr) return '';
+        const dob = new Date(dateStr);
+        if (isNaN(dob.getTime())) return '';
+        const today = new Date();
+        let age = today.getFullYear() - dob.getFullYear();
+        const m = today.getMonth() - dob.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
+        return age;
+    }
+    function updateAge() {
+        const a = calcAge(birthdateInput.value);
+        if (a !== '' && a >= 0) ageInput.value = a;
+        // Reset hints
+        ageHint.classList.add('hidden');
+        birthdateHint.classList.add('hidden');
+        birthdateHint.textContent = '';
+        ageHint.textContent = '';
+        // Future date
+        if (birthdateInput.value) {
+            const dob = new Date(birthdateInput.value);
+            const today = new Date();
+            if (dob > today) {
+                birthdateHint.textContent = 'Birth date must be in the past.';
+                birthdateHint.classList.remove('hidden');
+            }
+        }
+        // Age range hints
+        if (a !== '' && (a < 0 || a < 18 || a > 100)) {
+            if (a < 0) ageHint.textContent = 'Age is negative due to a future birth date and will not be accepted.';
+            else if (a < 18) ageHint.textContent = 'Age must be at least 18 years old.';
+            else if (a > 100) ageHint.textContent = 'Age cannot exceed 100 years.';
+            ageHint.classList.remove('hidden');
+        }
+    }
+    birthdateInput.addEventListener('change', updateAge);
+    birthdateInput.addEventListener('input', updateAge);
+    updateAge();
+
+    // Name formatter: letters only, single spaces, title-case
+    function formatName(v){
+        // Remove non-letters/spaces
+        v = v.replace(/[^A-Za-z ]+/g, '');
+        // Collapse multiple spaces
+        v = v.replace(/\s+/g, ' ').trim();
+        // Title case each word
+        v = v.split(' ').filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
+        return v;
+    }
+    nameInput.addEventListener('input', () => {
+        const pos = nameInput.selectionStart;
+        const formatted = formatName(nameInput.value);
+        nameInput.value = formatted;
+        nameInput.setSelectionRange(pos, pos);
+    });
+
+    // Phone: digits only, limit 15
+    phoneInput.addEventListener('input', () => {
+        phoneInput.value = phoneInput.value.replace(/\D+/g, '').slice(0, 15);
+    });
+
+    // Farm size: allow up to 2 decimals, clamp range
+    function sanitizeFarmSize(v){
+        // Keep digits and dot, first dot only
+        v = v.replace(/[^\d.]/g, '');
+        const parts = v.split('.');
+        if (parts.length > 2) {
+            v = parts[0] + '.' + parts.slice(1).join('');
+        }
+        // Limit to 2 decimals
+        v = v.replace(/^(\d{0,6})(?:\.(\d{0,2})?)?.*$/, (m, a, b) => b !== undefined ? (a + '.' + b) : a);
+        return v;
+    }
+    farmSizeInput.addEventListener('input', () => {
+        const sanitized = sanitizeFarmSize(farmSizeInput.value);
+        farmSizeInput.value = sanitized;
+    });
+});
+</script>
 @endsection

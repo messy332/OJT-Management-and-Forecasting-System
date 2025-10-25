@@ -7,16 +7,19 @@ use App\Models\Crop;
 use App\Models\ProgressLog;
 use Illuminate\Database\Seeder;
 use Carbon\Carbon;
+use Faker\Factory as Faker;
 
 class FarmersMonitoringSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('Creating 10,000 farmers...');
+        $this->command->info('Creating farmers...');
         
-        // Create 10,000 farmers in batches
+        // Target volume: 10,000 farmers (batched)
         $batchSize = 1000;
         $totalFarmers = 10000;
+        $faker = Faker::create();
+        $usedNames = [];
         
         for ($batch = 0; $batch < $totalFarmers / $batchSize; $batch++) {
             $farmers = [];
@@ -27,10 +30,11 @@ class FarmersMonitoringSeeder extends Seeder
                 $age = rand(25, 70); // Farmers typically between 25-70 years old
                 $birthdate = Carbon::now()->subYears($age)->subDays(rand(0, 365));
                 
+                $name = $this->uniqueFarmerName($faker, $gender, $usedNames);
                 $farmers[] = [
-                    'name' => $this->generateFarmerName($gender),
+                    'name' => $name,
                     'email' => "farmer{$farmerNumber}@farmtrack.com",
-                    'phone' => $this->generatePhoneNumber(),
+                    'phone' => $this->generateNumericPhone(),
                     'address' => $this->generateAddress(),
                     'birthdate' => $birthdate,
                     'age' => $age,
@@ -69,6 +73,7 @@ class FarmersMonitoringSeeder extends Seeder
             ['name' => 'Carrot', 'variety' => 'Orange Carrot', 'season' => 'dry'],
         ];
 
+        // Target volume: 10,000 crops (batched)
         $batchSize = 1000;
         $totalCrops = 10000;
         $farmerIds = Farmer::pluck('id')->toArray();
@@ -118,6 +123,7 @@ class FarmersMonitoringSeeder extends Seeder
         ];
 
         $weatherConditions = ['sunny', 'cloudy', 'rainy', 'windy', 'stormy'];
+        // Target volume: 10,000 progress logs (batched)
         $batchSize = 1000;
         $totalLogs = 10000;
         $cropIds = Crop::pluck('id')->toArray();
@@ -148,20 +154,40 @@ class FarmersMonitoringSeeder extends Seeder
         }
     }
 
-    private function generateFarmerName(string $gender): string
+    private function uniqueFarmerName($faker, string $gender, array &$used): string
     {
-        $maleFirstNames = ['Juan', 'Pedro', 'Jose', 'Miguel', 'Antonio', 'Carlos', 'Luis', 'Fernando', 'Roberto', 'Ricardo', 'Eduardo', 'Manuel', 'Francisco', 'Alejandro', 'Diego'];
-        $femaleFirstNames = ['Maria', 'Ana', 'Carmen', 'Rosa', 'Elena', 'Sofia', 'Isabel', 'Patricia', 'Luz', 'Gloria', 'Esperanza', 'Remedios', 'Cristina', 'Josefina', 'Angelica'];
-        $lastNames = ['Santos', 'Reyes', 'Cruz', 'Bautista', 'Villanueva', 'Gonzales', 'Rodriguez', 'Fernandez', 'Lopez', 'Martinez', 'Garcia', 'Perez', 'Torres', 'Flores', 'Rivera'];
-        
-        $firstNames = $gender === 'male' ? $maleFirstNames : $femaleFirstNames;
-        
-        return collect($firstNames)->random() . ' ' . collect($lastNames)->random();
+        // Use faker then sanitize to letters/spaces, capitalize words, enforce single spaces
+        $attempts = 0;
+        do {
+            $raw = $gender === 'male' ? $faker->name('male') : $faker->name('female');
+            $name = $this->sanitizeName($raw);
+            $attempts++;
+            if ($attempts > 10) {
+                // fallback: append random number to avoid infinite loop
+                $name = $name . ' ' . rand(100, 999);
+            }
+        } while (isset($used[$name]));
+        $used[$name] = true;
+        return $name;
     }
 
-    private function generatePhoneNumber(): string
+    private function sanitizeName(string $raw): string
     {
-        return '+639' . rand(10, 99) . rand(1000000, 9999999);
+        // Keep letters and spaces only
+        $v = preg_replace('/[^A-Za-z ]+/', ' ', $raw);
+        // Collapse spaces
+        $v = trim(preg_replace('/\s+/', ' ', $v));
+        // Title case words
+        $v = implode(' ', array_map(function ($w) {
+            return ucfirst(strtolower($w));
+        }, array_filter(explode(' ', $v))));
+        return $v;
+    }
+
+    private function generateNumericPhone(): string
+    {
+        // Digits only; 11-digit PH mobile-like number (09 + 9 digits)
+        return '09' . str_pad((string)rand(0, 999999999), 9, '0', STR_PAD_LEFT);
     }
 
     private function generateAddress(): string

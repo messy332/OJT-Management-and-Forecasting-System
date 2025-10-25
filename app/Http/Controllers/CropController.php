@@ -12,9 +12,24 @@ class CropController extends Controller
 {
     public function index(): View
     {
+        $q = request('q');
         $crops = Crop::with(['farmer', 'latestProgressLog'])
             ->withCount('progressLogs')
-            ->paginate(15);
+            ->when($q, function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('crop_name', 'like', "%$q%")
+                        ->orWhere('variety', 'like', "%$q%")
+                        ->orWhere('status', 'like', "%$q%")
+                        ->orWhere('season', 'like', "%$q%")
+                        ->orWhereHas('farmer', function ($q2) use ($q) {
+                            $q2->where('name', 'like', "%$q%")
+                               ->orWhere('email', 'like', "%$q%");
+                        });
+                });
+            })
+            ->orderBy('crop_name')
+            ->paginate(15)
+            ->appends(['q' => $q]);
 
         return view('crops.index', compact('crops'));
     }

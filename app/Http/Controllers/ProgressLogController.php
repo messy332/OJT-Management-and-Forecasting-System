@@ -12,9 +12,26 @@ class ProgressLogController extends Controller
 {
     public function index(): View
     {
+        $q = request('q');
         $logs = ProgressLog::with(['crop.farmer'])
+            ->when($q, function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('activity_type', 'like', "%$q%")
+                        ->orWhere('weather_condition', 'like', "%$q%")
+                        ->orWhere('description', 'like', "%$q%")
+                        ->orWhereDate('log_date', $q)
+                        ->orWhereHas('crop', function ($q2) use ($q) {
+                            $q2->where('crop_name', 'like', "%$q%")
+                               ->orWhereHas('farmer', function ($q3) use ($q) {
+                                   $q3->where('name', 'like', "%$q%")
+                                      ->orWhere('email', 'like', "%$q%");
+                               });
+                        });
+                });
+            })
             ->orderBy('log_date', 'desc')
-            ->paginate(20);
+            ->paginate(20)
+            ->appends(['q' => $q]);
 
         return view('progress-logs.index', compact('logs'));
     }

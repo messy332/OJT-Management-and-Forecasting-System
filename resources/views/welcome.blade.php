@@ -408,8 +408,8 @@
                 </div>
 
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4">Product</h3>
-                    <ul class="space-y-2">
+                    <h3 class="font-bold text-gray-900 mb-4 ml-[15px]">Product</h3>
+                    <ul class="space-y-2 ml-[15px]">
                         <li><a href="#features" class="text-gray-600 hover:text-gray-900">Features</a></li>
                         <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a>
                         </li>
@@ -418,8 +418,8 @@
                 </div>
 
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4 ml-[-250px]">Company</h3>
-                    <ul class="space-y-2 ml-[-250px]">
+                    <h3 class="font-bold text-gray-900 mb-4 ml-[-150px]">Company</h3>
+                    <ul class="space-y-2 ml-[-150px]">
                         <li><a href="#" class="text-gray-600 hover:text-gray-900">About</a></li>
                         <li><a href="#contact" class="text-gray-600 hover:text-gray-900">Contact</a></li>
                         <li><a href="#" class="text-gray-600 hover:text-gray-900">Privacy</a></li>
@@ -427,8 +427,8 @@
                 </div>
 
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4">Contact</h3>
-                    <ul class="space-y-2">
+                    <h3 class="font-bold text-gray-900 mb-4 ml-[-320px]">Contact</h3>
+                    <ul class="space-y-2 ml-[-320px]">
                         <li><a href="tel:+639123456789" class="text-gray-600 hover:text-gray-900">+63 912 345 6789</a></li>
                         <li><a href="mailto:support@farmtrack.com" class="text-gray-600 hover:text-gray-900">support@farmtrack.com</a></li>
                     </ul>

@@ -2,11 +2,21 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
         <h1 class="text-3xl font-bold text-gray-900">Progress Logs</h1>
-        <a href="{{ route('progress-logs.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium">
-            Add New Log
-        </a>
+        <div class="flex items-center gap-3 w-full md:w-auto">
+            <form method="GET" action="{{ route('progress-logs.index') }}" class="flex-1 md:flex-none">
+                <div class="relative">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search logs..." class="w-full md:w-72 pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                    <span class="absolute left-3 top-2.5 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                    </span>
+                </div>
+            </form>
+            <a href="{{ route('progress-logs.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium whitespace-nowrap">
+                Add New Log
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -116,7 +126,7 @@
         
         @if($logs->hasPages())
             <div class="px-6 py-3 border-t border-gray-200">
-                {{ $logs->links() }}
+                {{ $logs->appends(['q' => request('q')])->links() }}
             </div>
         @endif
     </div>

@@ -11,9 +11,21 @@ class FarmerController extends Controller
 {
     public function index(): View
     {
+        $q = request('q');
         $farmers = Farmer::with(['crops', 'activeCrops'])
             ->withCount(['crops', 'activeCrops'])
-            ->paginate(10);
+            ->when($q, function ($query) use ($q) {
+                $query->where(function ($sub) use ($q) {
+                    $sub->where('name', 'like', "%$q%")
+                        ->orWhere('email', 'like', "%$q%")
+                        ->orWhere('phone', 'like', "%$q%")
+                        ->orWhere('address', 'like', "%$q%")
+                        ->orWhere('farm_type', 'like', "%$q%");
+                });
+            })
+            ->orderBy('name')
+            ->paginate(10)
+            ->appends(['q' => $q]);
 
         return view('farmers.index', compact('farmers'));
     }
@@ -32,20 +44,26 @@ class FarmerController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        try {
-            $validated = $request->validate([
-                'name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+        // Run validation outside try/catch so field errors are shown properly
+        $validated = $request->validate([
+                // Name: capitalized words separated by single spaces, letters only
+                'name' => [
+                    'required','string','max:255',
+                    'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
+                ],
                 'email' => 'required|email|unique:farmers,email|max:255',
-                'phone' => 'nullable|string|max:20|regex:/^[\+]?[0-9\-\(\)\s]+$/',
+                // Phone: digits only, 10-15 length
+                'phone' => 'nullable|string|regex:/^\d{10,15}$/',
                 'address' => 'nullable|string|max:500',
                 'birthdate' => 'required|date|before:today|after:1900-01-01',
                 'age' => 'required|integer|min:18|max:100',
                 'gender' => 'required|in:male,female',
-                'farm_size' => 'nullable|numeric|min:0.01|max:10000',
+                // Farm size: numeric, 0.01-10000, up to 2 decimals
+                'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
                 'farm_type' => 'nullable|in:crop,livestock,mixed',
             ], [
                 'name.required' => 'Farmer name is required.',
-                'name.regex' => 'Farmer name should only contain letters and spaces.',
+                'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces (e.g., "Juan Dela Cruz").',
                 'email.required' => 'Email address is required.',
                 'email.unique' => 'This email is already registered.',
                 'birthdate.required' => 'Birth date is required.',
@@ -53,10 +71,17 @@ class FarmerController extends Controller
                 'birthdate.after' => 'Birth date must be after 1900.',
                 'age.min' => 'Farmer must be at least 18 years old.',
                 'age.max' => 'Age cannot exceed 100 years.',
-                'phone.regex' => 'Please enter a valid phone number.',
+                'phone.regex' => 'Phone must be digits only (10-15 digits).',
                 'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
                 'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
+                'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
             ]);
+
+        try {
+            // Normalize optional fields
+            $validated['phone'] = $validated['phone'] ?? null;
+            $validated['address'] = $validated['address'] ?? null;
+            $validated['farm_type'] = $validated['farm_type'] ?? null;
 
             // Validate age matches birthdate
             $calculatedAge = now()->diffInYears($validated['birthdate']);
@@ -64,11 +89,13 @@ class FarmerController extends Controller
                 return back()->withErrors(['age' => 'Age does not match the birth date.'])->withInput();
             }
 
+            // Ensure default status
+            $validated['status'] = 'active';
+
             Farmer::create($validated);
 
             return redirect()->route('farmers.index')
                 ->with('success', 'Farmer registered successfully!');
-
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'An error occurred while saving the farmer. Please try again.'])->withInput();
         }
@@ -81,21 +108,24 @@ class FarmerController extends Controller
 
     public function update(Request $request, Farmer $farmer): RedirectResponse
     {
-        try {
-            $validated = $request->validate([
-                'name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+        // Run validation outside try/catch so field errors are shown properly
+        $validated = $request->validate([
+                'name' => [
+                    'required','string','max:255',
+                    'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
+                ],
                 'email' => 'required|email|unique:farmers,email,' . $farmer->id . '|max:255',
-                'phone' => 'nullable|string|max:20|regex:/^[\+]?[0-9\-\(\)\s]+$/',
+                'phone' => 'nullable|string|regex:/^\d{10,15}$/',
                 'address' => 'nullable|string|max:500',
                 'birthdate' => 'required|date|before:today|after:1900-01-01',
                 'age' => 'required|integer|min:18|max:100',
                 'gender' => 'required|in:male,female',
-                'farm_size' => 'nullable|numeric|min:0.01|max:10000',
+                'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
                 'farm_type' => 'nullable|in:crop,livestock,mixed',
                 'status' => 'required|in:active,inactive',
             ], [
                 'name.required' => 'Farmer name is required.',
-                'name.regex' => 'Farmer name should only contain letters and spaces.',
+                'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces (e.g., "Juan Dela Cruz").',
                 'email.required' => 'Email address is required.',
                 'email.unique' => 'This email is already registered.',
                 'birthdate.required' => 'Birth date is required.',
@@ -103,11 +133,13 @@ class FarmerController extends Controller
                 'birthdate.after' => 'Birth date must be after 1900.',
                 'age.min' => 'Farmer must be at least 18 years old.',
                 'age.max' => 'Age cannot exceed 100 years.',
-                'phone.regex' => 'Please enter a valid phone number.',
+                'phone.regex' => 'Phone must be digits only (10-15 digits).',
                 'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
                 'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
+                'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
             ]);
 
+        try {
             // Validate age matches birthdate
             $calculatedAge = now()->diffInYears($validated['birthdate']);
             if (abs($calculatedAge - $validated['age']) > 1) {
@@ -118,7 +150,6 @@ class FarmerController extends Controller
 
             return redirect()->route('farmers.show', $farmer)
                 ->with('success', 'Farmer updated successfully!');
-
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'An error occurred while updating the farmer. Please try again.'])->withInput();
         }
