@@ -169,22 +169,4 @@
 
 @push('scripts')
 @vite('resources/js/crops-create.js')
-  function formatNotes(){
-    if (!notes) return;
-    // Allow letters, spaces, punctuation; but enforce single spaces and sentence-case per line
-    let lines = notes.value.split(/\r?\n/).map(line => {
-      // Keep letters, digits, common punctuation; collapse spaces
-      line = line.replace(/\s+/g, ' ').trim();
-      if (line.length === 0) return line;
-      return line.charAt(0).toUpperCase() + line.slice(1);
-    });
-    notes.value = lines.join('\n');
-  }
-  if (notes){
-    notes.addEventListener('input', updateNotesCount);
-    notes.addEventListener('blur', formatNotes);
-    updateNotesCount();
-  }
-});
-</script>
 @endpush
