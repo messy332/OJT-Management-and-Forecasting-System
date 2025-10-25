@@ -21,7 +21,12 @@
                             required>
                         <option value="">Choose a crop</option>
                         @foreach($crops as $crop)
-                            <option value="{{ $crop->id }}" {{ old('crop_id', $progressLog->crop_id) == $crop->id ? 'selected' : '' }}>
+                            <option 
+                                value="{{ $crop->id }}" 
+                                data-planting="{{ $crop->planting_date ? $crop->planting_date->format('Y-m-d') : '' }}"
+                                data-actual="{{ $crop->actual_harvest_date ? $crop->actual_harvest_date->format('Y-m-d') : '' }}"
+                                {{ old('crop_id', $progressLog->crop_id) == $crop->id ? 'selected' : '' }}
+                            >
                                 {{ $crop->crop_name }} ({{ $crop->variety }}) - {{ $crop->farmer->name }}
                             </option>
                         @endforeach
@@ -29,6 +34,7 @@
                     @error('crop_id')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="cropHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <!-- Log Information -->
@@ -44,6 +50,7 @@
                     @error('log_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="dateHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
@@ -59,6 +66,7 @@
                     @error('activity_type')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="activityHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div class="md:col-span-2">
@@ -69,6 +77,11 @@
                     @error('description')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
+                        <span>Required</span>
+                        <span><span id="descCount">0</span>/1000</span>
+                    </div>
+                    <p id="descHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <!-- Additional Information -->
@@ -83,6 +96,7 @@
                     @error('cost')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="costHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
@@ -97,6 +111,7 @@
                     @error('weather_condition')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="weatherHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
@@ -107,6 +122,7 @@
                     @error('growth_stage')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="stageHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div class="md:col-span-2">
@@ -116,6 +132,10 @@
                     @error('observations')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <div class="flex items-center justify-end text-xs text-gray-500 mt-1">
+                        <span><span id="obsCount">0</span>/1000</span>
+                    </div>
+                    <p id="obsHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
             </div>
 
@@ -133,3 +153,6 @@
     </div>
 </div>
 @endsection
+@push('scripts')
+@vite('resources/js/progress-logs-edit.js')
+@endpush
