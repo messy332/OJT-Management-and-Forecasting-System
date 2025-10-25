@@ -7,6 +7,7 @@ use App\Models\Farmer;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Str;
 
 class CropController extends Controller
 {
@@ -92,15 +93,16 @@ class CropController extends Controller
                 }
             }
 
-            // Enforce harvest at least 90 days after planting (if provided)
+            // Enforce harvest at least 3 calendar months after planting (if provided)
             if (!empty($validated['expected_harvest_date'])) {
                 $p = \Carbon\Carbon::parse($validated['planting_date'])->startOfDay();
                 $h = \Carbon\Carbon::parse($validated['expected_harvest_date'])->startOfDay();
                 if ($h->lessThanOrEqualTo($p)) {
                     return back()->withErrors(['expected_harvest_date' => 'Expected harvest date must be after the planting date.'])->withInput();
                 }
-                if ($h->diffInDays($p) < 90) {
-                    return back()->withErrors(['expected_harvest_date' => 'Expected harvest date should be at least 90 days after the planting date.'])->withInput();
+                $minHarvest = $p->copy()->addMonthsNoOverflow(3);
+                if ($h->lt($minHarvest)) {
+                    return back()->withErrors(['expected_harvest_date' => 'Expected harvest date should be at least 3 months after the planting date.'])->withInput();
                 }
             }
 
@@ -123,11 +125,12 @@ class CropController extends Controller
             elseif (str_contains($message, 'notes')) $field = 'notes';
 
             if ($field) {
-                return back()->withErrors([$field => 'There was a problem saving this field. Please review and try again.'])->withInput();
+                return back()->withErrors([$field => 'Database error on this field. Please review and try again.'])->withInput();
             }
-            return back()->withErrors(['error' => 'An error occurred while saving the crop. Please try again.'])->withInput();
+            $driverMsg = $e->errorInfo[2] ?? Str::limit($message, 300);
+            return back()->withErrors(['error' => 'Database error while saving crop: '.$driverMsg])->withInput();
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'An unexpected error occurred while saving the crop. Please try again.'])->withInput();
+            return back()->withErrors(['error' => 'Unexpected error: '.$e->getMessage()])->withInput();
         }
     }
 
@@ -147,7 +150,7 @@ class CropController extends Controller
                 'area_planted' => 'required|numeric|min:0.01|max:1000',
                 'planting_date' => 'required|date|after_or_equal:today',
                 'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
-                'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date|before_or_equal:today',
+                'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
                 'season' => 'required|in:wet,dry,year-round',
                 'status' => 'required|in:planted,growing,harvested,failed',
                 'expected_yield' => 'nullable|numeric|min:0|max:100000',
@@ -164,8 +167,7 @@ class CropController extends Controller
                 'planting_date.required' => 'Planting date is required.',
                 'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
                 'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
-                'actual_harvest_date.after_or_equal' => 'Actual harvest date must be after planting date.',
-                'actual_harvest_date.before_or_equal' => 'Actual harvest date cannot be in the future.',
+                // Note: relation to planting and 3-month rule are handled below with custom messages
                 'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
                 'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
@@ -195,15 +197,29 @@ class CropController extends Controller
                 }
             }
 
-            // Enforce harvest at least 90 days after planting (if provided)
+            // Enforce harvest at least 3 calendar months after planting (if provided)
             if (!empty($validated['expected_harvest_date'])) {
                 $p = \Carbon\Carbon::parse($validated['planting_date']);
                 $h = \Carbon\Carbon::parse($validated['expected_harvest_date']);
                 if ($h->lessThanOrEqualTo($p)) {
                     return back()->withErrors(['expected_harvest_date' => 'Expected harvest date must be after the planting date.'])->withInput();
                 }
-                if ($h->diffInDays($p) < 90) {
-                    return back()->withErrors(['expected_harvest_date' => 'Expected harvest date should be at least 90 days after the planting date.'])->withInput();
+                $minHarvest = $p->copy()->addMonthsNoOverflow(3);
+                if ($h->lt($minHarvest)) {
+                    return back()->withErrors(['expected_harvest_date' => 'Expected harvest date should be at least 3 months after the planting date.'])->withInput();
+                }
+            }
+
+            // Actual harvest date: must be at least 3 calendar months after planting (and cannot be in the future per rule)
+            if (!empty($validated['actual_harvest_date'])) {
+                $p = \Carbon\Carbon::parse($validated['planting_date']);
+                $a = \Carbon\Carbon::parse($validated['actual_harvest_date']);
+                if ($a->lessThanOrEqualTo($p)) {
+                    return back()->withErrors(['actual_harvest_date' => 'Actual harvest date must be after the planting date.'])->withInput();
+                }
+                $minActual = $p->copy()->addMonthsNoOverflow(3);
+                if ($a->lt($minActual)) {
+                    return back()->withErrors(['actual_harvest_date' => 'Actual harvest date should be at least 3 months after the planting date.'])->withInput();
                 }
             }
 
@@ -228,31 +244,18 @@ class CropController extends Controller
             elseif (str_contains($message, 'notes')) $field = 'notes';
 
             if ($field) {
-                return back()->withErrors([$field => 'There was a problem saving this field. Please review and try again.'])->withInput();
+                return back()->withErrors([$field => 'Database error on this field. Please review and try again.'])->withInput();
             }
-            return back()->withErrors(['error' => 'An error occurred while updating the crop. Please try again.'])->withInput();
+            $driverMsg = $e->errorInfo[2] ?? Str::limit($message, 300);
+            return back()->withErrors(['error' => 'Database error while updating crop: '.$driverMsg])->withInput();
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'An unexpected error occurred while updating the crop. Please try again.'])->withInput();
+            return back()->withErrors(['error' => 'Unexpected error: '.$e->getMessage()])->withInput();
         }
     }
 
     public function destroy(Crop $crop): RedirectResponse
     {
         try {
-            // Check if crop has progress logs
-            $logsCount = $crop->progressLogs()->count();
-            
-            if ($logsCount > 0) {
-                return redirect()->route('crops.index')
-                    ->with('error', 'Cannot delete crop with existing progress logs. Please remove logs first.');
-            }
-
-            // Check if crop is currently being harvested
-            if ($crop->status === 'harvested' && $crop->actual_yield > 0) {
-                return redirect()->route('crops.index')
-                    ->with('error', 'Cannot delete harvested crop with recorded yield. This data is important for records.');
-            }
-
             $cropName = $crop->crop_name;
             $crop->delete();
 

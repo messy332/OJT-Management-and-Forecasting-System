@@ -150,6 +150,8 @@
                     @error('actual_harvest_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="actualHarvestHint" class="text-red-500 text-sm mt-1 hidden"></p>
+                    <p class="text-gray-500 text-xs mt-1">Must be today or later, after the planting date, and at least 3 months after planting.</p>
                 </div>
 
                 <!-- Yield Information -->

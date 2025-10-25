@@ -162,14 +162,6 @@ class FarmerController extends Controller
     public function destroy(Farmer $farmer): RedirectResponse
     {
         try {
-            // Check if farmer has active crops
-            $activeCropsCount = $farmer->crops()->whereIn('status', ['planted', 'growing'])->count();
-            
-            if ($activeCropsCount > 0) {
-                return redirect()->route('farmers.index')
-                    ->with('error', 'Cannot delete farmer with active crops. Please harvest or remove crops first.');
-            }
-
             $farmerName = $farmer->name;
             $farmer->delete();
 

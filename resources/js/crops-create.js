@@ -9,8 +9,10 @@ document.addEventListener('DOMContentLoaded', function() {
   const harvestSuggest = document.getElementById('harvestSuggest');
   const applyHarvestSuggest = document.getElementById('applyHarvestSuggest');
 
-  const today = new Date();
-  const todayStr = today.toISOString().slice(0,10);
+  // Use UTC-only dates to avoid timezone off-by-one issues
+  const now = new Date();
+  const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const todayStr = todayUTC.toISOString().slice(0,10);
   if (planting) planting.min = todayStr;
   if (harvest) harvest.min = todayStr;
 
@@ -37,10 +39,24 @@ document.addEventListener('DOMContentLoaded', function() {
     if (cropVarietyRules[cvKey] != null) return cropVarietyRules[cvKey];
     return cropKey ? cropRules[cropKey] : null;
   }
-  function parseDate(v){ const d = new Date(v); return isNaN(d.getTime()) ? null : d; }
-  function addDays(date, days){ const d = new Date(date); d.setDate(d.getDate() + days); return d; }
+  function parseDate(v){
+    if (!v) return null;
+    const [y,m,d] = v.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, (m||1)-1, d||1));
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+  function addDays(date, days){
+    const d = new Date(date.getTime());
+    d.setUTCDate(d.getUTCDate() + days);
+    return d;
+  }
   function fmt(d){ return d.toISOString().slice(0,10); }
-  function daysBetween(a, b){ const ms = b.getTime() - a.getTime(); return Math.floor(ms / (1000*60*60*24)); }
+  function daysBetween(a, b){
+    // Difference in whole UTC days
+    const A = Date.UTC(a.getUTCFullYear(), a.getUTCMonth(), a.getUTCDate());
+    const B = Date.UTC(b.getUTCFullYear(), b.getUTCMonth(), b.getUTCDate());
+    return Math.floor((B - A) / (1000*60*60*24));
+  }
 
   function validateDates(){
     if (plantingHint){ plantingHint.classList.add('hidden'); plantingHint.textContent=''; }

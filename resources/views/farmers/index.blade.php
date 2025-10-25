@@ -75,7 +75,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-600 hover:text-red-900" 
-                                            onclick="return confirm('Are you sure you want to delete this farmer?')">
+                                            onclick="return confirm('Delete this farmer? This will also delete ALL their crops and progress logs. This action cannot be undone. Continue?')">
                                         Delete
                                     </button>
                                 </form>

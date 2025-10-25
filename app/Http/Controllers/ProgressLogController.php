@@ -56,7 +56,7 @@ class ProgressLogController extends Controller
         try {
             $validated = $request->validate([
                 'crop_id' => 'required|exists:crops,id',
-                'log_date' => 'required|date|before_or_equal:today|after:2020-01-01',
+                'log_date' => 'required|date|after:2020-01-01',
                 'activity_type' => 'required|string|in:' . implode(',', array_keys(ProgressLog::getActivityTypes())),
                 'description' => 'required|string|min:10|max:1000',
                 'cost' => 'nullable|numeric|min:0|max:100000',
@@ -67,7 +67,6 @@ class ProgressLogController extends Controller
                 'crop_id.required' => 'Please select a crop.',
                 'crop_id.exists' => 'Selected crop does not exist.',
                 'log_date.required' => 'Activity date is required.',
-                'log_date.before_or_equal' => 'Activity date cannot be in the future.',
                 'log_date.after' => 'Activity date must be after 2020.',
                 'activity_type.required' => 'Activity type is required.',
                 'activity_type.in' => 'Please select a valid activity type.',
@@ -127,7 +126,7 @@ class ProgressLogController extends Controller
         try {
             $validated = $request->validate([
                 'crop_id' => 'required|exists:crops,id',
-                'log_date' => 'required|date|before_or_equal:today|after:2020-01-01',
+                'log_date' => 'required|date|after:2020-01-01',
                 'activity_type' => 'required|string|in:' . implode(',', array_keys(ProgressLog::getActivityTypes())),
                 'description' => 'required|string|min:10|max:1000',
                 'cost' => 'nullable|numeric|min:0|max:100000',
@@ -138,7 +137,6 @@ class ProgressLogController extends Controller
                 'crop_id.required' => 'Please select a crop.',
                 'crop_id.exists' => 'Selected crop does not exist.',
                 'log_date.required' => 'Activity date is required.',
-                'log_date.before_or_equal' => 'Activity date cannot be in the future.',
                 'log_date.after' => 'Activity date must be after 2020.',
                 'activity_type.required' => 'Activity type is required.',
                 'activity_type.in' => 'Please select a valid activity type.',

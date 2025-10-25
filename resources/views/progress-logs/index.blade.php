@@ -107,7 +107,7 @@
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="text-red-600 hover:text-red-900" 
-                                            onclick="return confirm('Are you sure you want to delete this log?')">
+                                            onclick="return confirm('Delete the {{ ucfirst(str_replace('_', ' ', $log->activity_type)) }} log dated {{ $log->log_date->format('M j, Y') }}? This action cannot be undone.')">
                                         Delete
                                     </button>
                                 </form>
