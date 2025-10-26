@@ -26,6 +26,7 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/students/ojt', [StudentsController::class, 'ojtIndex'])->name('students.ojt.index');
     Route::get('/students/attendance/today', [StudentsController::class, 'attendanceTodayIndex'])->name('students.attendance.today');
     Route::get('/students/attendance/{perId}', [StudentsController::class, 'attendanceByStudent'])->name('students.attendance.student');
+    Route::post('/students/{perId}/attendance', [StudentsController::class, 'storeAttendance'])->name('students.attendance.store');
 
     // Students: Add OJT
     Route::get('/students/{perId}/ojt/create', [StudentsController::class, 'createOjt'])->name('students.ojt.create');

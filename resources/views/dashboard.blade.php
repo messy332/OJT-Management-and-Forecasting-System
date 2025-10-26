@@ -19,90 +19,6 @@
             </div>
         </div>
 
-        <!-- Quick Navigation Cards -->
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <a href="{{ route('students.personal.index') }}" class="group">
-                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-blue-500">
-                    <div class="p-6">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0">
-                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div class="ml-4">
-                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-blue-600">Personal Information</h3>
-                                <p class="text-sm text-gray-600">Manage student profiles</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-
-            <a href="{{ route('students.school.index') }}" class="group">
-                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-green-500">
-                    <div class="p-6">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0">
-                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div class="ml-4">
-                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-green-600">School Information</h3>
-                                <p class="text-sm text-gray-600">Academic details</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-
-            <a href="{{ route('students.ojt.index') }}" class="group">
-                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-purple-500">
-                    <div class="p-6">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0">
-                                <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
-                                    </svg>
-                                </div>
-                            </div>
-                            <div class="ml-4">
-                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-purple-600">OJT Information</h3>
-                                <p class="text-sm text-gray-600">Internship tracking</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-
-            <a href="{{ route('students.attendance.today') }}" class="group">
-                <div class="bg-white rounded-lg shadow-md hover:shadow-lg transition-all duration-300 border-l-4 border-orange-500">
-                <div class="p-6">
-                        <div class="flex items-center">
-                            <div class="flex-shrink-0">
-                                <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-                                    <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                </svg>
-                                </div>
-                            </div>
-                            <div class="ml-4">
-                                <h3 class="text-lg font-semibold text-gray-900 group-hover:text-orange-600">Attendance</h3>
-                                <p class="text-sm text-gray-600">Time tracking</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </a>
-        </div>
-
         <!-- System Statistics -->
         <div class="bg-white rounded-lg shadow-md mb-8">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -332,8 +248,9 @@
             labels: Object.keys(statusData),
             datasets: [{
               data: Object.values(statusData),
-              backgroundColor: ['#22c55e','#3b82f6','#a3e635'],
-              borderWidth: 0
+              backgroundColor: ['#22c55e', '#f97316', '#8b5cf6'],
+              borderColor: '#ffffff',
+              borderWidth: 2
             }]
           },
           options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
@@ -348,12 +265,30 @@
             datasets: [{
               label: 'Students',
               data: deptValues,
-              backgroundColor: '#3b82f6'
+              backgroundColor: deptLabels.map((_, i) => ([
+                '#22c55e', // green
+                '#f97316', // orange
+                '#8b5cf6', // purple
+                '#06b6d4', // cyan
+                '#14b8a6', // teal
+                '#f43f5e'  // rose
+              ])[i % 6]),
+              borderColor: '#ffffff',
+              borderWidth: 1
             }]
           },
           options: {
             responsive: true,
-            scales: { y: { beginAtZero: true, ticks: { precision:0 } } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { precision:0 },
+                grid: { color: 'rgba(148, 163, 184, 0.2)' }
+              },
+              x: {
+                grid: { display: false }
+              }
+            },
             plugins: { legend: { display: false } }
           }
         });

@@ -55,11 +55,11 @@
                 </a>
               @endif
             </form>
-            <a href="{{ route('students.personal.index') }}" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+            <a href="{{ route('students.personal.index', ['add' => 1]) }}" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
               </svg>
-              Add OJT Record
+              Add Student
             </a>
           </div>
         </div>
@@ -137,16 +137,30 @@
                     <div class="text-sm text-gray-900">{{ $o->ojt_start_date }}</div>
                     <div class="text-sm text-gray-500">to {{ $o->ojt_end_date ?: 'TBD' }}</div>
                   </td>
-                  <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                  <td class="px-6 py-4 whitespace-nowrap text-sm">
                     @if($pi)
-                    <a href="{{ route('reports.ojt', $pi->per_id) }}"
-                       class="inline-flex items-center px-3 py-1.5 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors"
-                       title="Generate OJT Report" target="_blank">
-                      <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
-                      </svg>
-                      Report
-                    </a>
+                      <div class="flex items-center gap-2">
+                        <a href="{{ route('students.edit', $pi->per_id) }}" class="text-gray-600 hover:text-gray-800" title="View Personal Information">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2.166 10C3.058 6.943 6.058 4.5 10 4.5s6.942 2.443 7.834 5.5C16.942 13.057 13.942 15.5 10 15.5S3.058 13.057 2.166 10zM10 13a3 3 0 100-6 3 3 0 000 6z"/></svg>
+                          <span class="sr-only">View</span>
+                        </a>
+                        <a href="{{ route('students.edit', $pi->per_id) }}?focus=ojt" class="text-yellow-600 hover:text-yellow-800" title="Edit (OJT Section)">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
+                          <span class="sr-only">Edit</span>
+                        </a>
+                        <form action="{{ route('students.destroy', $pi->per_id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this student? This will remove related records.')">
+                          @csrf
+                          @method('DELETE')
+                          <button type="submit" class="text-red-600 hover:text-red-800" title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                            <span class="sr-only">Delete</span>
+                          </button>
+                        </form>
+                        <a href="{{ route('reports.ojt', $pi->per_id) }}" class="text-blue-600 hover:text-blue-800" title="OJT Report" target="_blank">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
+                          <span class="sr-only">Report</span>
+                        </a>
+                      </div>
                     @endif
                   </td>
                 </tr>

@@ -27,103 +27,116 @@
             <h3 class="text-lg font-semibold mb-3">Personal Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div>
-                <label class="block text-sm text-gray-700">Student ID</label>
-                <input name="student_id" value="{{ old('student_id') }}" class="w-full border rounded px-3 py-2" required />
-                @error('student_id')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Student ID <span class="text-red-500">*</span></label>
+                <input name="student_id" value="{{ old('student_id') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+              </div>
+              @error('student_id')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">First Name</label>
-                <input name="fname" value="{{ old('fname') }}" class="w-full border rounded px-3 py-2" required />
-                @error('fname')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">First Name <span class="text-red-500">*</span></label>
+                <input name="fname" value="{{ old('fname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="First name must be 2-50 letters only" placeholder="Enter first name" />
+              </div>
+              @error('fname')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Last Name</label>
-                <input name="lname" value="{{ old('lname') }}" class="w-full border rounded px-3 py-2" required />
-                @error('lname')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Last Name <span class="text-red-500">*</span></label>
+                <input name="lname" value="{{ old('lname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Last name must be 2-50 letters only" placeholder="Enter last name" />
+              </div>
+              @error('lname')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Age</label>
-                <input type="number" name="age" value="{{ old('age') }}" class="w-full border rounded px-3 py-2" min="0" required />
-                @error('age')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Age <span class="text-red-500">*</span></label>
+                <input type="number" name="age" value="{{ old('age') }}" class="w-full border rounded px-3 py-2" min="16" max="65" required title="Age must be between 16 and 65" placeholder="Enter age" />
+              </div>
+              @error('age')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Date of Birth</label>
-                <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="w-full border rounded px-3 py-2" required />
-                @error('date_of_birth')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
+                <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="w-full border rounded px-3 py-2" required max="{{ date('Y-m-d', strtotime('-16 years')) }}" min="{{ date('Y-m-d', strtotime('-65 years')) }}" title="Must be between 16-65 years old" />
+              </div>
+              @error('date_of_birth')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Gender</label>
+                <label class="block text-sm text-gray-700">Gender <span class="text-red-500">*</span></label>
                 <select name="gender" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select</option>
                   <option value="Male" @selected(old('gender')==='Male')>Male</option>
                   <option value="Female" @selected(old('gender')==='Female')>Female</option>
                   <option value="Other" @selected(old('gender')==='Other')>Other</option>
                 </select>
-                @error('gender')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+              </div>
+              @error('gender')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div class="col-span-2">
-                <label class="block text-sm text-gray-700">Address</label>
-                <input name="address" value="{{ old('address') }}" class="w-full border rounded px-3 py-2" required />
-                @error('address')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Address <span class="text-red-500">*</span></label>
+                <input name="address" value="{{ old('address') }}" class="w-full border rounded px-3 py-2" required maxlength="64" placeholder="Enter complete address" />
+              </div>
+              @error('address')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Contact Number</label>
-                <input name="contact_number" value="{{ old('contact_number') }}" class="w-full border rounded px-3 py-2" required />
-                @error('contact_number')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Contact Number <span class="text-red-500">*</span></label>
+                <input name="contact_number" value="{{ old('contact_number') }}" class="w-full border rounded px-3 py-2" required pattern="[0-9]{11}" maxlength="11" title="Contact number must be 11 digits" placeholder="09XXXXXXXXX" />
+              </div>
+              @error('contact_number')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" class="w-full border rounded px-3 py-2" />
-                @error('email')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <input type="email" name="email" value="{{ old('email') }}" class="w-full border rounded px-3 py-2" maxlength="64" placeholder="example@email.com" />
+              </div>
+              @error('email')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Username</label>
-                <input name="username" value="{{ old('username') }}" class="w-full border rounded px-3 py-2" />
-                @error('username')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Username <span class="text-red-500">*</span></label>
+                <input name="username" value="{{ old('username') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z0-9_]{3,40}" maxlength="40" title="Username must be 3-40 characters (letters, numbers, underscore)" />
+              </div>
+              @error('username')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Password</label>
-                <input type="text" name="password" value="{{ old('password') }}" class="w-full border rounded px-3 py-2" />
-                @error('password')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Password <span class="text-red-500">*</span></label>
+                <input type="text" name="password" value="{{ old('password') }}" class="w-full border rounded px-3 py-2" required minlength="8" maxlength="40" title="Password must be 8-40 characters" />
+              </div>
+              @error('password')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
                 <label class="block text-sm text-gray-700">Person to Contact</label>
-                <input name="person_contact" value="{{ old('person_contact') }}" class="w-full border rounded px-3 py-2" />
-                @error('person_contact')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <input name="person_contact" value="{{ old('person_contact') }}" class="w-full border rounded px-3 py-2" pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Name must be 2-50 letters only" />
+              </div>
+              @error('person_contact')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Person Contact Number</label>
-                <input name="person_contact_number" value="{{ old('person_contact_number') }}" class="w-full border rounded px-3 py-2" />
-                @error('person_contact_number')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <input name="person_contact_number" value="{{ old('person_contact_number') }}" class="w-full border rounded px-3 py-2" pattern="[0-9]{11}" maxlength="11" title="Contact number must be 11 digits" placeholder="09XXXXXXXXX" />
+              </div>
+              @error('person_contact_number')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
             </div>
           </div>
@@ -132,65 +145,83 @@
             <h3 class="text-lg font-semibold mb-3">School Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">
-                <label class="block text-sm text-gray-700">School Name</label>
-                <input name="school_name" value="{{ old('school_name') }}" class="w-full border rounded px-3 py-2" required />
-                @error('school_name')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">School Name <span class="text-red-500">*</span></label>
+                <input name="school_name" value="{{ old('school_name') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+              </div>
+              @error('school_name')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Department</label>
-                <input name="department" value="{{ old('department') }}" class="w-full border rounded px-3 py-2" required />
-                @error('department')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Department <span class="text-red-500">*</span></label>
+                <input name="department" value="{{ old('department') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+              </div>
+              @error('department')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Course</label>
-                <input name="course" value="{{ old('course') }}" class="w-full border rounded px-3 py-2" required />
-                @error('course')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Course <span class="text-red-500">*</span></label>
+                <input name="course" value="{{ old('course') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+              </div>
+              @error('course')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Year Level</label>
+                <label class="block text-sm text-gray-700">Year Level <span class="text-red-500">*</span></label>
                 <select name="year_level" class="w-full border rounded px-3 py-2" required>
-                  <option value="">Select</option>
+                  <option value="">Select Year Level</option>
                   <option value="4th Year" @selected(old('year_level')==='4th Year')>4th Year</option>
                 </select>
-                @error('year_level')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+              </div>
+              @error('year_level')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Semester</label>
-                <input name="semester" value="{{ old('semester') }}" class="w-full border rounded px-3 py-2" required />
-                @error('semester')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Semester <span class="text-red-500">*</span></label>
+                <select name="semester" class="w-full border rounded px-3 py-2" required>
+                  <option value="">Select Semester</option>
+                  <option value="1st Semester" @selected(old('semester')==='1st Semester')>1st Semester</option>
+                  <option value="2nd Semester" @selected(old('semester')==='2nd Semester')>2nd Semester</option>
+                  <option value="Summer" @selected(old('semester')==='Summer')>Summer</option>
+                </select>
+              </div>
+              @error('semester')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Section</label>
-                <input name="section" value="{{ old('section') }}" class="w-full border rounded px-3 py-2" required />
-                @error('section')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Section <span class="text-red-500">*</span></label>
+                <input name="section" value="{{ old('section') }}" class="w-full border rounded px-3 py-2" required maxlength="40" placeholder="e.g., A, B, C" />
+              </div>
+              @error('section')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Student Type</label>
-                <input name="student_type" value="{{ old('student_type') }}" class="w-full border rounded px-3 py-2" required />
-                 @error('student_type')
-                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                 @enderror
+                <label class="block text-sm text-gray-700">Student Type <span class="text-red-500">*</span></label>
+                <select name="student_type" class="w-full border rounded px-3 py-2" required>
+                  <option value="">Select Type</option>
+                  <option value="Regular" @selected(old('student_type')==='Regular')>Regular</option>
+                  <option value="Irregular" @selected(old('student_type')==='Irregular')>Irregular</option>
+                  <option value="Transferee" @selected(old('student_type')==='Transferee')>Transferee</option>
+                </select>
+              </div>
+              @error('student_type')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Academic Year</label>
-                <input name="academic_year" value="{{ old('academic_year') }}" class="w-full border rounded px-3 py-2" required />
-                @error('academic_year')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Academic Year <span class="text-red-500">*</span></label>
+                <input name="academic_year" value="{{ old('academic_year') }}" class="w-full border rounded px-3 py-2" required pattern="[0-9]{4}-[0-9]{4}" title="Format: YYYY-YYYY (e.g., 2024-2025)" placeholder="2024-2025" />
+              </div>
+              @error('academic_year')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
             </div>
           </div>
@@ -199,7 +230,7 @@
             <h3 class="text-lg font-semibold mb-3">OJT Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">
-                <label class="block text-sm text-gray-700">Assigned Office</label>
+                <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
                 <select name="assigned_office" x-model="assignedOffice" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select office</option>
                   <option value="MIS Office">MIS Office</option>
@@ -211,84 +242,94 @@
                   <option value="IT Department">IT Department</option>
                   <option value="Other">Other</option>
                 </select>
-                @error('assigned_office')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-                <input x-show="assignedOffice==='Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice!=='Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other') }}" />
+              </div>
+              @error('assigned_office')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
+                <input x-show="assignedOffice==='Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice!=='Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other') }}" maxlength="40" />
                 @error('assigned_office_other')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Required OJT Hours</label>
-                <input type="number" min="0" name="required_ojt_hours" value="{{ old('required_ojt_hours') }}" class="w-full border rounded px-3 py-2" required />
-                @error('required_ojt_hours')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
+                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours') }}" class="w-full border rounded px-3 py-2" required title="Required hours must be between 1-2000" placeholder="Enter required hours" />
+              </div>
+              @error('required_ojt_hours')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Hours Rendered</label>
+                <label class="block text-sm text-gray-700">Hours Rendered <span class="text-red-500">*</span></label>
                 <input type="number" min="0" name="hours_rendered" value="{{ old('hours_rendered') }}" class="w-full border rounded px-3 py-2" required />
-                @error('hours_rendered')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+              </div>
+              @error('hours_rendered')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">OJT Start Date</label>
+                <label class="block text-sm text-gray-700">OJT Start Date <span class="text-red-500">*</span></label>
                 <input type="date" name="ojt_start_date" value="{{ old('ojt_start_date') }}" class="w-full border rounded px-3 py-2" required />
-                @error('ojt_start_date')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+              </div>
+              @error('ojt_start_date')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">OJT End Date</label>
-                <input type="date" name="ojt_end_date" value="{{ old('ojt_end_date') }}" class="w-full border rounded px-3 py-2" />
-                @error('ojt_end_date')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">OJT End Date <span class="text-red-500">*</span></label>
+                <input type="date" name="ojt_end_date" value="{{ old('ojt_end_date') }}" class="w-full border rounded px-3 py-2" required />
+              </div>
+              @error('ojt_end_date')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" />
-                @error('supervisor_fname')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Supervisor Name <span class="text-red-500">*</span></label>
+                <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Name must be 2-50 letters only" />
+              </div>
+              @error('supervisor_fname')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Coordinator Name</label>
-                <input name="coordinator_fname" value="{{ old('coordinator_fname') }}" class="w-full border rounded px-3 py-2" />
-                @error('coordinator_fname')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Coordinator Name <span class="text-red-500">*</span></label>
+                <input name="coordinator_fname" value="{{ old('coordinator_fname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Name must be 2-50 letters only" />
+              </div>
+              @error('coordinator_fname')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Coordinator Contact</label>
-                <input name="coordinator_contact_number" value="{{ old('coordinator_contact_number') }}" class="w-full border rounded px-3 py-2" />
-                @error('coordinator_contact_number')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <input name="coordinator_contact_number" value="{{ old('coordinator_contact_number') }}" class="w-full border rounded px-3 py-2" maxlength="25" pattern="[0-9]{0,25}" title="Up to 25 digits" placeholder="Optional" />
+              </div>
+              @error('coordinator_contact_number')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Skills Specialization</label>
-                <input name="skills_specialization" value="{{ old('skills_specialization') }}" class="w-full border rounded px-3 py-2" />
-                @error('skills_specialization')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <label class="block text-sm text-gray-700">Skills Specialization <span class="text-red-500">*</span></label>
+                <input name="skills_specialization" value="{{ old('skills_specialization') }}" class="w-full border rounded px-3 py-2" required maxlength="40" />
+              </div>
+              @error('skills_specialization')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">OJT Status</label>
+                <label class="block text-sm text-gray-700">OJT Status <span class="text-red-500">*</span></label>
                 <select name="ojt_status" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select status</option>
                   <option value="Ongoing" @selected(old('ojt_status')==='Ongoing')>Ongoing</option>
                   <option value="Completed" @selected(old('ojt_status')==='Completed')>Completed</option>
                   <option value="Pending" @selected(old('ojt_status')==='Pending')>Pending</option>
                 </select>
-                @error('ojt_status')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+              </div>
+              @error('ojt_status')
+                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+              @enderror
               </div>
               <div class="col-span-3">
                 <label class="block text-sm text-gray-700">Remarks</label>

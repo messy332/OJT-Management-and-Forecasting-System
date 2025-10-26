@@ -7,6 +7,45 @@
       <div class="p-6 text-gray-900">
         <h2 class="text-xl font-semibold mb-4">Attendance History — {{ $personal->fname }} {{ $personal->lname }}</h2>
 
+        @if ($errors->any())
+          <div class="mb-4 p-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm">
+            <ul class="list-disc ml-5">
+              @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+              @endforeach
+            </ul>
+          </div>
+        @endif
+
+        @if (session('status'))
+          <div class="mb-4 p-3 rounded border border-green-200 bg-green-50 text-green-700 text-sm">
+            {{ session('status') }}
+          </div>
+        @endif
+
+        <form method="POST" action="{{ route('students.attendance.store', $personal->per_id) }}" class="mb-6">
+          @csrf
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-sm text-slate-700 mb-1">Date</label>
+              <input type="date" name="date" value="{{ old('date', now()->toDateString()) }}" class="w-full border rounded px-3 py-2 text-sm" required />
+            </div>
+            <div>
+              <label class="block text-sm text-slate-700 mb-1">Time In</label>
+              <input type="time" name="time_in" value="{{ old('time_in') }}" class="w-full border rounded px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-sm text-slate-700 mb-1">Time Out</label>
+              <input type="time" name="time_out" value="{{ old('time_out') }}" class="w-full border rounded px-3 py-2 text-sm" />
+            </div>
+            <div class="flex items-end">
+              <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">
+                Add Attendance
+              </button>
+            </div>
+          </div>
+        </form>
+
         <div class="overflow-x-auto">
           <table class="min-w-full text-sm">
             <thead>

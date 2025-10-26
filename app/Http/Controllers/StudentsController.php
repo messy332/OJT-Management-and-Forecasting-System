@@ -116,6 +116,46 @@ class StudentsController extends Controller
         return view('students.attendance_student', compact('records', 'personal'));
     }
 
+    public function storeAttendance(Request $request, $perId)
+    {
+        $personal = PersonalInformation::with('schoolInformation.ojtInfomations')->findOrFail($perId);
+        $school = $personal->schoolInformation->first();
+        if (!$school) {
+            return back()->withErrors(['school' => 'No school information found for this student.']);
+        }
+
+        // Find latest OJT record under this student's school
+        $ojt = $school->ojtInfomations->sortByDesc('ojt_start_date')->first();
+        if (!$ojt) {
+            return back()->withErrors(['ojt' => 'No OJT record found for this student.']);
+        }
+
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'time_in' => 'nullable|date_format:H:i',
+            'time_out' => 'nullable|date_format:H:i|after:time_in',
+        ]);
+
+        // Next attend_id (model uses non-incrementing key)
+        $nextAttendId = ((int) (Attendance::max('attend_id') ?? 0)) + 1;
+
+        Attendance::create([
+            'attend_id' => $nextAttendId,
+            'student_id' => $personal->student_id,
+            'date' => $validated['date'],
+            'time_in' => $validated['time_in'] ?? null,
+            'time_out' => $validated['time_out'] ?? null,
+            // ojt_status will be auto-computed in model booted()
+            'assigned_office' => null, // will default from OJT in model if null
+            'ojt_id' => $ojt->ojt_id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->route('students.attendance.student', $perId)
+            ->with('status', 'Attendance added.');
+    }
+
     public function createOjt($perId)
     {
         $personal = PersonalInformation::with('schoolInformation')->findOrFail($perId);

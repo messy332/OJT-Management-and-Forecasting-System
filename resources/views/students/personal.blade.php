@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6" x-data="{ openAdd: {{ $errors->any() ? 'true' : 'false' }}, assignedOffice: '{{ old('assigned_office', request('office')) }}' }">
+<div class="py-6" x-data="{ openAdd: {{ ($errors->any() || request('add')) ? 'true' : 'false' }}, assignedOffice: '{{ old('assigned_office', request('office')) }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <!-- Header Section -->
     <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-lg shadow-lg mb-6">

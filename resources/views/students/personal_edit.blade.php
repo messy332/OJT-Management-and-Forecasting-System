@@ -17,7 +17,7 @@
                 <li>{{ $error }}</li>
               @endforeach
             </ul>
-          </div>
+                  </div>
         @endif
 <style>
   input, select, textarea {
@@ -42,7 +42,7 @@
           @csrf
           @method('PUT')
 
-          <div>
+          <div id="section-personal">
             <h3 class="text-lg font-semibold mb-3">Personal Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div>
@@ -169,7 +169,7 @@
             </div>
           </div>
 
-          <div>
+          <div id="section-school">
             <h3 class="text-lg font-semibold mb-3">School Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">
@@ -260,7 +260,7 @@
             </div>
           </div>
 
-          <div>
+          <div id="section-ojt">
             <h3 class="text-lg font-semibold mb-3">OJT Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">

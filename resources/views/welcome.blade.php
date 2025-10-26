@@ -7,16 +7,17 @@
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-gray-50 text-slate-900 min-h-screen flex flex-col">
-    
+
     <!-- Navigation (Kept the same) -->
     <nav class="absolute top-0 w-full z-50 bg-transparent">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center">
                     <div class="flex items-center space-x-2">
-                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
-                            N
-                        </div>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
+</svg>
+
                         <h1 class="text-2xl font-bold text-slate-900">NGIPA</h1>
                     </div>
                 </div>
@@ -374,7 +375,7 @@
             </div>
         </div>
 
-        <!-- Statistics Section -->
+        {{-- <!-- Statistics Section -->
         <div class="bg-white py-20">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-16">
@@ -430,8 +431,8 @@
                         <h3 class="text-3xl font-bold text-orange-600 mb-2">{{ number_format($stats['completedInternships']) }}</h3>
                         <p class="text-slate-600 font-medium">Completed Internships</p>
                     </div>
-                </div>
-
+                </div> --}}
+{{--
                 <!-- Office and School Statistics -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
                     <!-- Top Offices -->
@@ -484,7 +485,7 @@
                     @endif
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <!-- Final CTA Section -->
         <div class="bg-gradient-to-br from-blue-600 to-blue-800 py-20">
@@ -514,9 +515,10 @@
                 <!-- Company Info -->
                 <div>
                     <div class="flex items-center space-x-2 mb-4">
-                        <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center font-bold text-xl text-white">
-                            N
-                        </div>
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+  <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
+</svg>
+
                         <h3 class="text-xl font-bold">NGIPA</h3>
                     </div>
                     <p class="text-slate-600 text-sm mb-4">
@@ -597,44 +599,81 @@
                         </svg>
                     </button>
                 </div>
-                
+
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
                     <div class="space-y-4">
                         <div>
                             <label for="email" class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
-                            <input type="email" id="email" name="email" required 
+                            <input type="email" id="email" name="email" required
                                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                    placeholder="Enter your email">
                         </div>
-                        
+
                         <div>
                             <label for="password" class="block text-sm font-medium text-slate-700 mb-2">Password</label>
-                            <input type="password" id="password" name="password" required 
+                            <input type="password" id="password" name="password" required
                                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                    placeholder="Enter your password">
                         </div>
-                        
+
                         <div class="flex items-center justify-between">
                             <div class="flex items-center">
                                 <input type="checkbox" id="remember" name="remember" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
                                 <label for="remember" class="ml-2 block text-sm text-slate-700">Remember me</label>
                             </div>
-                            <a href="#" class="text-sm text-blue-600 hover:text-blue-500">Forgot password?</a>
+                            <a href="javascript:void(0)" onclick="closeLoginModal(); openForgotModal();" class="text-sm text-blue-600 hover:text-blue-500">Forgot password?</a>
                         </div>
-                        
+
                         <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
                             Sign In
                         </button>
                     </div>
                 </form>
-                
+
                 <div class="mt-6 text-center">
-                    <p class="text-slate-600">Don't have an account? 
+                    <p class="text-slate-600">Don't have an account?
                         <button onclick="closeLoginModal(); openRegisterModal();" class="text-blue-600 hover:text-blue-500 font-medium">
                             Sign up here
                         </button>
                     </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="forgotModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-slate-900">Reset Password</h3>
+                    <button onclick="closeForgotModal()" class="text-slate-400 hover:text-slate-600">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form method="POST" action="{{ route('password.email') }}">
+                    @csrf
+                    <div class="space-y-4">
+                        <div>
+                            <label for="forgot_email" class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
+                            <input type="email" id="forgot_email" name="email" required
+                                   class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                   placeholder="Enter your email">
+                        </div>
+
+                        <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
+                            Send Password Reset Link
+                        </button>
+                    </div>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button onclick="closeForgotModal(); openLoginModal();" class="text-blue-600 hover:text-blue-500 font-medium">
+                        Back to Sign In
+                    </button>
                 </div>
             </div>
         </div>
@@ -652,53 +691,53 @@
                         </svg>
                     </button>
                 </div>
-                
+
                 <form method="POST" action="{{ route('register') }}">
                     @csrf
                     <div class="space-y-4">
                         <div>
                             <label for="name" class="block text-sm font-medium text-slate-700 mb-2">Full Name</label>
-                            <input type="text" id="name" name="name" required 
+                            <input type="text" id="name" name="name" required
                                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                    placeholder="Enter your full name">
                         </div>
-                        
+
                         <div>
                             <label for="reg_email" class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
-                            <input type="email" id="reg_email" name="email" required 
+                            <input type="email" id="reg_email" name="email" required
                                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                    placeholder="Enter your email">
                         </div>
-                        
+
                         <div>
                             <label for="reg_password" class="block text-sm font-medium text-slate-700 mb-2">Password</label>
-                            <input type="password" id="reg_password" name="password" required 
+                            <input type="password" id="reg_password" name="password" required
                                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                    placeholder="Create a password">
                         </div>
-                        
+
                         <div>
                             <label for="password_confirmation" class="block text-sm font-medium text-slate-700 mb-2">Confirm Password</label>
-                            <input type="password" id="password_confirmation" name="password_confirmation" required 
+                            <input type="password" id="password_confirmation" name="password_confirmation" required
                                    class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                    placeholder="Confirm your password">
                         </div>
-                        
+
                         <div class="flex items-center">
                             <input type="checkbox" id="terms" name="terms" required class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
                             <label for="terms" class="ml-2 block text-sm text-slate-700">
                                 I agree to the <a href="#" class="text-blue-600 hover:text-blue-500">Terms of Service</a> and <a href="#" class="text-blue-600 hover:text-blue-500">Privacy Policy</a>
                             </label>
                         </div>
-                        
+
                         <button type="submit" class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
                             Create Account
                         </button>
                     </div>
                 </form>
-                
+
                 <div class="mt-6 text-center">
-                    <p class="text-slate-600">Already have an account? 
+                    <p class="text-slate-600">Already have an account?
                         <button onclick="closeRegisterModal(); openLoginModal();" class="text-blue-600 hover:text-blue-500 font-medium">
                             Sign in here
                         </button>
@@ -730,16 +769,30 @@
             document.body.style.overflow = 'auto';
         }
 
+        function openForgotModal() {
+            document.getElementById('forgotModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgotModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
         // Close modals when clicking outside
         document.addEventListener('click', function(event) {
             const loginModal = document.getElementById('loginModal');
             const registerModal = document.getElementById('registerModal');
-            
+            const forgotModal = document.getElementById('forgotModal');
+
             if (event.target === loginModal) {
                 closeLoginModal();
             }
             if (event.target === registerModal) {
                 closeRegisterModal();
+            }
+            if (event.target === forgotModal) {
+                closeForgotModal();
             }
         });
 
@@ -748,6 +801,7 @@
             if (event.key === 'Escape') {
                 closeLoginModal();
                 closeRegisterModal();
+                closeForgotModal();
             }
         });
     </script>
