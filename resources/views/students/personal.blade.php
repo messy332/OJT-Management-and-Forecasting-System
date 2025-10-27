@@ -156,7 +156,14 @@
         <button class="text-gray-500 hover:text-gray-700" @click="openAdd=false">✕</button>
       </div>
       <div class="p-6">
-        <form method="POST" action="{{ route('students.personal.store') }}" class="space-y-8">
+        <form id="add-student-modal-form" method="POST" action="{{ route('students.personal.store') }}" class="space-y-8">
+          <style>
+            /* Hide server-side per-field errors and static helper hints under inputs */
+            .mt-1.text-sm.text-red-600:not(.client-error) { display: none; }
+            .text-xs.text-gray-500.mt-1 { display: none; }
+            /* Dynamic client error styling */
+            .client-error { margin-top: 4px; font-size: 13px; color: #e63946; }
+          </style>
           @csrf
 
           <div>
@@ -165,17 +172,14 @@
               <div>
                 <label class="block text-sm text-gray-700">Student ID <span class="text-red-500">*</span></label>
                 <input name="student_id" class="w-full border rounded px-3 py-2" required 
-                       pattern="^[A-Za-z0-9]{6,12}$" 
-                       title="Student ID must be 6-12 alphanumeric characters, no spaces or special characters" 
-                       maxlength="12" 
-                       minlength="6"
-                       placeholder="e.g., 2024-001" 
-                       autocomplete="off"
-                       oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')" />
+                       pattern="^[0-9]{4}-[0-9]{4}$"
+                       title="Format must be 4 digits, a hyphen, then 4 digits (e.g., 1234-5678)"
+                       maxlength="9"
+                       placeholder="1234-5678"
+                       autocomplete="off" />
                 @error('student_id')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
-                <p class="text-xs text-gray-500 mt-1">Only letters and numbers allowed</p>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">First Name <span class="text-red-500">*</span></label>
@@ -656,8 +660,8 @@ function validateForm() {
             isValid = false;
         } else {
             // Additional validation based on field type
-            if (fieldName === 'student_id' && !/^[A-Za-z0-9]{6,12}$/.test(value)) {
-                showFieldError(field, 'Student ID must be 6-12 alphanumeric characters');
+            if (fieldName === 'student_id' && !/^\d{4}-\d{4}$/.test(value)) {
+                showFieldError(field, 'Student ID must be in the format 1234-5678');
                 isValid = false;
             } else if ((fieldName === 'fname' || fieldName === 'lname') && !/^[A-Za-z\s]{2,50}$/.test(value)) {
                 showFieldError(field, 'Name must be 2-50 letters only');
@@ -665,8 +669,8 @@ function validateForm() {
             } else if (fieldName === 'age' && (value < 16 || value > 65)) {
                 showFieldError(field, 'Age must be between 16 and 65');
                 isValid = false;
-            } else if (fieldName === 'contact_number' && !/^[0-9]{11}$/.test(value)) {
-                showFieldError(field, 'Contact number must be exactly 11 digits');
+            } else if (fieldName === 'contact_number' && !/^09\d{9}$/.test(value)) {
+                showFieldError(field, 'Contact number must start with 09 and be exactly 11 digits');
                 isValid = false;
             } else if (fieldName === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
                 showFieldError(field, 'Please enter a valid email address');
@@ -731,5 +735,214 @@ function getFieldLabel(fieldName) {
     };
     return labels[fieldName] || fieldName;
 }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('add-student-modal-form');
+  if (!form) return;
+  const idInput = form.querySelector('input[name="student_id"]');
+  const dobInput = form.querySelector('input[name="date_of_birth"]');
+  const ageInput = form.querySelector('input[name="age"]');
+  const fields = form.querySelectorAll('input, select, textarea');
+  const startInput = form.querySelector('input[name="ojt_start_date"]');
+  const endInput = form.querySelector('input[name="ojt_end_date"]');
+
+  if (idInput) {
+    idInput.addEventListener('input', () => {
+      let d = idInput.value.replace(/[^0-9]/g, '').slice(0, 8);
+      idInput.value = d.length > 4 ? d.slice(0,4) + '-' + d.slice(4) : d;
+      validateField(idInput);
+    });
+  }
+
+  function calcAge(s) {
+    if (!s) return '';
+    const t = new Date();
+    const d = new Date(s);
+    if (isNaN(d.getTime())) return '';
+    let a = t.getFullYear() - d.getFullYear();
+    const m = t.getMonth() - d.getMonth();
+    if (m < 0 || (m === 0 && t.getDate() < d.getDate())) a--;
+    return a;
+  }
+
+  function syncAge() {
+    if (!dobInput || !ageInput) return;
+    const a = calcAge(dobInput.value);
+    if (a !== '') {
+      ageInput.value = a;
+      ageInput.min = '16';
+      ageInput.max = '65';
+    }
+  }
+
+  if (dobInput) {
+    dobInput.addEventListener('change', syncAge);
+    dobInput.addEventListener('input', syncAge);
+    syncAge();
+  }
+
+  function getErrorMessage(field) {
+    const v = field.validity;
+    const name = field.name || '';
+    if (v.valueMissing) {
+      const req = {
+        student_id: 'This field is required.',
+        fname: 'This field is required.',
+        lname: 'This field is required.',
+        age: 'This field is required.',
+        date_of_birth: 'This field is required.',
+        gender: 'This field is required.',
+        address: 'This field is required.',
+        contact_number: 'This field is required.',
+        email: 'This field is required.',
+        username: 'This field is required.',
+        password: 'This field is required.',
+        school_name: 'This field is required.',
+        department: 'This field is required.',
+        course: 'This field is required.',
+        year_level: 'This field is required.',
+        semester: 'This field is required.',
+        section: 'This field is required.',
+        student_type: 'This field is required.',
+        academic_year: 'This field is required.',
+        assigned_office: 'This field is required.',
+        required_ojt_hours: 'This field is required.',
+        hours_rendered: 'This field is required.',
+        ojt_start_date: 'This field is required.',
+        ojt_end_date: 'This field is required.',
+        supervisor_fname: 'This field is required.',
+        coordinator_fname: 'This field is required.',
+        coordinator_contact_number: 'This field is required.',
+        skills_specialization: 'This field is required.',
+        ojt_status: 'This field is required.',
+        remarks: 'This field is required.'
+      };
+      return req[name] || 'This field is required.';
+    }
+    if (v.typeMismatch) return name === 'email' ? 'Enter a valid email address.' : 'Invalid value.';
+    if (v.patternMismatch) {
+      const map = {
+        student_id: 'Invalid Student ID format. Use e.g., 1234-5678.',
+        fname: 'Name must contain only letters and spaces.',
+        lname: 'Name must contain only letters and spaces.',
+        contact_number: 'Contact number must start with 09 and have exactly 11 digits.',
+        username: 'Username must be 3-20 characters: letters, numbers, underscore.',
+        password: 'Password must contain at least 8 characters with uppercase, lowercase, number, and special character.',
+        academic_year: 'Academic year must be YYYY-YYYY.'
+      };
+      return map[name] || field.title || 'Invalid format.';
+    }
+    if (v.rangeUnderflow || v.rangeOverflow) {
+      if (name === 'age') return 'Age must be between 16 and 65.';
+      if (name === 'required_ojt_hours') return 'Must be between 1 and 2000.';
+      if (name === 'hours_rendered') return 'Must be between 0 and 2000.';
+      return 'Out of range.';
+    }
+    if (v.tooShort) return 'Too short.';
+    if (v.tooLong) return 'Too long.';
+    if (v.stepMismatch) return 'Invalid step value.';
+    // Custom cross-field rules
+    if (name === 'age') {
+      const a = parseInt(field.value, 10);
+      if (!isNaN(a) && (a < 16 || a > 65)) return 'Age must be between 16 and 65.';
+    }
+    return '';
+  }
+
+  function ensureErrorEl(field) {
+    let err = field.nextElementSibling;
+    if (!err || !err.classList.contains('client-error')) {
+      err = document.createElement('p');
+      err.className = 'client-error';
+      err.style.display = 'none';
+      field.parentNode.insertBefore(err, field.nextSibling);
+    }
+    return err;
+  }
+
+  function validateField(field) {
+    const err = ensureErrorEl(field);
+    const msg = getErrorMessage(field);
+    if (msg) {
+      err.textContent = msg;
+      err.style.display = '';
+      field.classList.add('border-red-500');
+      return false;
+    } else {
+      err.textContent = '';
+      err.style.display = 'none';
+      field.classList.remove('border-red-500');
+      return true;
+    }
+  }
+
+  function validateAll() {
+    let ok = true;
+    fields.forEach(f => {
+      if (f.disabled) return;
+      if (!validateField(f)) ok = false;
+    });
+    return ok;
+  }
+
+  fields.forEach(f => {
+    if (f.disabled) return;
+    f.addEventListener('input', () => validateField(f));
+    f.addEventListener('change', () => validateField(f));
+    f.addEventListener('blur', () => validateField(f));
+  });
+
+  form.addEventListener('submit', function (e) {
+    // Re-check cross-field date rule before submit
+    validateEndAfterStart(true);
+    if (!validateAll()) {
+      e.preventDefault();
+    }
+  });
+
+  function isoDate(d) {
+    const dt = new Date(d);
+    if (isNaN(dt.getTime())) return '';
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${dt.getFullYear()}-${m}-${day}`;
+  }
+
+  function setEndMinFromStart() {
+    if (!startInput || !endInput) return;
+    if (startInput.value) {
+      endInput.min = isoDate(startInput.value);
+    } else {
+      endInput.removeAttribute('min');
+    }
+  }
+
+  function validateEndAfterStart(silent = false) {
+    if (!startInput || !endInput) return;
+    let msg = '';
+    if (startInput.value && endInput.value) {
+      const s = new Date(startInput.value);
+      const e = new Date(endInput.value);
+      if (!isNaN(s.getTime()) && !isNaN(e.getTime())) {
+        if (e <= s) {
+          msg = 'OJT End Date must be after OJT Start Date.';
+        }
+      }
+    }
+    endInput.setCustomValidity(msg);
+    validateField(endInput, silent);
+  }
+
+  if (startInput && endInput) {
+    startInput.addEventListener('change', () => { setEndMinFromStart(); validateEndAfterStart(true); });
+    startInput.addEventListener('input', () => { setEndMinFromStart(); validateEndAfterStart(true); });
+    endInput.addEventListener('change', () => validateEndAfterStart(false));
+    endInput.addEventListener('blur', () => validateEndAfterStart(false));
+    setEndMinFromStart();
+    validateEndAfterStart(true);
+  }
+});
 </script>
 

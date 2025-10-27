@@ -207,7 +207,7 @@ class StudentsController extends Controller
     {
         $validated = $request->validate([
             // personal_information
-            'student_id' => 'required|string|max:64|unique:personal_information,student_id',
+            'student_id' => ['required','string','max:64','regex:/^\d{4}-\d{4}$/','unique:personal_information,student_id'],
             'fname' => 'required|string|max:64',
             'lname' => 'required|string|max:64',
             'age' => 'required|integer|min:18', // 4th-year eligibility example: >=18

@@ -69,6 +69,28 @@
                         <span>Today Attendance</span>
                       </a>
                     </li>
+                    <li class="pt-2">
+                      <div class="px-3 text-xs uppercase tracking-wide text-green-100/80">Account</div>
+                    </li>
+                    <li>
+                      <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232a3 3 0 114.243 4.243L8.5 20.45 3 21l.55-5.5 11.682-10.268z" />
+                        </svg>
+                        <span>Profile & Settings</span>
+                      </a>
+                    </li>
+                    <li class="pt-2">
+                      <div class="px-3 text-xs uppercase tracking-wide text-green-100/80">Support</div>
+                    </li>
+                    <li>
+                      <a href="{{ url('/help') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519a3 3 0 114.242 4.242l-.88.879A1.5 1.5 0 0012.75 14.25v.75m-.75 3h.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Help & Support</span>
+                      </a>
+                    </li>
                   </ul>
                 </div>
                 <div class="mt-auto px-2 pb-4">

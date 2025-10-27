@@ -38,7 +38,7 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 </style>
-        <form method="POST" action="{{ route('students.update', $personal->per_id) }}" class="space-y-8">
+        <form id="edit-student-form" method="POST" action="{{ route('students.update', $personal->per_id) }}" class="space-y-8">
           @csrf
           @method('PUT')
 
@@ -477,4 +477,94 @@ function getFieldLabel(fieldName) {
     };
     return labels[fieldName] || fieldName;
 }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('edit-student-form');
+  if (!form) return;
+  const fields = form.querySelectorAll('input, select, textarea');
+
+  function getErrorMessage(field) {
+    const v = field.validity;
+    // Custom messages per field name (overrides)
+    const name = field.name || '';
+    if (v.valueMissing) {
+      const reqMap = {
+        fname: 'First Name is required',
+        lname: 'Last Name is required',
+        date_of_birth: 'Date of Birth is required',
+        gender: 'Gender is required',
+        contact_number: 'Contact number is required',
+        school_name: 'School Name is required',
+        department: 'Department is required',
+        course: 'Course is required',
+        year_level: 'Year Level is required',
+        semester: 'Semester is required',
+        section: 'Section is required',
+        student_type: 'Student Type is required',
+        academic_year: 'Academic Year is required'
+      };
+      return reqMap[name] || 'This field is required';
+    }
+    if (v.typeMismatch) return name === 'email' ? 'Invalid email format' : 'Invalid value';
+    if (v.patternMismatch) return field.title || 'Invalid format';
+    if (v.tooShort) return 'Too short';
+    if (v.tooLong) return 'Too long';
+    if (v.rangeUnderflow) return 'Value is too small';
+    if (v.rangeOverflow) return 'Value is too large';
+    if (v.stepMismatch) return 'Invalid step value';
+    return '';
+  }
+
+  function ensureErrorEl(field) {
+    let err = field.nextElementSibling;
+    if (!err || !err.classList.contains('client-error')) {
+      err = document.createElement('p');
+      err.className = 'client-error mt-1 text-sm text-red-600 hidden';
+      field.parentNode.insertBefore(err, field.nextSibling);
+    }
+    return err;
+  }
+
+  function validateField(field) {
+    const err = ensureErrorEl(field);
+    const msg = getErrorMessage(field);
+    if (msg) {
+      err.textContent = msg;
+      err.classList.remove('hidden');
+      field.classList.add('border-red-500');
+      return false;
+    } else {
+      err.textContent = '';
+      err.classList.add('hidden');
+      field.classList.remove('border-red-500');
+      return true;
+    }
+  }
+
+  fields.forEach(f => {
+    // Skip disabled fields (e.g., non-editable Student ID)
+    if (f.disabled) return;
+    f.addEventListener('input', () => validateField(f));
+    f.addEventListener('change', () => validateField(f));
+    f.addEventListener('blur', () => validateField(f));
+  });
+
+  form.addEventListener('submit', function (e) {
+    let firstInvalid = null;
+    let allValid = true;
+    fields.forEach(f => {
+      if (f.disabled) return;
+      if (!validateField(f)) {
+        allValid = false;
+        if (!firstInvalid) firstInvalid = f;
+      }
+    });
+    if (!allValid) {
+      e.preventDefault();
+      if (firstInvalid) firstInvalid.focus();
+    }
+  });
+});
 </script>

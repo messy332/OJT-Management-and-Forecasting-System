@@ -20,7 +20,15 @@
           </div>
         @endif
 
-        <form method="POST" action="{{ route('students.personal.store') }}" class="space-y-8" x-data="{ assignedOffice: '{{ old('assigned_office', '') }}' }">
+        <form id="add-student-form" method="POST" action="{{ route('students.personal.store') }}" class="space-y-8" x-data="{ assignedOffice: '{{ old('assigned_office', '') }}' }">
+          <style>
+            /* Hide server-side per-field errors; client errors use .client-error */
+            .mt-1.text-sm.text-red-600:not(.client-error) { display: none; }
+            /* Hide static helper hints under inputs */
+            .text-xs.text-gray-500.mt-1 { display: none; }
+            /* Dynamic client error styling */
+            .client-error { margin-top: 4px; font-size: 13px; color: #e63946; }
+          </style>
           @csrf
 
           <div>
@@ -28,7 +36,7 @@
             <div class="grid grid-cols-4 gap-4">
               <div>
                 <label class="block text-sm text-gray-700">Student ID <span class="text-red-500">*</span></label>
-                <input name="student_id" value="{{ old('student_id') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+                <input name="student_id" value="{{ old('student_id') }}" class="w-full border rounded px-3 py-2" required pattern="^\d{4}-\d{3}$" maxlength="8" placeholder="2024-001" title="Invalid Student ID format. Use e.g., 2024-001." />
               </div>
               @error('student_id')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -36,7 +44,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">First Name <span class="text-red-500">*</span></label>
-                <input name="fname" value="{{ old('fname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="First name must be 2-50 letters only" placeholder="Enter first name" />
+                <input name="fname" value="{{ old('fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." placeholder="Enter first name" />
               </div>
               @error('fname')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -44,7 +52,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Last Name <span class="text-red-500">*</span></label>
-                <input name="lname" value="{{ old('lname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Last name must be 2-50 letters only" placeholder="Enter last name" />
+                <input name="lname" value="{{ old('lname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." placeholder="Enter last name" />
               </div>
               @error('lname')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -52,7 +60,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Age <span class="text-red-500">*</span></label>
-                <input type="number" name="age" value="{{ old('age') }}" class="w-full border rounded px-3 py-2" min="16" max="65" required title="Age must be between 16 and 65" placeholder="Enter age" />
+                <input type="number" name="age" value="{{ old('age') }}" class="w-full border rounded px-3 py-2" min="16" max="65" required title="Age must be between 16 and 65." placeholder="Enter age" />
               </div>
               @error('age')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -61,7 +69,7 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
-                <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="w-full border rounded px-3 py-2" required max="{{ date('Y-m-d', strtotime('-16 years')) }}" min="{{ date('Y-m-d', strtotime('-65 years')) }}" title="Must be between 16-65 years old" />
+                <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="w-full border rounded px-3 py-2" required max="{{ date('Y-m-d', strtotime('-16 years')) }}" min="{{ date('Y-m-d', strtotime('-65 years')) }}" title="Date of Birth must correspond to an age between 16 and 65." />
               </div>
               @error('date_of_birth')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -82,7 +90,7 @@
               </div>
               <div class="col-span-2">
                 <label class="block text-sm text-gray-700">Address <span class="text-red-500">*</span></label>
-                <input name="address" value="{{ old('address') }}" class="w-full border rounded px-3 py-2" required maxlength="64" placeholder="Enter complete address" />
+                <input name="address" value="{{ old('address') }}" class="w-full border rounded px-3 py-2" required minlength="5" maxlength="64" title="Address must be at least 5 characters." placeholder="Enter complete address" />
               </div>
               @error('address')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -91,7 +99,7 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Contact Number <span class="text-red-500">*</span></label>
-                <input name="contact_number" value="{{ old('contact_number') }}" class="w-full border rounded px-3 py-2" required pattern="[0-9]{11}" maxlength="11" title="Contact number must be 11 digits" placeholder="09XXXXXXXXX" />
+                <input name="contact_number" value="{{ old('contact_number') }}" class="w-full border rounded px-3 py-2" required pattern="^09\d{9}$" maxlength="11" title="Contact number must start with 09 and have exactly 11 digits." placeholder="09XXXXXXXXX" />
               </div>
               @error('contact_number')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -99,7 +107,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Email</label>
-                <input type="email" name="email" value="{{ old('email') }}" class="w-full border rounded px-3 py-2" maxlength="64" placeholder="example@email.com" />
+                <input type="email" name="email" value="{{ old('email') }}" class="w-full border rounded px-3 py-2" maxlength="64" placeholder="example@email.com" title="Enter a valid email address." />
               </div>
               @error('email')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -107,7 +115,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Username <span class="text-red-500">*</span></label>
-                <input name="username" value="{{ old('username') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z0-9_]{3,40}" maxlength="40" title="Username must be 3-40 characters (letters, numbers, underscore)" />
+                <input name="username" value="{{ old('username') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z0-9_]{3,20}$" maxlength="20" title="Username must be 3–20 characters (letters, numbers, underscore)." />
               </div>
               @error('username')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -115,7 +123,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Password <span class="text-red-500">*</span></label>
-                <input type="text" name="password" value="{{ old('password') }}" class="w-full border rounded px-3 py-2" required minlength="8" maxlength="40" title="Password must be 8-40 characters" />
+                <input type="text" name="password" value="{{ old('password') }}" class="w-full border rounded px-3 py-2" required minlength="8" maxlength="40" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$" title="Password must contain at least 8 characters with uppercase, lowercase, number, and special character." />
               </div>
               @error('password')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -124,7 +132,7 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Person to Contact</label>
-                <input name="person_contact" value="{{ old('person_contact') }}" class="w-full border rounded px-3 py-2" pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Name must be 2-50 letters only" />
+                <input name="person_contact" value="{{ old('person_contact') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." />
               </div>
               @error('person_contact')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -132,7 +140,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Person Contact Number</label>
-                <input name="person_contact_number" value="{{ old('person_contact_number') }}" class="w-full border rounded px-3 py-2" pattern="[0-9]{11}" maxlength="11" title="Contact number must be 11 digits" placeholder="09XXXXXXXXX" />
+                <input name="person_contact_number" value="{{ old('person_contact_number') }}" class="w-full border rounded px-3 py-2" pattern="^09\d{9}$" maxlength="11" title="Contact number must start with 09 and have exactly 11 digits." placeholder="09XXXXXXXXX" />
               </div>
               @error('person_contact_number')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -146,7 +154,7 @@
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">
                 <label class="block text-sm text-gray-700">School Name <span class="text-red-500">*</span></label>
-                <input name="school_name" value="{{ old('school_name') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+                <input name="school_name" value="{{ old('school_name') }}" class="w-full border rounded px-3 py-2" required minlength="3" maxlength="100" title="School name must be 3–100 characters." />
               </div>
               @error('school_name')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -154,7 +162,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Department <span class="text-red-500">*</span></label>
-                <input name="department" value="{{ old('department') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+                <input name="department" value="{{ old('department') }}" class="w-full border rounded px-3 py-2" required minlength="2" maxlength="50" title="Department must be 2–50 characters." />
               </div>
               @error('department')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -162,7 +170,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Course <span class="text-red-500">*</span></label>
-                <input name="course" value="{{ old('course') }}" class="w-full border rounded px-3 py-2" required maxlength="64" />
+                <input name="course" value="{{ old('course') }}" class="w-full border rounded px-3 py-2" required minlength="2" maxlength="50" title="Course must be 2–50 characters." />
               </div>
               @error('course')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -195,7 +203,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Section <span class="text-red-500">*</span></label>
-                <input name="section" value="{{ old('section') }}" class="w-full border rounded px-3 py-2" required maxlength="40" placeholder="e.g., A, B, C" />
+                <input name="section" value="{{ old('section') }}" class="w-full border rounded px-3 py-2" pattern="^[A-Za-z]{1,3}$" maxlength="3" title="Section must be letters only (e.g., A, B, C)." placeholder="e.g., A, B, C" />
               </div>
               @error('section')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -217,7 +225,7 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Academic Year <span class="text-red-500">*</span></label>
-                <input name="academic_year" value="{{ old('academic_year') }}" class="w-full border rounded px-3 py-2" required pattern="[0-9]{4}-[0-9]{4}" title="Format: YYYY-YYYY (e.g., 2024-2025)" placeholder="2024-2025" />
+                <input name="academic_year" value="{{ old('academic_year') }}" class="w-full border rounded px-3 py-2" required pattern="^\d{4}-\d{4}$" title="Academic year must be YYYY-YYYY." placeholder="2024-2025" maxlength="9" />
               </div>
               @error('academic_year')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -253,7 +261,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
-                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours') }}" class="w-full border rounded px-3 py-2" required title="Required hours must be between 1-2000" placeholder="Enter required hours" />
+                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours') }}" class="w-full border rounded px-3 py-2" required title="Must be between 1 and 2000." placeholder="Enter required hours" />
               </div>
               @error('required_ojt_hours')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -261,7 +269,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Hours Rendered <span class="text-red-500">*</span></label>
-                <input type="number" min="0" name="hours_rendered" value="{{ old('hours_rendered') }}" class="w-full border rounded px-3 py-2" required />
+                <input type="number" min="0" max="2000" name="hours_rendered" value="{{ old('hours_rendered') }}" class="w-full border rounded px-3 py-2" required title="Must be between 0 and 2000." />
               </div>
               @error('hours_rendered')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -287,7 +295,7 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name <span class="text-red-500">*</span></label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Name must be 2-50 letters only" />
+                <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." />
               </div>
               @error('supervisor_fname')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -295,7 +303,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Coordinator Name <span class="text-red-500">*</span></label>
-                <input name="coordinator_fname" value="{{ old('coordinator_fname') }}" class="w-full border rounded px-3 py-2" required pattern="[A-Za-z\s]{2,50}" maxlength="64" title="Name must be 2-50 letters only" />
+                <input name="coordinator_fname" value="{{ old('coordinator_fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." />
               </div>
               @error('coordinator_fname')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -311,7 +319,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Skills Specialization <span class="text-red-500">*</span></label>
-                <input name="skills_specialization" value="{{ old('skills_specialization') }}" class="w-full border rounded px-3 py-2" required maxlength="40" />
+                <input name="skills_specialization" value="{{ old('skills_specialization') }}" class="w-full border rounded px-3 py-2" maxlength="100" pattern="^[A-Za-z0-9\s]{0,100}$" title="Use letters, numbers, and spaces only." />
               </div>
               @error('skills_specialization')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -333,7 +341,7 @@
               </div>
               <div class="col-span-3">
                 <label class="block text-sm text-gray-700">Remarks</label>
-                <textarea name="remarks" class="w-full border rounded px-3 py-2" rows="3">{{ old('remarks') }}</textarea>
+                <textarea name="remarks" class="w-full border rounded px-3 py-2" rows="3" maxlength="200" title="Max 200 characters.">{{ old('remarks') }}</textarea>
                 @error('remarks')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -351,3 +359,231 @@
   </div>
 </div>
 @endsection
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const form = document.getElementById('add-student-form');
+  if (!form) return;
+  const fields = form.querySelectorAll('input, select, textarea');
+  const studentIdInput = form.querySelector('input[name="student_id"]');
+  const dobInput = form.querySelector('input[name="date_of_birth"]');
+  const ageInput = form.querySelector('input[name="age"]');
+  const startInput = form.querySelector('input[name="ojt_start_date"]');
+  const endInput = form.querySelector('input[name="ojt_end_date"]');
+  const titleCaseSelectors = [
+    'input[name="fname"]',
+    'input[name="lname"]',
+    'input[name="person_contact"]',
+    'input[name="supervisor_fname"]',
+    'input[name="coordinator_fname"]',
+    'input[name="skills_specialization"]',
+    'input[name="department"]',
+    'input[name="course"]',
+    'input[name="school_name"]',
+    'input[name="section"]'
+  ];
+
+  function getErrorMessage(field) {
+    const v = field.validity;
+    const name = field.name || '';
+    if (v.customError) return field.validationMessage || 'Invalid value.';
+    if (v.valueMissing) {
+      const reqMap = {
+        student_id: 'Student ID is required',
+        fname: 'First Name is required',
+        lname: 'Last Name is required',
+        age: 'Age is required',
+        date_of_birth: 'Date of Birth is required',
+        gender: 'Gender is required',
+        contact_number: 'Contact number is required',
+        username: 'Username is required',
+        password: 'Password is required',
+        school_name: 'School Name is required',
+        department: 'Department is required',
+        course: 'Course is required',
+        year_level: 'Year Level is required',
+        semester: 'Semester is required',
+        section: 'Section is required',
+        student_type: 'Student Type is required',
+        academic_year: 'Academic Year is required',
+        assigned_office: 'Assigned Office is required',
+        required_ojt_hours: 'Required OJT Hours is required',
+        hours_rendered: 'Hours Rendered is required',
+        ojt_start_date: 'OJT Start Date is required',
+        ojt_end_date: 'OJT End Date is required',
+        supervisor_fname: 'Supervisor Name is required',
+        coordinator_fname: 'Coordinator Name is required',
+        skills_specialization: 'Skills Specialization is required',
+        ojt_status: 'OJT Status is required'
+      };
+      return reqMap[name] || 'This field is required';
+    }
+    if (v.typeMismatch) return name === 'email' ? 'Invalid email format' : 'Invalid value';
+    if (v.patternMismatch) return field.title || 'Invalid format';
+    if (v.tooShort) return 'Too short';
+    if (v.tooLong) return 'Too long';
+    if (v.rangeUnderflow) return name === 'age' ? 'Age must be between 16–65' : 'Value is too small';
+    if (v.rangeOverflow) return name === 'age' ? 'Age must be between 16–65' : 'Value is too large';
+    if (v.stepMismatch) return 'Invalid step value';
+    return '';
+  }
+
+  function ensureErrorEl(field) {
+    let err = field.nextElementSibling;
+    if (!err || !err.classList.contains('client-error')) {
+      err = document.createElement('p');
+      err.className = 'client-error mt-1 text-sm text-red-600 hidden';
+      field.parentNode.insertBefore(err, field.nextSibling);
+    }
+    return err;
+  }
+
+  function validateField(field, silent = false) {
+    const err = ensureErrorEl(field);
+    const msg = getErrorMessage(field);
+    if (msg) {
+      err.textContent = msg;
+      if (!silent) err.classList.remove('hidden');
+      field.classList.add('border-red-500');
+      return false;
+    } else {
+      err.textContent = '';
+      err.classList.add('hidden');
+      field.classList.remove('border-red-500');
+      return true;
+    }
+  }
+
+  fields.forEach(f => {
+    // Only show messages on blur or change (not during input typing)
+    f.addEventListener('change', () => validateField(f));
+    f.addEventListener('blur', () => validateField(f));
+  });
+
+  if (studentIdInput) {
+    studentIdInput.addEventListener('input', () => {
+      // Enforce YYYY-XXX mask (4 digits, hyphen, 3 digits)
+      let digits = studentIdInput.value.replace(/[^0-9]/g, '').slice(0, 7);
+      if (digits.length > 4) {
+        studentIdInput.value = digits.slice(0, 4) + '-' + digits.slice(4);
+      } else {
+        studentIdInput.value = digits;
+      }
+      // Validate silently on input so messages do not pop up while typing
+      validateField(studentIdInput, true);
+    });
+  }
+
+  function calcAgeFromDob(dateStr) {
+    if (!dateStr) return '';
+    const today = new Date();
+    const dob = new Date(dateStr);
+    if (isNaN(dob.getTime())) return '';
+    let age = today.getFullYear() - dob.getFullYear();
+    const m = today.getMonth() - dob.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) {
+      age--;
+    }
+    return age;
+  }
+
+  function syncAgeWithDob() {
+    if (!dobInput || !ageInput) return;
+    const age = calcAgeFromDob(dobInput.value);
+    if (age !== '') {
+      ageInput.value = age;
+      // Enforce bounds 16-65 visually and validation-wise
+      if (ageInput.min) ageInput.min = '16';
+      if (ageInput.max) ageInput.max = '65';
+      // Silent validation so message appears only on blur/change/submit
+      validateField(ageInput, true);
+    }
+  }
+
+  if (dobInput) {
+    dobInput.addEventListener('change', syncAgeWithDob);
+    dobInput.addEventListener('input', syncAgeWithDob);
+    // Initialize on load if DOB has value
+    syncAgeWithDob();
+  }
+
+  function isoDate(d) {
+    const dt = new Date(d);
+    if (isNaN(dt.getTime())) return '';
+    const m = String(dt.getMonth() + 1).padStart(2, '0');
+    const day = String(dt.getDate()).padStart(2, '0');
+    return `${dt.getFullYear()}-${m}-${day}`;
+  }
+
+  function setEndMinFromStart() {
+    if (!startInput || !endInput) return;
+    if (startInput.value) {
+      // Allow HTML to block dates before start; custom check ensures strictly greater-than
+      endInput.min = isoDate(startInput.value);
+    } else {
+      endInput.removeAttribute('min');
+    }
+  }
+
+  function validateEndAfterStart(silent = false) {
+    if (!startInput || !endInput) return;
+    let msg = '';
+    if (startInput.value && endInput.value) {
+      const s = new Date(startInput.value);
+      const e = new Date(endInput.value);
+      if (!isNaN(s.getTime()) && !isNaN(e.getTime())) {
+        if (e <= s) {
+          msg = 'OJT End Date must be after OJT Start Date.';
+        }
+      }
+    }
+    endInput.setCustomValidity(msg);
+    validateField(endInput, silent);
+  }
+
+  if (startInput && endInput) {
+    startInput.addEventListener('change', () => { setEndMinFromStart(); validateEndAfterStart(true); });
+    startInput.addEventListener('input', () => { setEndMinFromStart(); validateEndAfterStart(true); });
+    endInput.addEventListener('change', () => validateEndAfterStart(false));
+    endInput.addEventListener('blur', () => validateEndAfterStart(false));
+    // Initialize on load
+    setEndMinFromStart();
+    validateEndAfterStart(true);
+  }
+
+  function toTitleCase(s) {
+    return s.replace(/\S+/g, (w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  }
+
+  titleCaseSelectors.forEach(sel => {
+    const el = form.querySelector(sel);
+    if (!el) return;
+    const handler = () => {
+      const caret = el.selectionStart;
+      const before = el.value;
+      el.value = toTitleCase(el.value);
+      // keep caret position best-effort
+      try { el.setSelectionRange(caret, caret); } catch {}
+      validateField(el);
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('blur', handler);
+    el.addEventListener('change', handler);
+  });
+
+  form.addEventListener('submit', function (e) {
+    let firstInvalid = null;
+    let allValid = true;
+    fields.forEach(f => {
+      if (!validateField(f)) {
+        allValid = false;
+        if (!firstInvalid) firstInvalid = f;
+      }
+    });
+    if (!allValid) {
+      e.preventDefault();
+      if (firstInvalid) firstInvalid.focus();
+    }
+  });
+});
+</script>
