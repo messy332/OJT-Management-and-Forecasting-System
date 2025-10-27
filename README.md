@@ -1,61 +1,251 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# NGIPA - OJT Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A comprehensive On-the-Job Training (OJT) management system built with Laravel 11, designed to track student attendance, manage OJT information, and generate reports for educational institutions.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Student Management**: Personal information, school details, and OJT assignments
+- **Attendance Tracking**: Time-in/time-out logging with office assignments
+- **Report Generation**: Comprehensive attendance and student progress reports
+- **Multi-Office Support**: Configurable office assignments for OJT placements
+- **Role-based Access**: Admin and student user roles with appropriate permissions
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Requirements
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP 8.2 or higher
+- Composer
+- MySQL 5.7 or higher
+- Node.js & NPM (for frontend assets)
+- XAMPP or similar local development environment
 
-## Learning Laravel
+## Installation & Setup
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 1. Clone the Repository
+```bash
+git clone <repository-url>
+cd ngipa
+```
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+### 2. Install Dependencies
+```bash
+# Install PHP dependencies
+composer install
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# Install Node.js dependencies
+npm install
+```
 
-## Laravel Sponsors
+### 3. Environment Configuration
+```bash
+# Copy environment file
+cp .env.example .env
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Generate application key
+php artisan key:generate
+```
 
-### Premium Partners
+### 4. Database Configuration
+Edit your `.env` file with your database credentials:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nextgen
+DB_USERNAME=root
+DB_PASSWORD=
+```
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+### 5. Database Setup
+```bash
+# Create database tables
+php artisan migrate
+
+# Seed the database with sample data
+php artisan db:seed --class=RolesTableSeeder
+php artisan db:seed --class=AdminUserSeeder
+php artisan db:seed --class=StudentsDataSeeder
+```
+
+### 6. Build Frontend Assets
+```bash
+# Development build
+npm run dev
+
+# Production build
+npm run build
+```
+
+### 7. Start Development Server
+```bash
+php artisan serve
+```
+
+The application will be available at `http://localhost:8000`
+
+## Database Structure
+
+### Core Tables
+- **personal_information**: Student personal details and credentials
+- **school_information**: Academic information and enrollment details
+- **ojt_infomation**: OJT assignments, supervisors, and requirements
+- **attendance**: Daily time tracking and office assignments
+
+### Key Relationships
+- Personal Information → School Information (1:1)
+- School Information → OJT Information (1:1)
+- OJT Information → Attendance (1:many)
+
+## Development Processes
+
+### Adding New Migrations
+```bash
+# Create a new migration
+php artisan make:migration create_table_name
+
+# Run migrations
+php artisan migrate
+
+# Rollback migrations (if needed)
+php artisan migrate:rollback
+```
+
+### Database Seeding
+The system includes comprehensive seeders for development and testing:
+
+```bash
+# Seed all tables
+php artisan db:seed
+
+# Seed specific seeder
+php artisan db:seed --class=StudentsDataSeeder
+```
+
+### Adding New OJT Offices
+1. **Option 1**: Edit the seeder directly
+   ```php
+   // In database/seeders/StudentsDataSeeder.php
+   $assignedOffice = [
+       'HR Office',
+       'MIS Office', 
+       'Finance Office',
+       'Your New Office' // Add here
+   ];
+   ```
+
+2. **Option 2**: Use configuration file
+   ```php
+   // In config/offices.php
+   return [
+       'available_offices' => [
+           'HR Office',
+           'MIS Office',
+           'Finance Office',
+           'Your New Office'
+       ]
+   ];
+   ```
+
+### Time Format Configuration
+The system displays time in 12-hour format with seconds (e.g., "09:30:00 AM"). This is configured in the Blade templates using Carbon:
+
+```php
+{{ $attendance->time_in ? \Carbon\Carbon::parse($attendance->time_in)->format('h:i:s A') : '—' }}
+```
+
+## User Roles & Access
+
+### Admin Users
+- Full system access
+- Student management
+- Report generation
+- Attendance oversight
+
+### Student Users
+- Personal profile management
+- Attendance logging
+- View own reports
+
+## Reports & Analytics
+
+### Available Reports
+1. **Attendance Reports** (`/admin/attendance/print`)
+   - Daily attendance summaries
+   - Office-wise attendance tracking
+   - Hours calculation and validation
+
+2. **Student Reports** (`/admin/attendance/print/{perId}`)
+   - Individual student progress
+   - OJT hours tracking
+   - Performance analytics
+
+3. **Overview Reports** (`/reports/overview`)
+   - System-wide statistics
+   - Attendance trends
+   - Office utilization
+
+## API Endpoints
+
+### Authentication
+- `POST /login` - User authentication
+- `POST /logout` - User logout
+
+### Student Management
+- `GET /students` - List all students
+- `POST /students` - Create new student
+- `GET /students/{id}` - View student details
+
+### Attendance
+- `POST /attendance` - Log attendance
+- `GET /attendance/today` - Today's attendance
+- `GET /attendance/student/{id}` - Student attendance history
+
+## Testing
+
+```bash
+# Run all tests
+php artisan test
+
+# Run specific test suite
+php artisan test --testsuite=Feature
+
+# Run with coverage
+php artisan test --coverage
+```
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Migration Errors**
+   ```bash
+   # Clear cache and retry
+   php artisan config:clear
+   php artisan cache:clear
+   php artisan migrate:fresh --seed
+   ```
+
+2. **Seeder Dependency Issues**
+   - Ensure all required tables exist before seeding
+   - Check foreign key constraints
+   - Verify data relationships
+
+3. **Time Format Issues**
+   - Ensure Carbon is properly imported in Blade templates
+   - Check database column types (TIME vs DATETIME)
+   - Validate time input formats
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/new-feature`)
+3. Commit your changes (`git commit -am 'Add new feature'`)
+4. Push to the branch (`git push origin feature/new-feature`)
+5. Create a Pull Request
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Support
+
+For support and questions, please contact the development team or create an issue in the repository.

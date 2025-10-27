@@ -84,8 +84,8 @@
         @forelse($recent as $r)
           <tr>
             <td class="nowrap">{{ \Carbon\Carbon::parse($r->attendance_date)->format('M d, Y') }}</td>
-            <td class="nowrap">{{ $r->time_in }}</td>
-            <td class="nowrap">{{ $r->time_out }}</td>
+            <td class="nowrap">{{ $r->time_in ? \Carbon\Carbon::parse($r->time_in)->format('h:i:s A') : '—' }}</td>
+            <td class="nowrap">{{ $r->time_out ? \Carbon\Carbon::parse($r->time_out)->format('h:i:s A') : '—' }}</td>
             <td>{{ $r->attendance_status }}</td>
             <td>{{ $r->attendance_office }}</td>
           </tr>

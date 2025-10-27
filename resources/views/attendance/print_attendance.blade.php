@@ -102,8 +102,8 @@
                 <td>{{ $att->skills_specialization }}</td>
                 <td>{{ $att->ojt_status_overall }}</td>
                 <td>{{ $att->attendance_date }}</td>
-                <td>{{ $att->time_in }}</td>
-                <td>{{ $att->time_out }}</td>
+                <td>{{ $att->time_in ? \Carbon\Carbon::parse($att->time_in)->format('h:i:s A') : '—' }}</td>
+                <td>{{ $att->time_out ? \Carbon\Carbon::parse($att->time_out)->format('h:i:s A') : '—' }}</td>
                 <td>{{ $att->attendance_status }}</td>
                 <td>{{ $att->attendance_office }}</td>
             </tr>

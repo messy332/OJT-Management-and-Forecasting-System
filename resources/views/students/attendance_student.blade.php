@@ -61,8 +61,8 @@
               @forelse($records as $r)
                 <tr class="border-b">
                   <td class="p-2">{{ $r->date }}</td>
-                  <td class="p-2">{{ $r->time_in }}</td>
-                  <td class="p-2">{{ $r->time_out }}</td>
+            <td class="p-2">{{ $r->time_in ? \Carbon\Carbon::parse($r->time_in)->format('h:i:s A') : '—' }}</td>
+            <td class="p-2">{{ $r->time_out ? \Carbon\Carbon::parse($r->time_out)->format('h:i:s A') : '—' }}</td>
                   <td class="p-2">{{ $r->ojt_status }}</td>
                   <td class="p-2">{{ $r->assigned_office }}</td>
                 </tr>

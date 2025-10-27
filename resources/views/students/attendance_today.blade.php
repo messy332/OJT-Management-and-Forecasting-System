@@ -129,10 +129,10 @@
                     <div class="text-sm text-gray-900">{{ $r->date }}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm text-gray-900">{{ $r->time_in ?: 'Not recorded' }}</div>
+                  <div class="text-sm text-gray-900">{{ $r->time_in ? \Carbon\Carbon::parse($r->time_in)->format('h:i:s A') : '—' }}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    <div class="text-sm text-gray-900">{{ $r->time_out ?: 'Not recorded' }}</div>
+                  <div class="text-sm text-gray-900">{{ $r->time_out ? \Carbon\Carbon::parse($r->time_out)->format('h:i:s A') : '—' }}</div>
                   </td>
                 </tr>
               @empty
