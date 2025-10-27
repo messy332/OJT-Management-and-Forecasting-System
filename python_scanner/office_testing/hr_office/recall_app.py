@@ -1,23 +1,32 @@
+# # =============================================================================
+# # APPLICATION STARTUP
+# # =============================================================================
+# if __name__ == "__main__":
+#     root = tk.Tk()
+#     app = QRApp(root)
+#     root.protocol("WM_DELETE_WINDOW", app.on_close)
+#     root.mainloop()
 # ================================================================================
-# OJT RECALL SYSTEM WITH OFFICE LOCATION TRACKING - MULTI-OFFICE VERSION
+# ENHANCED OJT RECALL SYSTEM WITH COMPREHENSIVE OFFICE VALIDATION
 # =================================================================================
 
 import os
 import time
 import json
-import base64
 import shutil
 import threading
 from datetime import datetime
+import re
 
 import cv2
 import numpy as np
 import pytz
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, messagebox, scrolledtext
 from PIL import Image, ImageTk
 import mysql.connector
 from mysql.connector import Error
+import webbrowser
 
 # =============================================================================
 # DYNAMIC CONFIGURATION LOADER
@@ -39,46 +48,57 @@ def load_office_configuration():
             default_config = {
                 "office": "MIS Office",
                 "laptop_id": "LAPTOP-MIS-001",
-                "description": "Default MIS Office configuration. Change this file to set your office."
+                "description": "Default MIS Office configuration. Change this file to set your office.",
+                "web_registration_url": "http://127.0.0.1/ngipa/resources/views/auth/register"
             }
             with open(config_file, 'w') as f:
                 json.dump(default_config, f, indent=2)
             print(f"📁 Created default config file: {config_file}")
-            print("🔧 Please edit office_config.json to set your office name")
             return default_config['office'], default_config['laptop_id']
     except Exception as e:
         print(f"❌ Error loading office configuration: {e}")
         return "MIS Office", "LAPTOP-DEFAULT-001"
 
+def get_web_registration_url():
+    """Read web registration URL from office_config.json with a safe default."""
+    config_file = "office_config.json"
+    try:
+        if os.path.exists(config_file):
+            with open(config_file, 'r') as f:
+                config = json.load(f)
+                url = config.get('web_registration_url')
+                if url and isinstance(url, str) and url.strip():
+                    return url.strip()
+    except Exception as e:
+        print(f"⚠️ Could not read web_registration_url: {e}")
+    return "http://127.0.0.1/ngipa"
+
 DEFAULT_OFFICE, LAPTOP_ID = load_office_configuration()
+WEB_REGISTRATION_URL = get_web_registration_url()
 
 # =============================================================================
-# CONFIG SECTION (modify DB settings as needed)
+# CONFIG SECTION
 # =============================================================================
 
-SERVER_HOST = '127.0.0.1'  # For local testing, use your central DB in production
+SERVER_HOST = '127.0.0.1'
 
 DB_CONFIG = {
     'host': SERVER_HOST,
     'user': 'root',
     'password': '',
-    'database': 'qr_system',
+    'database': 'nextgen',
     'port': 3306,
     'charset': 'utf8mb4',
     'autocommit': True
 }
 
 FREE_SPACE_MIN_BYTES = 5 * 1024 * 1024 * 1024  # 5 GB
-
 PH_TZ = pytz.timezone('Asia/Manila')
 
 AVAILABLE_OFFICES = [
     'MIS Office', 'HR Office', 'Finance Office', 'Academic Office',
     'Registrar Office', 'Library', 'IT Department', 'Other'
 ]
-
-AUTO_CHECKOUT_TIME = "17:00"
-AUTO_CHECKOUT_ENABLED = True
 
 # =============================================================================
 # UTILITY FUNCTIONS
@@ -94,40 +114,6 @@ def format_philippine_time(dt=None):
 def check_free_space():
     total, used, free = shutil.disk_usage(os.getcwd())
     return free
-
-def auto_checkout_incomplete_attendance():
-    if not AUTO_CHECKOUT_ENABLED: return
-    try:
-        connection = get_mysql_connection()
-        if not connection: return
-        cursor = connection.cursor()
-        now = get_philippine_time()
-        current_time = now.time()
-        current_date = now.date()
-        checkout_hour, checkout_minute = map(int, AUTO_CHECKOUT_TIME.split(':'))
-        checkout_time = now.replace(hour=checkout_hour, minute=checkout_minute, second=0, microsecond=0).time()
-        if current_time > checkout_time:
-            cursor.execute("""
-                SELECT student_id, time_in 
-                FROM attendance 
-                WHERE date = %s AND time_in IS NOT NULL AND time_out IS NULL
-            """, (current_date,))
-            incomplete_records = cursor.fetchall()
-            if incomplete_records:
-                print(f"🔄 Auto-checking out {len(incomplete_records)} students...")
-                auto_checkout_datetime = now.replace(hour=checkout_hour, minute=checkout_minute, second=0, microsecond=0)
-                for student_id, time_in in incomplete_records:
-                    cursor.execute("""
-                        UPDATE attendance 
-                        SET time_out = %s, status = 'COMPLETE' 
-                        WHERE student_id = %s AND date = %s AND time_out IS NULL
-                    """, (auto_checkout_datetime, student_id, current_date))
-                    print(f"✅ Auto-checked out: {student_id}")
-                connection.commit()
-        cursor.close()
-        connection.close()
-    except Exception as e:
-        print(f"❌ Error in auto checkout: {e}")
 
 # =============================================================================
 # DATABASE FUNCTIONS
@@ -150,44 +136,113 @@ def ensure_db():
         cursor = connection.cursor()
         cursor.execute(f"CREATE DATABASE IF NOT EXISTS {DB_CONFIG['database']} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
         cursor.execute(f"USE {DB_CONFIG['database']}")
+        
+        # Create unauthorized_scan_log table for tracking
         cursor.execute("""
-            CREATE TABLE IF NOT EXISTS students (
-                id INT AUTO_INCREMENT PRIMARY KEY,
-                student_id VARCHAR(50) UNIQUE NOT NULL,
-                name VARCHAR(255) NOT NULL,
-                course VARCHAR(100) NOT NULL,
-                year_level VARCHAR(50) NOT NULL,
-                office VARCHAR(100) NOT NULL,
-                created_at DATETIME NOT NULL,
-                updated_at DATETIME NOT NULL,
-                INDEX idx_student_id (student_id),
-                INDEX idx_office (office)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-        """)
-        cursor.execute("""
-            CREATE TABLE IF NOT EXISTS attendance (
+            CREATE TABLE IF NOT EXISTS unauthorized_scan_log (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 student_id VARCHAR(50) NOT NULL,
-                time_in DATETIME NULL,
-                time_out DATETIME NULL,
-                date DATE NOT NULL,
-                status ENUM('IN', 'OUT', 'COMPLETE') DEFAULT 'IN',
-                office VARCHAR(100) NOT NULL,
-                created_at DATETIME NOT NULL,
-                FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE CASCADE,
-                INDEX idx_student_id (student_id),
-                INDEX idx_date (date),
-                INDEX idx_office (office),
-                UNIQUE KEY unique_daily_attendance (student_id, date)
+                assigned_office VARCHAR(100),
+                attempted_office VARCHAR(100),
+                laptop_id VARCHAR(100),
+                scan_timestamp DATETIME NOT NULL,
+                student_name VARCHAR(255),
+                INDEX idx_student (student_id),
+                INDEX idx_timestamp (scan_timestamp)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         """)
+        
+        required = ['personal_information', 'school_information', 'ojt_infomation', 'attendance']
+        cursor.execute("SHOW TABLES")
+        existing = {row[0] for row in cursor.fetchall()}
+        missing = [t for t in required if t not in existing]
+        if missing:
+            raise Error(f"Missing required tables: {', '.join(missing)}. Run Laravel migrations.")
         connection.commit()
         cursor.close()
         connection.close()
-        print("✅ Database and tables created successfully!")
+        print("✅ Database ready. Laravel tables detected.")
     except Error as e:
         print(f"❌ Error setting up database: {e}")
         messagebox.showerror("Database Error", f"Failed to setup MySQL database: {e}")
+
+def get_student_profile(student_id):
+    """Return dict: student_id, name, course, year_level, assigned_office, ojt_id"""
+    try:
+        conn = get_mysql_connection()
+        if not conn:
+            return None
+        cur = conn.cursor(dictionary=True)
+        cur.execute(
+            """
+            SELECT pi.student_id, pi.fname, pi.lname
+            FROM personal_information pi
+            WHERE pi.student_id = %s
+            LIMIT 1
+            """,
+            (student_id,)
+        )
+        pi = cur.fetchone()
+        if not pi:
+            cur.close(); conn.close();
+            return None
+        cur.execute(
+            """
+            SELECT si.course, si.year_level
+            FROM school_information si
+            WHERE si.student_id = %s
+            ORDER BY si.updated_at DESC, si.created_at DESC
+            LIMIT 1
+            """,
+            (student_id,)
+        )
+        si = cur.fetchone() or {}
+        cur.execute(
+            """
+            SELECT oi.ojt_id, oi.assigned_office
+            FROM ojt_infomation oi
+            WHERE oi.student_id = %s
+            ORDER BY oi.register_at DESC, oi.updated_at DESC, oi.created_at DESC
+            LIMIT 1
+            """,
+            (student_id,)
+        )
+        oi = cur.fetchone() or {}
+        cur.close(); conn.close()
+        name = f"{(pi.get('fname') or '').strip()} {(pi.get('lname') or '').strip()}".strip()
+        return {
+            'student_id': pi['student_id'],
+            'name': name,
+            'course': si.get('course') if si else '',
+            'year_level': si.get('year_level') if si else '',
+            'assigned_office': oi.get('assigned_office') if oi else '',
+            'ojt_id': oi.get('ojt_id') if oi else None,
+        }
+    except Exception:
+        return None
+
+def log_unauthorized_scan(student_id, assigned_office, attempted_office, laptop_id, student_name):
+    """Log unauthorized office scan attempts"""
+    try:
+        conn = get_mysql_connection()
+        if not conn:
+            return
+        cursor = conn.cursor()
+        now = get_philippine_time()
+        cursor.execute(
+            """
+            INSERT INTO unauthorized_scan_log 
+            (student_id, assigned_office, attempted_office, laptop_id, scan_timestamp, student_name)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            """,
+            (student_id, assigned_office, attempted_office, laptop_id, now, student_name)
+        )
+        conn.commit()
+        cursor.close()
+        conn.close()
+        print(f"📝 Logged unauthorized scan: {student_id} tried {attempted_office}, assigned to {assigned_office}")
+    except Exception as e:
+        print(f"Error logging unauthorized scan: {e}")
 
 # =============================================================================
 # MAIN APPLICATION CLASS
@@ -196,16 +251,13 @@ def ensure_db():
 class QRApp:
     def __init__(self, root):
         self.root = root
-        self.root.title(f"QR System — {DEFAULT_OFFICE} — Registration & Attendance")
-        self.root.geometry("1200x640")
+        self.root.title(f"Enhanced OJT System — {DEFAULT_OFFICE} — Registration & Attendance")
+        self.root.geometry("1500x850")
         self.cap = None
         self.running = False
         self.last_detected = ""
         self.detector = cv2.QRCodeDetector()
-        self.detection_cooldown = 0
         self.last_detection_time = 0
-        self.debug_mode = False
-        self.scan_attempts = 0
         self._build_ui()
         ensure_db()
         free = check_free_space()
@@ -216,49 +268,66 @@ class QRApp:
     def _build_ui(self):
         container = ttk.Frame(self.root, padding=10)
         container.pack(fill=tk.BOTH, expand=True)
+        
         left = ttk.Frame(container)
         left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0,10))
+        
+        # Office indicator at top
+        office_frame = ttk.Frame(left)
+        office_frame.pack(fill=tk.X, pady=(0,10))
+        
+        ttk.Label(office_frame, text="📍 Current Location:", font=("Arial", 12, "bold")).pack(side=tk.LEFT, padx=5)
+        ttk.Label(office_frame, text=DEFAULT_OFFICE, font=("Arial", 14, "bold"), foreground="blue").pack(side=tk.LEFT, padx=5)
+        ttk.Label(office_frame, text=f"({LAPTOP_ID})", font=("Arial", 10)).pack(side=tk.LEFT, padx=5)
+        
         self.video_label = ttk.Label(left)
         self.video_label.pack(fill=tk.BOTH, expand=True)
+        
         controls = ttk.Frame(left)
         controls.pack(fill=tk.X, pady=8)
-        self.btn_start = ttk.Button(controls, text="Start Camera", command=self.start_camera)
+        
+        self.btn_start = ttk.Button(controls, text="▶ Start Camera", command=self.start_camera)
         self.btn_start.pack(side=tk.LEFT, padx=4)
-        self.btn_stop = ttk.Button(controls, text="Stop Camera", command=self.stop_camera, state=tk.DISABLED)
+        
+        self.btn_stop = ttk.Button(controls, text="⏸ Stop Camera", command=self.stop_camera, state=tk.DISABLED)
         self.btn_stop.pack(side=tk.LEFT, padx=4)
-        right = ttk.Frame(container, width=400)
-        right.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        self.btn_view_logs = ttk.Button(controls, text="📋 View Unauthorized Scans", command=self.view_unauthorized_logs)
+        self.btn_view_logs.pack(side=tk.LEFT, padx=4)
+        
+        right = ttk.Frame(container, width=650)
+        right.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
         right.pack_propagate(False)
+        
         self.tabs = ttk.Notebook(right)
         self.tabs.pack(fill=tk.BOTH, expand=True)
-        self.tab_register = ttk.Frame(self.tabs)
-        self.tabs.add(self.tab_register, text="Student Registration")
-        frm_reg = ttk.LabelFrame(self.tab_register, text=f"Student Registration - {DEFAULT_OFFICE}", padding=10)
-        frm_reg.pack(fill=tk.BOTH, expand=True)
-        ttk.Label(frm_reg, text="Student ID:").grid(row=0, column=0, sticky="w")
-        self.var_sid = tk.StringVar()
-        ttk.Entry(frm_reg, textvariable=self.var_sid, width=35).grid(row=0, column=1, sticky="w", pady=4)
-        ttk.Label(frm_reg, text="Full Name:").grid(row=1, column=0, sticky="w")
-        self.var_name = tk.StringVar()
-        ttk.Entry(frm_reg, textvariable=self.var_name, width=35).grid(row=1, column=1, sticky="w", pady=4)
-        ttk.Label(frm_reg, text="Course/Program:").grid(row=2, column=0, sticky="w")
-        self.var_course = tk.StringVar()
-        ttk.Entry(frm_reg, textvariable=self.var_course, width=35).grid(row=2, column=1, sticky="w", pady=4)
-        ttk.Label(frm_reg, text="Year Level:").grid(row=3, column=0, sticky="w")
-        self.var_year = tk.StringVar()
-        ttk.Entry(frm_reg, textvariable=self.var_year, width=35).grid(row=3, column=1, sticky="w", pady=4)
-        ttk.Label(frm_reg, text="Assigned Office:").grid(row=4, column=0, sticky="w")
-        self.var_office = tk.StringVar()
-        office_combo = ttk.Combobox(frm_reg, textvariable=self.var_office, width=32, state="readonly")
-        office_combo['values'] = AVAILABLE_OFFICES
-        office_combo.grid(row=4, column=1, sticky="w", pady=4)
-        office_combo.set(DEFAULT_OFFICE)
-        self.btn_save = ttk.Button(frm_reg, text="Register Student", command=self.register_student)
-        self.btn_save.grid(row=5, column=1, sticky="e", pady=(8,0))
+        
+        self._create_attendance_tab()
+        
+        self.var_status = tk.StringVar(value=f"Ready - {DEFAULT_OFFICE} ({LAPTOP_ID})")
+        status = ttk.Label(self.root, textvariable=self.var_status, anchor="w", relief=tk.SUNKEN)
+        status.pack(fill=tk.X, side=tk.BOTTOM)
+
+    def _create_attendance_tab(self):
         self.tab_attendance = ttk.Frame(self.tabs)
         self.tabs.add(self.tab_attendance, text="Attendance Scanner")
-        frm_att = ttk.LabelFrame(self.tab_attendance, text=f"Attendance Scanner - {DEFAULT_OFFICE}", padding=10)
-        frm_att.pack(fill=tk.BOTH, expand=True)
+        
+        # Office Assignment Warning Frame
+        warning_frame = ttk.LabelFrame(self.tab_attendance, text="⚠️ OFFICE ASSIGNMENT POLICY", padding=10)
+        warning_frame.pack(fill=tk.X, padx=10, pady=(10,5))
+        
+        policy_text = f"""
+🔒 STRICT OFFICE VALIDATION ACTIVE
+• Students can ONLY scan at their assigned office
+• Each student is assigned to ONE office only
+• Unauthorized scans are logged and reported
+• Current scanning location: {DEFAULT_OFFICE}
+        """
+        ttk.Label(warning_frame, text=policy_text, font=("Arial", 9), justify=tk.LEFT, foreground="darkred").pack()
+        
+        frm_att = ttk.LabelFrame(self.tab_attendance, text=f"Student Information & Attendance", padding=10)
+        frm_att.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+        
         self.fields = {
             "student_id": tk.StringVar(),
             "name": tk.StringVar(),
@@ -267,30 +336,68 @@ class QRApp:
             "office": tk.StringVar(),
             "status": tk.StringVar(),
             "last_action": tk.StringVar(),
+            "validation_status": tk.StringVar(),
         }
+        
         row = 1
         for label, var in [
             ("Student ID:", "student_id"),
             ("Name:", "name"),
             ("Course:", "course"),
             ("Year Level:", "year_level"),
-            ("Assigned Office:", "office"),
+        ]:
+            ttk.Label(frm_att, text=label, font=("Arial", 10)).grid(row=row, column=0, sticky="w", pady=4)
+            ttk.Entry(frm_att, textvariable=self.fields[var], width=50, state="readonly", 
+                     font=("Arial", 10)).grid(row=row, column=1, sticky="ew", pady=4, padx=5)
+            row += 1
+        
+        # Assigned Office with color coding
+        ttk.Label(frm_att, text="Assigned Office:", font=("Arial", 10, "bold")).grid(row=row, column=0, sticky="w", pady=4)
+        self.office_entry = ttk.Entry(frm_att, textvariable=self.fields["office"], width=50, state="readonly", 
+                                      font=("Arial", 11, "bold"))
+        self.office_entry.grid(row=row, column=1, sticky="ew", pady=4, padx=5)
+        row += 1
+        
+        # Validation Status with color
+        ttk.Label(frm_att, text="Office Validation:", font=("Arial", 10, "bold")).grid(row=row, column=0, sticky="w", pady=4)
+        self.validation_entry = ttk.Entry(frm_att, textvariable=self.fields["validation_status"], width=50, 
+                                          state="readonly", font=("Arial", 10, "bold"))
+        self.validation_entry.grid(row=row, column=1, sticky="ew", pady=4, padx=5)
+        row += 1
+        
+        ttk.Separator(frm_att, orient=tk.HORIZONTAL).grid(row=row, column=0, columnspan=2, sticky="ew", pady=10)
+        row += 1
+        
+        for label, var in [
             ("Current Status:", "status"),
             ("Last Action:", "last_action"),
         ]:
-            ttk.Label(frm_att, text=label).grid(row=row, column=0, sticky="w")
-            ttk.Entry(frm_att, textvariable=self.fields[var], width=35, state="readonly").grid(row=row, column=1, sticky="w", pady=4)
+            ttk.Label(frm_att, text=label, font=("Arial", 10)).grid(row=row, column=0, sticky="w", pady=4)
+            ttk.Entry(frm_att, textvariable=self.fields[var], width=50, state="readonly", 
+                     font=("Arial", 10)).grid(row=row, column=1, sticky="ew", pady=4, padx=5)
             row += 1
-        self.btn_check_in = ttk.Button(frm_att, text="Check IN", command=self.check_in_student, state=tk.DISABLED)
-        self.btn_check_in.grid(row=8, column=0, sticky="w", pady=8)
-        self.btn_check_out = ttk.Button(frm_att, text="Check OUT", command=self.check_out_student, state=tk.DISABLED)
-        self.btn_check_out.grid(row=8, column=1, sticky="w", pady=8)
-        self.var_status = tk.StringVar(value=f"Ready - {DEFAULT_OFFICE} ({LAPTOP_ID})")
-        status = ttk.Label(self.root, textvariable=self.var_status, anchor="w")
-        status.pack(fill=tk.X, side=tk.BOTTOM)
+        
+        frm_att.columnconfigure(1, weight=1)
+        
+        # Buttons
+        btn_frame = ttk.Frame(frm_att)
+        btn_frame.grid(row=row, column=0, columnspan=2, pady=15)
+        
+        self.btn_check_in = ttk.Button(btn_frame, text="✅ Check IN", command=self.check_in_student, 
+                                       state=tk.DISABLED, width=20)
+        self.btn_check_in.pack(side=tk.LEFT, padx=5)
+        
+        self.btn_check_out = ttk.Button(btn_frame, text="🚪 Check OUT", command=self.check_out_student, 
+                                        state=tk.DISABLED, width=20)
+        self.btn_check_out.pack(side=tk.LEFT, padx=5)
+        
+        self.btn_register = ttk.Button(btn_frame, text="📝 Register Student (Web)", 
+                                       command=self.open_registration, width=25)
+        self.btn_register.pack(side=tk.LEFT, padx=5)
 
     def start_camera(self):
-        if self.running: return
+        if self.running: 
+            return
         camera_found = False
         backends = [cv2.CAP_DSHOW, cv2.CAP_MSMF] if os.name == "nt" else [cv2.CAP_V4L2, cv2.CAP_ANY]
         for backend in backends:
@@ -308,9 +415,10 @@ class QRApp:
                     if self.cap:
                         self.cap.release()
                     continue
-            if camera_found: break
+            if camera_found: 
+                break
         if not camera_found:
-            messagebox.showerror("Camera Error", "Cannot open camera.")
+            messagebox.showerror("Camera Error", "Cannot open camera. Please check your camera connection.")
             return
         try:
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
@@ -321,7 +429,7 @@ class QRApp:
         self.running = True
         self.btn_start.config(state=tk.DISABLED)
         self.btn_stop.config(state=tk.NORMAL)
-        self.var_status.set(f"Camera started - {DEFAULT_OFFICE}")
+        self.var_status.set(f"📷 Camera started - Scanning for {DEFAULT_OFFICE}")
         threading.Thread(target=self._capture_loop, daemon=True).start()
 
     def stop_camera(self):
@@ -336,7 +444,7 @@ class QRApp:
             self.video_label.image = ""
         except:
             pass
-        self.var_status.set(f"Camera stopped - {DEFAULT_OFFICE}")
+        self.var_status.set(f"⏸️ Camera stopped - {DEFAULT_OFFICE}")
 
     def _enhanced_qr_detection(self, frame):
         detection_methods = []
@@ -360,7 +468,8 @@ class QRApp:
         return None, None, None
 
     def _extract_student_id(self, qr_data):
-        if not qr_data: return None
+        if not qr_data: 
+            return None
         if qr_data.startswith('CSU-') or qr_data.replace('-', '').replace('_', '').isalnum():
             return qr_data.strip()
         if qr_data.startswith('{') and qr_data.endswith('}'):
@@ -372,37 +481,69 @@ class QRApp:
         return qr_data
 
     def _extract_office_from_qr(self, qr_data):
-        if not qr_data: return DEFAULT_OFFICE
+        if not qr_data: 
+            return DEFAULT_OFFICE
         if qr_data.startswith('{') and qr_data.endswith('}'):
             try:
                 data = json.loads(qr_data)
                 office = data.get('office') or data.get('location')
-                if office: return office.strip()
+                if office: 
+                    return office.strip()
             except:
                 pass
         return DEFAULT_OFFICE
 
     def _validate_office_location(self, student_id, qr_office):
+        """Enhanced validation with detailed feedback"""
         try:
             connection = get_mysql_connection()
             if not connection:
-                return False, "Database connection failed"
+                return False, "❌ DATABASE CONNECTION FAILED", None, None
             cursor = connection.cursor()
-            cursor.execute("SELECT office FROM students WHERE student_id = %s", (student_id,))
+            cursor.execute(
+                """
+                SELECT oi.assigned_office, pi.fname, pi.lname
+                FROM ojt_infomation oi
+                JOIN personal_information pi ON oi.student_id = pi.student_id
+                WHERE oi.student_id = %s
+                ORDER BY oi.register_at DESC, oi.updated_at DESC, oi.created_at DESC
+                LIMIT 1
+                """,
+                (student_id,)
+            )
             result = cursor.fetchone()
             cursor.close()
             connection.close()
-            if not result:
-                return False, f"Student ID '{student_id}' not found. Please register first."
+            
+            if not result or not result[0]:
+                return False, f"❌ STUDENT NOT REGISTERED\n\nStudent ID: {student_id}\nNo office assignment found.", None, None
+            
             assigned_office = result[0]
+            student_name = f"{result[1]} {result[2]}" if result[1] and result[2] else "Unknown"
             assigned_clean = assigned_office.strip().lower()
             qr_clean = qr_office.strip().lower()
+            
             if qr_clean == assigned_clean:
-                return True, f"Valid office: {assigned_office}"
+                return True, f"✅ VALID - Authorized for {assigned_office}", assigned_office, student_name
             else:
-                return False, f"INVALID OFFICE!\nAssigned to: {assigned_office}\nScanning from: {qr_office}"
+                # Log unauthorized attempt
+                log_unauthorized_scan(student_id, assigned_office, qr_office, LAPTOP_ID, student_name)
+                
+                error_msg = f"""
+❌ UNAUTHORIZED OFFICE ACCESS DENIED
+
+Student: {student_name}
+Student ID: {student_id}
+
+✓ Assigned Office: {assigned_office}
+✗ Attempted Location: {qr_office}
+
+⚠️ This incident has been logged.
+Please go to your assigned office to scan.
+                """
+                return False, error_msg.strip(), assigned_office, student_name
         except Exception as e:
-            return False, f"Validation error: {str(e)}"
+            return False, f"❌ VALIDATION ERROR: {str(e)}", None, None
 
     def _capture_loop(self):
         display_width, display_height = 640, 480
@@ -417,13 +558,14 @@ class QRApp:
                 current_time = time.time()
                 detected_data, detected_points, method_name = self._enhanced_qr_detection(frame)
                 qr_detected = detected_data is not None
+                
                 if qr_detected:
                     if (detected_data != self.last_detected or 
-                        current_time - self.last_detection_time > 1.5):
+                        current_time - self.last_detection_time > 2.0):
                         self.last_detected = detected_data
                         self.last_detection_time = current_time
-                        self.scan_attempts += 1
                         self.root.after(0, self._update_qr_data, detected_data, method_name)
+                
                 if detected_points is not None and len(detected_points) > 0:
                     try:
                         if len(detected_points.shape) == 3:
@@ -440,6 +582,7 @@ class QRApp:
                                    cv2.FONT_HERSHEY_SIMPLEX, 1, (0, 255, 0), 2)
                     except:
                         pass
+                
                 height, width = display_frame.shape[:2]
                 center_x, center_y = width // 2, height // 2
                 box_size = 200
@@ -447,8 +590,13 @@ class QRApp:
                             (center_x - box_size, center_y - box_size),
                             (center_x + box_size, center_y + box_size),
                             (255, 255, 255), 2)
-                cv2.putText(display_frame, f"Scanning for {DEFAULT_OFFICE}", 
-                           (10, height - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+                
+                # Display office name on camera
+                cv2.putText(display_frame, f"Location: {DEFAULT_OFFICE}", 
+                           (10, height - 50), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 0), 2)
+                cv2.putText(display_frame, "Place QR code in center box", 
+                           (10, height - 20), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2)
+                
                 img = cv2.cvtColor(display_frame, cv2.COLOR_BGR2RGB)
                 img = Image.fromarray(img)
                 img = img.resize((display_width, display_height), Image.Resampling.LANCZOS)
@@ -470,16 +618,27 @@ class QRApp:
         try:
             student_id = self._extract_student_id(data)
             if not student_id:
-                self.var_status.set("No valid Student ID found in QR code")
+                self.var_status.set("⚠️ No valid Student ID found in QR code")
                 for field in self.fields.values():
                     field.set("")
                 return
+            
             qr_office = self._extract_office_from_qr(data)
-            is_valid_office, validation_msg = self._validate_office_location(student_id, qr_office)
+            is_valid_office, validation_msg, assigned_office, student_name = self._validate_office_location(student_id, qr_office)
+            
             self.fields["student_id"].set(student_id)
             self.lookup_student_attendance(student_id)
+            
+            # Update validation status field
             if is_valid_office:
-                status_msg = f"Student ID: {student_id} ({method_name}) - {validation_msg}"
+                self.fields["validation_status"].set(f"✅ AUTHORIZED - {assigned_office}")
+                self.validation_entry.config(foreground="green")
+            else:
+                self.fields["validation_status"].set("❌ UNAUTHORIZED ACCESS")
+                self.validation_entry.config(foreground="red")
+            
+            if is_valid_office:
+                status_msg = f"✅ Valid scan: {student_name} ({student_id}) - {method_name}"
                 self.var_status.set(status_msg)
                 current_status = self.fields["status"].get()
                 if current_status == "Not checked in today":
@@ -492,8 +651,8 @@ class QRApp:
                     self.btn_check_in.config(state=tk.DISABLED)
                     self.btn_check_out.config(state=tk.DISABLED)
             else:
-                self.var_status.set(f"INVALID OFFICE: {student_id}")
-                messagebox.showerror("Invalid Office Location", validation_msg)
+                self.var_status.set(f"❌ UNAUTHORIZED: {student_id} - Logged and denied")
+                messagebox.showerror("⛔ UNAUTHORIZED OFFICE ACCESS", validation_msg)
                 self.btn_check_in.config(state=tk.DISABLED)
                 self.btn_check_out.config(state=tk.DISABLED)
         except Exception as e:
@@ -501,79 +660,44 @@ class QRApp:
             self.var_status.set(error_msg)
             messagebox.showerror("QR Processing Error", error_msg)
 
-    def register_student(self):
-        student_id = self.var_sid.get().strip()
-        name = self.var_name.get().strip()
-        course = self.var_course.get().strip()
-        year_level = self.var_year.get().strip()
-        office = self.var_office.get().strip()
-        if not all([student_id, name, course, year_level, office]):
-            messagebox.showwarning("Missing Information", "Please fill in all fields.")
-            return
-        try:
-            connection = get_mysql_connection()
-            if not connection:
-                messagebox.showerror("Database Error", "Cannot connect to database.")
-                return
-            cursor = connection.cursor()
-            cursor.execute("SELECT id FROM students WHERE student_id = %s", (student_id,))
-            if cursor.fetchone():
-                messagebox.showwarning("Student Exists", f"Student ID '{student_id}' already registered.")
-                cursor.close()
-                connection.close()
-                return
-            now = get_philippine_time()
-            cursor.execute("""
-                INSERT INTO students (student_id, name, course, year_level, office, created_at, updated_at)
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """, (student_id, name, course, year_level, office, now, now))
-            connection.commit()
-            cursor.close()
-            connection.close()
-            messagebox.showinfo("Success", f"Student '{name}' registered successfully!")
-            self.var_status.set(f"Student registered: {name} ({student_id})")
-            self.var_sid.set("")
-            self.var_name.set("")
-            self.var_course.set("")
-            self.var_year.set("")
-            self.var_office.set(DEFAULT_OFFICE)
-        except Error as e:
-            messagebox.showerror("Database Error", f"Failed to register: {e}")
-
     def lookup_student_attendance(self, student_id):
         try:
             connection = get_mysql_connection()
-            if not connection: return
+            if not connection: 
+                return
+            profile = get_student_profile(student_id)
             cursor = connection.cursor()
-            cursor.execute("""
-                SELECT student_id, name, course, year_level, office 
-                FROM students 
-                WHERE student_id = %s
-            """, (student_id,))
-            student = cursor.fetchone()
-            if not student:
+            
+            if not profile:
                 for k in self.fields:
                     self.fields[k].set("")
                 self.fields["status"].set("Student not registered")
+                self.fields["validation_status"].set("❌ NOT REGISTERED")
+                self.validation_entry.config(foreground="red")
                 self.btn_check_in.config(state=tk.DISABLED)
                 self.btn_check_out.config(state=tk.DISABLED)
-                cursor.close()
-                connection.close()
+                cursor.close(); connection.close()
                 return
-            self.fields["student_id"].set(student[0])
-            self.fields["name"].set(student[1])
-            self.fields["course"].set(student[2])
-            self.fields["year_level"].set(student[3])
-            self.fields["office"].set(student[4])
+            
+            self.fields["student_id"].set(profile['student_id'])
+            self.fields["name"].set(profile['name'])
+            self.fields["course"].set(profile['course'] or "")
+            self.fields["year_level"].set(profile['year_level'] or "")
+            self.fields["office"].set(profile['assigned_office'] or "")
+            
             today = get_philippine_time().date()
-            cursor.execute("""
-                SELECT time_in, time_out, status 
-                FROM attendance 
+            cursor.execute(
+                """
+                SELECT time_in, time_out
+                FROM attendance
                 WHERE student_id = %s AND date = %s
-            """, (student_id, today))
+                LIMIT 1
+                """,
+                (student_id, today)
+            )
             attendance = cursor.fetchone()
             if attendance:
-                time_in, time_out, status = attendance
+                time_in, time_out = attendance
                 if time_in and not time_out:
                     self.fields["status"].set("IN")
                     self.fields["last_action"].set(f"Checked IN at {time_in.strftime('%H:%M:%S')}")
@@ -607,43 +731,60 @@ class QRApp:
                 messagebox.showerror("Database Error", "Cannot connect to MySQL database.")
                 return
             cursor = connection.cursor()
+            profile = get_student_profile(student_id)
+            if not profile or not profile.get('ojt_id'):
+                messagebox.showerror("Registration Error", "No OJT assignment found for this student. Please register in the web app.")
+                cursor.close(); connection.close()
+                return
             today = get_philippine_time().date()
-            cursor.execute("""
-                SELECT id, time_out FROM attendance 
+            cursor.execute(
+                """
+                SELECT time_out FROM attendance
                 WHERE student_id = %s AND date = %s AND time_in IS NOT NULL
-            """, (student_id, today))
+                LIMIT 1
+                """,
+                (student_id, today)
+            )
             existing_record = cursor.fetchone()
             if existing_record:
-                record_id, time_out = existing_record
+                time_out = existing_record[0]
                 if time_out is None:
-                    messagebox.showwarning("Already Checked In", "Student has already checked in today.")
+                    messagebox.showwarning("Already Checked In", 
+                        "Student has already checked in today.")
                     cursor.close()
                     connection.close()
                     return
                 else:
-                    messagebox.showwarning("Already Completed", "Student has already completed attendance for today.")
+                    messagebox.showwarning("Already Completed", 
+                        "Student has already completed attendance for today.")
                     cursor.close()
                     connection.close()
                     return
-            cursor.execute("SELECT office FROM students WHERE student_id = %s", (student_id,))
-            office_result = cursor.fetchone()
-            office = office_result[0] if office_result else DEFAULT_OFFICE
+            office = profile.get('assigned_office') or DEFAULT_OFFICE
             now = get_philippine_time()
-            cursor.execute("""
-                INSERT INTO attendance (student_id, time_in, date, status, office, created_at)
-                VALUES (%s, %s, %s, 'IN', %s, %s)
-                ON DUPLICATE KEY UPDATE time_in = %s, status = 'IN', office = %s
-            """, (student_id, now, today, office, now, now, office))
+            nine_am = datetime.strptime(f"{today} 09:00:00", "%Y-%m-%d %H:%M:%S").replace(tzinfo=PH_TZ)
+            ojt_status = 'Late' if now > nine_am else 'Present'
+            cursor.execute(
+                """
+                INSERT INTO attendance (student_id, date, time_in, ojt_status, assigned_office, ojt_id, created_at, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                """,
+                (student_id, today, now, ojt_status, office, profile.get('ojt_id'), now, now)
+            )
             connection.commit()
             cursor.close()
             connection.close()
-            messagebox.showinfo("Check In", f"Student checked in at {format_philippine_time(now)}")
-            self.var_status.set(f"Checked IN: {self.fields['name'].get()}")
+            messagebox.showinfo("✅ Check In Successful", 
+                f"Student checked in at {format_philippine_time(now)}\n\n" +
+                f"Student: {self.fields['name'].get()}\n" +
+                f"Office: {office}\n" +
+                f"Status: {ojt_status}")
+            self.var_status.set(f"✅ Checked IN: {self.fields['name'].get()}")
             self.lookup_student_attendance(student_id)
         except Error as e:
-            messagebox.showerror("MySQL Error", f"Failed to check in: {e}")
+            messagebox.showerror("MySQL Error", f"Failed to check in:\n\n{e}")
         except Exception as e:
-            messagebox.showerror("Error", f"Unexpected error: {e}")
+            messagebox.showerror("Error", f"Unexpected error:\n\n{e}")
 
     def check_out_student(self):
         student_id = self.fields["student_id"].get()
@@ -657,32 +798,210 @@ class QRApp:
                 return
             cursor = connection.cursor()
             today = get_philippine_time().date()
-            cursor.execute("""
-                SELECT id, time_in FROM attendance 
+            cursor.execute(
+                """
+                SELECT time_in FROM attendance
                 WHERE student_id = %s AND date = %s AND time_in IS NOT NULL AND time_out IS NULL
-            """, (student_id, today))
+                LIMIT 1
+                """,
+                (student_id, today)
+            )
             record = cursor.fetchone()
             if not record:
-                messagebox.showwarning("Not Checked In", "Student has not checked in today.")
+                messagebox.showwarning("Not Checked In", 
+                    "Student has not checked in today or has already checked out.")
                 cursor.close()
                 connection.close()
                 return
             now = get_philippine_time()
-            cursor.execute("""
-                UPDATE attendance 
-                SET time_out = %s, status = 'COMPLETE' 
-                WHERE student_id = %s AND date = %s
-            """, (now, student_id, today))
+            cursor.execute(
+                """
+                UPDATE attendance
+                SET time_out = %s, updated_at = %s
+                WHERE student_id = %s AND date = %s AND time_out IS NULL
+                """,
+                (now, now, student_id, today)
+            )
             connection.commit()
             cursor.close()
             connection.close()
-            messagebox.showinfo("Check Out", f"Student checked out at {format_philippine_time(now)}")
-            self.var_status.set(f"Checked OUT: {self.fields['name'].get()}")
+            messagebox.showinfo("✅ Check Out Successful", 
+                f"Student checked out at {format_philippine_time(now)}\n\n" +
+                f"Student: {self.fields['name'].get()}")
+            self.var_status.set(f"✅ Checked OUT: {self.fields['name'].get()}")
             self.lookup_student_attendance(student_id)
         except Error as e:
-            messagebox.showerror("MySQL Error", f"Failed to check out: {e}")
+            messagebox.showerror("MySQL Error", f"Failed to check out:\n\n{e}")
         except Exception as e:
-            messagebox.showerror("Error", f"Unexpected error: {e}")
+            messagebox.showerror("Error", f"Unexpected error:\n\n{e}")
+
+    def open_registration(self):
+        try:
+            webbrowser.open(WEB_REGISTRATION_URL)
+            self.var_status.set("Opened registration page in your browser.")
+        except Exception as e:
+            messagebox.showerror("Open Registration Failed", str(e))
+
+    def view_unauthorized_logs(self):
+        """Display unauthorized scan attempts"""
+        log_window = tk.Toplevel(self.root)
+        log_window.title("📋 Unauthorized Scan Log")
+        log_window.geometry("1000x600")
+        
+        # Header frame
+        header_frame = ttk.Frame(log_window, padding=10)
+        header_frame.pack(fill=tk.X)
+        
+        ttk.Label(header_frame, text="⚠️ Unauthorized Office Access Attempts", 
+                 font=("Arial", 14, "bold")).pack(side=tk.LEFT)
+        
+        ttk.Button(header_frame, text="🔄 Refresh", 
+                  command=lambda: self._refresh_log_data(tree)).pack(side=tk.RIGHT, padx=5)
+        
+        ttk.Button(header_frame, text="🗑️ Clear All Logs", 
+                  command=lambda: self._clear_all_logs(tree)).pack(side=tk.RIGHT, padx=5)
+        
+        # Treeview frame
+        tree_frame = ttk.Frame(log_window, padding=10)
+        tree_frame.pack(fill=tk.BOTH, expand=True)
+        
+        # Scrollbars
+        vsb = ttk.Scrollbar(tree_frame, orient="vertical")
+        hsb = ttk.Scrollbar(tree_frame, orient="horizontal")
+        
+        # Treeview
+        columns = ("ID", "Student ID", "Student Name", "Assigned Office", "Attempted Office", "Laptop", "Timestamp")
+        tree = ttk.Treeview(tree_frame, columns=columns, show="headings", 
+                           yscrollcommand=vsb.set, xscrollcommand=hsb.set)
+        
+        vsb.config(command=tree.yview)
+        hsb.config(command=tree.xview)
+        
+        # Column configuration
+        tree.heading("ID", text="ID")
+        tree.heading("Student ID", text="Student ID")
+        tree.heading("Student Name", text="Student Name")
+        tree.heading("Assigned Office", text="Assigned Office")
+        tree.heading("Attempted Office", text="Attempted Office")
+        tree.heading("Laptop", text="Laptop ID")
+        tree.heading("Timestamp", text="Date & Time")
+        
+        tree.column("ID", width=50)
+        tree.column("Student ID", width=100)
+        tree.column("Student Name", width=150)
+        tree.column("Assigned Office", width=120)
+        tree.column("Attempted Office", width=120)
+        tree.column("Laptop", width=120)
+        tree.column("Timestamp", width=150)
+        
+        tree.grid(row=0, column=0, sticky="nsew")
+        vsb.grid(row=0, column=1, sticky="ns")
+        hsb.grid(row=1, column=0, sticky="ew")
+        
+        tree_frame.columnconfigure(0, weight=1)
+        tree_frame.rowconfigure(0, weight=1)
+        
+        # Load data
+        self._refresh_log_data(tree)
+        
+        # Stats frame
+        stats_frame = ttk.LabelFrame(log_window, text="📊 Statistics", padding=10)
+        stats_frame.pack(fill=tk.X, padx=10, pady=(0, 10))
+        
+        self.stats_label = ttk.Label(stats_frame, text="Loading statistics...", font=("Arial", 10))
+        self.stats_label.pack()
+        
+        self._update_log_statistics()
+
+    def _refresh_log_data(self, tree):
+        """Refresh the unauthorized scan log data"""
+        for item in tree.get_children():
+            tree.delete(item)
+        
+        try:
+            conn = get_mysql_connection()
+            if not conn:
+                return
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT id, student_id, student_name, assigned_office, attempted_office, 
+                       laptop_id, scan_timestamp
+                FROM unauthorized_scan_log
+                ORDER BY scan_timestamp DESC
+                LIMIT 500
+                """
+            )
+            logs = cursor.fetchall()
+            cursor.close()
+            conn.close()
+            
+            for log in logs:
+                tree.insert("", "end", values=log)
+            
+            self._update_log_statistics()
+        except Exception as e:
+            messagebox.showerror("Error", f"Failed to load logs: {str(e)}")
+
+    def _clear_all_logs(self, tree):
+        """Clear all unauthorized scan logs"""
+        result = messagebox.askyesno(
+            "Confirm Clear Logs",
+            "Are you sure you want to delete ALL unauthorized scan logs?\n\nThis action cannot be undone."
+        )
+        if result:
+            try:
+                conn = get_mysql_connection()
+                if not conn:
+                    return
+                cursor = conn.cursor()
+                cursor.execute("DELETE FROM unauthorized_scan_log")
+                conn.commit()
+                cursor.close()
+                conn.close()
+                self._refresh_log_data(tree)
+                messagebox.showinfo("Success", "All logs have been cleared.")
+            except Exception as e:
+                messagebox.showerror("Error", f"Failed to clear logs: {str(e)}")
+
+    def _update_log_statistics(self):
+        """Update statistics about unauthorized scans"""
+        try:
+            conn = get_mysql_connection()
+            if not conn:
+                return
+            cursor = conn.cursor()
+            
+            # Total unauthorized attempts
+            cursor.execute("SELECT COUNT(*) FROM unauthorized_scan_log")
+            total = cursor.fetchone()[0]
+            
+            # Today's attempts
+            today = get_philippine_time().date()
+            cursor.execute("SELECT COUNT(*) FROM unauthorized_scan_log WHERE DATE(scan_timestamp) = %s", (today,))
+            today_count = cursor.fetchone()[0]
+            
+            # Most frequent offenders
+            cursor.execute("""
+                SELECT student_id, student_name, COUNT(*) as attempts
+                FROM unauthorized_scan_log
+                GROUP BY student_id, student_name
+                ORDER BY attempts DESC
+                LIMIT 3
+            """)
+            offenders = cursor.fetchall()
+            
+            cursor.close()
+            conn.close()
+            
+            stats_text = f"Total Unauthorized Attempts: {total} | Today: {today_count}"
+            if offenders:
+                stats_text += " | Top Offenders: " + ", ".join([f"{o[1]} ({o[2]}x)" for o in offenders])
+            
+            if hasattr(self, 'stats_label'):
+                self.stats_label.config(text=stats_text)
+        except Exception as e:
+            print(f"Error updating statistics: {e}")
 
     def on_close(self):
         try:

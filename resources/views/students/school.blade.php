@@ -36,12 +36,12 @@
             </div>
             <h2 class="text-xl font-semibold text-gray-900">School Records</h2>
           </div>
-          
+
           <!-- Actions -->
           <div class="flex flex-col md:flex-row items-center gap-3">
             <form method="GET" class="w-full md:w-auto flex items-center gap-2">
               <div class="relative flex-grow">
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Search school records..." 
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Search school records..."
                        class="w-full md:w-64 pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-green-500 focus:border-transparent" />
                 <svg class="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -130,7 +130,11 @@
                   <td class="px-6 py-4 whitespace-nowrap text-sm">
                     @if($pi)
                       <div class="flex items-center gap-2">
-                        <a href="{{ route('students.edit', $pi->per_id) }}?focus=school" class="text-orange-600 hover:text-orange-700" title="Edit (School Section)">
+                        <a href="{{ route('reports.profile', $pi->per_id) }}" class="text-blue-600 hover:text-blue-800" title="School Report" target="_blank">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
+                          <span class="sr-only">Report</span>
+                        </a>
+                        <a href="{{ route('students.edit', $pi->per_id) }}?focus=school" class="text-yellow-600 hover:text-yellow-800" title="Edit (School Section)">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                           <span class="sr-only">Edit</span>
                         </a>

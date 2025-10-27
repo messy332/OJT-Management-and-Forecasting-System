@@ -1,5 +1,6 @@
 {
     "office": "HR Office",
     "laptop_id": "LAPTOP-HR-001", 
-    "description": "HR Office testing laptop"
+    "description": "HR Office testing laptop",
+    "web_registration_url": "http://127.0.0.1/ngipa/resources/views/auth/register"
   }

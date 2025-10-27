@@ -70,7 +70,7 @@ class StudentsDataSeeder extends Seeder
             $start = $faker->dateTimeBetween('-5 months', '-4 months'); // start ~4-5 months ago
             $end = (clone $start)->modify('+'.rand(80, 100).' days');    // 80–100 day window
             $assignedOffice = $faker->randomElement([
-                'Marvin Inc', 'MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'
+                'MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'
             ]);
             $requiredHours = $faker->randomElement([240, 360, 480]);
 
@@ -111,31 +111,64 @@ class StudentsDataSeeder extends Seeder
             $totalHours = 0;
             foreach ($dates as $dateObj) {
                 $attendId = (int) (DB::table('attendance')->max('attend_id') ?? 0) + 1;
-                // Determine status: mostly Present, few Late, rare Absent
-                $kind = $faker->randomElement(array_merge(array_fill(0,7,'Present'), ['Late','Present','Absent']));
-                $timeIn = null; $timeOut = null; $status = 'Absent';
+                // Determine status: mostly Present, some Late, some Excused, rare Absent
+                $kind = $faker->randomElement(array_merge(
+                    array_fill(0, 6, 'Present'), 
+                    array_fill(0, 2, 'Late'), 
+                    array_fill(0, 1, 'Excused'),
+                    array_fill(0, 1, 'Absent')
+                ));
+                
+                $timeIn = null; $timeOut = null; $status = 'Absent'; $hours = 0;
+                
                 if ($kind === 'Present') {
-                    $hourIn = rand(8, 9);
-                    $minIn = ($hourIn === 9) ? rand(0, 10) : rand(0, 50);
+                    $hourIn = rand(8, 8); // 8 AM start
+                    $minIn = rand(0, 30); // up to 30 minutes variation
                     $timeInDT = (clone $dateObj)->setTime($hourIn, $minIn);
-                    $timeOutDT = (clone $timeInDT)->modify('+'.rand(8,9).' hours');
+                    $workHours = rand(6, 9); // 6-9 hours of work
+                    $timeOutDT = (clone $timeInDT)->modify('+'.$workHours.' hours');
                     $timeIn = $timeInDT->format('Y-m-d H:i:s');
                     $timeOut = $timeOutDT->format('Y-m-d H:i:s');
                     $status = 'Present';
-                    $totalHours += (int) round(($timeOutDT->getTimestamp() - $timeInDT->getTimestamp())/3600);
+                    $hours = $workHours;
+                    $totalHours += $hours;
                 } elseif ($kind === 'Late') {
-                    $timeInDT = (clone $dateObj)->setTime(9, rand(15, 45));
-                    $timeOutDT = (clone $timeInDT)->modify('+'.rand(8,9).' hours');
+                    $timeInDT = (clone $dateObj)->setTime(8, rand(31, 59)); // Late arrival
+                    $workHours = rand(6, 8); // Slightly fewer hours due to late start
+                    $timeOutDT = (clone $timeInDT)->modify('+'.$workHours.' hours');
                     $timeIn = $timeInDT->format('Y-m-d H:i:s');
                     $timeOut = $timeOutDT->format('Y-m-d H:i:s');
                     $status = 'Late';
-                    $totalHours += (int) round(($timeOutDT->getTimestamp() - $timeInDT->getTimestamp())/3600);
+                    $hours = $workHours;
+                    $totalHours += $hours;
+                } elseif ($kind === 'Excused') {
+                    // Excused can have partial hours or full hours
+                    if (rand(1, 2) === 1) {
+                        // Partial day - came in but left early for valid reason
+                        $timeInDT = (clone $dateObj)->setTime(8, rand(0, 30));
+                        $workHours = rand(4, 6); // Partial hours
+                        $timeOutDT = (clone $timeInDT)->modify('+'.$workHours.' hours');
+                        $timeIn = $timeInDT->format('Y-m-d H:i:s');
+                        $timeOut = $timeOutDT->format('Y-m-d H:i:s');
+                        $hours = $workHours;
+                        $totalHours += $hours;
+                    } else {
+                        // Full day excused - no time in/out but still counts as valid day
+                        $timeIn = null;
+                        $timeOut = null;
+                        $hours = 8; // Give full credit for excused day
+                        $totalHours += $hours;
+                    }
+                    $status = 'Excused';
                 } else { // Absent
+                    $timeIn = null;
+                    $timeOut = null;
                     $status = 'Absent';
+                    $hours = 0;
                 }
 
-                // Assigned office mostly equals OJT office; rare external day
-                $attOffice = (rand(1,10) <= 9) ? $assignedOffice : $faker->randomElement(['External Meeting','Field Work']);
+                // All attendance records are for the assigned office (Caraga State University)
+                $attOffice = $assignedOffice;
 
                 DB::table('attendance')->insert([
                     'attend_id' => $attendId,

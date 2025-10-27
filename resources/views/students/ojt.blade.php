@@ -140,9 +140,9 @@
                   <td class="px-6 py-4 whitespace-nowrap text-sm">
                     @if($pi)
                       <div class="flex items-center gap-2">
-                        <a href="{{ route('students.edit', $pi->per_id) }}" class="text-gray-600 hover:text-gray-800" title="View Personal Information">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2.166 10C3.058 6.943 6.058 4.5 10 4.5s6.942 2.443 7.834 5.5C16.942 13.057 13.942 15.5 10 15.5S3.058 13.057 2.166 10zM10 13a3 3 0 100-6 3 3 0 000 6z"/></svg>
-                          <span class="sr-only">View</span>
+                        <a href="{{ route('reports.ojt', $pi->per_id) }}" class="text-blue-600 hover:text-blue-800" title="OJT Report" target="_blank">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
+                          <span class="sr-only">Report</span>
                         </a>
                         <a href="{{ route('students.edit', $pi->per_id) }}?focus=ojt" class="text-yellow-600 hover:text-yellow-800" title="Edit (OJT Section)">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
@@ -156,10 +156,6 @@
                             <span class="sr-only">Delete</span>
                           </button>
                         </form>
-                        <a href="{{ route('reports.ojt', $pi->per_id) }}" class="text-blue-600 hover:text-blue-800" title="OJT Report" target="_blank">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
-                          <span class="sr-only">Report</span>
-                        </a>
                       </div>
                     @endif
                   </td>
