@@ -114,7 +114,7 @@
       @php
         $alerts = [];
         if (($stats['attendanceRate'] ?? 0) < 75) { $alerts[] = '🔴 Attendance rate below threshold'; }
-        if (!empty($ojt?->ojt_end_date) && \Carbon\Carbon::parse($ojt->ojt_end_date)->diffInDays(now(), false) >= -7) { $alerts[] = '📅 OJT end date is approaching'; }
+        if ($ojt && !empty($ojt->ojt_end_date) && \Carbon\Carbon::parse($ojt->ojt_end_date)->diffInDays(now(), false) >= -7) { $alerts[] = '📅 OJT end date is approaching'; }
       @endphp
       @if(!empty($alerts))
         <ul style="margin-top:6px; padding-left:18px;">
@@ -138,7 +138,7 @@
         </tr>
         <tr>
           <th>OJT Dates</th>
-          <td class="nowrap">{{ $ojt->ojt_start_date ? \Carbon\Carbon::parse($ojt->ojt_start_date)->format('Y-m-d') : '—' }} — {{ $ojt->ojt_end_date ? \Carbon\Carbon::parse($ojt->ojt_end_date)->format('Y-m-d') : '—' }}</td>
+          <td class="nowrap">{{ ($ojt && $ojt->ojt_start_date) ? \Carbon\Carbon::parse($ojt->ojt_start_date)->format('Y-m-d') : '—' }} — {{ ($ojt && $ojt->ojt_end_date) ? \Carbon\Carbon::parse($ojt->ojt_end_date)->format('Y-m-d') : '—' }}</td>
           <th>Hours (Required / Completed)</th>
           <td class="nowrap">{{ ($ojt->required_ojt_hours ?? '—') }} / {{ ($ojt->hours_rendered ?? '—') }}</td>
         </tr>
@@ -146,7 +146,7 @@
           <th>Supervisor</th>
           <td>{{ $ojt->supervisor_fname ?? '—' }}</td>
           <th>Coordinator</th>
-          <td>{{ $ojt->coordinator_fname ?? '—' }} @if(!empty($ojt->coordinator_contact_number)) ({{ $ojt->coordinator_contact_number }}) @endif</td>
+          <td>{{ $ojt->coordinator_fname ?? '—' }} @if($ojt && !empty($ojt->coordinator_contact_number)) ({{ $ojt->coordinator_contact_number }}) @endif</td>
         </tr>
         <tr>
           <th>Skills</th>

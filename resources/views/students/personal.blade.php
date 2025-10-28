@@ -303,26 +303,17 @@
                 <p class="text-xs text-gray-500 mt-1">3-20 characters, letters, numbers, underscore only</p>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Password</label>
-                <div class="relative">
-                  <input type="password" name="password" id="password" class="w-full border rounded px-3 py-2 pr-10" 
-                         minlength="8" 
-                         maxlength="50" 
-                         pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$" 
-                         title="Password must be at least 8 characters with uppercase, lowercase, number, and special character" 
-                         placeholder="Enter password" 
-                         autocomplete="new-password" />
-                  <button type="button" class="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700" onclick="togglePassword('password')">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                    </svg>
-                  </button>
-                </div>
+                <label class="block text-sm text-gray-700">Password <span class="text-red-500">*</span></label>
+                <input type="password" name="password" id="password" class="w-full border rounded px-3 py-2"
+                       required
+                       minlength="8"
+                       maxlength="50"
+                       placeholder="Enter password"
+                       autocomplete="new-password" />
                 @error('password')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
-                <p class="text-xs text-gray-500 mt-1">Min 8 chars: uppercase, lowercase, number, special character</p>
+                <p class="text-xs text-gray-500 mt-1">Must contain at least 8 characters with uppercase, lowercase, number, and special character</p>
               </div>
 
               <div>
@@ -848,6 +839,32 @@ document.addEventListener('DOMContentLoaded', function () {
       const a = parseInt(field.value, 10);
       if (!isNaN(a) && (a < 16 || a > 65)) return 'Age must be between 16 and 65.';
     }
+
+    // Password validation
+    if (name === 'password' && field.value) {
+      const value = field.value;
+      const hasUpperCase = /[A-Z]/.test(value);
+      const hasLowerCase = /[a-z]/.test(value);
+      const hasNumber = /\d/.test(value);
+      const hasSpecialChar = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(value);
+
+      if (value.length < 8) {
+        return 'Password must be at least 8 characters long.';
+      }
+      if (!hasUpperCase) {
+        return 'Password must contain at least one uppercase letter.';
+      }
+      if (!hasLowerCase) {
+        return 'Password must contain at least one lowercase letter.';
+      }
+      if (!hasNumber) {
+        return 'Password must contain at least one number.';
+      }
+      if (!hasSpecialChar) {
+        return 'Password must contain at least one special character.';
+      }
+    }
+
     return '';
   }
 
@@ -855,7 +872,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let err = field.nextElementSibling;
     if (!err || !err.classList.contains('client-error')) {
       err = document.createElement('p');
-      err.className = 'client-error';
+      err.className = 'client-error mt-1 text-sm text-red-600';
       err.style.display = 'none';
       field.parentNode.insertBefore(err, field.nextSibling);
     }

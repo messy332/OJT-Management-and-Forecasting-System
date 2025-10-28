@@ -70,12 +70,41 @@
                 <th>Attendance Date</th>
                 <th>Time In</th>
                 <th>Time Out</th>
+                <th>Hours</th>
+                <th>Total Hours</th>
                 <th>Attendance Status</th>
                 <th>Attendance Office</th>
             </tr>
         </thead>
         <tbody>
+            @php
+                $studentTotals = [];
+            @endphp
             @foreach($attendanceData as $att)
+            @php
+                // Calculate hours for this attendance record
+                $hours = 0;
+                if ($att->time_in && $att->time_out) {
+                    $timeIn = \Carbon\Carbon::parse($att->time_in);
+                    $timeOut = \Carbon\Carbon::parse($att->time_out);
+                    $hours = $timeOut->diffInHours($timeIn, true);
+                    $minutes = $timeOut->diffInMinutes($timeIn, true) % 60;
+                    $hoursFormatted = sprintf('%d:%02d', floor($hours), $minutes);
+                } else {
+                    $hoursFormatted = '—';
+                }
+
+                // Track total hours per student
+                $studentKey = $att->student_id;
+                if (!isset($studentTotals[$studentKey])) {
+                    $studentTotals[$studentKey] = 0;
+                }
+                if ($hours > 0) {
+                    $studentTotals[$studentKey] += $hours + ($minutes / 60);
+                }
+                $totalHours = $studentTotals[$studentKey];
+                $totalHoursFormatted = sprintf('%d:%02d', floor($totalHours), ($totalHours * 60) % 60);
+            @endphp
             <tr>
                 <td>{{ $att->student_id }}</td>
                 <td>{{ $att->student_name }}</td>
@@ -102,8 +131,10 @@
                 <td>{{ $att->skills_specialization }}</td>
                 <td>{{ $att->ojt_status_overall }}</td>
                 <td>{{ $att->attendance_date }}</td>
-                <td>{{ $att->time_in ? \Carbon\Carbon::parse($att->time_in)->format('h:i:s A') : '—' }}</td>
-                <td>{{ $att->time_out ? \Carbon\Carbon::parse($att->time_out)->format('h:i:s A') : '—' }}</td>
+                <td>{{ $att->time_in ? \Carbon\Carbon::parse($att->time_in)->format('h:i A') : '—' }}</td>
+                <td>{{ $att->time_out ? \Carbon\Carbon::parse($att->time_out)->format('h:i A') : '—' }}</td>
+                <td>{{ $hoursFormatted }}</td>
+                <td>{{ $totalHoursFormatted }}</td>
                 <td>{{ $att->attendance_status }}</td>
                 <td>{{ $att->attendance_office }}</td>
             </tr>

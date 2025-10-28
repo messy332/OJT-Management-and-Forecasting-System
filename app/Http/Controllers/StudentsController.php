@@ -217,7 +217,7 @@ class StudentsController extends Controller
             'contact_number' => 'nullable|string|max:64',
             'email' => 'nullable|email|max:64',
             'username' => 'required|string|max:40|unique:personal_information,username',
-            'password' => 'required|string|min:8|max:40',
+            'password' => ['required', 'string', 'min:8', 'max:40', 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};\':"\\|,.<>\/?]).{8,}$/'],
             'person_contact' => 'nullable|string|max:64',
             'person_contact_number' => 'nullable|string|max:25',
 
@@ -244,6 +244,8 @@ class StudentsController extends Controller
             'coordinator_contact_number' => 'nullable|string|max:25',
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
             'remarks' => 'nullable|string',
+        ], [
+            'password.regex' => 'Password must contain at least 8 characters with uppercase, lowercase, number, and special character.',
         ]);
 
         DB::transaction(function () use ($validated) {
