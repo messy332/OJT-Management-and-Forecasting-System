@@ -760,16 +760,20 @@ Please go to your assigned office to scan.
                     cursor.close()
                     connection.close()
                     return
+            # Get the next available attend_id since it's not AUTO_INCREMENT
+            cursor.execute("SELECT COALESCE(MAX(attend_id), 0) + 1 FROM attendance")
+            next_attend_id = cursor.fetchone()[0]
+            
             office = profile.get('assigned_office') or DEFAULT_OFFICE
             now = get_philippine_time()
             nine_am = datetime.strptime(f"{today} 09:00:00", "%Y-%m-%d %H:%M:%S").replace(tzinfo=PH_TZ)
             ojt_status = 'Late' if now > nine_am else 'Present'
             cursor.execute(
                 """
-                INSERT INTO attendance (student_id, date, time_in, ojt_status, assigned_office, ojt_id, created_at, updated_at)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO attendance (attend_id, student_id, date, time_in, ojt_status, assigned_office, ojt_id, created_at, updated_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 """,
-                (student_id, today, now, ojt_status, office, profile.get('ojt_id'), now, now)
+                (next_attend_id, student_id, today, now, ojt_status, office, profile.get('ojt_id'), now, now)
             )
             connection.commit()
             cursor.close()
