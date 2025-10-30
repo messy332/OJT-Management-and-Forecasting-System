@@ -16,9 +16,30 @@ class User extends Authenticatable
         return $this->belongsTo(Role::class);
     }
 
-    // Add this method to check if user is admin
+    // Add methods to check user roles
+    public function isSuperAdmin()
+    {
+        return $this->role && $this->role->slug === 'super_admin';
+    }
+
+    public function isSupervisor()
+    {
+        return $this->role && $this->role->slug === 'supervisor';
+    }
+
+    public function isCoordinator()
+    {
+        return $this->role && $this->role->slug === 'coordinator';
+    }
+
+    public function isOjtStudent()
+    {
+        return $this->role && $this->role->slug === 'ojt_student';
+    }
+
+    // Legacy method for backward compatibility
     public function isAdmin()
     {
-        return $this->role && $this->role->slug === 'admin';
+        return $this->isSuperAdmin();
     }
 }

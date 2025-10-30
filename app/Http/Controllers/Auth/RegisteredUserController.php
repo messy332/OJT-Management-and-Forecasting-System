@@ -33,13 +33,14 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role_id' => ['required', 'integer', 'exists:roles,id'],
         ]);
 
         $user = new User();
         $user->name = (string) $request->input('name');
         $user->email = strtolower((string) $request->input('email'));
         $user->password = Hash::make((string) $request->input('password'));
-        $user->role_id = 2; // Default to user role
+        $user->role_id = (int) $request->input('role_id');
         $user->save();
 
         event(new Registered($user));

@@ -7,6 +7,7 @@ use App\Models\SchoolInformation;
 use App\Models\OjtInfomation;
 use App\Models\Attendance;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
@@ -249,6 +250,12 @@ class StudentsController extends Controller
         ]);
 
         DB::transaction(function () use ($validated) {
+            $user = Auth::user();
+            
+            // If a supervisor is creating the student, automatically assign themselves
+            if ($user->role && $user->role->slug === 'supervisor') {
+                $validated['supervisor_fname'] = $user->name;
+            }
             // personal_information
             $nextPerId = (int) (PersonalInformation::max('per_id') ?? 0) + 1;
             $pi = new PersonalInformation();

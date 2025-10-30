@@ -1,0 +1,186 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use App\Models\OjtInfomation;
+use App\Models\Attendance;
+use App\Models\PersonalInformation;
+
+class SupervisorController extends Controller
+{
+    public function dashboard()
+    {
+        $user = Auth::user();
+
+        // Get supervisor's full name for matching
+        $supervisorName = $user->name;
+
+        // Get assigned students (where supervisor_fname matches)
+        $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->get();
+
+        // Calculate metrics for assigned students
+        $totalAssigned = $assignedStudents->count();
+        $activeStudents = $assignedStudents->where('ojt_status', 'Ongoing')->count();
+        $completedStudents = $assignedStudents->where('ojt_status', 'Completed')->count();
+
+        // Get recent attendance records for assigned students
+        $recentAttendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+            ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+                $query->where('supervisor_fname', $supervisorName);
+            })
+            ->orderBy('date', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Get pending attendance approvals (assuming we add approval status later)
+        $pendingApprovals = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+            ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+                $query->where('supervisor_fname', $supervisorName);
+            })
+            ->where('date', '>=', now()->subDays(7))
+            ->orderBy('date', 'desc')
+            ->get();
+
+        return view('supervisor.dashboard', [
+            'metrics' => [
+                'total_assigned' => $totalAssigned,
+                'active_students' => $activeStudents,
+                'completed_students' => $completedStudents,
+                'pending_approvals' => $pendingApprovals->count(),
+            ],
+            'assignedStudents' => $assignedStudents,
+            'recentAttendance' => $recentAttendance,
+            'pendingApprovals' => $pendingApprovals,
+        ]);
+    }
+
+    public function students()
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->paginate(15);
+
+        return view('supervisor.students', compact('students'));
+    }
+
+    public function attendance()
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $attendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+            ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+                $query->where('supervisor_fname', $supervisorName);
+            })
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        return view('supervisor.attendance', compact('attendance'));
+    }
+
+    public function approveAttendance(Request $request, $attendId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $attendance = Attendance::whereHas('ojtInfomation', function($query) use ($supervisorName) {
+            $query->where('supervisor_fname', $supervisorName);
+        })->findOrFail($attendId);
+
+        // Add approval logic here (we'll need to add approval fields to attendance table)
+        // For now, just mark as approved
+        $attendance->update(['approved_by_supervisor' => true, 'approved_at' => now()]);
+
+        return redirect()->back()->with('success', 'Attendance approved successfully');
+    }
+
+    public function rejectAttendance(Request $request, $attendId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $attendance = Attendance::whereHas('ojtInfomation', function($query) use ($supervisorName) {
+            $query->where('supervisor_fname', $supervisorName);
+        })->findOrFail($attendId);
+
+        // Add rejection logic
+        $attendance->update([
+            'approved_by_supervisor' => false,
+            'rejected_reason' => $request->reason,
+            'rejected_at' => now()
+        ]);
+
+        return redirect()->back()->with('success', 'Attendance rejected');
+    }
+
+    public function tasks()
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        // Get students for task assignment
+        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->get();
+
+        return view('supervisor.tasks', compact('students'));
+    }
+
+    public function evaluations()
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->get();
+
+        return view('supervisor.evaluations', compact('students'));
+    }
+
+    public function charges()
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        // Get charges/violations for assigned students
+        // This assumes we have a charges table - for now, we'll show empty
+        $charges = collect(); // Placeholder
+
+        return view('supervisor.charges', compact('charges'));
+    }
+
+    public function reports()
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->get();
+
+        return view('supervisor.reports', compact('students'));
+    }
+
+    public function generateReport($ojtId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $ojt = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
+            ->where('supervisor_fname', $supervisorName)
+            ->findOrFail($ojtId);
+
+        // Generate PDF report logic here
+        // For now, return view
+        return view('supervisor.report_detail', compact('ojt'));
+    }
+}

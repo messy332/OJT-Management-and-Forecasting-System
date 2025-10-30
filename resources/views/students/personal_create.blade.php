@@ -295,7 +295,11 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name <span class="text-red-500">*</span></label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." />
+                @if(Auth::user()->isSupervisor())
+                    <input name="supervisor_fname" value="{{ Auth::user()->name }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly title="Automatically set to your name as supervisor" />
+                @else
+                    <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." />
+                @endif
               </div>
               @error('supervisor_fname')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

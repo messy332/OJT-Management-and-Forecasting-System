@@ -38,31 +38,123 @@
                             {{ __('Profile') }}
                         </x-dropdown-link>
 
-                        <!-- App Sections -->
-                        <x-dropdown-link :href="route('dashboard')">
-                            {{ __('Dashboard – overview') }}
-                        </x-dropdown-link>
-                        <x-dropdown-link :href="route('students.personal.index')">
-                            {{ __('Personal Information') }}
-                        </x-dropdown-link>
-                        <x-dropdown-link :href="route('students.school.index')">
-                            {{ __('School Information') }}
-                        </x-dropdown-link>
-                        <x-dropdown-link :href="route('students.ojt.index')">
-                            {{ __('OJT Information') }}
-                        </x-dropdown-link>
-                        <x-dropdown-link :href="route('students.attendance.today')">
-                            {{ __("Today's Attendance") }}
-                        </x-dropdown-link>
+                        <!-- Role-based Navigation -->
+                        @if(Auth::user()->isSuperAdmin())
+                            <!-- Super Admin Navigation -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Super Admin') }}</div>
+                            <x-dropdown-link :href="route('admin.dashboard')">
+                                🏠 {{ __('Dashboard') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.users')">
+                                👥 {{ __('Manage Users') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.schools')">
+                                🏫 {{ __('Manage Schools') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.ojt_records')">
+                                📋 {{ __('OJT Records') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.analytics')">
+                                📊 {{ __('Reports & Analytics') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.logs')">
+                                📝 {{ __('System Logs') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.settings')">
+                                ⚙️ {{ __('Settings') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('help')">
+                                ❓ {{ __('Help & Support') }}
+                            </x-dropdown-link>
+
+                        @elseif(Auth::user()->isSupervisor())
+                            <!-- Supervisor Navigation -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Supervisor') }}</div>
+                            <x-dropdown-link :href="route('supervisor.dashboard')">
+                                🏠 {{ __('Dashboard') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.attendance')">
+                                📅 {{ __('Attendance Monitoring') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.tasks')">
+                                📝 {{ __('Task & Evaluation') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.reports')">
+                                📊 {{ __('Progress Reports') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.students')">
+                                👨‍🎓 {{ __('My Students') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.personal.create')">
+                                ➕ {{ __('Add New Student') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.personal.index')">
+                                📋 {{ __('Manage Students') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('help')">
+                                ❓ {{ __('Help & Support') }}
+                            </x-dropdown-link>
+
+                        @elseif(Auth::user()->isCoordinator())
+                            <!-- Coordinator Navigation -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Coordinator') }}</div>
+                            <x-dropdown-link :href="route('coordinator.dashboard')">
+                                🏠 {{ __('Dashboard') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.assignments')">
+                                👥 {{ __('Manage Assignments') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.attendance')">
+                                📅 {{ __('Attendance Records') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.companies')">
+                                🏢 {{ __('Company Management') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.reports')">
+                                📊 {{ __('Reports') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.announcements')">
+                                📢 {{ __('Announcements') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('help')">
+                                ❓ {{ __('Help & Support') }}
+                            </x-dropdown-link>
+
+                        @else
+                            <!-- OJT Student Navigation -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('OJT Student') }}</div>
+                            <x-dropdown-link :href="route('dashboard')">
+                                🏠 {{ __('Dashboard') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.personal.index')">
+                                👤 {{ __('Personal Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.school.index')">
+                                🏫 {{ __('School Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.ojt.index')">
+                                💼 {{ __('OJT Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.attendance.today')">
+                                📅 {{ __("Today's Attendance") }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('help')">
+                                ❓ {{ __('Help & Support') }}
+                            </x-dropdown-link>
+                        @endif
 
                         <!-- Authentication -->
+                        <div class="border-t border-gray-100 my-1"></div>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-
                             <x-dropdown-link :href="route('logout')"
                                     onclick="event.preventDefault();
                                                 this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                🚪 {{ __('Log Out') }}
                             </x-dropdown-link>
                         </form>
                     </x-slot>

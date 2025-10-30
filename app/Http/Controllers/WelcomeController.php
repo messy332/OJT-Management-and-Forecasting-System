@@ -7,6 +7,7 @@ use App\Models\PersonalInformation;
 use App\Models\Attendance;
 use App\Models\OjtInfomation;
 use App\Models\SchoolInformation;
+use App\Models\Role;
 use Illuminate\Http\Request;
 
 class WelcomeController extends Controller
@@ -16,7 +17,10 @@ class WelcomeController extends Controller
         // Get statistics from database
         $stats = $this->getStatistics();
         
-        return view('welcome', compact('stats'));
+        // Get roles for registration modal
+        $roles = Role::all();
+        
+        return view('welcome', compact('stats', 'roles'));
     }
 
     private function getStatistics()

@@ -769,7 +769,7 @@ import webbrowser
 # =============================================================================
 
 def load_office_configuration():
-    """Load office configuration from office_config.json"""
+    """Load office configuration with role-based permissions from office_config.json"""
     config_file = "office_config.json"
     try:
         if os.path.exists(config_file):
@@ -777,23 +777,40 @@ def load_office_configuration():
                 config = json.load(f)
                 office = config.get('office', 'MIS Office')
                 laptop_id = config.get('laptop_id', 'LAPTOP-001')
-                print(f"✅ Loaded configuration: Office={office}, Laptop={laptop_id}")
-                return office, laptop_id
+                user_role = config.get('user_role', 'supervisor')
+                user_name = config.get('user_name', 'Unknown User')
+                permissions = config.get('permissions', {})
+                print(f"✅ Loaded configuration: Office={office}, User={user_name}, Role={user_role}")
+                return office, laptop_id, user_role, user_name, permissions
         else:
-            print("⚠️ No office_config.json found. Creating default configuration...")
+            print("⚠️ No office_config.json found. Creating default supervisor configuration...")
             default_config = {
                 "office": "MIS Office",
                 "laptop_id": "LAPTOP-MIS-001",
                 "description": "Default MIS Office configuration. Change this file to set your office.",
+                "user_role": "supervisor",
+                "user_name": "MIS Supervisor",
+                "permissions": {
+                    "can_view_attendance": True,
+                    "can_check_in_students": True,
+                    "can_check_out_students": True,
+                    "can_view_unauthorized_logs": False,
+                    "can_clear_logs": False,
+                    "can_register_students": False,
+                    "can_modify_attendance": False,
+                    "can_view_all_offices": False
+                },
                 "web_registration_url": "http://127.0.0.1/ngipa/resources/views/auth/register"
             }
             with open(config_file, 'w') as f:
                 json.dump(default_config, f, indent=2)
             print(f"📁 Created default config file: {config_file}")
-            return default_config['office'], default_config['laptop_id']
+            return (default_config['office'], default_config['laptop_id'], 
+                   default_config['user_role'], default_config['user_name'], 
+                   default_config['permissions'])
     except Exception as e:
         print(f"❌ Error loading office configuration: {e}")
-        return "MIS Office", "LAPTOP-DEFAULT-001"
+        return "MIS Office", "LAPTOP-DEFAULT-001", "supervisor", "Unknown User", {}
 
 def get_web_registration_url():
     """Read web registration URL from office_config.json with a safe default."""
@@ -809,7 +826,7 @@ def get_web_registration_url():
         print(f"⚠️ Could not read web_registration_url: {e}")
     return "http://127.0.0.1/ngipa"
 
-DEFAULT_OFFICE, LAPTOP_ID = load_office_configuration()
+DEFAULT_OFFICE, LAPTOP_ID, USER_ROLE, USER_NAME, USER_PERMISSIONS = load_office_configuration()
 WEB_REGISTRATION_URL = get_web_registration_url()
 
 # =============================================================================

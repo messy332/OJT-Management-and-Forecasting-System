@@ -4,10 +4,184 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use App\Models\PersonalInformation;
+use App\Models\User;
+use App\Models\Role;
 
 class AdminController extends Controller
 {
+    /**
+     * Super Admin Dashboard - System overview
+     */
+    public function dashboard()
+    {
+        $metrics = [
+            'total_users' => User::count(),
+            'total_students' => PersonalInformation::count(),
+            'active_ojts' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+            'total_supervisors' => User::whereHas('role', function($q) {
+                $q->where('slug', 'supervisor');
+            })->count(),
+            'total_coordinators' => User::whereHas('role', function($q) {
+                $q->where('slug', 'coordinator');
+            })->count(),
+            'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+        ];
+
+        // Recent activities
+        $recentUsers = User::with('role')->latest()->limit(5)->get();
+        $recentOjts = DB::table('ojt_infomation as oi')
+            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+            ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
+            ->latest('oi.created_at')
+            ->limit(5)
+            ->get();
+
+        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts'));
+    }
+
+    /**
+     * Manage Users - Add, edit, deactivate users
+     */
+    public function manageUsers()
+    {
+        $users = User::with('role')->paginate(15);
+        $roles = Role::all();
+        
+        return view('admin.users', compact('users', 'roles'));
+    }
+
+    /**
+     * Create new user
+     */
+    public function createUser(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:8',
+            'role_id' => 'required|exists:roles,id',
+        ]);
+
+        User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role_id' => $request->role_id,
+            'email_verified_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'User created successfully.');
+    }
+
+    /**
+     * Update user
+     */
+    public function updateUser(Request $request, User $user)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $user->id,
+            'role_id' => 'required|exists:roles,id',
+        ]);
+
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'role_id' => $request->role_id,
+        ]);
+
+        if ($request->filled('password')) {
+            $user->update(['password' => Hash::make($request->password)]);
+        }
+
+        return redirect()->back()->with('success', 'User updated successfully.');
+    }
+
+    /**
+     * Deactivate/Activate user
+     */
+    public function toggleUserStatus(User $user)
+    {
+        $user->update(['is_active' => !$user->is_active]);
+        
+        $status = $user->is_active ? 'activated' : 'deactivated';
+        return redirect()->back()->with('success', "User {$status} successfully.");
+    }
+
+    /**
+     * Manage Schools/Departments
+     */
+    public function manageSchools()
+    {
+        $schools = DB::table('school_information')
+            ->select('school_name', 'department', DB::raw('COUNT(*) as student_count'))
+            ->groupBy('school_name', 'department')
+            ->get();
+
+        return view('admin.schools', compact('schools'));
+    }
+
+    /**
+     * OJT Records Management
+     */
+    public function ojtRecords()
+    {
+        $ojts = DB::table('ojt_infomation as oi')
+            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+            ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
+            ->paginate(20);
+
+        return view('admin.ojt_records', compact('ojts'));
+    }
+
+    /**
+     * System Logs - Track user activities
+     */
+    public function systemLogs()
+    {
+        // This would require implementing activity logging
+        // For now, show recent logins and user activities
+        $logs = DB::table('users')
+            ->select('name', 'email', 'last_login_at', 'created_at')
+            ->orderBy('last_login_at', 'desc')
+            ->paginate(20);
+
+        return view('admin.system_logs', compact('logs'));
+    }
+
+    /**
+     * System Settings
+     */
+    public function settings()
+    {
+        return view('admin.settings');
+    }
+
+    /**
+     * Reports & Analytics
+     */
+    public function analytics()
+    {
+        $analytics = [
+            'monthly_registrations' => DB::table('personal_information')
+                ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+                ->whereYear('created_at', date('Y'))
+                ->groupBy('month')
+                ->get(),
+            'department_distribution' => DB::table('school_information')
+                ->selectRaw('department, COUNT(*) as count')
+                ->groupBy('department')
+                ->get(),
+            'ojt_status_distribution' => DB::table('ojt_infomation')
+                ->selectRaw('ojt_status, COUNT(*) as count')
+                ->groupBy('ojt_status')
+                ->get(),
+        ];
+
+        return view('admin.analytics', compact('analytics'));
+    }
     public function printAttendance()
     {
         $attendanceData = DB::table('attendance as a')

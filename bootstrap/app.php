@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register route middleware aliases
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'supervisor' => \App\Http\Middleware\SupervisorMiddleware::class,
+            'coordinator' => \App\Http\Middleware\CoordinatorMiddleware::class,
+            'student-manager' => \App\Http\Middleware\StudentManagerMiddleware::class,
             'prevent-back-history' => \App\Http\Middleware\PreventBackHistory::class,
         ]);
     })

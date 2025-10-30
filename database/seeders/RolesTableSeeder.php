@@ -12,13 +12,23 @@ class RolesTableSeeder extends Seeder
     {
         // Seed default roles if not present
         DB::table('roles')->updateOrInsert(
-            ['slug' => 'admin'],
-            ['name' => 'Admin', 'slug' => 'admin', 'created_at' => now(), 'updated_at' => now()]
+            ['slug' => 'super_admin'],
+            ['name' => 'Super Admin', 'slug' => 'super_admin', 'created_at' => now(), 'updated_at' => now()]
         );
 
         DB::table('roles')->updateOrInsert(
-            ['slug' => 'user'],
-            ['name' => 'User', 'slug' => 'user', 'created_at' => now(), 'updated_at' => now()]
+            ['slug' => 'supervisor'],
+            ['name' => 'Supervisor', 'slug' => 'supervisor', 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        DB::table('roles')->updateOrInsert(
+            ['slug' => 'coordinator'],
+            ['name' => 'Coordinator', 'slug' => 'coordinator', 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        DB::table('roles')->updateOrInsert(
+            ['slug' => 'ojt_student'],
+            ['name' => 'OJT Student', 'slug' => 'ojt_student', 'created_at' => now(), 'updated_at' => now()]
         );
     }
 }

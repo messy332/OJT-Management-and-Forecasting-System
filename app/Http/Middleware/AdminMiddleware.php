@@ -4,7 +4,9 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
+use App\Models\User;
 
 class AdminMiddleware
 {
@@ -13,16 +15,13 @@ class AdminMiddleware
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
-   public function handle($request, Closure $next)
-{
-    if (!auth()->check() || !auth()->user()->isAdmin()) {
-        abort(403, 'Unauthorized access.');
-    }
+    public function handle(Request $request, Closure $next): Response
+    {
+        $user = Auth::user();
+        if (!$user || !$user->role || $user->role->slug !== 'super_admin') {
+            abort(403, 'Unauthorized access.');
+        }
 
-    return $next($request);
-}
-protected $routeMiddleware = [
-    // ... other middlewares
-    'admin' => \App\Http\Middleware\AdminMiddleware::class,
-];
+        return $next($request);
+    }
 }
