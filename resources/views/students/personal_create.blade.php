@@ -296,7 +296,8 @@
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name <span class="text-red-500">*</span></label>
                 @if(Auth::user()->isSupervisor())
-                    <input name="supervisor_fname" value="{{ Auth::user()->name }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly title="Automatically set to your name as supervisor" />
+                    <input name="supervisor_fname" value="{{ old('supervisor_fname', 'Supervisor') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Enter supervisor name (letters and spaces only)" placeholder="Enter supervisor name" />
+                    <p class="text-xs text-gray-500 mt-1">As a supervisor, you can set your preferred supervisor name for students</p>
                 @else
                     <input name="supervisor_fname" value="{{ old('supervisor_fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." />
                 @endif

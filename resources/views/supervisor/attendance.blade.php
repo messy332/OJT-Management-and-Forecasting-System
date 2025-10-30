@@ -1,189 +1,179 @@
-<x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Attendance Management') }}
-        </h2>
-    </x-slot>
+@extends('layouts.app')
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <div class="flex justify-between items-center mb-6">
-                        <h3 class="text-lg font-semibold text-gray-900">Student Attendance Records</h3>
-                        <div class="flex space-x-2">
-                            <input type="date" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
-                            <select class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500">
-                                <option value="">All Status</option>
-                                <option value="Present">Present</option>
-                                <option value="Late">Late</option>
-                                <option value="Absent">Absent</option>
-                            </select>
-                        </div>
+@section('content')
+<div class="py-8">
+    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+            <div class="p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">📅 Attendance Monitoring</h2>
+                        <p class="text-gray-600 mt-1">Monitor and approve attendance records for your assigned students</p>
                     </div>
+                </div>
 
+                @if($attendance->count() > 0)
                     <div class="overflow-x-auto">
                         <table class="min-w-full divide-y divide-gray-200">
                             <thead class="bg-gray-50">
                                 <tr>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time In</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time Out</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Approval</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
                                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                                 </tr>
                             </thead>
                             <tbody class="bg-white divide-y divide-gray-200">
-                                @forelse($attendance as $record)
-                                <tr>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                        {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}
-                                    </td>
+                                @foreach($attendance as $record)
+                                <tr class="hover:bg-gray-50">
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm font-medium text-gray-900">
-                                            {{ $record->ojtInfomation->schoolInformation->personalInformation->fname ?? 'N/A' }}
-                                            {{ $record->ojtInfomation->schoolInformation->personalInformation->lname ?? '' }}
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
+                                                <span class="text-blue-600 text-sm font-semibold">
+                                                    {{ substr($record->ojtInfomation->schoolInformation->personalInformation->fname ?? 'S', 0, 1) }}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-medium text-gray-900">
+                                                    {{ $record->ojtInfomation->schoolInformation->personalInformation->fname ?? 'Unknown' }} 
+                                                    {{ $record->ojtInfomation->schoolInformation->personalInformation->lname ?? '' }}
+                                                </div>
+                                                <div class="text-sm text-gray-500">{{ $record->student_id }}</div>
+                                            </div>
                                         </div>
-                                        <div class="text-sm text-gray-500">
-                                            ID: {{ $record->student_id ?? 'N/A' }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}
+                                        <div class="text-xs text-gray-500">
+                                            {{ \Carbon\Carbon::parse($record->date)->format('l') }}
                                         </div>
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ $record->assigned_office ?? $record->ojtInfomation->assigned_office ?? 'N/A' }}
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {{ $record->time_in ? \Carbon\Carbon::parse($record->time_in)->format('H:i:s') : 'N/A' }}
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ $record->time_in ?? '-' }}
-                                    </td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                        {{ $record->time_out ?? '-' }}
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {{ $record->time_out ? \Carbon\Carbon::parse($record->time_out)->format('H:i:s') : 'N/A' }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full
                                             @if($record->ojt_status == 'Present') bg-green-100 text-green-800
                                             @elseif($record->ojt_status == 'Late') bg-yellow-100 text-yellow-800
-                                            @else bg-red-100 text-red-800 @endif">
+                                            @elseif($record->ojt_status == 'Absent') bg-red-100 text-red-800
+                                            @elseif($record->ojt_status == 'Excused') bg-blue-100 text-blue-800
+                                            @else bg-gray-100 text-gray-800 @endif">
                                             {{ $record->ojt_status ?? 'Unknown' }}
                                         </span>
                                     </td>
-                                    <td class="px-6 py-4 whitespace-nowrap">
-                                        @if(isset($record->approved_by_supervisor) && $record->approved_by_supervisor)
-                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                                Approved
-                                            </span>
-                                        @elseif(isset($record->rejected_reason))
-                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                                Rejected
-                                            </span>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        @if($record->time_in && $record->time_out)
+                                            @php
+                                                $timeIn = \Carbon\Carbon::parse($record->time_in);
+                                                $timeOut = \Carbon\Carbon::parse($record->time_out);
+                                                $hours = $timeOut->diffInHours($timeIn);
+                                                $minutes = $timeOut->diffInMinutes($timeIn) % 60;
+                                            @endphp
+                                            {{ $hours }}h {{ $minutes }}m
                                         @else
-                                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-gray-100 text-gray-800">
-                                                Pending
-                                            </span>
+                                            N/A
                                         @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {{ $record->assigned_office ?? $record->ojtInfomation->assigned_office }}
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
-                                        @if(!isset($record->approved_by_supervisor) || !$record->approved_by_supervisor)
-                                            <form method="POST" action="{{ route('supervisor.attendance.approve', $record->attend_id) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" class="text-green-600 hover:text-green-900 text-sm">Approve</button>
-                                            </form>
-                                            <button onclick="openRejectModal({{ $record->attend_id }})" class="text-red-600 hover:text-red-900 text-sm ml-2">Reject</button>
+                                        @if(!isset($record->approved_by_supervisor) || $record->approved_by_supervisor === null)
+                                            <button onclick="approveAttendance({{ $record->attend_id }})" 
+                                                    class="text-green-600 hover:text-green-900">
+                                                ✅ Approve
+                                            </button>
+                                            <button onclick="rejectAttendance({{ $record->attend_id }})" 
+                                                    class="text-red-600 hover:text-red-900">
+                                                ❌ Reject
+                                            </button>
+                                        @elseif($record->approved_by_supervisor)
+                                            <span class="text-green-600 text-xs">✅ Approved</span>
                                         @else
-                                            <span class="text-gray-400 text-sm">Approved</span>
+                                            <span class="text-red-600 text-xs">❌ Rejected</span>
                                         @endif
                                     </td>
                                 </tr>
-                                @empty
-                                <tr>
-                                    <td colspan="8" class="px-6 py-12 text-center text-gray-500">
-                                        <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                        <p class="text-lg font-medium">No attendance records</p>
-                                        <p class="text-sm">No attendance records found for your assigned students.</p>
-                                    </td>
-                                </tr>
-                                @endforelse
+                                @endforeach
                             </tbody>
                         </table>
                     </div>
 
-                    <!-- Pagination -->
-                    @if($attendance->hasPages())
                     <div class="mt-6">
                         {{ $attendance->links() }}
                     </div>
-                    @endif
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Reject Modal -->
-    <div id="rejectModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
-            <div class="p-8">
-                <div class="flex justify-between items-center mb-6">
-                    <h3 class="text-2xl font-bold text-slate-900">Reject Attendance</h3>
-                    <button onclick="closeRejectModal()" class="text-slate-400 hover:text-slate-600">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                        </svg>
-                    </button>
-                </div>
-
-                <form id="rejectForm" method="POST" action="">
-                    @csrf
-                    <div class="space-y-4">
-                        <div>
-                            <label for="reason" class="block text-sm font-medium text-slate-700 mb-2">Reason for Rejection</label>
-                            <textarea id="reason" name="reason" rows="4" required
-                                      class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent"
-                                      placeholder="Please provide a reason for rejecting this attendance..."></textarea>
+                @else
+                    <div class="text-center py-12">
+                        <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-gray-400 text-4xl">📅</span>
                         </div>
-
-                        <div class="flex space-x-3">
-                            <button type="submit" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-semibold py-3 px-4 rounded-lg transition duration-200">
-                                Reject Attendance
-                            </button>
-                            <button type="button" onclick="closeRejectModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-3 px-4 rounded-lg transition duration-200">
-                                Cancel
-                            </button>
-                        </div>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No Attendance Records</h3>
+                        <p class="text-gray-600 mb-6">No attendance records found for your assigned students.</p>
+                        <p class="text-sm text-gray-500">Attendance records will appear here once students start logging their daily attendance.</p>
                     </div>
-                </form>
+                @endif
             </div>
         </div>
     </div>
+</div>
 
-    <script>
-        function openRejectModal(attendId) {
-            document.getElementById('rejectForm').action = `/supervisor/attendance/reject/${attendId}`;
-            document.getElementById('rejectModal').classList.remove('hidden');
-            document.body.style.overflow = 'hidden';
-        }
+<!-- CSRF Token for AJAX requests -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
 
-        function closeRejectModal() {
-            document.getElementById('rejectModal').classList.add('hidden');
-            document.body.style.overflow = 'auto';
-            document.getElementById('reason').value = '';
-        }
-
-        // Close modal when clicking outside
-        document.addEventListener('click', function(event) {
-            const modal = document.getElementById('rejectModal');
-            if (event.target === modal) {
-                closeRejectModal();
+<script>
+function approveAttendance(attendId) {
+    if (confirm('Are you sure you want to approve this attendance record?')) {
+        fetch(`/supervisor/attendance/${attendId}/approve`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Error approving attendance');
             }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error approving attendance');
         });
+    }
+}
 
-        // Close modal with Escape key
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeRejectModal();
+function rejectAttendance(attendId) {
+    const reason = prompt('Please provide a reason for rejection:');
+    if (reason && reason.trim()) {
+        fetch(`/supervisor/attendance/${attendId}/reject`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ reason: reason.trim() })
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            } else {
+                alert('Error rejecting attendance');
             }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error rejecting attendance');
         });
-    </script>
-</x-app-layout>
+    }
+}
+</script>
+@endsection

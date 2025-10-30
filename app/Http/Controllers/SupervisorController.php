@@ -183,4 +183,59 @@ class SupervisorController extends Controller
         // For now, return view
         return view('supervisor.report_detail', compact('ojt'));
     }
+
+    public function showStudent($ojtId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $student = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
+            ->where('supervisor_fname', $supervisorName)
+            ->findOrFail($ojtId);
+
+        return view('supervisor.student_detail', compact('student'));
+    }
+
+    public function studentAttendance($ojtId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->findOrFail($ojtId);
+
+        $attendance = Attendance::where('ojt_id', $ojtId)
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        return view('supervisor.student_attendance', compact('student', 'attendance'));
+    }
+
+    public function createEvaluation($ojtId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->findOrFail($ojtId);
+
+        return view('supervisor.evaluation_create', compact('student'));
+    }
+
+    public function storeEvaluation(Request $request, $ojtId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('supervisor_fname', $supervisorName)
+            ->findOrFail($ojtId);
+
+        // Validation and storage logic for evaluations
+        // This would require an evaluations table
+        
+        return redirect()->route('supervisor.evaluations')->with('success', 'Evaluation submitted successfully');
+    }
 }

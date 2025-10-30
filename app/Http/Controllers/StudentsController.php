@@ -252,9 +252,13 @@ class StudentsController extends Controller
         DB::transaction(function () use ($validated) {
             $user = Auth::user();
             
-            // If a supervisor is creating the student, automatically assign themselves
+            // If a supervisor is creating the student, use the provided supervisor name
+            // (they can set their preferred name in the form)
             if ($user->role && $user->role->slug === 'supervisor') {
-                $validated['supervisor_fname'] = $user->name;
+                // Use the supervisor name from the form, but ensure it's valid
+                if (empty($validated['supervisor_fname']) || !preg_match('/^[A-Za-z\s]{2,50}$/', $validated['supervisor_fname'])) {
+                    $validated['supervisor_fname'] = 'Supervisor'; // Default fallback
+                }
             }
             // personal_information
             $nextPerId = (int) (PersonalInformation::max('per_id') ?? 0) + 1;

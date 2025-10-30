@@ -70,10 +70,14 @@ Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () 
 Route::middleware(['auth', 'supervisor', 'prevent-back-history'])->group(function () {
     Route::get('/supervisor/dashboard', [SupervisorController::class, 'dashboard'])->name('supervisor.dashboard');
     Route::get('/supervisor/students', [SupervisorController::class, 'students'])->name('supervisor.students');
+    Route::get('/supervisor/students/{ojtId}', [SupervisorController::class, 'showStudent'])->name('supervisor.students.show');
     Route::get('/supervisor/attendance', [SupervisorController::class, 'attendance'])->name('supervisor.attendance');
+    Route::get('/supervisor/attendance/{ojtId}', [SupervisorController::class, 'studentAttendance'])->name('supervisor.attendance.student');
     Route::post('/supervisor/attendance/{id}/approve', [SupervisorController::class, 'approveAttendance'])->name('supervisor.attendance.approve');
     Route::post('/supervisor/attendance/{id}/reject', [SupervisorController::class, 'rejectAttendance'])->name('supervisor.attendance.reject');
     Route::get('/supervisor/evaluations', [SupervisorController::class, 'evaluations'])->name('supervisor.evaluations');
+    Route::get('/supervisor/evaluations/{ojtId}/create', [SupervisorController::class, 'createEvaluation'])->name('supervisor.evaluations.create');
+    Route::post('/supervisor/evaluations/{ojtId}', [SupervisorController::class, 'storeEvaluation'])->name('supervisor.evaluations.store');
     Route::get('/supervisor/tasks', [SupervisorController::class, 'tasks'])->name('supervisor.tasks');
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
