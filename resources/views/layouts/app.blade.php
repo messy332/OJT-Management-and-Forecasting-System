@@ -58,14 +58,35 @@
                         <span>Manage Users</span>
                       </a>
                     </li>
+                    <!-- Student Management Section -->
+                    <li class="pt-2">
+                      <div class="px-3 text-xs uppercase tracking-wide text-green-100/80">Student Management</div>
+                    </li>
                     <li>
-                      <a href="{{ route('admin.students') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                      <a href="{{ route('students.personal.index') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
                         </svg>
-                        <span>Students Management</span>
+                        <span>Student Information</span>
                       </a>
                     </li>
+                    <li>
+                      <a href="{{ route('students.school.index') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 4.5-9 4.5L3 7.5 12 3zM3 10.5l9 4.5 9-4.5M4.5 12v6.75A1.5 1.5 0 006 20.25h12a1.5 1.5 0 001.5-1.5V12" />
+                        </svg>
+                        <span>School Information</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="{{ route('students.ojt.index') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-8.954-4.477a1.5 1.5 0 00-1.342 0L1 7.5m19.25 0V17.25A1.5 1.5 0 0118.75 18.75H5.25A1.5 1.5 0 013.75 17.25V7.5m16.5 0L12 12.375 3.75 7.5" />
+                        </svg>
+                        <span>OJT Information</span>
+                      </a>
+                    </li>
+
                     <li>
                       <a href="{{ route('admin.offices') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
@@ -172,30 +193,6 @@
                     </li>
 
                     @endif
-                    <li>
-                      <a href="{{ route('students.personal.index') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
-                        </svg>
-                        <span>Personal Information</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a href="{{ route('students.school.index') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l9 4.5-9 4.5L3 7.5 12 3zM3 10.5l9 4.5 9-4.5M4.5 12v6.75A1.5 1.5 0 006 20.25h12a1.5 1.5 0 001.5-1.5V12" />
-                        </svg>
-                        <span>School Information</span>
-                      </a>
-                    </li>
-                    <li>
-                      <a href="{{ route('students.ojt.index') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-8.954-4.477a1.5 1.5 0 00-1.342 0L1 7.5m19.25 0V17.25A1.5 1.5 0 0118.75 18.75H5.25A1.5 1.5 0 013.75 17.25V7.5m16.5 0L12 12.375 3.75 7.5" />
-                        </svg>
-                        <span>OJT Information</span>
-                      </a>
-                    </li>
                     <li>
                       <a href="{{ route('students.attendance.today') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">

@@ -8,16 +8,48 @@
       <div class="px-6 py-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-2xl font-bold text-white mb-2">School Information Management</h1>
-            <p class="text-green-100">Manage academic records and school details</p>
+            <h1 class="text-3xl font-bold text-white mb-2">Student Management</h1>
+            <p class="text-green-100">Comprehensive student information and OJT tracking system</p>
           </div>
           <div class="hidden md:block">
             <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <div class="text-white text-sm">Total School Records</div>
+              <div class="text-white text-sm">Total Students</div>
               <div class="text-white text-2xl font-bold">{{ $schools->total() }}</div>
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white rounded-lg shadow-md mb-6">
+      <div class="px-6 py-4">
+        <nav class="flex space-x-8" aria-label="Student Management Sections">
+          <a href="{{ route('students.personal.index') }}" 
+             class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                    {{ request()->routeIs('students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+            </svg>
+            Student Information
+          </a>
+          <a href="{{ route('students.school.index') }}" 
+             class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                    {{ request()->routeIs('students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+            </svg>
+            School Information
+          </a>
+          <a href="{{ route('students.ojt.index') }}" 
+             class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                    {{ request()->routeIs('students.ojt.*') ? 'bg-purple-100 text-purple-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
+            </svg>
+            OJT Information
+          </a>
+        </nav>
       </div>
     </div>
 
@@ -34,7 +66,10 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998a12.078 12.078 0 01.665-6.479L12 14z"/>
               </svg>
             </div>
-            <h2 class="text-xl font-semibold text-gray-900">School Records</h2>
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">School Information</h2>
+              <p class="text-sm text-gray-500">Manage academic records and school details</p>
+            </div>
           </div>
 
           <!-- Actions -->

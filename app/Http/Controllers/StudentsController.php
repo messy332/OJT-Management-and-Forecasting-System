@@ -39,7 +39,8 @@ class StudentsController extends Controller
     public function personalIndex()
     {
         $q = trim((string) request('q', ''));
-        $people = PersonalInformation::when($q !== '', function ($query) use ($q) {
+        $people = PersonalInformation::with(['schoolInformation.ojtInfomations'])
+            ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('student_id', 'like', "%$q%")
                       ->orWhere('fname', 'like', "%$q%")

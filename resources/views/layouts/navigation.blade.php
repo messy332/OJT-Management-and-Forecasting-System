@@ -57,10 +57,10 @@
                             <x-dropdown-link :href="route('admin.users')">
                                 👥 {{ __('Manage Users') }}
                             </x-dropdown-link>
-                            <!-- Students Management Section -->
-                            <div class="px-4 py-2 text-xs text-gray-500 uppercase border-t border-gray-100 mt-2">{{ __('Students Management') }}</div>
+                            <!-- Student Management Section -->
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase border-t border-gray-100 mt-2">{{ __('Student Management') }}</div>
                             <x-dropdown-link :href="route('students.personal.index')">
-                                👤 {{ __('Personal Information') }}
+                                👤 {{ __('Student Information') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('students.school.index')">
                                 🎓 {{ __('School Information') }}
@@ -68,9 +68,7 @@
                             <x-dropdown-link :href="route('students.ojt.index')">
                                 💼 {{ __('OJT Information') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.students')">
-                                📊 {{ __('Students Overview') }}
-                            </x-dropdown-link>
+
                             <x-dropdown-link :href="route('admin.offices')">
                                 🏢 {{ __('Manage Offices') }}
                             </x-dropdown-link>
@@ -157,11 +155,20 @@
                             <x-dropdown-link :href="route('supervisor.students')">
                                 👨‍🎓 {{ __('My Students') }}
                             </x-dropdown-link>
+                            
+                            <!-- Student Management Section -->
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase border-t border-gray-100 mt-2">{{ __('Student Management') }}</div>
+                            <x-dropdown-link :href="route('students.personal.index')">
+                                👤 {{ __('Student Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.school.index')">
+                                🎓 {{ __('School Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.ojt.index')">
+                                💼 {{ __('OJT Information') }}
+                            </x-dropdown-link>
                             <x-dropdown-link :href="route('students.personal.create')">
                                 ➕ {{ __('Add New Student') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('students.personal.index')">
-                                📋 {{ __('Manage Students') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('help')">
                                 ❓ {{ __('Help & Support') }}
@@ -200,11 +207,14 @@
                             <x-dropdown-link :href="route('dashboard')">
                                 🏠 {{ __('Dashboard') }}
                             </x-dropdown-link>
+                            
+                            <!-- Student Management Section -->
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase border-t border-gray-100 mt-2">{{ __('Student Management') }}</div>
                             <x-dropdown-link :href="route('students.personal.index')">
-                                👤 {{ __('Personal Information') }}
+                                👤 {{ __('Student Information') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('students.school.index')">
-                                🏫 {{ __('School Information') }}
+                                🎓 {{ __('School Information') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('students.ojt.index')">
                                 💼 {{ __('OJT Information') }}
