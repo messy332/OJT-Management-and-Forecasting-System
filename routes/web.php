@@ -42,12 +42,16 @@ Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () 
     // User Management
     Route::get('/admin/users', [AdminController::class, 'manageUsers'])->name('admin.users');
     Route::post('/admin/users', [AdminController::class, 'createUser'])->name('admin.users.create');
+    Route::get('/admin/users/{user}', [AdminController::class, 'viewUser'])->name('admin.users.view');
+    Route::get('/admin/users/{user}/edit', [AdminController::class, 'editUser'])->name('admin.users.edit');
     Route::put('/admin/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::patch('/admin/users/{user}/toggle', [AdminController::class, 'toggleUserStatus'])->name('admin.users.toggle');
+    Route::delete('/admin/users/{user}', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
     
     // Students Management
     Route::get('/admin/students', [AdminController::class, 'studentsManagement'])->name('admin.students');
     Route::get('/admin/students/{student}', [AdminController::class, 'viewStudent'])->name('admin.students.view');
+    Route::post('/admin/students/{student}/approve-ojt', [AdminController::class, 'approveStudentForOJT'])->name('admin.students.approve.ojt');
     Route::get('/admin/students/{student}/attendance', [AdminController::class, 'studentAttendance'])->name('admin.students.attendance');
     Route::get('/admin/students/{student}/reports', [AdminController::class, 'studentReports'])->name('admin.students.reports');
     Route::get('/admin/students/{student}/evaluations', [AdminController::class, 'studentEvaluations'])->name('admin.students.evaluations');
@@ -79,8 +83,7 @@ Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () 
     // OJT Records (Legacy route - redirects to students management)
     Route::get('/admin/ojt-records', [AdminController::class, 'ojtRecords'])->name('admin.ojt_records');
     
-    // Reports & Analytics
-    Route::get('/admin/analytics', [AdminController::class, 'analytics'])->name('admin.analytics');
+
     
     // Admin Override System
     Route::post('/admin/override-action', [AdminController::class, 'overrideAction'])->name('admin.override');
@@ -96,8 +99,8 @@ Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () 
     Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
 });
 
-// Supervisor Routes
-Route::middleware(['auth', 'supervisor', 'prevent-back-history'])->group(function () {
+// Supervisor Routes (Super Admin can also access)
+Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history'])->group(function () {
     Route::get('/supervisor/dashboard', [SupervisorController::class, 'dashboard'])->name('supervisor.dashboard');
     Route::get('/supervisor/students', [SupervisorController::class, 'students'])->name('supervisor.students');
     Route::get('/supervisor/students/{ojtId}', [SupervisorController::class, 'showStudent'])->name('supervisor.students.show');
@@ -113,8 +116,8 @@ Route::middleware(['auth', 'supervisor', 'prevent-back-history'])->group(functio
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
 });
 
-// Coordinator Routes
-Route::middleware(['auth', 'coordinator', 'prevent-back-history'])->group(function () {
+// Coordinator Routes (Super Admin can also access)
+Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history'])->group(function () {
     Route::get('/coordinator/dashboard', [CoordinatorController::class, 'dashboard'])->name('coordinator.dashboard');
     Route::get('/coordinator/assignments', [CoordinatorController::class, 'assignments'])->name('coordinator.assignments');
     Route::post('/coordinator/assignments', [CoordinatorController::class, 'assignStudent'])->name('coordinator.assignments.store');
@@ -132,6 +135,7 @@ Route::middleware(['auth', 'student-manager', 'prevent-back-history'])->group(fu
     Route::post('/students/personal', [StudentsController::class, 'personalStore'])->name('students.personal.store');
     Route::get('/students/school', [StudentsController::class, 'schoolIndex'])->name('students.school.index');
     Route::get('/students/ojt', [StudentsController::class, 'ojtIndex'])->name('students.ojt.index');
+    Route::patch('/students/ojt/{ojtId}/status', [StudentsController::class, 'updateOJTStatus'])->name('students.ojt.status.update');
 
     // Students: Add OJT
     Route::get('/students/{perId}/ojt/create', [StudentsController::class, 'createOjt'])->name('students.ojt.create');

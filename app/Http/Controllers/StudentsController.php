@@ -460,4 +460,35 @@ class StudentsController extends Controller
         $personal->delete(); // Cascades via DB FKs down the chain
         return redirect()->route('students.personal.index')->with('status', 'Student deleted.');
     }
+
+    /**
+     * Update OJT status
+     */
+    public function updateOJTStatus(Request $request, $ojtId)
+    {
+        $request->validate([
+            'status' => 'required|in:Pending,Ongoing,Completed'
+        ]);
+
+        $updated = DB::table('ojt_infomation')
+            ->where('ojt_id', $ojtId)
+            ->update([
+                'ojt_status' => $request->status,
+                'updated_at' => now()
+            ]);
+
+        if (!$updated) {
+            return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'OJT status updated successfully!',
+                'status' => $request->status
+            ]);
+        }
+
+        return redirect()->route('students.ojt.index')->with('status', 'OJT status updated successfully!');
+    }
 }

@@ -15,30 +15,50 @@ class CoordinatorController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
-        $coordinatorName = $user->name;
 
-        // Get students assigned to this coordinator
-        $assignedStudents = DB::table('ojt_infomation')
-            ->where('coordinator_fname', $coordinatorName)
-            ->pluck('student_id');
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all students and metrics
+            $assignedStudents = DB::table('ojt_infomation')->pluck('student_id');
+            
+            $metrics = [
+                'total_placements' => $assignedStudents->count(),
+                'active_supervisors' => DB::table('ojt_infomation')
+                    ->whereNotNull('supervisor_fname')
+                    ->distinct('supervisor_fname')
+                    ->count(),
+                'partner_companies' => DB::table('ojt_infomation')
+                    ->whereNotNull('assigned_office')
+                    ->distinct('assigned_office')
+                    ->count(),
+                'pending_evaluations' => DB::table('ojt_infomation')
+                    ->where('ojt_status', 'Pending')
+                    ->count(),
+            ];
+        } else {
+            // Regular coordinator sees only their assigned students
+            $coordinatorName = $user->name;
+            $assignedStudents = DB::table('ojt_infomation')
+                ->where('coordinator_fname', $coordinatorName)
+                ->pluck('student_id');
 
-        $metrics = [
-            'total_placements' => $assignedStudents->count(),
-            'active_supervisors' => DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->whereNotNull('supervisor_fname')
-                ->distinct('supervisor_fname')
-                ->count(),
-            'partner_companies' => DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->whereNotNull('assigned_office')
-                ->distinct('assigned_office')
-                ->count(),
-            'pending_evaluations' => DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->where('ojt_status', 'Pending')
-                ->count(),
-        ];
+            $metrics = [
+                'total_placements' => $assignedStudents->count(),
+                'active_supervisors' => DB::table('ojt_infomation')
+                    ->where('coordinator_fname', $coordinatorName)
+                    ->whereNotNull('supervisor_fname')
+                    ->distinct('supervisor_fname')
+                    ->count(),
+                'partner_companies' => DB::table('ojt_infomation')
+                    ->where('coordinator_fname', $coordinatorName)
+                    ->whereNotNull('assigned_office')
+                    ->distinct('assigned_office')
+                    ->count(),
+                'pending_evaluations' => DB::table('ojt_infomation')
+                    ->where('coordinator_fname', $coordinatorName)
+                    ->where('ojt_status', 'Pending')
+                    ->count(),
+            ];
+        }
 
         return view('coordinator.dashboard', compact('metrics'));
     }

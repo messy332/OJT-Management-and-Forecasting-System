@@ -20,21 +20,28 @@ return new class extends Migration
             'offices'
         ];
 
-        foreach ($tables as $table) {
-            if (Schema::hasTable($table)) {
-                Schema::table($table, function (Blueprint $table) {
-                    $table->unsignedBigInteger('created_by')->nullable()->after('id');
+        foreach ($tables as $tableName) {
+            if (Schema::hasTable($tableName)) {
+                Schema::table($tableName, function (Blueprint $table) use ($tableName) {
+                    // Determine the primary key column for each table
+                    $primaryKey = match($tableName) {
+                        'ojt_infomation' => 'ojt_id',
+                        'attendance_records' => 'attend_id',
+                        default => 'id'
+                    };
+
+                    $table->unsignedBigInteger('created_by')->nullable()->after($primaryKey);
                     $table->string('created_by_role')->nullable()->after('created_by');
                     $table->unsignedBigInteger('updated_by')->nullable()->after('created_by_role');
                     $table->string('updated_by_role')->nullable()->after('updated_by');
-                    
+
                     // Admin override tracking
                     $table->boolean('admin_override')->default(false)->after('updated_by_role');
                     $table->unsignedBigInteger('admin_override_by')->nullable()->after('admin_override');
                     $table->timestamp('admin_override_at')->nullable()->after('admin_override_by');
                     $table->string('admin_override_action')->nullable()->after('admin_override_at');
                     $table->text('admin_override_reason')->nullable()->after('admin_override_action');
-                    
+
                     // Foreign key constraints
                     $table->foreign('created_by')->references('id')->on('users')->onDelete('set null');
                     $table->foreign('updated_by')->references('id')->on('users')->onDelete('set null');

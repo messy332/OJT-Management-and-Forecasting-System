@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'supervisor' => \App\Http\Middleware\SupervisorMiddleware::class,
             'coordinator' => \App\Http\Middleware\CoordinatorMiddleware::class,
+            'supervisor-or-admin' => \App\Http\Middleware\SupervisorOrAdminMiddleware::class,
+            'coordinator-or-admin' => \App\Http\Middleware\CoordinatorOrAdminMiddleware::class,
             'student-manager' => \App\Http\Middleware\StudentManagerMiddleware::class,
             'prevent-back-history' => \App\Http\Middleware\PreventBackHistory::class,
         ]);

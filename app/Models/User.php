@@ -10,34 +10,86 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
-    // Add this relationship
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'role_id',
+        'is_active',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * Get the role associated with the user.
+     */
     public function role()
     {
         return $this->belongsTo(Role::class);
     }
 
-    // Add methods to check user roles
+    /**
+     * Check if user is Super Admin
+     */
     public function isSuperAdmin()
     {
         return $this->role && $this->role->slug === 'super_admin';
     }
 
+    /**
+     * Check if user is Supervisor
+     */
     public function isSupervisor()
     {
         return $this->role && $this->role->slug === 'supervisor';
     }
 
+    /**
+     * Check if user is Coordinator
+     */
     public function isCoordinator()
     {
         return $this->role && $this->role->slug === 'coordinator';
     }
 
+    /**
+     * Check if user is OJT Student
+     */
     public function isOjtStudent()
     {
         return $this->role && $this->role->slug === 'ojt_student';
     }
 
-    // Legacy method for backward compatibility
+    /**
+     * Legacy method for backward compatibility
+     */
     public function isAdmin()
     {
         return $this->isSuperAdmin();

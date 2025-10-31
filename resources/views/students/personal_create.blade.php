@@ -335,10 +335,11 @@
                 <label class="block text-sm text-gray-700">OJT Status <span class="text-red-500">*</span></label>
                 <select name="ojt_status" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select status</option>
-                  <option value="Ongoing" @selected(old('ojt_status')==='Ongoing')>Ongoing</option>
-                  <option value="Completed" @selected(old('ojt_status')==='Completed')>Completed</option>
-                  <option value="Pending" @selected(old('ojt_status')==='Pending')>Pending</option>
+                  <option value="Pending" @selected(old('ojt_status', 'Pending')==='Pending')>Pending (Default - OJT not started yet)</option>
+                  <option value="Ongoing" @selected(old('ojt_status')==='Ongoing')>Ongoing (OJT in progress)</option>
+                  <option value="Completed" @selected(old('ojt_status')==='Completed')>Completed (OJT finished)</option>
                 </select>
+                <p class="mt-1 text-xs text-gray-500">New students should typically start as "Pending"</p>
               </div>
               @error('ojt_status')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

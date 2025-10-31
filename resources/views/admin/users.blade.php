@@ -38,7 +38,10 @@
                         </div>
                         <div class="md:col-span-2">
                             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-                                ➕ Add User
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6 absolute">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                  </svg>
+                                  <span class="ml-[30px]">Add User</span>
                             </button>
                         </div>
                     </form>
@@ -48,7 +51,95 @@
             <!-- Users List -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4">System Users</h3>
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">System Users</h3>
+                        <div class="text-sm text-gray-500">
+                            Total: {{ $users->total() }} users
+                        </div>
+                    </div>
+
+                    <!-- Search and Filter Bar -->
+                    <div class="mb-6 bg-gray-50 p-4 rounded-lg">
+                        <form method="GET" action="{{ route('admin.users') }}" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <!-- Search Input -->
+                                <div class="md:col-span-2">
+                                    <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search Users</label>
+                                    <div class="relative">
+                                        <input type="text" 
+                                               id="search" 
+                                               name="search" 
+                                               value="{{ request('search') }}" 
+                                               placeholder="Search by name, email, or role..." 
+                                               class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
+                                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                            </svg>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Role Filter -->
+                                <div>
+                                    <label for="role" class="block text-sm font-medium text-gray-700 mb-1">Filter by Role</label>
+                                    <select id="role" name="role" class="block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">All Roles</option>
+                                        @foreach($roles as $role)
+                                            <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
+                                                {{ ucfirst(str_replace('_', ' ', $role->name)) }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Status Filter -->
+                                <div>
+                                    <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Filter by Status</label>
+                                    <select id="status" name="status" class="block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500">
+                                        <option value="">All Status</option>
+                                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Clear Filters Button (only show when filters are active) -->
+                            @if(request()->hasAny(['search', 'role', 'status']))
+                                <div class="flex items-center">
+                                    <a href="{{ route('admin.users') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                        <svg class="w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                        </svg>
+                                        Clear Filters
+                                    </a>
+                                </div>
+                            @endif
+                        </form>
+                    </div>
+
+                    @if(request()->hasAny(['search', 'role', 'status']))
+                        <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-blue-400 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span class="text-sm text-blue-700">
+                                    Showing {{ $users->count() }} of {{ $users->total() }} users
+                                    @if(request('search'))
+                                        matching "{{ request('search') }}"
+                                    @endif
+                                    @if(request('role'))
+                                        @php $selectedRole = $roles->find(request('role')) @endphp
+                                        with role "{{ $selectedRole ? ucfirst(str_replace('_', ' ', $selectedRole->name)) : 'Unknown' }}"
+                                    @endif
+                                    @if(request('status'))
+                                        with status "{{ ucfirst(request('status')) }}"
+                                    @endif
+                                </span>
+                            </div>
+                        </div>
+                    @endif
                     
                     @if($users->count() > 0)
                         <div class="overflow-x-auto">
@@ -96,14 +187,14 @@
                                             {{ $user->created_at->format('M d, Y') }}
                                         </td>
                                         <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                            <button class="text-indigo-600 hover:text-indigo-900 mr-3">Edit</button>
-                                            <form method="POST" action="{{ route('admin.users.toggle', $user) }}" class="inline">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="text-yellow-600 hover:text-yellow-900">
-                                                    {{ ($user->is_active ?? true) ? 'Deactivate' : 'Activate' }}
-                                                </button>
-                                            </form>
+                                            <x-action-buttons 
+                                                :item="$user"
+                                                :view-route="route('admin.users.view', $user)"
+                                                :edit-route="route('admin.users.edit', $user)"
+                                                :toggle-route="route('admin.users.toggle', $user)"
+                                                :delete-route="route('admin.users.delete', $user)"
+                                                toggle-field="is_active"
+                                            />
                                         </td>
                                     </tr>
                                     @endforeach
@@ -116,11 +207,68 @@
                         </div>
                     @else
                         <div class="text-center py-8 text-gray-500">
-                            <p>No users found.</p>
+                            <svg class="mx-auto h-12 w-12 text-gray-400 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                            </svg>
+                            <p class="text-lg font-medium">No users found</p>
+                            @if(request()->hasAny(['search', 'role', 'status']))
+                                <p class="text-sm text-gray-400 mt-1">Try adjusting your search criteria</p>
+                                <a href="{{ route('admin.users') }}" class="mt-3 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-indigo-600 bg-indigo-100 hover:bg-indigo-200">
+                                    View All Users
+                                </a>
+                            @else
+                                <p class="text-sm text-gray-400 mt-1">No users have been created yet</p>
+                            @endif
                         </div>
                     @endif
                 </div>
             </div>
         </div>
     </div>
+
+    <!-- JavaScript for enhanced search functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('search');
+            const roleSelect = document.getElementById('role');
+            const statusSelect = document.getElementById('status');
+            const form = searchInput.closest('form');
+            let searchTimeout;
+            
+            // Auto-submit form when filters change
+            roleSelect.addEventListener('change', function() {
+                form.submit();
+            });
+            
+            statusSelect.addEventListener('change', function() {
+                form.submit();
+            });
+            
+            // Auto-search as user types (with delay)
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(function() {
+                    form.submit();
+                }, 500); // Wait 500ms after user stops typing
+            });
+            
+            // Submit form immediately on Enter key
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    clearTimeout(searchTimeout);
+                    form.submit();
+                }
+            });
+            
+            // Clear search input with Escape key
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    this.value = '';
+                    clearTimeout(searchTimeout);
+                    form.submit();
+                }
+            });
+        });
+    </script>
 </x-app-layout>

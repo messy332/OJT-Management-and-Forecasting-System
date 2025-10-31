@@ -57,8 +57,19 @@
                             <x-dropdown-link :href="route('admin.users')">
                                 👥 {{ __('Manage Users') }}
                             </x-dropdown-link>
+                            <!-- Students Management Section -->
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase border-t border-gray-100 mt-2">{{ __('Students Management') }}</div>
+                            <x-dropdown-link :href="route('students.personal.index')">
+                                👤 {{ __('Personal Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.school.index')">
+                                🎓 {{ __('School Information') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.ojt.index')">
+                                💼 {{ __('OJT Information') }}
+                            </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.students')">
-                                👩‍🎓 {{ __('Students Management') }}
+                                📊 {{ __('Students Overview') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.offices')">
                                 🏢 {{ __('Manage Offices') }}
@@ -85,12 +96,6 @@
                             <x-dropdown-link :href="route('supervisor.students')">
                                 👨‍🎓 {{ __('My Students') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('students.personal.create')">
-                                ➕ {{ __('Add New Student') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('students.personal.index')">
-                                📋 {{ __('Manage Students') }}
-                            </x-dropdown-link>
                             
                             <!-- Coordinator Features (Admin can access all) -->
                             <div class="border-t border-gray-100 my-1"></div>
@@ -114,9 +119,9 @@
                                 📢 {{ __('Coordinator Announcements') }}
                             </x-dropdown-link>
                             
-                            <!-- Admin Analytics & Reports -->
+                            <!-- Reports & Analytics -->
                             <div class="border-t border-gray-100 my-1"></div>
-                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Admin Analytics') }}</div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Reports & Analytics') }}</div>
                             <x-dropdown-link :href="route('admin.attendance')">
                                 🧾 {{ __('All Attendance Records') }}
                             </x-dropdown-link>
@@ -126,9 +131,7 @@
                             <x-dropdown-link :href="route('admin.announcements')">
                                 📣 {{ __('System Announcements') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.analytics')">
-                                📈 {{ __('System Analytics') }}
-                            </x-dropdown-link>
+
                             
                             <div class="border-t border-gray-100 my-1"></div>
                             <x-dropdown-link :href="route('help')">

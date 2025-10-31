@@ -15,13 +15,17 @@ class SupervisorController extends Controller
     {
         $user = Auth::user();
 
-        // Get supervisor's full name for matching
-        $supervisorName = $user->name;
-
-        // Get assigned students (where supervisor_fname matches)
-        $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('supervisor_fname', $supervisorName)
-            ->get();
+        // If Super Admin, show all students; if Supervisor, show only assigned students
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all students
+            $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
+        } else {
+            // Regular supervisor sees only their assigned students
+            $supervisorName = $user->name;
+            $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->get();
+        }
 
         // Calculate metrics for assigned students
         $totalAssigned = $assignedStudents->count();
@@ -29,22 +33,36 @@ class SupervisorController extends Controller
         $completedStudents = $assignedStudents->where('ojt_status', 'Completed')->count();
 
         // Get recent attendance records for assigned students
-        $recentAttendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-            ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
-                $query->where('supervisor_fname', $supervisorName);
-            })
-            ->orderBy('date', 'desc')
-            ->limit(10)
-            ->get();
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all attendance records
+            $recentAttendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+                ->orderBy('date', 'desc')
+                ->limit(10)
+                ->get();
 
-        // Get pending attendance approvals (assuming we add approval status later)
-        $pendingApprovals = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-            ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
-                $query->where('supervisor_fname', $supervisorName);
-            })
-            ->where('date', '>=', now()->subDays(7))
-            ->orderBy('date', 'desc')
-            ->get();
+            $pendingApprovals = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+                ->where('date', '>=', now()->subDays(7))
+                ->orderBy('date', 'desc')
+                ->get();
+        } else {
+            // Regular supervisor sees only their students' attendance
+            $supervisorName = $user->name;
+            $recentAttendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+                ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+                    $query->where('supervisor_fname', $supervisorName);
+                })
+                ->orderBy('date', 'desc')
+                ->limit(10)
+                ->get();
+
+            $pendingApprovals = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+                ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+                    $query->where('supervisor_fname', $supervisorName);
+                })
+                ->where('date', '>=', now()->subDays(7))
+                ->orderBy('date', 'desc')
+                ->get();
+        }
 
         return view('supervisor.dashboard', [
             'metrics' => [
@@ -62,11 +80,18 @@ class SupervisorController extends Controller
     public function students()
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
-        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('supervisor_fname', $supervisorName)
-            ->paginate(15);
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all students
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->paginate(15);
+        } else {
+            // Regular supervisor sees only their assigned students
+            $supervisorName = $user->name;
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->paginate(15);
+        }
 
         return view('supervisor.students', compact('students'));
     }
@@ -74,14 +99,22 @@ class SupervisorController extends Controller
     public function attendance()
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
-        $attendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-            ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
-                $query->where('supervisor_fname', $supervisorName);
-            })
-            ->orderBy('date', 'desc')
-            ->paginate(20);
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all attendance records
+            $attendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+                ->orderByDesc('date')
+                ->paginate(15);
+        } else {
+            // Regular supervisor sees only their students' attendance
+            $supervisorName = $user->name;
+            $attendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+                ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+                    $query->where('supervisor_fname', $supervisorName);
+                })
+                ->orderBy('date', 'desc')
+                ->paginate(20);
+        }
 
         return view('supervisor.attendance', compact('attendance'));
     }
@@ -124,12 +157,17 @@ class SupervisorController extends Controller
     public function tasks()
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
-        // Get students for task assignment
-        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('supervisor_fname', $supervisorName)
-            ->get();
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all students
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
+        } else {
+            // Regular supervisor sees only their assigned students
+            $supervisorName = $user->name;
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->get();
+        }
 
         return view('supervisor.tasks', compact('students'));
     }
@@ -137,11 +175,17 @@ class SupervisorController extends Controller
     public function evaluations()
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
-        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('supervisor_fname', $supervisorName)
-            ->get();
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all students
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
+        } else {
+            // Regular supervisor sees only their assigned students
+            $supervisorName = $user->name;
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->get();
+        }
 
         return view('supervisor.evaluations', compact('students'));
     }
@@ -161,11 +205,17 @@ class SupervisorController extends Controller
     public function reports()
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
-        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('supervisor_fname', $supervisorName)
-            ->get();
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin sees all students
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
+        } else {
+            // Regular supervisor sees only their assigned students
+            $supervisorName = $user->name;
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->get();
+        }
 
         return view('supervisor.reports', compact('students'));
     }

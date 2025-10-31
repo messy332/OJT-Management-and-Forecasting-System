@@ -114,17 +114,23 @@
                     <div class="text-sm font-medium text-gray-900">{{ $o->assigned_office }}</div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
-                    @php
-                      $statusColors = [
-                        'Completed' => 'bg-green-100 text-green-800',
-                        'Ongoing' => 'bg-blue-100 text-blue-800',
-                        'Pending' => 'bg-yellow-100 text-yellow-800'
-                      ];
-                      $statusColor = $statusColors[$o->ojt_status] ?? 'bg-gray-100 text-gray-800';
-                    @endphp
-                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {{ $statusColor }}">
-                      {{ $o->ojt_status }}
-                    </span>
+                    <div class="relative">
+                      <select onchange="updateOJTStatus({{ $o->ojt_id }}, this.value)" 
+                              class="appearance-none bg-transparent border-0 text-xs font-medium rounded-full px-2.5 py-0.5 pr-6 cursor-pointer focus:outline-none focus:ring-2 focus:ring-purple-500
+                              @if($o->ojt_status == 'Ongoing') bg-blue-100 text-blue-800
+                              @elseif($o->ojt_status == 'Pending') bg-yellow-100 text-yellow-800
+                              @elseif($o->ojt_status == 'Completed') bg-green-100 text-green-800
+                              @else bg-gray-100 text-gray-800 @endif">
+                        <option value="Pending" {{ $o->ojt_status == 'Pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="Ongoing" {{ $o->ojt_status == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
+                        <option value="Completed" {{ $o->ojt_status == 'Completed' ? 'selected' : '' }}>Completed</option>
+                      </select>
+                      <div class="absolute inset-y-0 right-0 flex items-center pr-1 pointer-events-none">
+                        <svg class="w-3 h-3 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                      </div>
+                    </div>
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="text-sm text-gray-900">{{ $o->hours_rendered }}h / {{ $o->required_ojt_hours }}h</div>
@@ -186,4 +192,88 @@
   </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+// Function to update OJT status
+function updateOJTStatus(ojtId, newStatus) {
+    if (!newStatus) return;
+    
+    // Show loading state
+    const selectElement = event.target;
+    const originalValue = selectElement.value;
+    selectElement.disabled = true;
+    
+    fetch(`/students/ojt/${ojtId}/status`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+            status: newStatus
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the select styling based on new status
+            selectElement.className = selectElement.className.replace(
+                /bg-(blue|yellow|green|gray)-100 text-(blue|yellow|green|gray)-800/g, 
+                ''
+            );
+            
+            let newClasses = '';
+            switch(newStatus) {
+                case 'Ongoing':
+                    newClasses = 'bg-blue-100 text-blue-800';
+                    break;
+                case 'Pending':
+                    newClasses = 'bg-yellow-100 text-yellow-800';
+                    break;
+                case 'Completed':
+                    newClasses = 'bg-green-100 text-green-800';
+                    break;
+                default:
+                    newClasses = 'bg-gray-100 text-gray-800';
+            }
+            
+            selectElement.className += ' ' + newClasses;
+            
+            // Show success message
+            showNotification('OJT status updated successfully!', 'success');
+        } else {
+            // Revert to original value on error
+            selectElement.value = originalValue;
+            showNotification('Error updating OJT status: ' + data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        selectElement.value = originalValue;
+        showNotification('Error updating OJT status', 'error');
+    })
+    .finally(() => {
+        selectElement.disabled = false;
+    });
+}
+
+// Function to show notifications
+function showNotification(message, type = 'success') {
+    const notification = document.createElement('div');
+    notification.className = `fixed top-4 right-4 z-50 px-4 py-2 rounded-md text-white ${type === 'success' ? 'bg-green-500' : 'bg-red-500'} shadow-lg transition-opacity duration-300`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.opacity = '0';
+        setTimeout(() => {
+            document.body.removeChild(notification);
+        }, 300);
+    }, 3000);
+}
+</script>
+@endpush
 

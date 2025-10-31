@@ -41,7 +41,7 @@ class AdminController extends Controller
         }
     }
     /**
-     * Super Admin Dashboard - System overview
+     * Super Admin Dashboard - System overview with analytics
      */
     public function dashboard()
     {
@@ -67,15 +67,61 @@ class AdminController extends Controller
             ->limit(5)
             ->get();
 
-        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts'));
+        // Analytics data for charts
+        $analytics = [
+            'monthly_registrations' => DB::table('personal_information')
+                ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+                ->whereYear('created_at', date('Y'))
+                ->groupBy('month')
+                ->get(),
+            'department_distribution' => DB::table('school_information')
+                ->selectRaw('department, COUNT(*) as count')
+                ->groupBy('department')
+                ->get(),
+            'ojt_status_distribution' => DB::table('ojt_infomation')
+                ->selectRaw('ojt_status, COUNT(*) as count')
+                ->groupBy('ojt_status')
+                ->get(),
+        ];
+
+        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics'));
     }
 
     /**
      * Manage Users - Add, edit, deactivate users
      */
-    public function manageUsers()
+    public function manageUsers(Request $request)
     {
-        $users = User::with('role')->paginate(15);
+        $query = User::with('role');
+        
+        // Handle search
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%")
+                  ->orWhereHas('role', function($roleQuery) use ($search) {
+                      $roleQuery->where('name', 'LIKE', "%{$search}%");
+                  });
+            });
+        }
+        
+        // Handle role filter
+        if ($request->filled('role')) {
+            $query->where('role_id', $request->get('role'));
+        }
+        
+        // Handle status filter
+        if ($request->filled('status')) {
+            $status = $request->get('status');
+            if ($status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+        
+        $users = $query->paginate(15)->appends($request->query());
         $roles = Role::all();
         
         return view('admin.users', compact('users', 'roles'));
@@ -109,34 +155,83 @@ class AdminController extends Controller
      */
     public function updateUser(Request $request, User $user)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $user->id,
-            'role_id' => 'required|exists:roles,id',
-        ]);
+        try {
+            $request->validate([
+                'name' => 'required|string|max:255',
+                'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+                'role_id' => 'required|exists:roles,id',
+                'is_active' => 'required|boolean',
+                'password' => 'nullable|string|min:8|confirmed',
+            ]);
 
-        $user->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'role_id' => $request->role_id,
-        ]);
+            $updateData = $request->only(['name', 'email', 'role_id', 'is_active']);
+            
+            // Only update password if provided
+            if ($request->filled('password')) {
+                $updateData['password'] = Hash::make($request->password);
+            }
 
-        if ($request->filled('password')) {
-            $user->update(['password' => Hash::make($request->password)]);
+            $user->update($updateData);
+
+            return redirect()->route('admin.users')->with('success', 'User updated successfully!');
+            
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Error updating user: ' . $e->getMessage());
         }
-
-        return redirect()->back()->with('success', 'User updated successfully.');
     }
 
     /**
-     * Deactivate/Activate user
+     * Toggle user status (active/inactive)
      */
     public function toggleUserStatus(User $user)
     {
-        $user->update(['is_active' => !$user->is_active]);
-        
+        $user->update([
+            'is_active' => !($user->is_active ?? true)
+        ]);
+
         $status = $user->is_active ? 'activated' : 'deactivated';
-        return redirect()->back()->with('success', "User {$status} successfully.");
+        return redirect()->route('admin.users')->with('success', "User has been {$status} successfully!");
+    }
+
+    /**
+     * View user details
+     */
+    public function viewUser(User $user)
+    {
+        $user->load('role');
+        return view('admin.user_view', compact('user'));
+    }
+
+    /**
+     * Show edit user form
+     */
+    public function editUser(User $user)
+    {
+        $roles = Role::all();
+        return view('admin.user_edit', compact('user', 'roles'));
+    }
+
+    /**
+     * Delete user
+     */
+    public function deleteUser(User $user)
+    {
+        // Prevent deleting the current user
+        if ($user->id === auth()->id()) {
+            return redirect()->route('admin.users')->with('error', 'You cannot delete your own account!');
+        }
+
+        // Prevent deleting other super admins (optional security measure)
+        if ($user->isSuperAdmin() && auth()->user()->isSuperAdmin()) {
+            return redirect()->route('admin.users')->with('error', 'Cannot delete another Super Admin account!');
+        }
+
+        $userName = $user->name;
+        $user->delete();
+
+        return redirect()->route('admin.users')->with('success', "User '{$userName}' has been deleted successfully!");
     }
 
     /**
@@ -155,23 +250,50 @@ class AdminController extends Controller
     /**
      * Students Management
      */
-    public function studentsManagement()
+    public function studentsManagement(Request $request)
     {
-        $students = DB::table('ojt_infomation as oi')
-            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+        // Show all students from personal_information and left join with OJT info
+        $query = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
             ->select(
-                'oi.*', 
+                'pi.per_id',
                 'pi.fname', 
                 'pi.lname', 
                 'pi.student_id',
+                'oi.ojt_status',
                 'oi.supervisor_fname as supervisor_name',
-                'oi.assigned_office as office'
-            )
-            ->paginate(20);
+                'oi.assigned_office',
+                'oi.ojt_id',
+                'pi.created_at'
+            );
+
+        // Handle search
+        if ($request->filled('search')) {
+            $search = $request->get('search');
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.supervisor_fname', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Handle status filter
+        if ($request->filled('status')) {
+            $status = $request->get('status');
+            if ($status === 'no_ojt') {
+                $query->whereNull('oi.ojt_status');
+            } else {
+                $query->where('oi.ojt_status', $status);
+            }
+        }
+
+        $students = $query->orderBy('pi.created_at', 'desc')->paginate(20)->appends($request->query());
 
         // Get counts for the overview cards
         $counts = [
-            'total' => DB::table('ojt_infomation')->count(),
+            'total' => DB::table('personal_information')->count(),
             'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
             'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
             'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
@@ -241,29 +363,7 @@ class AdminController extends Controller
         return view('admin.settings');
     }
 
-    /**
-     * Reports & Analytics
-     */
-    public function analytics()
-    {
-        $analytics = [
-            'monthly_registrations' => DB::table('personal_information')
-                ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-                ->whereYear('created_at', date('Y'))
-                ->groupBy('month')
-                ->get(),
-            'department_distribution' => DB::table('school_information')
-                ->selectRaw('department, COUNT(*) as count')
-                ->groupBy('department')
-                ->get(),
-            'ojt_status_distribution' => DB::table('ojt_infomation')
-                ->selectRaw('ojt_status, COUNT(*) as count')
-                ->groupBy('ojt_status')
-                ->get(),
-        ];
 
-        return view('admin.analytics', compact('analytics'));
-    }
     public function printAttendance()
     {
         $attendanceData = DB::table('attendance as a')
@@ -666,5 +766,143 @@ class AdminController extends Controller
             ->paginate(20);
 
         return view('admin.override_history', compact('overrides'));
+    }
+
+    /**
+     * View individual student details
+     */
+    public function viewStudent($perId)
+    {
+        $student = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->leftJoin('school_information as si', 'pi.per_id', '=', 'si.per_id')
+            ->select(
+                'pi.*',
+                'oi.ojt_status',
+                'oi.supervisor_fname as supervisor_name',
+                'oi.assigned_office',
+                'oi.ojt_id',
+                'si.school_name',
+                'si.department',
+                'si.course'
+            )
+            ->where('pi.per_id', $perId)
+            ->first();
+
+        if (!$student) {
+            abort(404, 'Student not found');
+        }
+
+        return view('admin.student_view', compact('student'));
+    }
+
+    /**
+     * View student attendance records
+     */
+    public function studentAttendance($perId)
+    {
+        $student = DB::table('personal_information')
+            ->where('per_id', $perId)
+            ->first();
+
+        if (!$student) {
+            abort(404, 'Student not found');
+        }
+
+        $attendance = DB::table('attendance_records as ar')
+            ->join('personal_information as pi', 'ar.per_id', '=', 'pi.per_id')
+            ->where('ar.per_id', $perId)
+            ->select('ar.*', 'pi.fname', 'pi.lname')
+            ->orderBy('ar.date', 'desc')
+            ->paginate(20);
+
+        return view('admin.student_attendance', compact('student', 'attendance'));
+    }
+
+    /**
+     * View student reports
+     */
+    public function studentReports($perId)
+    {
+        $student = DB::table('personal_information')
+            ->where('per_id', $perId)
+            ->first();
+
+        if (!$student) {
+            abort(404, 'Student not found');
+        }
+
+        // Get student reports/evaluations
+        $reports = collect(); // Placeholder for now
+
+        return view('admin.student_reports', compact('student', 'reports'));
+    }
+
+    /**
+     * Approve student for OJT program
+     */
+    public function approveStudentForOJT(Request $request, $perId)
+    {
+        $request->validate([
+            'status' => 'required|in:Pending'
+        ]);
+
+        // Get student information
+        $student = DB::table('personal_information')->where('per_id', $perId)->first();
+        if (!$student) {
+            return response()->json(['success' => false, 'message' => 'Student not found'], 404);
+        }
+
+        // Check if student already has OJT record
+        $existingOJT = DB::table('ojt_infomation')->where('student_id', $student->student_id)->first();
+        if ($existingOJT) {
+            return response()->json(['success' => false, 'message' => 'Student already has an OJT record'], 400);
+        }
+
+        // Create new OJT record
+        $maxOjtId = DB::table('ojt_infomation')->max('ojt_id') ?? 0;
+        $newOjtId = $maxOjtId + 1;
+
+        DB::table('ojt_infomation')->insert([
+            'ojt_id' => $newOjtId,
+            'student_id' => $student->student_id,
+            'assigned_office' => 'Not Assigned',
+            'required_ojt_hours' => 480,
+            'hours_rendered' => 0,
+            'ojt_start_date' => now()->format('Y-m-d'), // Set to today as placeholder
+            'ojt_end_date' => now()->addMonths(3)->format('Y-m-d'), // 3 months from now as placeholder
+            'supervisor_fname' => 'Not Assigned',
+            'coordinator_fname' => 'Not Assigned',
+            'coordinator_contact_number' => 'Not Assigned',
+            'skills_specialization' => 'Not Assigned',
+            'ojt_status' => $request->status,
+            'remarks' => 'Approved for OJT by admin',
+            'register_at' => now(),
+            'school_id' => 1,
+            'admin_override' => 0,
+            'created_at' => now(),
+            'updated_at' => now()
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Student approved for OJT successfully!',
+                'status' => $request->status
+            ]);
+        }
+
+        return redirect()->route('admin.students')->with('success', 'Student approved for OJT successfully!');
+    }
+
+
+
+    /**
+     * View student evaluations
+     */
+    public function studentEvaluations($student)
+    {
+        // Implementation needed
+        abort(404, 'Method not implemented yet');
     }
 }
