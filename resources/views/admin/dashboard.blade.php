@@ -92,9 +92,9 @@
                                 <span class="text-blue-600 mr-3">👥</span>
                                 <span class="text-blue-800 font-medium">Manage Users</span>
                             </a>
-                            <a href="{{ route('admin.ojt_records') }}" class="flex items-center p-3 bg-green-50 rounded-lg hover:bg-green-100 transition">
-                                <span class="text-green-600 mr-3">📋</span>
-                                <span class="text-green-800 font-medium">View OJT Records</span>
+                            <a href="{{ route('admin.students') }}" class="flex items-center p-3 bg-green-50 rounded-lg hover:bg-green-100 transition">
+                                <span class="text-green-600 mr-3">👩‍🎓</span>
+                                <span class="text-green-800 font-medium">Students Management</span>
                             </a>
                             <a href="{{ route('admin.analytics') }}" class="flex items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition">
                                 <span class="text-purple-600 mr-3">📊</span>

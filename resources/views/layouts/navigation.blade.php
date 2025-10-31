@@ -46,32 +46,93 @@
 
                         <!-- Role-based Navigation -->
                         @if(Auth::user()->isSuperAdmin())
-                            <!-- Super Admin Navigation -->
+                            <!-- Super Admin Navigation - Has access to EVERYTHING -->
                             <div class="border-t border-gray-100 my-1"></div>
                             <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Super Admin') }}</div>
                             <x-dropdown-link :href="route('admin.dashboard')">
-                                🏠 {{ __('Dashboard') }}
+                                🏠 {{ __('Admin Dashboard') }}
                             </x-dropdown-link>
+                            
+                            <!-- Core Admin Features -->
                             <x-dropdown-link :href="route('admin.users')">
                                 👥 {{ __('Manage Users') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.schools')">
-                                🏫 {{ __('Manage Schools') }}
+                            <x-dropdown-link :href="route('admin.students')">
+                                👩‍🎓 {{ __('Students Management') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.ojt_records')">
-                                📋 {{ __('OJT Records') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.analytics')">
-                                📊 {{ __('Reports & Analytics') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.logs')">
-                                📝 {{ __('System Logs') }}
+                            <x-dropdown-link :href="route('admin.offices')">
+                                🏢 {{ __('Manage Offices') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('admin.settings')">
-                                ⚙️ {{ __('Settings') }}
+                                ⚙️ {{ __('System Settings') }}
                             </x-dropdown-link>
+                            
+                            <!-- Supervisor Features (Admin can access all) -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Supervisor Functions') }}</div>
+                            <x-dropdown-link :href="route('supervisor.dashboard')">
+                                🏠 {{ __('Supervisor Dashboard') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.attendance')">
+                                📅 {{ __('Attendance Monitoring') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.tasks')">
+                                📝 {{ __('Task & Evaluation') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.reports')">
+                                📊 {{ __('Progress Reports') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('supervisor.students')">
+                                👨‍🎓 {{ __('My Students') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.personal.create')">
+                                ➕ {{ __('Add New Student') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('students.personal.index')">
+                                📋 {{ __('Manage Students') }}
+                            </x-dropdown-link>
+                            
+                            <!-- Coordinator Features (Admin can access all) -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Coordinator Functions') }}</div>
+                            <x-dropdown-link :href="route('coordinator.dashboard')">
+                                🏠 {{ __('Coordinator Dashboard') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.assignments')">
+                                👥 {{ __('Manage Assignments') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.attendance')">
+                                📅 {{ __('Attendance Records') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.companies')">
+                                🏢 {{ __('Company Management') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.reports')">
+                                📊 {{ __('Coordinator Reports') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('coordinator.announcements')">
+                                📢 {{ __('Coordinator Announcements') }}
+                            </x-dropdown-link>
+                            
+                            <!-- Admin Analytics & Reports -->
+                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="px-4 py-2 text-xs text-gray-500 uppercase">{{ __('Admin Analytics') }}</div>
+                            <x-dropdown-link :href="route('admin.attendance')">
+                                🧾 {{ __('All Attendance Records') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.evaluations')">
+                                📊 {{ __('All Evaluations & Reports') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.announcements')">
+                                📣 {{ __('System Announcements') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.analytics')">
+                                📈 {{ __('System Analytics') }}
+                            </x-dropdown-link>
+                            
+                            <div class="border-t border-gray-100 my-1"></div>
                             <x-dropdown-link :href="route('help')">
-                                ❓ {{ __('Help & Support') }}
+                                🆘 {{ __('Help & Support') }}
                             </x-dropdown-link>
 
                         @elseif(Auth::user()->isSupervisor())
@@ -85,10 +146,10 @@
                                 📅 {{ __('Attendance Monitoring') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.tasks')">
-                                📝 {{ __('Task & Evaluation') }}
+                                � {{{ __('Task & Evaluation') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.reports')">
-                                📊 {{ __('Progress Reports') }}
+                                � {{ __('TProgress Reports') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.students')">
                                 👨‍🎓 {{ __('My Students') }}

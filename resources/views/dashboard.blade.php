@@ -128,11 +128,11 @@
                                 <p class="text-sm text-blue-600">Add, edit, or remove users</p>
                             </div>
                         </a>
-                        <a href="{{ route('admin.ojt_records') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
-                            <span class="text-green-600 text-2xl mr-3">📋</span>
+                        <a href="{{ route('admin.students') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
+                            <span class="text-green-600 text-2xl mr-3">👩‍🎓</span>
                             <div>
-                                <p class="font-medium text-green-900">OJT Records</p>
-                                <p class="text-sm text-green-600">View all OJT records</p>
+                                <p class="font-medium text-green-900">Students Management</p>
+                                <p class="text-sm text-green-600">Manage all OJT students</p>
                             </div>
                         </a>
                     @elseif(Auth::user()->isSupervisor())

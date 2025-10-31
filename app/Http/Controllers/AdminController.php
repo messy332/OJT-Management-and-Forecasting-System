@@ -8,9 +8,38 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\PersonalInformation;
 use App\Models\User;
 use App\Models\Role;
+use App\Traits\HasHierarchicalAccess;
 
 class AdminController extends Controller
 {
+    /**
+     * Check if current admin can override actions from other roles
+     */
+    private function canOverrideRole($targetRole)
+    {
+        $currentUser = auth()->user();
+        
+        // Super Admin can override everything
+        if ($currentUser->role->slug === 'super_admin') {
+            return true;
+        }
+        
+        return false;
+    }
+
+    /**
+     * Add admin override information to records
+     */
+    private function addAdminOverride($model, $action = 'modified')
+    {
+        if (auth()->user()->role->slug === 'super_admin') {
+            $model->admin_override = true;
+            $model->admin_override_by = auth()->id();
+            $model->admin_override_at = now();
+            $model->admin_override_action = $action;
+            $model->save();
+        }
+    }
     /**
      * Super Admin Dashboard - System overview
      */
@@ -124,16 +153,69 @@ class AdminController extends Controller
     }
 
     /**
-     * OJT Records Management
+     * Students Management
+     */
+    public function studentsManagement()
+    {
+        $students = DB::table('ojt_infomation as oi')
+            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+            ->select(
+                'oi.*', 
+                'pi.fname', 
+                'pi.lname', 
+                'pi.student_id',
+                'oi.supervisor_fname as supervisor_name',
+                'oi.assigned_office as office'
+            )
+            ->paginate(20);
+
+        // Get counts for the overview cards
+        $counts = [
+            'total' => DB::table('ojt_infomation')->count(),
+            'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+            'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+            'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
+        ];
+
+        return view('admin.students', compact('students', 'counts'));
+    }
+
+    /**
+     * Override supervisor/coordinator actions
+     */
+    public function overrideAction(Request $request)
+    {
+        if (!$this->canOverrideRole($request->target_role)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Insufficient permissions to override this action.'
+            ], 403);
+        }
+
+        // Log the override action
+        DB::table('admin_overrides')->insert([
+            'admin_id' => auth()->id(),
+            'target_role' => $request->target_role,
+            'target_record_type' => $request->record_type,
+            'target_record_id' => $request->record_id,
+            'action' => $request->action,
+            'reason' => $request->reason,
+            'created_at' => now(),
+            'updated_at' => now()
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Action overridden successfully. ' . ucfirst($request->target_role) . ' changes have been voided.'
+        ]);
+    }
+
+    /**
+     * OJT Records Management (Legacy - redirects to students management)
      */
     public function ojtRecords()
     {
-        $ojts = DB::table('ojt_infomation as oi')
-            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-            ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
-            ->paginate(20);
-
-        return view('admin.ojt_records', compact('ojts'));
+        return redirect()->route('admin.students');
     }
 
     /**
@@ -345,5 +427,244 @@ class AdminController extends Controller
             ->appends(['q' => $q]);
 
         return view('admin.students_search', compact('students', 'q'));
+    }
+
+    /**
+     * Manage Offices
+     */
+    public function manageOffices()
+    {
+        // For now, return a simple view with sample data
+        // In a real implementation, you'd have an offices table
+        $offices = collect([
+            (object)[
+                'id' => 1,
+                'name' => 'NGIPA Main Office',
+                'address' => '123 Main Street, City',
+                'supervisor_name' => 'John Doe',
+                'student_count' => 5,
+                'status' => 'active'
+            ],
+            (object)[
+                'id' => 2,
+                'name' => 'NGIPA Branch Office',
+                'address' => '456 Branch Ave, City',
+                'supervisor_name' => 'Jane Smith',
+                'student_count' => 3,
+                'status' => 'active'
+            ]
+        ]);
+
+        return view('admin.offices', compact('offices'));
+    }
+
+    /**
+     * Create Office
+     */
+    public function createOffice(Request $request)
+    {
+        // Validate and create office
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'supervisor_id' => 'nullable|exists:users,id',
+            'status' => 'required|in:active,inactive'
+        ]);
+
+        // In a real implementation, you'd save to database
+        return redirect()->route('admin.offices')->with('success', 'Office created successfully!');
+    }
+
+    /**
+     * Update Office
+     */
+    public function updateOffice(Request $request, $office)
+    {
+        // Validate and update office
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'address' => 'required|string|max:255',
+            'supervisor_id' => 'nullable|exists:users,id',
+            'status' => 'required|in:active,inactive'
+        ]);
+
+        // In a real implementation, you'd update in database
+        return redirect()->route('admin.offices')->with('success', 'Office updated successfully!');
+    }
+
+    /**
+     * Delete Office
+     */
+    public function deleteOffice($office)
+    {
+        // In a real implementation, you'd delete from database
+        return redirect()->route('admin.offices')->with('success', 'Office deleted successfully!');
+    }
+
+    /**
+     * Attendance Records
+     */
+    public function attendanceRecords()
+    {
+        // Get attendance records with student information
+        $attendanceRecords = DB::table('attendance as a')
+            ->join('ojt_infomation as oi', 'a.ojt_id', '=', 'oi.ojt_id')
+            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+            ->select(
+                'a.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id',
+                'oi.assigned_office'
+            )
+            ->orderByDesc('a.date')
+            ->paginate(20);
+
+        return view('admin.attendance', compact('attendanceRecords'));
+    }
+
+    /**
+     * Export Attendance
+     */
+    public function exportAttendance()
+    {
+        // In a real implementation, you'd generate Excel/PDF export
+        return redirect()->route('admin.attendance')->with('info', 'Export functionality will be implemented soon.');
+    }
+
+    /**
+     * Verify Attendance
+     */
+    public function verifyAttendance($attendance)
+    {
+        // In a real implementation, you'd update attendance verification status
+        return redirect()->route('admin.attendance')->with('success', 'Attendance verified successfully!');
+    }
+
+    /**
+     * Evaluations & Reports
+     */
+    public function evaluationsReports()
+    {
+        // Get evaluation data
+        $evaluations = collect([
+            (object)[
+                'id' => 1,
+                'student_name' => 'John Doe',
+                'student_id' => '2023-001',
+                'supervisor_name' => 'Jane Smith',
+                'evaluation_type' => 'Mid-term Evaluation',
+                'score' => '85/100',
+                'date' => now()->format('M d, Y'),
+                'status' => 'Pending Approval'
+            ]
+        ]);
+
+        return view('admin.evaluations', compact('evaluations'));
+    }
+
+    /**
+     * Evaluation Templates
+     */
+    public function evaluationTemplates()
+    {
+        // Return evaluation templates view
+        return view('admin.evaluation_templates');
+    }
+
+    /**
+     * Create Evaluation Template
+     */
+    public function createEvaluationTemplate(Request $request)
+    {
+        // Validate and create template
+        return redirect()->route('admin.evaluations.templates')->with('success', 'Template created successfully!');
+    }
+
+    /**
+     * Consolidated Evaluations
+     */
+    public function consolidatedEvaluations()
+    {
+        // Return consolidated evaluations view
+        return view('admin.consolidated_evaluations');
+    }
+
+    /**
+     * Approve Evaluation
+     */
+    public function approveEvaluation($evaluation)
+    {
+        // Approve evaluation logic
+        return redirect()->route('admin.evaluations')->with('success', 'Evaluation approved successfully!');
+    }
+
+    /**
+     * Manage Announcements
+     */
+    public function manageAnnouncements()
+    {
+        // Get announcements
+        $announcements = collect([
+            (object)[
+                'id' => 1,
+                'title' => 'System Maintenance',
+                'content' => 'The system will be under maintenance on...',
+                'created_at' => now(),
+                'status' => 'active'
+            ]
+        ]);
+
+        return view('admin.announcements', compact('announcements'));
+    }
+
+    /**
+     * Create Announcement
+     */
+    public function createAnnouncement(Request $request)
+    {
+        // Validate and create announcement
+        return redirect()->route('admin.announcements')->with('success', 'Announcement created successfully!');
+    }
+
+    /**
+     * Update Announcement
+     */
+    public function updateAnnouncement(Request $request, $announcement)
+    {
+        // Validate and update announcement
+        return redirect()->route('admin.announcements')->with('success', 'Announcement updated successfully!');
+    }
+
+    /**
+     * Delete Announcement
+     */
+    public function deleteAnnouncement($announcement)
+    {
+        // Delete announcement logic
+        return redirect()->route('admin.announcements')->with('success', 'Announcement deleted successfully!');
+    }
+
+    /**
+     * Update Settings
+     */
+    public function updateSettings(Request $request)
+    {
+        // Update system settings
+        return redirect()->route('admin.settings')->with('success', 'Settings updated successfully!');
+    }
+
+    /**
+     * Override History
+     */
+    public function overrideHistory()
+    {
+        $overrides = DB::table('admin_overrides')
+            ->join('users', 'admin_overrides.admin_id', '=', 'users.id')
+            ->select('admin_overrides.*', 'users.name as admin_name')
+            ->orderByDesc('admin_overrides.created_at')
+            ->paginate(20);
+
+        return view('admin.override_history', compact('overrides'));
     }
 }

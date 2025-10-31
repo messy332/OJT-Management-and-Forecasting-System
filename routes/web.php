@@ -45,20 +45,50 @@ Route::middleware(['auth', 'admin', 'prevent-back-history'])->group(function () 
     Route::put('/admin/users/{user}', [AdminController::class, 'updateUser'])->name('admin.users.update');
     Route::patch('/admin/users/{user}/toggle', [AdminController::class, 'toggleUserStatus'])->name('admin.users.toggle');
     
-    // School/Department Management
-    Route::get('/admin/schools', [AdminController::class, 'manageSchools'])->name('admin.schools');
+    // Students Management
+    Route::get('/admin/students', [AdminController::class, 'studentsManagement'])->name('admin.students');
+    Route::get('/admin/students/{student}', [AdminController::class, 'viewStudent'])->name('admin.students.view');
+    Route::get('/admin/students/{student}/attendance', [AdminController::class, 'studentAttendance'])->name('admin.students.attendance');
+    Route::get('/admin/students/{student}/reports', [AdminController::class, 'studentReports'])->name('admin.students.reports');
+    Route::get('/admin/students/{student}/evaluations', [AdminController::class, 'studentEvaluations'])->name('admin.students.evaluations');
     
-    // OJT Records Management
+    // Offices Management
+    Route::get('/admin/offices', [AdminController::class, 'manageOffices'])->name('admin.offices');
+    Route::post('/admin/offices', [AdminController::class, 'createOffice'])->name('admin.offices.create');
+    Route::put('/admin/offices/{office}', [AdminController::class, 'updateOffice'])->name('admin.offices.update');
+    Route::delete('/admin/offices/{office}', [AdminController::class, 'deleteOffice'])->name('admin.offices.delete');
+    
+    // Attendance Records
+    Route::get('/admin/attendance', [AdminController::class, 'attendanceRecords'])->name('admin.attendance');
+    Route::get('/admin/attendance/export', [AdminController::class, 'exportAttendance'])->name('admin.attendance.export');
+    Route::patch('/admin/attendance/{attendance}/verify', [AdminController::class, 'verifyAttendance'])->name('admin.attendance.verify');
+    
+    // Evaluations & Reports
+    Route::get('/admin/evaluations', [AdminController::class, 'evaluationsReports'])->name('admin.evaluations');
+    Route::get('/admin/evaluations/templates', [AdminController::class, 'evaluationTemplates'])->name('admin.evaluations.templates');
+    Route::post('/admin/evaluations/templates', [AdminController::class, 'createEvaluationTemplate'])->name('admin.evaluations.templates.create');
+    Route::get('/admin/evaluations/consolidated', [AdminController::class, 'consolidatedEvaluations'])->name('admin.evaluations.consolidated');
+    Route::patch('/admin/evaluations/{evaluation}/approve', [AdminController::class, 'approveEvaluation'])->name('admin.evaluations.approve');
+    
+    // Announcements
+    Route::get('/admin/announcements', [AdminController::class, 'manageAnnouncements'])->name('admin.announcements');
+    Route::post('/admin/announcements', [AdminController::class, 'createAnnouncement'])->name('admin.announcements.create');
+    Route::put('/admin/announcements/{announcement}', [AdminController::class, 'updateAnnouncement'])->name('admin.announcements.update');
+    Route::delete('/admin/announcements/{announcement}', [AdminController::class, 'deleteAnnouncement'])->name('admin.announcements.delete');
+    
+    // OJT Records (Legacy route - redirects to students management)
     Route::get('/admin/ojt-records', [AdminController::class, 'ojtRecords'])->name('admin.ojt_records');
     
     // Reports & Analytics
     Route::get('/admin/analytics', [AdminController::class, 'analytics'])->name('admin.analytics');
     
-    // System Logs
-    Route::get('/admin/logs', [AdminController::class, 'systemLogs'])->name('admin.logs');
+    // Admin Override System
+    Route::post('/admin/override-action', [AdminController::class, 'overrideAction'])->name('admin.override');
+    Route::get('/admin/override-history', [AdminController::class, 'overrideHistory'])->name('admin.override.history');
     
     // Settings
     Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings');
+    Route::post('/admin/settings', [AdminController::class, 'updateSettings'])->name('admin.settings.update');
     
     // Legacy routes
     Route::get('/admin/attendance/print', [AdminController::class, 'printAttendance'])->name('admin.attendance.print');
