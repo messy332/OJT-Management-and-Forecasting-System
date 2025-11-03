@@ -33,47 +33,41 @@
 
           <div>
             <h3 class="text-lg font-semibold mb-3">Personal Information</h3>
-            <div class="grid grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm text-gray-700">Student ID <span class="text-red-500">*</span></label>
-                <input name="student_id" value="{{ old('student_id') }}" class="w-full border rounded px-3 py-2" required pattern="^\d{4}-\d{3}$" maxlength="8" placeholder="2024-001" title="Invalid Student ID format. Use e.g., 2024-001." />
-              </div>
-              @error('student_id')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+                <input name="student_id" value="{{ old('student_id') }}" class="w-full border rounded px-3 py-2" required pattern="^\d{4}-\d{4}$" maxlength="9" placeholder="2024-0001" title="Invalid Student ID format. Use e.g., 2024-0001." />
+                @error('student_id')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">First Name <span class="text-red-500">*</span></label>
                 <input name="fname" value="{{ old('fname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." placeholder="Enter first name" />
-              </div>
-              @error('fname')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+                @error('fname')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Last Name <span class="text-red-500">*</span></label>
                 <input name="lname" value="{{ old('lname') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z\s]{2,50}$" maxlength="64" title="Name must contain only letters and spaces." placeholder="Enter last name" />
-              </div>
-              @error('lname')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+                @error('lname')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Age <span class="text-red-500">*</span></label>
                 <input type="number" name="age" value="{{ old('age') }}" class="w-full border rounded px-3 py-2" min="16" max="65" required title="Age must be between 16 and 65." placeholder="Enter age" />
+                @error('age')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
-              @error('age')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
-              </div>
-
               <div>
                 <label class="block text-sm text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
                 <input type="date" name="date_of_birth" value="{{ old('date_of_birth') }}" class="w-full border rounded px-3 py-2" required max="{{ date('Y-m-d', strtotime('-16 years')) }}" min="{{ date('Y-m-d', strtotime('-65 years')) }}" title="Date of Birth must correspond to an age between 16 and 65." />
-              </div>
-              @error('date_of_birth')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+                @error('date_of_birth')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Gender <span class="text-red-500">*</span></label>
@@ -83,51 +77,50 @@
                   <option value="Female" @selected(old('gender')==='Female')>Female</option>
                   <option value="Other" @selected(old('gender')==='Other')>Other</option>
                 </select>
-              </div>
-              @error('gender')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+                @error('gender')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div class="col-span-2">
                 <label class="block text-sm text-gray-700">Address <span class="text-red-500">*</span></label>
                 <input name="address" value="{{ old('address') }}" class="w-full border rounded px-3 py-2" required minlength="5" maxlength="64" title="Address must be at least 5 characters." placeholder="Enter complete address" />
+                @error('address')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
-              @error('address')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
-              </div>
-
               <div>
                 <label class="block text-sm text-gray-700">Contact Number <span class="text-red-500">*</span></label>
                 <input name="contact_number" value="{{ old('contact_number') }}" class="w-full border rounded px-3 py-2" required pattern="^09\d{9}$" maxlength="11" title="Contact number must start with 09 and have exactly 11 digits." placeholder="09XXXXXXXXX" />
-              </div>
-              @error('contact_number')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+                @error('contact_number')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Email</label>
                 <input type="email" name="email" value="{{ old('email') }}" class="w-full border rounded px-3 py-2" maxlength="64" placeholder="example@email.com" title="Enter a valid email address." />
+                @error('email')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
-              @error('email')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
-              </div>
-              <div>
-                <label class="block text-sm text-gray-700">Username <span class="text-red-500">*</span></label>
-                <input name="username" value="{{ old('username') }}" class="w-full border rounded px-3 py-2" required pattern="^[A-Za-z0-9_]{3,20}$" maxlength="20" title="Username must be 3–20 characters (letters, numbers, underscore)." />
-              </div>
-              @error('username')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
-              </div>
-              <div>
-                <label class="block text-sm text-gray-700">Password <span class="text-red-500">*</span></label>
-                <input type="text" name="password" value="{{ old('password') }}" class="w-full border rounded px-3 py-2" required minlength="8" maxlength="40" pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$" title="Password must contain at least 8 characters with uppercase, lowercase, number, and special character." />
-              </div>
-              @error('password')
-                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-              @enderror
+              
+              <!-- Login Credentials Info -->
+              <div class="col-span-2 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex items-start">
+                  <svg class="w-5 h-5 text-blue-600 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <div>
+                    <h4 class="text-sm font-semibold text-blue-800 mb-1">Login Credentials</h4>
+                    <p class="text-sm text-blue-700">
+                      The system will automatically generate login credentials for this student:
+                    </p>
+                    <ul class="text-sm text-blue-700 mt-2 space-y-1">
+                      <li><strong>Username:</strong> Based on first name (e.g., "juan")</li>
+                      <li><strong>Password:</strong> Default password "12345678"</li>
+                      <li><strong>First Login:</strong> Student must change password before accessing features</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
 
               <div>
@@ -355,6 +348,27 @@
             </div>
           </div>
 
+          <!-- Final Notice -->
+          <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+            <div class="flex items-start">
+              <svg class="w-5 h-5 text-green-600 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+              <div>
+                <h4 class="text-sm font-semibold text-green-800 mb-1">Ready to Create Student Account</h4>
+                <p class="text-sm text-green-700">
+                  When you save this student, the system will automatically:
+                </p>
+                <ul class="text-sm text-green-700 mt-2 space-y-1 list-disc list-inside">
+                  <li>Generate a unique username based on the first name</li>
+                  <li>Set the default password to "12345678"</li>
+                  <li>Create a secure user account for student login</li>
+                  <li>Require password change on first login for security</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
           <div>
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded">Save Student</button>
           </div>
@@ -402,8 +416,6 @@ document.addEventListener('DOMContentLoaded', function () {
         date_of_birth: 'Date of Birth is required',
         gender: 'Gender is required',
         contact_number: 'Contact number is required',
-        username: 'Username is required',
-        password: 'Password is required',
         school_name: 'School Name is required',
         department: 'Department is required',
         course: 'Course is required',

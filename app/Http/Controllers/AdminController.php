@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\PersonalInformation;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Office;
 use App\Traits\HasHierarchicalAccess;
 
 class AdminController extends Controller
@@ -299,7 +300,7 @@ class AdminController extends Controller
             'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
         ];
 
-        return view('admin.students', compact('students', 'counts'));
+        return redirect()->route('students.personal.index');
     }
 
     /**
@@ -337,7 +338,7 @@ class AdminController extends Controller
      */
     public function ojtRecords()
     {
-        return redirect()->route('admin.students');
+        return redirect()->route('students.personal.index');
     }
 
     /**
@@ -366,148 +367,52 @@ class AdminController extends Controller
 
     public function printAttendance()
     {
-        $attendanceData = DB::table('attendance as a')
-            ->join('ojt_infomation as oi', 'a.ojt_id', '=', 'oi.ojt_id')
-            ->join('school_information as si', 'oi.school_id', '=', 'si.school_id')
-            ->join('personal_information as pi', 'si.per_id', '=', 'pi.per_id')
+        // Get DTR data with student information
+        $dtrData = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'dtr.ojt_id', '=', 'oi.ojt_id')
+            ->leftJoin('school_information as si', 'oi.school_id', '=', 'si.school_id')
             ->select(
                 'pi.student_id',
                 DB::raw("CONCAT(pi.fname,' ',pi.lname) as student_name"),
-                'pi.age', 'pi.date_of_birth', 'pi.gender', 'pi.address', DB::raw('pi.contact_number as student_contact'),
+                'pi.fname', 'pi.lname', 'pi.age', 'pi.date_of_birth', 'pi.gender', 'pi.address', 
+                DB::raw('pi.contact_number as student_contact'),
                 'si.school_name','si.department','si.course','si.year_level','si.semester','si.section','si.student_type','si.academic_year',
                 'oi.assigned_office','oi.required_ojt_hours','oi.hours_rendered','oi.ojt_start_date','oi.ojt_end_date',
-                'oi.supervisor_fname','oi.coordinator_fname','oi.coordinator_contact_number','oi.skills_specialization', DB::raw('oi.ojt_status as ojt_status_overall'),
-                DB::raw('a.date as attendance_date'),'a.time_in','a.time_out', DB::raw('a.ojt_status as attendance_status'), DB::raw('a.assigned_office as attendance_office')
+                'oi.supervisor_fname','oi.coordinator_fname','oi.coordinator_contact_number','oi.skills_specialization', 
+                DB::raw('oi.ojt_status as ojt_status_overall'),
+                'dtr.date', 'dtr.am_time_in', 'dtr.am_time_out', 'dtr.pm_time_in', 'dtr.pm_time_out',
+                'dtr.am_status', 'dtr.pm_status', 'dtr.daily_status', 'dtr.total_hours'
             )
-            ->orderByDesc('a.date')
             ->orderBy('pi.student_id')
+            ->orderByDesc('dtr.date')
             ->get();
 
-        return view('attendance.print_attendance', compact('attendanceData'));
+        return view('attendance.print_attendance', compact('dtrData'));
     }
 
     public function printStudentReport(int $perId)
     {
-        $student = DB::table('personal_information as pi')
-            ->leftJoin('school_information as si', 'si.per_id', '=', 'pi.per_id')
-            ->where('pi.per_id', $perId)
-            ->select(
-                'pi.per_id', 'pi.student_id', 'pi.fname', 'pi.lname', 'pi.age', 'pi.date_of_birth', 'pi.gender', 'pi.address', DB::raw('pi.contact_number as student_contact'),
-                'si.school_id', 'si.school_name','si.department','si.course','si.year_level','si.semester','si.section','si.student_type','si.academic_year'
-            )
+        $personal = DB::table('personal_information')
+            ->where('per_id', $perId)
             ->first();
 
-        if (!$student) {
-            abort(404);
+        if (!$personal) {
+            abort(404, 'Student not found');
         }
 
-        // OJT summary (latest by start date)
-        $ojt = DB::table('ojt_infomation as oi')
-            ->join('school_information as si', 'oi.school_id', '=', 'si.school_id')
-            ->where('si.per_id', $perId)
-            ->select(
-                'oi.ojt_id', 'oi.assigned_office', 'oi.required_ojt_hours', 'oi.hours_rendered', 'oi.ojt_start_date', 'oi.ojt_end_date',
-                'oi.supervisor_fname', 'oi.coordinator_fname', 'oi.coordinator_contact_number', 'oi.skills_specialization', DB::raw('oi.ojt_status as ojt_status_overall')
-            )
-            ->orderByDesc('oi.ojt_start_date')
+        // Get DTR records for the student
+        $records = DB::table('daily_time_records')
+            ->where('student_id', $personal->student_id)
+            ->orderBy('date')
+            ->get();
+
+        // Get OJT information
+        $ojtInfo = DB::table('ojt_infomation')
+            ->where('student_id', $personal->student_id)
             ->first();
 
-        // Optional filters
-        $from = request('from');
-        $to = request('to');
-        $status = request('status'); // Present | Late | Absent | Excused
-        $office = request('office');
-        $sort = request('sort', 'date_desc'); // date_asc|date_desc|status|office
-
-        // Attendance rows only
-        $rowsQ = DB::table('attendance as a')
-            ->join('ojt_infomation as oi', 'a.ojt_id', '=', 'oi.ojt_id')
-            ->join('school_information as si', 'oi.school_id', '=', 'si.school_id')
-            ->where('si.per_id', $perId)
-            ->select(
-                DB::raw('a.date as attendance_date'), 'a.time_in', 'a.time_out', DB::raw('a.ojt_status as attendance_status'), DB::raw('COALESCE(a.assigned_office, oi.assigned_office) as attendance_office')
-            );
-
-        if (!empty($from)) {
-            $rowsQ->whereDate('a.date', '>=', $from);
-        }
-        if (!empty($to)) {
-            $rowsQ->whereDate('a.date', '<=', $to);
-        }
-        if (!empty($status)) {
-            $rowsQ->where('a.ojt_status', $status);
-        }
-        if (!empty($office)) {
-            $rowsQ->where(function($q){
-                $q->whereNotNull('a.assigned_office');
-            })->where('a.assigned_office', $office);
-        }
-        if ($sort === 'date_asc') {
-            $rowsQ->orderBy('a.date')->orderBy('a.time_in');
-        } elseif ($sort === 'status') {
-            $rowsQ->orderBy('a.ojt_status')->orderByDesc('a.date');
-        } elseif ($sort === 'office') {
-            $rowsQ->orderBy('a.assigned_office')->orderByDesc('a.date');
-        } else { // date_desc
-            $rowsQ->orderByDesc('a.date')->orderByDesc('a.time_in');
-        }
-        $rows = $rowsQ->get();
-
-        // Compute per-row hours and aggregates
-        $runningTotal = 0;
-        $presentCount = 0; $lateCount = 0; $absentCount = 0; $excusedCount = 0;
-        $rows = $rows->map(function($r) use (&$runningTotal, &$presentCount, &$lateCount, &$absentCount, &$excusedCount) {
-            $hours = 0;
-            if (!empty($r->time_in) && !empty($r->time_out)) {
-                try {
-                    $in = new \DateTime($r->time_in);
-                    $out = new \DateTime($r->time_out);
-                    $diff = max(0, ($out->getTimestamp() - $in->getTimestamp()));
-                    $hours = (int) floor($diff / 3600);
-                } catch (\Exception $e) {
-                    $hours = 0;
-                }
-            }
-            $r->hours = $hours;
-            $runningTotal += $hours;
-            $r->total_hours = $runningTotal;
-
-            // counts
-            $st = $r->attendance_status;
-            if ($st === 'Late') $lateCount++;
-            elseif ($st === 'Present') $presentCount++;
-            elseif ($st === 'Absent') $absentCount++;
-            elseif ($st === 'Excused') $excusedCount++;
-            return $r;
-        });
-
-        $totalDays = $presentCount + $lateCount + $absentCount + $excusedCount;
-        $attendanceRate = $totalDays > 0 ? round((($presentCount + $lateCount) / $totalDays) * 100, 1) : 0.0;
-
-        // Progress data
-        $required = $ojt->required_ojt_hours ?? 0;
-        $completed = $runningTotal; // using computed hours for report progress
-        $remaining = max(0, $required - $completed);
-        $progressPct = $required > 0 ? round(($completed / $required) * 100) : 0;
-
-        return view('attendance.print_student', [
-            'student' => $student,
-            'ojt' => $ojt,
-            'rows' => $rows,
-            'stats' => [
-                'present' => $presentCount,
-                'late' => $lateCount,
-                'absent' => $absentCount,
-                'excused' => $excusedCount,
-                'totalDays' => $totalDays,
-                'attendanceRate' => $attendanceRate,
-                'required' => $required,
-                'completed' => $completed,
-                'remaining' => $remaining,
-                'progressPct' => $progressPct,
-            ],
-            'filters' => compact('from','to','status','office','sort'),
-        ]);
+        return view('students.dtr_print', compact('personal', 'records', 'ojtInfo'));
     }
 
     public function searchStudents(Request $request)
@@ -526,101 +431,251 @@ class AdminController extends Controller
             ->paginate(15)
             ->appends(['q' => $q]);
 
-        return view('admin.students_search', compact('students', 'q'));
+        return redirect()->route('students.personal.index');
     }
 
     /**
      * Manage Offices
      */
+    /**
+     * Display offices management page
+     */
     public function manageOffices()
     {
-        // For now, return a simple view with sample data
-        // In a real implementation, you'd have an offices table
-        $offices = collect([
-            (object)[
-                'id' => 1,
-                'name' => 'NGIPA Main Office',
-                'address' => '123 Main Street, City',
-                'supervisor_name' => 'John Doe',
-                'student_count' => 5,
-                'status' => 'active'
-            ],
-            (object)[
-                'id' => 2,
-                'name' => 'NGIPA Branch Office',
-                'address' => '456 Branch Ave, City',
-                'supervisor_name' => 'Jane Smith',
-                'student_count' => 3,
-                'status' => 'active'
-            ]
-        ]);
+        $offices = Office::with('supervisor')->withCount('students')->paginate(15);
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
 
-        return view('admin.offices', compact('offices'));
+        return view('admin.offices', compact('offices', 'supervisors'));
     }
 
     /**
-     * Create Office
+     * Store a new office
      */
     public function createOffice(Request $request)
     {
-        // Validate and create office
         $request->validate([
-            'name' => 'required|string|max:255',
-            'address' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:offices,name',
+            'address' => 'required|string|max:500',
+            'contact_number' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
             'supervisor_id' => 'nullable|exists:users,id',
-            'status' => 'required|in:active,inactive'
+            'status' => 'required|in:active,inactive',
+            'description' => 'nullable|string|max:1000',
+            'capacity' => 'required|integer|min:1|max:100'
         ]);
 
-        // In a real implementation, you'd save to database
+        Office::create($request->all());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Office created successfully!'
+            ]);
+        }
+
         return redirect()->route('admin.offices')->with('success', 'Office created successfully!');
     }
 
     /**
-     * Update Office
+     * Show office details
      */
-    public function updateOffice(Request $request, $office)
+    public function showOffice(Office $office)
     {
-        // Validate and update office
+        $office->load('supervisor', 'students');
+        
+        if (request()->expectsJson()) {
+            return response()->json([
+                'office' => $office,
+                'students_count' => $office->students->count(),
+                'available_slots' => $office->available_slots
+            ]);
+        }
+
+        return view('admin.office_show', compact('office'));
+    }
+
+    /**
+     * Show edit form for office
+     */
+    public function editOffice(Office $office)
+    {
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'office' => $office,
+                'supervisors' => $supervisors
+            ]);
+        }
+
+        return view('admin.office_edit', compact('office', 'supervisors'));
+    }
+
+    /**
+     * Update office
+     */
+    public function updateOffice(Request $request, Office $office)
+    {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'address' => 'required|string|max:255',
+            'name' => 'required|string|max:255|unique:offices,name,' . $office->id,
+            'address' => 'required|string|max:500',
+            'contact_number' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
             'supervisor_id' => 'nullable|exists:users,id',
-            'status' => 'required|in:active,inactive'
+            'status' => 'required|in:active,inactive',
+            'description' => 'nullable|string|max:1000',
+            'capacity' => 'required|integer|min:1|max:100'
         ]);
 
-        // In a real implementation, you'd update in database
+        $office->update($request->all());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Office updated successfully!',
+                'office' => $office->fresh('supervisor')
+            ]);
+        }
+
         return redirect()->route('admin.offices')->with('success', 'Office updated successfully!');
     }
 
     /**
-     * Delete Office
+     * Delete office
      */
-    public function deleteOffice($office)
+    public function deleteOffice(Office $office)
     {
-        // In a real implementation, you'd delete from database
-        return redirect()->route('admin.offices')->with('success', 'Office deleted successfully!');
+        // Check if office has students assigned
+        if ($office->students()->count() > 0) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot delete office with assigned students. Please reassign students first.'
+                ], 422);
+            }
+
+            return redirect()->route('admin.offices')
+                ->with('error', 'Cannot delete office with assigned students. Please reassign students first.');
+        }
+
+        $officeName = $office->name;
+        $office->delete();
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => "Office '{$officeName}' deleted successfully!"
+            ]);
+        }
+
+        return redirect()->route('admin.offices')->with('success', "Office '{$officeName}' deleted successfully!");
     }
 
     /**
-     * Attendance Records
+     * All Attendance Records - Comprehensive view for all OJT students
      */
-    public function attendanceRecords()
+    public function attendanceRecords(Request $request)
     {
-        // Get attendance records with student information
-        $attendanceRecords = DB::table('attendance as a')
-            ->join('ojt_infomation as oi', 'a.ojt_id', '=', 'oi.ojt_id')
-            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+        $query = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
             ->select(
-                'a.*',
+                'dtr.*',
                 'pi.fname',
                 'pi.lname',
-                'pi.student_id',
-                'oi.assigned_office'
-            )
-            ->orderByDesc('a.date')
-            ->paginate(20);
+                'pi.student_id as student_number',
+                'oi.assigned_office',
+                'oi.supervisor_fname',
+                'oi.ojt_status'
+            );
 
-        return view('admin.attendance', compact('attendanceRecords'));
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('office')) {
+            $query->where('oi.assigned_office', $request->office);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('dtr.daily_status', $request->status);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->where('dtr.date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('dtr.date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('week')) {
+            $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
+            $weekEnd = $weekStart->copy()->endOfWeek();
+            $query->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
+        }
+
+        // Apply sorting
+        $sortBy = $request->get('sort', 'date');
+        $sortOrder = $request->get('order', 'desc');
+        
+        switch ($sortBy) {
+            case 'name':
+                $query->orderBy('pi.lname', $sortOrder)->orderBy('pi.fname', $sortOrder);
+                break;
+            case 'office':
+                $query->orderBy('oi.assigned_office', $sortOrder);
+                break;
+            case 'status':
+                $query->orderBy('dtr.daily_status', $sortOrder);
+                break;
+            case 'hours':
+                $query->orderBy('dtr.total_hours', $sortOrder);
+                break;
+            default:
+                $query->orderBy('dtr.date', $sortOrder);
+        }
+
+        $attendanceRecords = $query->paginate(25)->appends($request->query());
+
+        // Get filter options
+        $offices = DB::table('ojt_infomation')
+            ->select('assigned_office')
+            ->distinct()
+            ->whereNotNull('assigned_office')
+            ->orderBy('assigned_office')
+            ->pluck('assigned_office');
+
+        $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+
+        // Calculate summary statistics
+        $totalRecords = $attendanceRecords->total();
+        $presentCount = DB::table('daily_time_records')->where('daily_status', 'Present')->count();
+        $lateCount = DB::table('daily_time_records')->where('daily_status', 'Late')->count();
+        $absentCount = DB::table('daily_time_records')->where('daily_status', 'Absent')->count();
+        $excusedCount = DB::table('daily_time_records')->where('daily_status', 'Excused')->count();
+
+        $stats = [
+            'total' => $totalRecords,
+            'present' => $presentCount,
+            'late' => $lateCount,
+            'absent' => $absentCount,
+            'excused' => $excusedCount,
+            'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
+        ];
+
+        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats'));
     }
 
     /**
@@ -635,10 +690,80 @@ class AdminController extends Controller
     /**
      * Verify Attendance
      */
-    public function verifyAttendance($attendance)
+    public function verifyAttendance($attendanceId)
     {
-        // In a real implementation, you'd update attendance verification status
+        $dtr = DailyTimeRecord::findOrFail($attendanceId);
+        
+        $dtr->update([
+            'supervisor_approved' => true,
+            'approved_at' => now(),
+            'approved_by' => Auth::user()->name
+        ]);
+
         return redirect()->route('admin.attendance')->with('success', 'Attendance verified successfully!');
+    }
+
+    /**
+     * Edit DTR Record
+     */
+    public function editDTR($dtrId)
+    {
+        $dtr = DailyTimeRecord::with(['personalInformation', 'ojtInformation'])->findOrFail($dtrId);
+        
+        return view('admin.dtr_edit', compact('dtr'));
+    }
+
+    /**
+     * Update DTR Record
+     */
+    public function updateDTR(Request $request, $dtrId)
+    {
+        $request->validate([
+            'date' => 'required|date',
+            'am_time_in' => 'nullable|date_format:H:i',
+            'am_time_out' => 'nullable|date_format:H:i|after:am_time_in',
+            'pm_time_in' => 'nullable|date_format:H:i',
+            'pm_time_out' => 'nullable|date_format:H:i|after:pm_time_in',
+            'remarks' => 'nullable|string|max:500'
+        ]);
+
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+        
+        // Prepare update data
+        $updateData = [
+            'date' => $request->date,
+            'remarks' => $request->remarks,
+        ];
+
+        // Add time fields if provided
+        if ($request->am_time_in) {
+            $updateData['am_time_in'] = $request->date . ' ' . $request->am_time_in . ':00';
+        } else {
+            $updateData['am_time_in'] = null;
+        }
+
+        if ($request->am_time_out) {
+            $updateData['am_time_out'] = $request->date . ' ' . $request->am_time_out . ':00';
+        } else {
+            $updateData['am_time_out'] = null;
+        }
+
+        if ($request->pm_time_in) {
+            $updateData['pm_time_in'] = $request->date . ' ' . $request->pm_time_in . ':00';
+        } else {
+            $updateData['pm_time_in'] = null;
+        }
+
+        if ($request->pm_time_out) {
+            $updateData['pm_time_out'] = $request->date . ' ' . $request->pm_time_out . ':00';
+        } else {
+            $updateData['pm_time_out'] = null;
+        }
+
+        // Update the record (model will auto-calculate statuses and hours)
+        $dtr->update($updateData);
+
+        return redirect()->route('admin.attendance')->with('success', 'DTR record updated successfully!');
     }
 
     /**
@@ -892,7 +1017,7 @@ class AdminController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.students')->with('success', 'Student approved for OJT successfully!');
+        return redirect()->route('students.personal.index')->with('success', 'Student approved for OJT successfully!');
     }
 
 

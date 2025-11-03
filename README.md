@@ -168,17 +168,7 @@ The system displays time in 12-hour format with seconds (e.g., "09:30:00 AM"). T
 ## Reports & Analytics
 
 ### Available Reports
-1. **Attendance Reports** (`/admin/attendance/print`)
-   - Daily attendance summaries
-   - Office-wise attendance tracking
-   - Hours calculation and validation
-
-2. **Student Reports** (`/admin/attendance/print/{perId}`)
-   - Individual student progress
-   - OJT hours tracking
-   - Performance analytics
-
-3. **Overview Reports** (`/reports/overview`)
+1. **Overview Reports** (`/reports/overview`)
    - System-wide statistics
    - Attendance trends
    - Office utilization

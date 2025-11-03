@@ -1,146 +1,353 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Student Attendance Report</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Time Record - Civil Service Form No. 48</title>
     <style>
         body {
             font-family: Arial, sans-serif;
-            font-size: 12px;
+            font-size: 11px;
+            margin: 0;
+            padding: 20px;
+            color: #000;
         }
-        h2 {
+        
+        .page {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            page-break-after: always;
+        }
+        
+        .header {
             text-align: center;
+            margin-bottom: 20px;
         }
-        table {
+        
+        .header h1 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        
+        .header .ornament {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        .student-info {
+            margin-bottom: 15px;
+        }
+        
+        .student-info table {
             width: 100%;
             border-collapse: collapse;
-            margin-top: 20px;
         }
-        th, td {
-            border: 1px solid #333;
-            padding: 5px;
-            text-align: left;
+        
+        .student-info td {
+            padding: 3px 5px;
+            border: 1px solid #000;
+            font-size: 10px;
         }
-        th {
+        
+        .student-info .label {
+            font-weight: bold;
+            background-color: #f8f8f8;
+            width: 120px;
+        }
+        
+        .month-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 10px;
+        }
+        
+        .month-info div {
+            border: 1px solid #000;
+            padding: 3px 8px;
+        }
+        
+        .dtr-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 15px;
+        }
+        
+        .dtr-table th,
+        .dtr-table td {
+            border: 1px solid #000;
+            padding: 2px 4px;
+            text-align: center;
+            vertical-align: middle;
+            font-size: 9px;
+        }
+        
+        .dtr-table th {
             background-color: #f0f0f0;
+            font-weight: bold;
         }
-        .print-btn {
-            margin: 20px 0;
+        
+        .day-col {
+            width: 25px;
+            font-weight: bold;
+        }
+        
+        .time-col {
+            width: 45px;
+        }
+        
+        .hours-col {
+            width: 35px;
+        }
+        
+        .minutes-col {
+            width: 35px;
+        }
+        
+        .total-row {
+            background-color: #f8f8f8;
+            font-weight: bold;
+        }
+        
+        .certification {
+            margin-top: 20px;
+            font-size: 9px;
+            line-height: 1.3;
+        }
+        
+        .signature-section {
+            margin-top: 30px;
             text-align: center;
         }
+        
+        .signature-line {
+            border-bottom: 1px solid #000;
+            width: 300px;
+            height: 30px;
+            margin: 0 auto 5px;
+        }
+        
         @media print {
-            .print-btn { display: none; }
+            body {
+                margin: 0;
+                padding: 10px;
+            }
+            
+            .no-print {
+                display: none;
+            }
+            
+            .page {
+                page-break-after: always;
+            }
+        }
+        
+        .print-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            z-index: 1000;
+        }
+        
+        .print-button:hover {
+            background: #0056b3;
         }
     </style>
 </head>
 <body>
-
-    <h2>Student Attendance Report</h2>
-
-    <div class="print-btn">
-        <button onclick="window.print()">Print Report</button>
-    </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>Student ID</th>
-                <th>Name</th>
-                <th>Age</th>
-                <th>DOB</th>
-                <th>Gender</th>
-                <th>Address</th>
-                <th>Contact</th>
-                <th>School</th>
-                <th>Department</th>
-                <th>Course</th>
-                <th>Year</th>
-                <th>Section</th>
-                <th>Student Type</th>
-                <th>Academic Year</th>
-                <th>Assigned Office</th>
-                <th>OJT Hours</th>
-                <th>Hours Rendered</th>
-                <th>OJT Start</th>
-                <th>OJT End</th>
-                <th>Supervisor</th>
-                <th>Coordinator</th>
-                <th>Coordinator Contact</th>
-                <th>Skills</th>
-                <th>OJT Status</th>
-                <th>Attendance Date</th>
-                <th>Time In</th>
-                <th>Time Out</th>
-                <th>Hours</th>
-                <th>Total Hours</th>
-                <th>Attendance Status</th>
-                <th>Attendance Office</th>
-            </tr>
-        </thead>
-        <tbody>
-            @php
-                $studentTotals = [];
-            @endphp
-            @foreach($attendanceData as $att)
-            @php
-                // Calculate hours for this attendance record
-                $hours = 0;
-                if ($att->time_in && $att->time_out) {
-                    $timeIn = \Carbon\Carbon::parse($att->time_in);
-                    $timeOut = \Carbon\Carbon::parse($att->time_out);
-                    $hours = $timeOut->diffInHours($timeIn, true);
-                    $minutes = $timeOut->diffInMinutes($timeIn, true) % 60;
-                    $hoursFormatted = sprintf('%d:%02d', floor($hours), $minutes);
-                } else {
-                    $hoursFormatted = '—';
-                }
-
-                // Track total hours per student
-                $studentKey = $att->student_id;
-                if (!isset($studentTotals[$studentKey])) {
-                    $studentTotals[$studentKey] = 0;
-                }
-                if ($hours > 0) {
-                    $studentTotals[$studentKey] += $hours + ($minutes / 60);
-                }
-                $totalHours = $studentTotals[$studentKey];
-                $totalHoursFormatted = sprintf('%d:%02d', floor($totalHours), ($totalHours * 60) % 60);
-            @endphp
-            <tr>
-                <td>{{ $att->student_id }}</td>
-                <td>{{ $att->student_name }}</td>
-                <td>{{ $att->age }}</td>
-                <td>{{ $att->date_of_birth }}</td>
-                <td>{{ $att->gender }}</td>
-                <td>{{ $att->address }}</td>
-                <td>{{ $att->student_contact }}</td>
-                <td>{{ $att->school_name }}</td>
-                <td>{{ $att->department }}</td>
-                <td>{{ $att->course }}</td>
-                <td>{{ $att->year_level }}</td>
-                <td>{{ $att->section }}</td>
-                <td>{{ $att->student_type }}</td>
-                <td>{{ $att->academic_year }}</td>
-                <td>{{ $att->assigned_office }}</td>
-                <td>{{ $att->required_ojt_hours }}</td>
-                <td>{{ $att->hours_rendered }}</td>
-                <td>{{ $att->ojt_start_date }}</td>
-                <td>{{ $att->ojt_end_date }}</td>
-                <td>{{ $att->supervisor_fname }}</td>
-                <td>{{ $att->coordinator_fname }}</td>
-                <td>{{ $att->coordinator_contact_number }}</td>
-                <td>{{ $att->skills_specialization }}</td>
-                <td>{{ $att->ojt_status_overall }}</td>
-                <td>{{ $att->attendance_date }}</td>
-                <td>{{ $att->time_in ? \Carbon\Carbon::parse($att->time_in)->format('h:i A') : '—' }}</td>
-                <td>{{ $att->time_out ? \Carbon\Carbon::parse($att->time_out)->format('h:i A') : '—' }}</td>
-                <td>{{ $hoursFormatted }}</td>
-                <td>{{ $totalHoursFormatted }}</td>
-                <td>{{ $att->attendance_status }}</td>
-                <td>{{ $att->attendance_office }}</td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-
+    <button class="print-button no-print" onclick="window.print()">Print DTR Forms</button>
+    
+    @php
+        $studentsGrouped = collect($dtrData ?? [])->groupBy('student_id');
+    @endphp
+    
+    @foreach($studentsGrouped as $studentId => $studentRecords)
+        @php
+            $firstRecord = $studentRecords->first();
+            $recordsByDate = $studentRecords->keyBy('date');
+        @endphp
+        
+        <div class="page">
+            <div class="header">
+                <h1>Daily Time Record</h1>
+                <div class="ornament">———◊◊◊———</div>
+            </div>
+            
+            <div class="student-info">
+                <table>
+                    <tr>
+                        <td class="label">Name:</td>
+                        <td colspan="3">{{ strtoupper($firstRecord->student_name ?? 'N/A') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Student ID:</td>
+                        <td>{{ $firstRecord->student_id ?? 'N/A' }}</td>
+                        <td class="label">Office:</td>
+                        <td>{{ $firstRecord->assigned_office ?? 'Not Assigned' }}</td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div class="month-info">
+                <div><strong>For the month of:</strong> {{ now()->format('F Y') }}</div>
+                <div><strong>Official hours for arrival and departure:</strong> Regular days: 8:00 AM - 5:00 PM | Saturdays: 8:00 AM - 12:00 NN</div>
+            </div>
+            
+            <table class="dtr-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="day-col">Day</th>
+                        <th colspan="2">A.M.</th>
+                        <th colspan="2">P.M.</th>
+                        <th colspan="2">Undertime</th>
+                    </tr>
+                    <tr>
+                        <th class="time-col">Arrival</th>
+                        <th class="time-col">Departure</th>
+                        <th class="time-col">Arrival</th>
+                        <th class="time-col">Departure</th>
+                        <th class="hours-col">Hours</th>
+                        <th class="minutes-col">Minutes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for($day = 1; $day <= 31; $day++)
+                        @php
+                            $currentDate = now()->startOfMonth()->addDays($day - 1)->format('Y-m-d');
+                            $record = $recordsByDate->get($currentDate);
+                            
+                            // Calculate undertime
+                            $undertimeHours = 0;
+                            $undertimeMinutes = 0;
+                            
+                            if($record) {
+                                $totalMinutes = 0;
+                                
+                                // Calculate AM hours
+                                if($record->am_time_in && $record->am_time_out) {
+                                    $amIn = \Carbon\Carbon::parse($record->am_time_in);
+                                    $amOut = \Carbon\Carbon::parse($record->am_time_out);
+                                    $totalMinutes += $amOut->diffInMinutes($amIn);
+                                }
+                                
+                                // Calculate PM hours
+                                if($record->pm_time_in && $record->pm_time_out) {
+                                    $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
+                                    $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
+                                    $totalMinutes += $pmOut->diffInMinutes($pmIn);
+                                }
+                                
+                                // Standard work day is 8 hours (480 minutes)
+                                $standardMinutes = 480;
+                                if($totalMinutes < $standardMinutes) {
+                                    $undertimeTotal = $standardMinutes - $totalMinutes;
+                                    $undertimeHours = floor($undertimeTotal / 60);
+                                    $undertimeMinutes = $undertimeTotal % 60;
+                                }
+                            }
+                        @endphp
+                        
+                        <tr>
+                            <td class="day-col">{{ $day }}</td>
+                            <td class="time-col">
+                                @if($record && $record->am_time_in)
+                                    {{ \Carbon\Carbon::parse($record->am_time_in)->format('g:i A') }}
+                                @endif
+                            </td>
+                            <td class="time-col">
+                                @if($record && $record->am_time_out)
+                                    {{ \Carbon\Carbon::parse($record->am_time_out)->format('g:i A') }}
+                                @endif
+                            </td>
+                            <td class="time-col">
+                                @if($record && $record->pm_time_in)
+                                    {{ \Carbon\Carbon::parse($record->pm_time_in)->format('g:i A') }}
+                                @endif
+                            </td>
+                            <td class="time-col">
+                                @if($record && $record->pm_time_out)
+                                    {{ \Carbon\Carbon::parse($record->pm_time_out)->format('g:i A') }}
+                                @endif
+                            </td>
+                            <td class="hours-col">
+                                @if($undertimeHours > 0)
+                                    {{ $undertimeHours }}
+                                @endif
+                            </td>
+                            <td class="minutes-col">
+                                @if($undertimeMinutes > 0)
+                                    {{ $undertimeMinutes }}
+                                @endif
+                            </td>
+                        </tr>
+                    @endfor
+                    
+                    <tr class="total-row">
+                        <td class="day-col">Total</td>
+                        <td colspan="4"></td>
+                        <td class="hours-col">
+                            @php
+                                $totalUndertimeHours = 0;
+                                foreach($studentRecords as $rec) {
+                                    $totalMinutes = 0;
+                                    if($rec->am_time_in && $rec->am_time_out) {
+                                        $amIn = \Carbon\Carbon::parse($rec->am_time_in);
+                                        $amOut = \Carbon\Carbon::parse($rec->am_time_out);
+                                        $totalMinutes += $amOut->diffInMinutes($amIn);
+                                    }
+                                    if($rec->pm_time_in && $rec->pm_time_out) {
+                                        $pmIn = \Carbon\Carbon::parse($rec->pm_time_in);
+                                        $pmOut = \Carbon\Carbon::parse($rec->pm_time_out);
+                                        $totalMinutes += $pmOut->diffInMinutes($pmIn);
+                                    }
+                                    if($totalMinutes < 480) {
+                                        $totalUndertimeHours += (480 - $totalMinutes) / 60;
+                                    }
+                                }
+                            @endphp
+                            {{ floor($totalUndertimeHours) }}
+                        </td>
+                        <td class="minutes-col">{{ ($totalUndertimeHours * 60) % 60 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div class="certification">
+                <p>I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.</p>
+            </div>
+            
+            <div class="signature-section">
+                <div class="signature-line"></div>
+                <p><strong>VERIFIED</strong> as to the prescribed office hours:</p>
+                <br><br>
+                <div class="signature-line"></div>
+                <p><strong>In Charge</strong></p>
+            </div>
+        </div>
+    @endforeach
+    
+    @if($studentsGrouped->isEmpty())
+        <div class="page">
+            <div class="header">
+                <h1>Daily Time Record</h1>
+                <div class="ornament">———◊◊◊———</div>
+            </div>
+            
+            <div style="text-align: center; padding: 50px; font-size: 16px; color: #666;">
+                <p>No DTR records found.</p>
+                <p>Please ensure students have recorded their attendance in the new DTR system.</p>
+            </div>
+        </div>
+    @endif
 </body>
 </html>

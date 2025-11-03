@@ -14,7 +14,7 @@
           <div class="hidden md:block">
             <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
               <div class="text-white text-sm">Total Students</div>
-              <div class="text-white text-2xl font-bold">{{ $ojts->total() }}</div>
+              <div class="text-white text-2xl font-bold">{{ $totalStudents }}</div>
             </div>
           </div>
         </div>
@@ -90,7 +90,7 @@
                 </a>
               @endif
             </form>
-            <a href="{{ route('students.personal.index', ['add' => 1]) }}" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+            <a href="{{ route('students.personal.index') }}#add-student" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
               </svg>

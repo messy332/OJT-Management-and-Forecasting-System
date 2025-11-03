@@ -1,99 +1,230 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-8">
+<div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
                 <div class="flex items-center justify-between mb-6">
-                    <div>
-                        <h2 class="text-2xl font-bold text-gray-900">📝 Student Evaluations</h2>
-                        <p class="text-gray-600 mt-1">Create and manage performance evaluations for your assigned students</p>
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-900">Student Evaluations</h2>
+                            <p class="text-gray-600 mt-1">Evaluate and track student performance during their OJT</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-3">
+                        <button onclick="exportEvaluations()" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all duration-200">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                            Export
+                        </button>
                     </div>
                 </div>
 
                 @if($students->count() > 0)
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        @foreach($students as $student)
-                        <div class="bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition duration-200">
-                            <div class="p-6">
-                                <div class="flex items-center mb-4">
-                                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                                        <span class="text-blue-600 font-semibold text-lg">
-                                            {{ substr($student->schoolInformation->personalInformation->fname ?? 'S', 0, 1) }}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <h3 class="text-lg font-semibold text-gray-900">
-                                            {{ $student->schoolInformation->personalInformation->fname ?? 'Unknown' }} 
-                                            {{ $student->schoolInformation->personalInformation->lname ?? '' }}
-                                        </h3>
-                                        <p class="text-sm text-gray-600">{{ $student->student_id }}</p>
-                                    </div>
-                                </div>
-
-                                <div class="space-y-2 mb-4">
-                                    <div class="flex justify-between text-sm">
-                                        <span class="text-gray-600">Course:</span>
-                                        <span class="text-gray-900">{{ $student->schoolInformation->course ?? 'N/A' }}</span>
-                                    </div>
-                                    <div class="flex justify-between text-sm">
-                                        <span class="text-gray-600">Office:</span>
-                                        <span class="text-gray-900">{{ $student->assigned_office }}</span>
-                                    </div>
-                                    <div class="flex justify-between text-sm">
-                                        <span class="text-gray-600">Status:</span>
-                                        <span class="px-2 py-1 text-xs font-semibold rounded-full
-                                            @if($student->ojt_status == 'Completed') bg-green-100 text-green-800
-                                            @elseif($student->ojt_status == 'Ongoing') bg-blue-100 text-blue-800
-                                            @else bg-gray-100 text-gray-800 @endif">
-                                            {{ $student->ojt_status }}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                <!-- Progress Bar -->
-                                @php
-                                    $progress = $student->required_ojt_hours > 0 ? ($student->hours_rendered / $student->required_ojt_hours) * 100 : 0;
-                                @endphp
-                                <div class="mb-4">
-                                    <div class="flex justify-between text-sm text-gray-600 mb-1">
-                                        <span>Progress</span>
-                                        <span>{{ number_format($progress, 1) }}%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2">
-                                        <div class="bg-blue-600 h-2 rounded-full" style="width: {{ min($progress, 100) }}%"></div>
-                                    </div>
-                                    <div class="text-xs text-gray-500 mt-1">
-                                        {{ $student->hours_rendered }}/{{ $student->required_ojt_hours }} hours completed
-                                    </div>
-                                </div>
-
-                                <div class="flex space-x-2">
-                                    <a href="{{ route('supervisor.evaluations.create', $student->ojt_id) }}" 
-                                       class="flex-1 px-4 py-2 bg-blue-600 text-white text-center rounded-lg hover:bg-blue-700 transition duration-200 text-sm">
-                                        📝 Create Evaluation
-                                    </a>
-                                    <a href="{{ route('supervisor.students.show', $student->ojt_id) }}" 
-                                       class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition duration-200 text-sm">
-                                        👁️ View
-                                    </a>
+                    <!-- Summary Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+                        <div class="bg-blue-50 p-4 rounded-lg">
+                            <div class="flex items-center">
+                                <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
+                                </svg>
+                                <div>
+                                    <p class="text-sm text-blue-600">Total Students</p>
+                                    <p class="text-2xl font-bold text-blue-900">{{ $students->count() }}</p>
                                 </div>
                             </div>
                         </div>
-                        @endforeach
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <div class="flex items-center">
+                                <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <p class="text-sm text-green-600">Evaluated</p>
+                                    <p class="text-2xl font-bold text-green-900">{{ $students->filter(function($student) { return !empty($student->remarks) && str_contains($student->remarks, 'evaluations'); })->count() }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-yellow-50 p-4 rounded-lg">
+                            <div class="flex items-center">
+                                <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <p class="text-sm text-yellow-600">Pending</p>
+                                    <p class="text-2xl font-bold text-yellow-900">{{ $students->filter(function($student) { return empty($student->remarks) || !str_contains($student->remarks, 'evaluations'); })->count() }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50 p-4 rounded-lg">
+                            <div class="flex items-center">
+                                <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                </svg>
+                                <div>
+                                    <p class="text-sm text-purple-600">Active OJT</p>
+                                    <p class="text-2xl font-bold text-purple-900">{{ $students->where('ojt_status', 'Ongoing')->count() }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Course</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">OJT Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Evaluation</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @foreach($students as $student)
+                                @php
+                                    $evaluations = [];
+                                    if (!empty($student->remarks)) {
+                                        $remarks = json_decode($student->remarks, true);
+                                        if (is_array($remarks) && isset($remarks['evaluations'])) {
+                                            $evaluations = $remarks['evaluations'];
+                                        }
+                                    }
+                                    $lastEvaluation = !empty($evaluations) ? end($evaluations) : null;
+                                    $progressPct = 0;
+                                    if ($student->required_ojt_hours > 0) {
+                                        $progressPct = ($student->hours_rendered / $student->required_ojt_hours) * 100;
+                                    }
+                                @endphp
+                                <tr class="hover:bg-gray-50 transition-colors duration-200">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center mr-3 shadow-sm">
+                                                <span class="text-white text-sm font-semibold">
+                                                    {{ substr($student->schoolInformation->personalInformation->fname ?? 'S', 0, 1) }}{{ substr($student->schoolInformation->personalInformation->lname ?? '', 0, 1) }}
+                                                </span>
+                                            </div>
+                                            <div>
+                                                <div class="text-sm font-semibold text-gray-900">
+                                                    {{ $student->schoolInformation->personalInformation->fname ?? 'Unknown' }} 
+                                                    {{ $student->schoolInformation->personalInformation->lname ?? '' }}
+                                                </div>
+                                                <div class="text-sm text-gray-500 flex items-center">
+                                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path>
+                                                    </svg>
+                                                    {{ $student->schoolInformation->personalInformation->student_id ?? 'N/A' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">{{ $student->schoolInformation->course ?? 'N/A' }}</div>
+                                        <div class="text-sm text-gray-500">{{ $student->schoolInformation->year_level ?? '' }} Year</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                            @if($student->ojt_status == 'Ongoing') bg-green-100 text-green-800
+                                            @elseif($student->ojt_status == 'Completed') bg-blue-100 text-blue-800
+                                            @elseif($student->ojt_status == 'Pending') bg-yellow-100 text-yellow-800
+                                            @else bg-gray-100 text-gray-800 @endif">
+                                            {{ $student->ojt_status ?? 'Unknown' }}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                                <div class="bg-purple-600 h-2 rounded-full" style="width: {{ min(100, $progressPct) }}%"></div>
+                                            </div>
+                                            <span class="text-sm text-gray-600">{{ round($progressPct, 1) }}%</span>
+                                        </div>
+                                        <div class="text-xs text-gray-500 mt-1">
+                                            {{ $student->hours_rendered ?? 0 }}/{{ $student->required_ojt_hours ?? 0 }} hours
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        @if($lastEvaluation)
+                                            <div class="text-sm text-gray-900">{{ $lastEvaluation['evaluation_date'] ?? 'N/A' }}</div>
+                                            <div class="text-sm text-gray-500">Overall: {{ $lastEvaluation['ratings']['overall'] ?? 'N/A' }}/5</div>
+                                        @else
+                                            <span class="text-sm text-gray-400">No evaluations yet</span>
+                                        @endif
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <div class="flex space-x-2">
+                                            <!-- View Action -->
+                                            <a href="{{ route('supervisor.students.show', $student->ojt_id) }}" 
+                                               class="inline-flex items-center px-3 py-1 bg-blue-100 text-blue-700 rounded-md hover:bg-blue-200 transition-colors duration-200" 
+                                               title="View Student Details">
+                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                                </svg>
+                                                View
+                                            </a>
+
+                                            <!-- Create/Edit Evaluation Action -->
+                                            <a href="{{ route('supervisor.evaluations.create', $student->ojt_id) }}" 
+                                               class="inline-flex items-center px-3 py-1 bg-purple-100 text-purple-700 rounded-md hover:bg-purple-200 transition-colors duration-200" 
+                                               title="Create New Evaluation">
+                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                                                </svg>
+                                                Evaluate
+                                            </a>
+
+                                            <!-- View Evaluations History -->
+                                            @if(!empty($evaluations))
+                                            <button onclick="viewEvaluationHistory({{ $student->ojt_id }})" 
+                                                    class="inline-flex items-center px-3 py-1 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors duration-200" 
+                                                    title="View Evaluation History">
+                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                                History
+                                            </button>
+                                            @endif
+
+                                            <!-- Export Individual Report -->
+                                            <button onclick="exportStudentEvaluation({{ $student->ojt_id }})" 
+                                                    class="inline-flex items-center px-3 py-1 bg-yellow-100 text-yellow-700 rounded-md hover:bg-yellow-200 transition-colors duration-200" 
+                                                    title="Export Evaluation Report">
+                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                                </svg>
+                                                Export
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
                     </div>
                 @else
-                    <div class="text-center py-12">
-                        <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <span class="text-gray-400 text-4xl">📝</span>
+                    <div class="text-center py-16">
+                        <div class="w-24 h-24 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                            <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
                         </div>
-                        <h3 class="text-lg font-medium text-gray-900 mb-2">No Students to Evaluate</h3>
-                        <p class="text-gray-600 mb-6">You don't have any students assigned to you yet.</p>
-                        <div class="flex justify-center space-x-4">
-                            <a href="{{ route('students.personal.create') }}" 
-                               class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition duration-200">
-                                ➕ Add New Student
+                        <h3 class="text-xl font-semibold text-gray-900 mb-2">No Students Assigned</h3>
+                        <p class="text-gray-600 mb-8 max-w-md mx-auto">You don't have any students assigned for evaluation yet. Students will appear here once they are assigned to you for supervision.</p>
+                        <div class="flex justify-center">
+                            <a href="{{ route('supervisor.dashboard') }}" 
+                               class="inline-flex items-center px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-all duration-200">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                                </svg>
+                                Back to Dashboard
                             </a>
                         </div>
                     </div>
@@ -102,4 +233,24 @@
         </div>
     </div>
 </div>
+
+<!-- CSRF Token for AJAX requests -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+
+<script>
+function viewEvaluationHistory(ojtId) {
+    // Implement modal or redirect to evaluation history
+    alert('View evaluation history for student ID: ' + ojtId);
+}
+
+function exportStudentEvaluation(ojtId) {
+    // Implement individual student evaluation export
+    alert('Export evaluation report for student ID: ' + ojtId);
+}
+
+function exportEvaluations() {
+    // Implement bulk evaluation export
+    alert('Export all evaluations functionality will be implemented soon!');
+}
+</script>
 @endsection

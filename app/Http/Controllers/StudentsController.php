@@ -6,6 +6,10 @@ use App\Models\PersonalInformation;
 use App\Models\SchoolInformation;
 use App\Models\OjtInfomation;
 use App\Models\Attendance;
+use App\Models\DailyTimeRecord;
+use App\Models\Task;
+use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
@@ -33,7 +37,11 @@ class StudentsController extends Controller
             ->orderByDesc('ojt_start_date')
             ->paginate(15)
             ->appends(['q' => $q]);
-        return view('students.ojt', compact('ojts'));
+
+        // Calculate real-time statistics for total students
+        $totalStudents = PersonalInformation::count();
+        
+        return view('students.ojt', compact('ojts', 'totalStudents'));
     }
 
     public function personalIndex()
@@ -51,7 +59,59 @@ class StudentsController extends Controller
             ->orderBy('lname')
             ->paginate(15)
             ->appends(['q' => $q]);
-        return view('students.personal', compact('people'));
+
+        // Calculate real-time statistics for all students (not just current page)
+        $allStudents = PersonalInformation::with(['schoolInformation.ojtInfomations'])->get();
+        
+        $completeProfiles = 0;
+        $pendingOJT = 0;
+        $ongoingOJT = 0;
+        $completedOJT = 0;
+        
+        foreach($allStudents as $student) {
+            $hasBasicInfo = !empty($student->fname) && !empty($student->lname) && !empty($student->email) && !empty($student->contact_number);
+            $hasSchoolInfo = $student->schoolInformation->isNotEmpty();
+            $hasOjtInfo = false;
+            $studentCounted = false; // Flag to ensure each student is counted only once per status
+            
+            if ($hasSchoolInfo) {
+                foreach($student->schoolInformation as $school) {
+                    if ($school->ojtInfomations->isNotEmpty()) {
+                        $hasOjtInfo = true;
+                        
+                        // Count OJT statuses - prioritize latest status per student
+                        $latestOjt = $school->ojtInfomations->sortByDesc('ojt_start_date')->first();
+                        if ($latestOjt && !$studentCounted) {
+                            if ($latestOjt->ojt_status === 'Pending') {
+                                $pendingOJT++;
+                                $studentCounted = true;
+                            } elseif ($latestOjt->ojt_status === 'Ongoing') {
+                                $ongoingOJT++;
+                                $studentCounted = true;
+                            } elseif ($latestOjt->ojt_status === 'Completed') {
+                                $completedOJT++;
+                                $studentCounted = true;
+                            }
+                        }
+                        break; // Only check first school with OJT info
+                    }
+                }
+            }
+            
+            if ($hasBasicInfo && $hasSchoolInfo && $hasOjtInfo) {
+                $completeProfiles++;
+            }
+        }
+        
+        $statistics = [
+            'total' => $allStudents->count(),
+            'completeProfiles' => $completeProfiles,
+            'pendingOJT' => $pendingOJT,
+            'ongoingOJT' => $ongoingOJT,
+            'completedOJT' => $completedOJT
+        ];
+        
+        return view('students.personal', compact('people', 'statistics'));
     }
 
     public function schoolIndex()
@@ -77,33 +137,14 @@ class StudentsController extends Controller
             ->orderBy('school_name')
             ->paginate(15)
             ->appends(['q' => $q]);
-        return view('students.school', compact('schools'));
+
+        // Calculate real-time statistics for total students
+        $totalStudents = PersonalInformation::count();
+        
+        return view('students.school', compact('schools', 'totalStudents'));
     }
 
-    public function attendanceTodayIndex()
-    {
-        $today = now()->toDateString(); // Get current date
-        $q = trim((string) request('q', ''));
-        $records = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-            ->whereDate('date', $today) // Filter by current date
-            ->whereNotNull('time_in')
-            ->when($q !== '', function ($query) use ($q) {
-                $query->where(function ($w) use ($q) {
-                    $w->where('assigned_office', 'like', "%$q%")
-                      ->orWhere('ojt_status', 'like', "%$q%")
-                      ->orWhereHas('ojtInfomation.schoolInformation.personalInformation', function ($p) use ($q) {
-                          $p->where('student_id', 'like', "%$q%")
-                            ->orWhere('fname', 'like', "%$q%")
-                            ->orWhere('lname', 'like', "%$q%")
-                            ->orWhere('email', 'like', "%$q%");
-                      });
-                });
-            })
-            ->orderByDesc('time_in')
-            ->paginate(20)
-            ->appends(['q' => $q]);
-        return view('students.attendance_today', compact('records', 'today'));
-    }
+
 
     public function attendanceByStudent($perId)
     {
@@ -134,28 +175,82 @@ class StudentsController extends Controller
 
         $validated = $request->validate([
             'date' => 'required|date',
-            'time_in' => 'nullable|date_format:H:i',
-            'time_out' => 'nullable|date_format:H:i|after:time_in',
+            'session' => 'required|in:AM,PM',
+            'action' => 'required|in:time_in,time_out',
+            'time' => 'required|date_format:H:i',
         ]);
 
-        // Next attend_id (model uses non-incrementing key)
-        $nextAttendId = ((int) (Attendance::max('attend_id') ?? 0)) + 1;
+        // Automatically record to DTR
+        $this->recordToDTR($personal->student_id, $ojt->ojt_id, $validated['date'], $validated['session'], $validated['action'], $validated['time']);
 
-        Attendance::create([
-            'attend_id' => $nextAttendId,
-            'student_id' => $personal->student_id,
-            'date' => $validated['date'],
-            'time_in' => $validated['time_in'] ?? null,
-            'time_out' => $validated['time_out'] ?? null,
-            // ojt_status will be auto-computed in model booted()
-            'assigned_office' => null, // will default from OJT in model if null
-            'ojt_id' => $ojt->ojt_id,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Also create/update legacy attendance record for backward compatibility
+        $this->createOrUpdateAttendance($personal->student_id, $ojt->ojt_id, $validated['date'], $validated['session'], $validated['action'], $validated['time']);
 
+        $actionText = $validated['session'] . ' ' . ucfirst(str_replace('_', ' ', $validated['action']));
         return redirect()->route('students.attendance.student', $perId)
-            ->with('status', 'Attendance added.');
+            ->with('status', $actionText . ' recorded successfully at ' . \Carbon\Carbon::parse($validated['time'])->format('g:i A'));
+    }
+
+    /**
+     * Record attendance directly to DTR system
+     */
+    private function recordToDTR($studentId, $ojtId, $date, $session, $action, $time)
+    {
+        $fieldName = strtolower($session) . '_' . $action;
+        $fullDateTime = $date . ' ' . $time . ':00';
+
+        // Get or create DTR record for the date
+        $dtr = DailyTimeRecord::updateOrCreate(
+            [
+                'student_id' => $studentId,
+                'date' => $date
+            ],
+            [
+                'ojt_id' => $ojtId,
+                $fieldName => $fullDateTime
+            ]
+        );
+
+        return $dtr;
+    }
+
+    /**
+     * Create or update legacy attendance record for backward compatibility
+     */
+    private function createOrUpdateAttendance($studentId, $ojtId, $date, $session, $action, $time)
+    {
+        // Check if attendance record exists for this date
+        $attendance = Attendance::where('student_id', $studentId)
+            ->where('date', $date)
+            ->first();
+
+        if ($attendance) {
+            // Update existing record
+            if ($session === 'AM' && $action === 'time_in') {
+                $attendance->time_in = $time;
+            } elseif ($session === 'PM' && $action === 'time_out') {
+                $attendance->time_out = $time;
+            }
+            $attendance->save();
+        } else {
+            // Create new attendance record
+            $nextAttendId = ((int) (Attendance::max('attend_id') ?? 0)) + 1;
+            
+            $attendanceData = [
+                'attend_id' => $nextAttendId,
+                'student_id' => $studentId,
+                'date' => $date,
+                'ojt_id' => $ojtId,
+            ];
+
+            if ($session === 'AM' && $action === 'time_in') {
+                $attendanceData['time_in'] = $time;
+            } elseif ($session === 'PM' && $action === 'time_out') {
+                $attendanceData['time_out'] = $time;
+            }
+
+            Attendance::create($attendanceData);
+        }
     }
 
     public function createOjt($perId)
@@ -199,11 +294,7 @@ class StudentsController extends Controller
         return redirect()->route('students.ojt.index')->with('status', 'OJT added.');
     }
 
-    // Add Student (Personal Information)
-    public function personalCreate()
-    {
-        return view('students.personal_create');
-    }
+
 
     public function personalStore(Request $request)
     {
@@ -218,8 +309,6 @@ class StudentsController extends Controller
             'address' => 'nullable|string|max:64',
             'contact_number' => 'nullable|string|max:64',
             'email' => 'nullable|email|max:64',
-            'username' => 'required|string|max:40|unique:personal_information,username',
-            'password' => ['required', 'string', 'min:8', 'max:40', 'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_+\-=\[\]{};\':"\\|,.<>\/?]).{8,}$/'],
             'person_contact' => 'nullable|string|max:64',
             'person_contact_number' => 'nullable|string|max:25',
 
@@ -246,8 +335,6 @@ class StudentsController extends Controller
             'coordinator_contact_number' => 'nullable|string|max:25',
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
             'remarks' => 'nullable|string',
-        ], [
-            'password.regex' => 'Password must contain at least 8 characters with uppercase, lowercase, number, and special character.',
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -274,8 +361,8 @@ class StudentsController extends Controller
             $pi->address = $validated['address'] ?? null;
             $pi->contact_number = $validated['contact_number'] ?? null;
             $pi->email = $validated['email'] ?? null;
-            $pi->username = $validated['username'];
-            $pi->password = $validated['password']; // note: schema limits to 40 chars
+            $pi->username = ''; // Will be set by createStudentUserAccount
+            $pi->password = ''; // Will be set by createStudentUserAccount
             $pi->person_contact = $validated['person_contact'] ?? null;
             $pi->person_contact_number = $validated['person_contact_number'] ?? null;
             $pi->save();
@@ -317,6 +404,9 @@ class StudentsController extends Controller
             $oi->register_at = now();
             $oi->school_id = $nextSchoolId;
             $oi->save();
+
+            // Create user account with default credentials
+            $this->createStudentUserAccount($pi);
         });
 
         return redirect()->route('students.personal.index')->with('status', 'Student added.');
@@ -468,28 +558,465 @@ class StudentsController extends Controller
     public function updateOJTStatus(Request $request, $ojtId)
     {
         $request->validate([
-            'status' => 'required|in:Pending,Ongoing,Completed'
+            'status' => 'required|in:Pending,Ongoing,Completed',
+            'override_reason' => 'nullable|string|max:255'
         ]);
+
+        $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
+        
+        if (!$ojt) {
+            return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
+        }
+
+        $suggestedStatus = $ojt->suggested_status;
+        $requestedStatus = $request->status;
+        
+        // Check if this is a manual override
+        $isOverride = $suggestedStatus !== $requestedStatus;
+        
+        $updateData = [
+            'ojt_status' => $requestedStatus,
+            'updated_at' => now()
+        ];
+        
+        // If it's an override, log the reason
+        if ($isOverride && $request->override_reason) {
+            $currentRemarks = $ojt->remarks ? json_decode($ojt->remarks, true) : [];
+            if (!is_array($currentRemarks)) {
+                $currentRemarks = ['previous_remarks' => $ojt->remarks];
+            }
+            
+            $currentRemarks['status_overrides'][] = [
+                'date' => now()->format('Y-m-d H:i:s'),
+                'suggested_status' => $suggestedStatus,
+                'manual_status' => $requestedStatus,
+                'reason' => $request->override_reason,
+                'updated_by' => Auth::user()->name ?? 'System'
+            ];
+            
+            $updateData['remarks'] = json_encode($currentRemarks);
+        }
 
         $updated = DB::table('ojt_infomation')
             ->where('ojt_id', $ojtId)
-            ->update([
-                'ojt_status' => $request->status,
-                'updated_at' => now()
-            ]);
+            ->update($updateData);
 
-        if (!$updated) {
-            return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
-        }
+        $message = $isOverride 
+            ? "OJT status manually overridden from '{$suggestedStatus}' to '{$requestedStatus}'"
+            : 'OJT status updated successfully!';
 
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'OJT status updated successfully!',
-                'status' => $request->status
+                'message' => $message,
+                'status' => $requestedStatus,
+                'suggested_status' => $suggestedStatus,
+                'is_override' => $isOverride
             ]);
         }
 
-        return redirect()->route('students.ojt.index')->with('status', 'OJT status updated successfully!');
+        return redirect()->route('students.ojt.index')->with('status', $message);
+    }
+
+    /**
+     * Get suggested OJT status for a student
+     */
+    public function getSuggestedOJTStatus($ojtId)
+    {
+        $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
+        
+        if (!$ojt) {
+            return response()->json(['error' => 'OJT record not found'], 404);
+        }
+
+        return response()->json([
+            'current_status' => $ojt->ojt_status,
+            'suggested_status' => $ojt->suggested_status,
+            'needs_review' => $ojt->status_needs_review,
+            'start_date' => $ojt->ojt_start_date?->format('Y-m-d'),
+            'end_date' => $ojt->ojt_end_date?->format('Y-m-d'),
+            'required_hours' => $ojt->required_ojt_hours,
+            'rendered_hours' => $ojt->hours_rendered
+        ]);
+    }
+
+    /**
+     * Display DTR (Daily Time Record) for a student
+     */
+    public function dtrIndex($perId)
+    {
+        $personal = PersonalInformation::findOrFail($perId);
+        
+        // Get DTR records for the student
+        $records = DB::table('daily_time_records')
+            ->where('student_id', $personal->student_id)
+            ->orderByDesc('date')
+            ->paginate(20);
+
+        return view('students.dtr', compact('personal', 'records'));
+    }
+
+    /**
+     * Record quick time in/out for DTR
+     */
+    public function dtrRecord(Request $request, $perId)
+    {
+        $request->validate([
+            'session' => 'required|in:AM,PM',
+            'action' => 'required|in:time_in,time_out',
+            'date' => 'required|date',
+            'time' => 'required|date_format:H:i'
+        ]);
+
+        $personal = PersonalInformation::findOrFail($perId);
+        
+        // Get OJT information
+        $ojtInfo = OjtInfomation::where('student_id', $personal->student_id)
+            ->orderBy('ojt_start_date', 'desc')
+            ->first();
+
+        if (!$ojtInfo) {
+            return redirect()->back()->withErrors(['ojt' => 'No OJT record found for this student.']);
+        }
+
+        // Use the same DTR recording method
+        $dtr = $this->recordToDTR(
+            $personal->student_id, 
+            $ojtInfo->ojt_id, 
+            $request->date, 
+            $request->session, 
+            $request->action, 
+            $request->time
+        );
+
+        // Also update legacy attendance for backward compatibility
+        $this->createOrUpdateAttendance(
+            $personal->student_id, 
+            $ojtInfo->ojt_id, 
+            $request->date, 
+            $request->session, 
+            $request->action, 
+            $request->time
+        );
+
+        $actionText = $request->session . ' ' . ucfirst(str_replace('_', ' ', $request->action));
+        return redirect()->back()->with('status', $actionText . ' recorded successfully at ' . \Carbon\Carbon::parse($request->time)->format('g:i A'));
+    }
+
+    /**
+     * Manual DTR entry
+     */
+    public function dtrManual(Request $request, $perId)
+    {
+        $request->validate([
+            'date' => 'required|date',
+            'am_time_in' => 'nullable|date_format:H:i',
+            'am_time_out' => 'nullable|date_format:H:i|after:am_time_in',
+            'pm_time_in' => 'nullable|date_format:H:i',
+            'pm_time_out' => 'nullable|date_format:H:i|after:pm_time_in'
+        ]);
+
+        $personal = PersonalInformation::findOrFail($perId);
+        $date = $request->date;
+
+        // Check if record already exists
+        $existingRecord = DailyTimeRecord::where('student_id', $personal->student_id)
+            ->where('date', $date)
+            ->first();
+
+        if ($existingRecord) {
+            return redirect()->back()->withErrors(['date' => 'DTR record for this date already exists. Use the edit function to modify it.']);
+        }
+
+        // Get OJT information
+        $ojtInfo = OjtInfomation::where('student_id', $personal->student_id)
+            ->orderBy('ojt_start_date', 'desc')
+            ->first();
+
+        if (!$ojtInfo) {
+            return redirect()->back()->withErrors(['ojt' => 'No OJT record found for this student.']);
+        }
+
+        // Prepare DTR data
+        $dtrData = [
+            'student_id' => $personal->student_id,
+            'ojt_id' => $ojtInfo->ojt_id,
+            'date' => $date,
+        ];
+
+        // Add time fields if provided
+        if ($request->am_time_in) {
+            $dtrData['am_time_in'] = $date . ' ' . $request->am_time_in . ':00';
+        }
+        if ($request->am_time_out) {
+            $dtrData['am_time_out'] = $date . ' ' . $request->am_time_out . ':00';
+        }
+        if ($request->pm_time_in) {
+            $dtrData['pm_time_in'] = $date . ' ' . $request->pm_time_in . ':00';
+        }
+        if ($request->pm_time_out) {
+            $dtrData['pm_time_out'] = $date . ' ' . $request->pm_time_out . ':00';
+        }
+
+        // Create DTR record using the model (will auto-calculate statuses and hours)
+        DailyTimeRecord::create($dtrData);
+
+        return redirect()->back()->with('status', 'DTR record for ' . \Carbon\Carbon::parse($date)->format('M d, Y') . ' has been added successfully.');
+    }
+
+    /**
+     * Print DTR report
+     */
+    public function dtrPrint($perId)
+    {
+        $personal = PersonalInformation::findOrFail($perId);
+        
+        // Get DTR records for the student
+        $records = DB::table('daily_time_records')
+            ->where('student_id', $personal->student_id)
+            ->orderBy('date')
+            ->get();
+
+        // Get OJT information
+        $ojtInfo = DB::table('ojt_infomation')
+            ->where('student_id', $personal->student_id)
+            ->first();
+
+        return view('students.dtr_print', compact('personal', 'records', 'ojtInfo'));
+    }
+
+    /**
+     * Student Dashboard - Shows tasks and basic info
+     */
+    public function studentDashboard()
+    {
+        $user = Auth::user();
+        
+        // Get student information based on username or email
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get student's tasks
+        $tasks = Task::forStudent($student->student_id)
+            ->orderBy('deadline', 'asc')
+            ->limit(5)
+            ->get();
+
+        // Get task statistics
+        $taskStats = [
+            'total' => Task::forStudent($student->student_id)->count(),
+            'assigned' => Task::forStudent($student->student_id)->where('status', 'Assigned')->count(),
+            'in_progress' => Task::forStudent($student->student_id)->where('status', 'In Progress')->count(),
+            'submitted' => Task::forStudent($student->student_id)->where('status', 'Submitted')->count(),
+            'completed' => Task::forStudent($student->student_id)->where('status', 'Completed')->count(),
+            'overdue' => Task::forStudent($student->student_id)->overdue()->count()
+        ];
+
+        // Get OJT information
+        $ojt = OjtInfomation::whereHas('schoolInformation.personalInformation', function($query) use ($student) {
+            $query->where('per_id', $student->per_id);
+        })->first();
+
+        return view('student.dashboard', compact('student', 'tasks', 'taskStats', 'ojt'));
+    }
+
+    /**
+     * Student Tasks - Shows all tasks assigned to the student
+     */
+    public function studentTasks()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get all student's tasks
+        $tasks = Task::forStudent($student->student_id)
+            ->orderBy('deadline', 'asc')
+            ->paginate(15);
+
+        return view('student.tasks', compact('student', 'tasks'));
+    }
+
+    /**
+     * Update Student Task - Allows students to update their task status and add notes
+     */
+    public function updateStudentTask(Request $request, $taskId)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        $validated = $request->validate([
+            'status' => 'required|in:Assigned,In Progress,Submitted',
+            'student_notes' => 'nullable|string'
+        ]);
+
+        // Find the task and ensure it belongs to this student
+        $task = Task::forStudent($student->student_id)->findOrFail($taskId);
+
+        $updateData = ['status' => $validated['status']];
+
+        if (!empty($validated['student_notes'])) {
+            $updateData['student_notes'] = $validated['student_notes'];
+        }
+
+        if ($validated['status'] === 'Submitted') {
+            $updateData['submitted_at'] = now();
+        }
+
+        $task->update($updateData);
+
+        return redirect()->back()->with('success', 'Task updated successfully.');
+    }
+
+    /**
+     * Show student profile page
+     */
+    public function showProfile()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get school and OJT information
+        $schoolInfo = SchoolInformation::where('per_id', $student->per_id)->first();
+        $ojtInfo = OjtInfomation::whereHas('schoolInformation.personalInformation', function($query) use ($student) {
+            $query->where('per_id', $student->per_id);
+        })->first();
+
+        return view('students.profile', compact('student', 'schoolInfo', 'ojtInfo', 'user'));
+    }
+
+    /**
+     * Update student profile
+     */
+    public function updateProfile(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        $validated = $request->validate([
+            'email' => ['required', 'email', Rule::unique('personal_information')->ignore($student->per_id, 'per_id')],
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:255',
+        ]);
+
+        $student->update($validated);
+
+        // Update user email if changed
+        if ($user->email !== $validated['email']) {
+            $user->update(['email' => $validated['email']]);
+        }
+
+        return redirect()->back()->with('success', 'Profile updated successfully.');
+    }
+
+    /**
+     * Change student password
+     */
+    public function changePassword(Request $request)
+    {
+        $user = Auth::user();
+
+        // For first-time password change, don't require current password
+        if ($user->is_default_password) {
+            $request->validate([
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+            ]);
+        } else {
+            $request->validate([
+                'current_password' => ['required', 'current_password'],
+                'password' => ['required', 'string', 'min:8', 'confirmed'],
+            ]);
+        }
+
+        // Update password
+        $user->update([
+            'password' => bcrypt($request->password),
+        ]);
+
+        // Mark password as changed
+        $user->markPasswordChanged();
+
+        return redirect()->route('student.dashboard')->with('success', 'Password changed successfully! You can now access all features.');
+    }
+
+    /**
+     * Create user account for student with default credentials
+     */
+    private function createStudentUserAccount(PersonalInformation $student)
+    {
+        // Get student role
+        $studentRole = Role::where('slug', 'student')->first();
+        
+        if (!$studentRole) {
+            // Create student role if it doesn't exist
+            $studentRole = Role::create([
+                'name' => 'Student',
+                'slug' => 'student',
+                'hierarchy_level' => 1, // Lowest level in hierarchy
+                'permissions' => json_encode([
+                    'view_own_profile',
+                    'update_own_profile',
+                    'view_own_tasks',
+                    'update_own_tasks',
+                    'view_own_attendance',
+                    'record_attendance'
+                ])
+            ]);
+        }
+
+        // Generate username from first name
+        $username = User::generateDefaultUsername($student->fname);
+        
+        // Create user account
+        $user = User::create([
+            'name' => $username,
+            'email' => $student->email ?: $username . '@student.local',
+            'password' => bcrypt('12345678'), // Default password
+            'role_id' => $studentRole->id,
+            'is_active' => true,
+            'must_change_password' => true,
+            'is_default_password' => true,
+        ]);
+
+        // Update student record with username for linking
+        $student->update(['username' => $username]);
+
+        return $user;
     }
 }

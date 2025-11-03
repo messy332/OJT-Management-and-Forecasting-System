@@ -5,7 +5,15 @@
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
-        <h2 class="text-xl font-semibold mb-4">Attendance History — {{ $personal->fname }} {{ $personal->lname }}</h2>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-semibold">Attendance History — {{ $personal->fname }} {{ $personal->lname }}</h2>
+          <a href="{{ route('students.dtr.index', $personal->per_id) }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            Switch to DTR System
+          </a>
+        </div>
 
         @if ($errors->any())
           <div class="mb-4 p-3 rounded border border-red-200 bg-red-50 text-red-700 text-sm">

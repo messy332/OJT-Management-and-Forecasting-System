@@ -28,6 +28,19 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        $user = Auth::user();
+
+        // Check if user needs to change password (first-time login)
+        if ($user && $user->needsPasswordChange()) {
+            // Redirect students to their profile page
+            if ($user->isStudent()) {
+                return redirect()->route('students.profile')->with('warning', 'Welcome! Please change your default password to continue.');
+            }
+            
+            // For other roles, redirect to general password change page
+            return redirect()->route('password.change')->with('warning', 'Welcome! Please change your default password to continue.');
+        }
+
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

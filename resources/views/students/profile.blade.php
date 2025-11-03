@@ -1,0 +1,271 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="py-8 bg-gray-50 min-h-screen">
+    <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-4">
+                            <span class="text-white font-bold text-xl">
+                                {{ substr($student->fname ?? 'S', 0, 1) }}{{ substr($student->lname ?? '', 0, 1) }}
+                            </span>
+                        </div>
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">
+                                {{ $student->fname }} {{ $student->lname }}
+                            </h1>
+                            <p class="text-gray-600">Student Profile</p>
+                            @if($user->needsPasswordChange())
+                                <div class="mt-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                                        </svg>
+                                        Password Change Required
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if($user->needsPasswordChange())
+        <!-- Password Change Alert -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+            <div class="flex items-start">
+                <svg class="w-6 h-6 text-yellow-600 mr-3 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                </svg>
+                <div class="flex-1">
+                    <h3 class="text-lg font-semibold text-yellow-800 mb-2">Password Change Required</h3>
+                    <p class="text-yellow-700 mb-4">
+                        For security reasons, you must change your default password before accessing other features of the system.
+                    </p>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Password Change Form -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                        @if($user->is_default_password)
+                            Set New Password
+                        @else
+                            Change Password
+                        @endif
+                    </h2>
+
+                    <form method="POST" action="{{ route('students.password.change') }}">
+                        @csrf
+
+                        @if(!$user->is_default_password)
+                        <!-- Current Password -->
+                        <div class="mb-4">
+                            <label for="current_password" class="block text-sm font-medium text-gray-700 mb-2">
+                                Current Password
+                            </label>
+                            <input type="password" 
+                                   id="current_password" 
+                                   name="current_password" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   required>
+                            @error('current_password')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        @endif
+
+                        <!-- New Password -->
+                        <div class="mb-4">
+                            <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                                New Password
+                            </label>
+                            <input type="password" 
+                                   id="password" 
+                                   name="password" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   required>
+                            @error('password')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                            <p class="mt-1 text-sm text-gray-500">Password must be at least 8 characters long.</p>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div class="mb-6">
+                            <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+                                Confirm New Password
+                            </label>
+                            <input type="password" 
+                                   id="password_confirmation" 
+                                   name="password_confirmation" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                   required>
+                        </div>
+
+                        <button type="submit" 
+                                class="w-full inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v-2H7v-2H4a1 1 0 01-1-1v-4c0-2.632 2.122-5.367 5.5-5.5L17 7z"></path>
+                            </svg>
+                            @if($user->is_default_password)
+                                Set Password
+                            @else
+                                Change Password
+                            @endif
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Profile Information -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+                <div class="p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Profile Information</h2>
+
+                    <form method="POST" action="{{ route('students.profile.update') }}">
+                        @csrf
+                        @method('PUT')
+
+                        <!-- Student ID -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Student ID</label>
+                            <input type="text" 
+                                   value="{{ $student->student_id }}" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" 
+                                   readonly>
+                        </div>
+
+                        <!-- Name -->
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                                <input type="text" 
+                                       value="{{ $student->fname }}" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" 
+                                       readonly>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                                <input type="text" 
+                                       value="{{ $student->lname }}" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-50" 
+                                       readonly>
+                            </div>
+                        </div>
+
+                        <!-- Email -->
+                        <div class="mb-4">
+                            <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input type="email" 
+                                   id="email" 
+                                   name="email" 
+                                   value="{{ old('email', $student->email) }}" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            @error('email')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Phone -->
+                        <div class="mb-4">
+                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone</label>
+                            <input type="text" 
+                                   id="phone" 
+                                   name="phone" 
+                                   value="{{ old('phone', $student->phone) }}" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            @error('phone')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <!-- Address -->
+                        <div class="mb-6">
+                            <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                            <textarea id="address" 
+                                      name="address" 
+                                      rows="3" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('address', $student->address) }}</textarea>
+                            @error('address')
+                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                            @enderror
+                        </div>
+
+                        <button type="submit" 
+                                class="w-full inline-flex items-center justify-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                            </svg>
+                            Update Profile
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @if($schoolInfo || $ojtInfo)
+        <!-- Additional Information -->
+        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mt-6">
+            <div class="p-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Academic Information</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    @if($schoolInfo)
+                    <div>
+                        <h3 class="text-md font-medium text-gray-700 mb-3">School Information</h3>
+                        <div class="space-y-2 text-sm">
+                            <div><span class="font-medium">Course:</span> {{ $schoolInfo->course }}</div>
+                            <div><span class="font-medium">Year Level:</span> {{ $schoolInfo->year_level }}</div>
+                            <div><span class="font-medium">School:</span> {{ $schoolInfo->school_name }}</div>
+                        </div>
+                    </div>
+                    @endif
+
+                    @if($ojtInfo)
+                    <div>
+                        <h3 class="text-md font-medium text-gray-700 mb-3">OJT Information</h3>
+                        <div class="space-y-2 text-sm">
+                            <div><span class="font-medium">Office:</span> {{ $ojtInfo->assigned_office }}</div>
+                            <div><span class="font-medium">Status:</span> 
+                                <span class="px-2 py-1 text-xs rounded-full
+                                    @if($ojtInfo->ojt_status == 'Completed') bg-green-100 text-green-800
+                                    @elseif($ojtInfo->ojt_status == 'Ongoing') bg-blue-100 text-blue-800
+                                    @else bg-yellow-100 text-yellow-800 @endif">
+                                    {{ $ojtInfo->ojt_status }}
+                                </span>
+                            </div>
+                            <div><span class="font-medium">Supervisor:</span> {{ $ojtInfo->supervisor_fname }}</div>
+                            <div><span class="font-medium">Hours:</span> {{ $ojtInfo->hours_rendered }}/{{ $ojtInfo->required_ojt_hours }}</div>
+                        </div>
+                    </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if(!$user->needsPasswordChange())
+        <!-- Navigation -->
+        <div class="mt-6 text-center">
+            <a href="{{ route('student.dashboard') }}" 
+               class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h2a2 2 0 012 2v2H8V5z"></path>
+                </svg>
+                Go to Dashboard
+            </a>
+        </div>
+        @endif
+    </div>
+</div>
+@endsection

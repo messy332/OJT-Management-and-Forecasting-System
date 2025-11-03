@@ -9,6 +9,19 @@ use Symfony\Component\HttpFoundation\Response;
 class HierarchicalAccessMiddleware
 {
     /**
+     * Role hierarchy: Admin → Coordinator → Supervisor → Student
+     */
+    private static function getRoleHierarchy()
+    {
+        return [
+            'super_admin' => 4,    // Admin - Highest level, manages all system accounts and permissions
+            'coordinator' => 3,    // Coordinator - Assigns supervisors to offices, oversees performance
+            'supervisor' => 2,     // Supervisor - Monitors student attendance, manages evaluations
+            'student' => 1         // Student - Logs attendance, completes OJT activities
+        ];
+    }
+
+    /**
      * Handle an incoming request.
      * Implement hierarchical access control where higher roles can override lower roles
      *
@@ -22,13 +35,7 @@ class HierarchicalAccessMiddleware
             abort(403, 'Unauthorized access.');
         }
 
-        $roleHierarchy = [
-            'super_admin' => 4,
-            'supervisor' => 3,
-            'coordinator' => 2,
-            'student' => 1
-        ];
-
+        $roleHierarchy = self::getRoleHierarchy();
         $userRoleLevel = $roleHierarchy[$user->role->slug] ?? 0;
         $requiredRoleLevel = $roleHierarchy[$requiredRole] ?? 0;
 
@@ -38,7 +45,10 @@ class HierarchicalAccessMiddleware
         }
 
         // Add user role level to request for controllers to use
-        $request->merge(['user_role_level' => $userRoleLevel]);
+        $request->merge([
+            'user_role_level' => $userRoleLevel,
+            'user_role_slug' => $user->role->slug
+        ]);
 
         return $next($request);
     }
@@ -48,13 +58,7 @@ class HierarchicalAccessMiddleware
      */
     public static function canModifyRecord($record, $currentUser)
     {
-        $roleHierarchy = [
-            'super_admin' => 4,
-            'supervisor' => 3,
-            'coordinator' => 2,
-            'student' => 1
-        ];
-
+        $roleHierarchy = self::getRoleHierarchy();
         $currentUserLevel = $roleHierarchy[$currentUser->role->slug] ?? 0;
         
         // Super Admin can modify anything
@@ -63,12 +67,59 @@ class HierarchicalAccessMiddleware
         }
 
         // If record was created by Super Admin, only Super Admin can modify
-        if ($record->created_by_role === 'super_admin' && $currentUser->role->slug !== 'super_admin') {
+        if (isset($record->created_by_role) && $record->created_by_role === 'super_admin' && $currentUser->role->slug !== 'super_admin') {
             return false;
         }
 
         // If record was created by same or lower role, allow modification
-        $creatorLevel = $roleHierarchy[$record->created_by_role] ?? 0;
+        $creatorLevel = $roleHierarchy[$record->created_by_role ?? 'student'] ?? 0;
         return $currentUserLevel >= $creatorLevel;
+    }
+
+    /**
+     * Check if user can access another user's data based on hierarchy
+     */
+    public static function canAccessUserData($targetUser, $currentUser)
+    {
+        $roleHierarchy = self::getRoleHierarchy();
+        $currentUserLevel = $roleHierarchy[$currentUser->role->slug] ?? 0;
+        $targetUserLevel = $roleHierarchy[$targetUser->role->slug] ?? 0;
+
+        // Users can access their own data
+        if ($currentUser->id === $targetUser->id) {
+            return true;
+        }
+
+        // Higher roles can access lower roles' data
+        return $currentUserLevel > $targetUserLevel;
+    }
+
+    /**
+     * Get users that current user can manage based on hierarchy
+     */
+    public static function getManagedUsers($currentUser)
+    {
+        $roleHierarchy = self::getRoleHierarchy();
+        $currentUserLevel = $roleHierarchy[$currentUser->role->slug] ?? 0;
+
+        $managedRoles = [];
+        foreach ($roleHierarchy as $role => $level) {
+            if ($level < $currentUserLevel) {
+                $managedRoles[] = $role;
+            }
+        }
+
+        return \App\Models\User::whereHas('role', function($query) use ($managedRoles) {
+            $query->whereIn('slug', $managedRoles);
+        });
+    }
+
+    /**
+     * Get role level for a user
+     */
+    public static function getUserRoleLevel($user)
+    {
+        $roleHierarchy = self::getRoleHierarchy();
+        return $roleHierarchy[$user->role->slug] ?? 0;
     }
 }

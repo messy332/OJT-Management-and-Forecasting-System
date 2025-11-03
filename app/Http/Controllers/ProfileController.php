@@ -6,6 +6,7 @@ use App\Http\Requests\ProfileUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 
@@ -35,6 +36,44 @@ class ProfileController extends Controller
         $request->user()->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    }
+
+    /**
+     * Show password change form
+     */
+    public function showPasswordChangeForm(Request $request): View
+    {
+        return view('profile.change-password', [
+            'user' => $request->user(),
+        ]);
+    }
+
+    /**
+     * Update the user's password
+     */
+    public function updatePassword(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user = $request->user();
+        
+        // Update password
+        $user->update([
+            'password' => bcrypt($request->password),
+        ]);
+
+        // Mark password as changed
+        $user->markPasswordChanged();
+
+        // Redirect based on user role
+        if ($user->isStudent()) {
+            return redirect()->route('student.dashboard')->with('success', 'Password changed successfully! You can now access all features.');
+        }
+
+        return redirect()->route('dashboard')->with('success', 'Password changed successfully!');
     }
 
     /**

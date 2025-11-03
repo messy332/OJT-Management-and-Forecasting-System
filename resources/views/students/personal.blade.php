@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6" x-data="{ openAdd: {{ ($errors->any() || request('add')) ? 'true' : 'false' }}, assignedOffice: '{{ old('assigned_office', request('office')) }}' }">
+<div class="py-6" x-data="{ showAddModal: false }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <!-- Header Section -->
     <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-lg shadow-lg mb-6">
@@ -54,7 +54,7 @@
     </div>
 
     <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
       <!-- Total Students -->
       <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-blue-500">
         <div class="flex items-center">
@@ -67,7 +67,7 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600">Total Students</p>
-            <p class="text-2xl font-bold text-gray-900">{{ $people->total() }}</p>
+            <p class="text-2xl font-bold text-gray-900">{{ $statistics['total'] }}</p>
           </div>
         </div>
       </div>
@@ -84,30 +84,24 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600">Complete Profiles</p>
-            <p class="text-2xl font-bold text-gray-900">
-              @php
-                $completeProfiles = 0;
-                foreach($people as $person) {
-                  $hasBasicInfo = !empty($person->fname) && !empty($person->lname) && !empty($person->email) && !empty($person->contact_number);
-                  $hasSchoolInfo = $person->schoolInformation->isNotEmpty();
-                  $hasOjtInfo = false;
-                  
-                  if ($hasSchoolInfo) {
-                    foreach($person->schoolInformation as $school) {
-                      if ($school->ojtInfomations->isNotEmpty()) {
-                        $hasOjtInfo = true;
-                        break;
-                      }
-                    }
-                  }
-                  
-                  if ($hasBasicInfo && $hasSchoolInfo && $hasOjtInfo) {
-                    $completeProfiles++;
-                  }
-                }
-              @endphp
-              {{ $completeProfiles }}
-            </p>
+            <p class="text-2xl font-bold text-gray-900">{{ $statistics['completeProfiles'] }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pending OJT -->
+      <div class="bg-white rounded-lg shadow-md p-6 border-l-4 border-orange-500">
+        <div class="flex items-center">
+          <div class="flex-shrink-0">
+            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+              <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="ml-4">
+            <p class="text-sm font-medium text-gray-600">Pending OJT</p>
+            <p class="text-2xl font-bold text-gray-900">{{ $statistics['pendingOJT'] }}</p>
           </div>
         </div>
       </div>
@@ -124,26 +118,7 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600">Ongoing OJT</p>
-            <p class="text-2xl font-bold text-gray-900">
-              @php
-                $ongoingOJT = 0;
-                foreach($people as $person) {
-                  if ($person->schoolInformation->isNotEmpty()) {
-                    foreach($person->schoolInformation as $school) {
-                      if ($school->ojtInfomations->isNotEmpty()) {
-                        foreach($school->ojtInfomations as $ojt) {
-                          if ($ojt->ojt_status === 'Ongoing') {
-                            $ongoingOJT++;
-                            break 2; // Break out of both loops for this person
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              @endphp
-              {{ $ongoingOJT }}
-            </p>
+            <p class="text-2xl font-bold text-gray-900">{{ $statistics['ongoingOJT'] }}</p>
           </div>
         </div>
       </div>
@@ -160,26 +135,7 @@
           </div>
           <div class="ml-4">
             <p class="text-sm font-medium text-gray-600">Completed OJT</p>
-            <p class="text-2xl font-bold text-gray-900">
-              @php
-                $completedOJT = 0;
-                foreach($people as $person) {
-                  if ($person->schoolInformation->isNotEmpty()) {
-                    foreach($person->schoolInformation as $school) {
-                      if ($school->ojtInfomations->isNotEmpty()) {
-                        foreach($school->ojtInfomations as $ojt) {
-                          if ($ojt->ojt_status === 'Completed') {
-                            $completedOJT++;
-                            break 2; // Break out of both loops for this person
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              @endphp
-              {{ $completedOJT }}
-            </p>
+            <p class="text-2xl font-bold text-gray-900">{{ $statistics['completedOJT'] }}</p>
           </div>
         </div>
       </div>
@@ -222,7 +178,7 @@
                 </a>
               @endif
             </form>
-            <button @click="openAdd=true" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+            <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
               </svg>
@@ -274,14 +230,18 @@
                   <td class="px-6 py-4">{{ $p->address }}</td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <div class="flex items-center space-x-2">
+                      <a href="{{ route('students.dtr.print', $p->per_id) }}" class="text-green-600 hover:text-green-800" title="Print DTR" target="_blank">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                          <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                        </svg>
+                        <span class="sr-only">Print DTR</span>
+                      </a>
+
                       <a href="{{ route('reports.profile', $p->per_id) }}" class="text-blue-600 hover:text-blue-800" title="Generate Profile Report" target="_blank">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
                         <span class="sr-only">Report</span>
                       </a>
-                      <a href="{{ route('admin.attendance.print_student', $p->per_id) }}" class="text-gray-600 hover:text-gray-800" title="Print Attendance" target="_blank">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 4a2 2 0 012-2h8a2 2 0 012 2v3h-2V4H6v3H4V4z"/><path d="M4 9a2 2 0 00-2 2v3h4v4h8v-4h4v-3a2 2 0 00-2-2H4zm6 8H8v-3h2v3z"/></svg>
-                        <span class="sr-only">Print</span>
-                      </a>
+
                       <a href="{{ route('students.edit', $p->per_id) }}" class="text-yellow-600 hover:text-yellow-800" title="Edit">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                         <span class="sr-only">Edit</span>
@@ -313,5 +273,298 @@
       </div>
     </div>
   </div>
+
+  <!-- Add Student Modal -->
+  <div x-show="showAddModal" 
+       x-transition:enter="transition ease-out duration-300"
+       x-transition:enter-start="opacity-0"
+       x-transition:enter-end="opacity-100"
+       x-transition:leave="transition ease-in duration-200"
+       x-transition:leave-start="opacity-100"
+       x-transition:leave-end="opacity-0"
+       class="fixed inset-0 z-50 overflow-y-auto" 
+       style="display: none;">
+    <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+      <!-- Background overlay -->
+      <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showAddModal = false"></div>
+
+      <!-- Modal panel -->
+      <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
+        <form method="POST" action="{{ route('students.personal.store') }}">
+          @csrf
+          <!-- Modal Header -->
+          <div class="bg-white px-6 py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-semibold text-gray-900">Add New Student</h3>
+              <button type="button" @click="showAddModal = false" class="text-gray-400 hover:text-gray-600">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Modal Body -->
+          <div class="bg-white px-6 py-4 max-h-96 overflow-y-auto">
+            <!-- Personal Information Section -->
+            <div class="mb-6">
+              <h4 class="text-md font-medium text-gray-900 mb-4">Personal Information</h4>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Student ID *</label>
+                  <input name="student_id" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="2024-0001" pattern="^\d{4}-\d{4}$">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
+                  <input name="fname" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter first name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
+                  <input name="lname" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter last name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Age *</label>
+                  <input name="age" type="number" required min="16" max="65"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter age">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth *</label>
+                  <input name="date_of_birth" type="date" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Gender *</label>
+                  <select name="gender" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
+                  <input name="address" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter complete address">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number *</label>
+                  <input name="contact_number" type="text" required pattern="^09\d{9}$"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="09XXXXXXXXX">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <input name="email" type="email" 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="example@email.com">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Username *</label>
+                  <input name="username" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter username">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
+                  <input name="password" type="password" required minlength="8"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter password">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Person to Contact</label>
+                  <input name="person_contact" type="text" 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Emergency contact name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Person Contact Number</label>
+                  <input name="person_contact_number" type="text" 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Emergency contact number">
+                </div>
+              </div>
+            </div>
+
+            <!-- School Information Section -->
+            <div class="mb-6">
+              <h4 class="text-md font-medium text-gray-900 mb-4">School Information</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">School Name *</label>
+                  <input name="school_name" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter school name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Department *</label>
+                  <input name="department" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter department">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Course *</label>
+                  <input name="course" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter course">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Year Level *</label>
+                  <select name="year_level" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Select Year Level</option>
+                    <option value="4th Year">4th Year</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Semester *</label>
+                  <input name="semester" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="e.g., 1st Semester">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Section *</label>
+                  <input name="section" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="e.g., A, B, C">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Student Type *</label>
+                  <select name="student_type" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Select Type</option>
+                    <option value="Regular">Regular</option>
+                    <option value="Irregular">Irregular</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Academic Year *</label>
+                  <input name="academic_year" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="e.g., 2024-2025">
+                </div>
+              </div>
+            </div>
+
+            <!-- OJT Information Section -->
+            <div class="mb-6">
+              <h4 class="text-md font-medium text-gray-900 mb-4">OJT Information</h4>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Office *</label>
+                  <select name="assigned_office" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Select Office</option>
+                    <option value="IT Department">IT Department</option>
+                    <option value="HR Department">HR Department</option>
+                    <option value="Finance Department">Finance Department</option>
+                    <option value="Marketing Department">Marketing Department</option>
+                    <option value="Operations Department">Operations Department</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Skills Specialization *</label>
+                  <input name="skills_specialization" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter skills/specialization">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Required OJT Hours *</label>
+                  <input name="required_ojt_hours" type="number" required min="0"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="e.g., 200">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Hours Rendered</label>
+                  <input name="hours_rendered" type="number" min="0" value="0"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="0">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT Start Date *</label>
+                  <input name="ojt_start_date" type="date" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT End Date *</label>
+                  <input name="ojt_end_date" type="date" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name *</label>
+                  <input name="supervisor_fname" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter supervisor name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Name *</label>
+                  <input name="coordinator_fname" type="text" required 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Enter coordinator name">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Contact</label>
+                  <input name="coordinator_contact_number" type="text" 
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                         placeholder="Coordinator contact number">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status *</label>
+                  <select name="ojt_status" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="Pending">Pending</option>
+                    <option value="Ongoing">Ongoing</option>
+                    <option value="Completed">Completed</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+                  <textarea name="remarks" rows="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            placeholder="Additional remarks or notes"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Modal Footer -->
+          <div class="bg-gray-50 px-6 py-4 flex justify-end space-x-3">
+            <button type="button" @click="showAddModal = false" 
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              Cancel
+            </button>
+            <button type="submit" 
+                    class="px-4 py-2 text-sm font-medium text-white bg-blue-600 border border-transparent rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+              Add Student
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 </div>
+
+<script>
+// Auto-open modal if URL has #add-student hash
+document.addEventListener('DOMContentLoaded', function() {
+    if (window.location.hash === '#add-student') {
+        // Trigger Alpine.js to show modal
+        const element = document.querySelector('[x-data]');
+        if (element && element._x_dataStack) {
+            element._x_dataStack[0].showAddModal = true;
+        }
+        // Remove hash from URL
+        history.replaceState(null, null, window.location.pathname + window.location.search);
+    }
+});
+</script>
 @endsection

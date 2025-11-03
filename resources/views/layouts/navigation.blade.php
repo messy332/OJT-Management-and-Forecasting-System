@@ -82,7 +82,7 @@
                             <x-dropdown-link :href="route('supervisor.dashboard')">
                                 🏠 {{ __('Supervisor Dashboard') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('supervisor.attendance')">
+                            <x-dropdown-link :href="route('admin.attendance')">
                                 📅 {{ __('Attendance Monitoring') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.tasks')">
@@ -143,7 +143,7 @@
                             <x-dropdown-link :href="route('supervisor.dashboard')">
                                 🏠 {{ __('Dashboard') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('supervisor.attendance')">
+                            <x-dropdown-link :href="route('admin.attendance')">
                                 📅 {{ __('Attendance Monitoring') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.tasks')">
@@ -218,9 +218,6 @@
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('students.ojt.index')">
                                 💼 {{ __('OJT Information') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('students.attendance.today')">
-                                📅 {{ __("Today's Attendance") }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('help')">
                                 ❓ {{ __('Help & Support') }}

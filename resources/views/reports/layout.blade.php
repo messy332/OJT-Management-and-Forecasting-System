@@ -38,6 +38,7 @@
     @page { size: A4; margin: 12mm 12mm; }
     @media print{ .actions{display:none} .container{padding:0} }
   </style>
+  @stack('styles')
 </head>
 <body>
   <div class="container">
@@ -46,8 +47,16 @@
       <small>Generated: {{ now()->format('Y-m-d H:i') }}</small>
     </div>
 
+    @hasSection('filters')
+      @yield('filters')
+    @endif
+
     <div class="actions">
-      <button class="btn" onclick="window.print()">Print</button>
+      @hasSection('actions')
+        @yield('actions')
+      @else
+        <button class="btn" onclick="window.print()">Print</button>
+      @endif
     </div>
 
     @yield('content')

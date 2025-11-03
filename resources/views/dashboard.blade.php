@@ -128,7 +128,7 @@
                                 <p class="text-sm text-blue-600">Add, edit, or remove users</p>
                             </div>
                         </a>
-                        <a href="{{ route('admin.students') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
+                        <a href="{{ route('students.personal.index') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
                             <span class="text-green-600 text-2xl mr-3">👩‍🎓</span>
                             <div>
                                 <p class="font-medium text-green-900">Students Management</p>
@@ -143,7 +143,7 @@
                                 <p class="text-sm text-blue-600">View assigned students</p>
                             </div>
                         </a>
-                        <a href="{{ route('supervisor.attendance') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
+                        <a href="{{ route('admin.attendance') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
                             <span class="text-green-600 text-2xl mr-3">📅</span>
                             <div>
                                 <p class="font-medium text-green-900">Attendance</p>
@@ -173,11 +173,11 @@
                                 <p class="text-sm text-blue-600">View your information</p>
                             </div>
                         </a>
-                        <a href="{{ route('students.attendance.today') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
+                        <a href="{{ route('admin.attendance') }}" class="flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition duration-200">
                             <span class="text-green-600 text-2xl mr-3">📅</span>
                             <div>
-                                <p class="font-medium text-green-900">Today's Attendance</p>
-                                <p class="text-sm text-green-600">Check attendance</p>
+                                <p class="font-medium text-green-900">All Attendance</p>
+                                <p class="text-sm text-green-600">Comprehensive attendance tracking</p>
                             </div>
                         </a>
                     @endif
