@@ -5,7 +5,15 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Validator;
 use App\Models\User;
+use App\Models\PersonalInformation;
+use App\Models\SchoolInformation;
+use App\Models\OjtInfomation;
+use App\Models\DailyTimeRecord;
+use App\Models\Task;
+use App\Models\Office;
+use Carbon\Carbon;
 
 class CoordinatorController extends Controller
 {
@@ -15,166 +23,1091 @@ class CoordinatorController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
+        $coordinatorName = $user->name;
 
-        if ($user->role->slug === 'super_admin') {
-            // Super Admin sees all students and metrics
-            $assignedStudents = DB::table('ojt_infomation')->pluck('student_id');
+        // Get coordinator's students
+        $studentsQuery = $this->getCoordinatorStudentsQuery($coordinatorName);
+        
+        $metrics = [
+            'total_students' => $studentsQuery->count(),
+            'active_students' => $studentsQuery->where('ojt_status', 'Ongoing')->count(),
+            'pending_students' => $studentsQuery->where('ojt_status', 'Pending')->count(),
+            'completed_students' => $studentsQuery->where('ojt_status', 'Completed')->count(),
+            'active_supervisors' => $studentsQuery->whereNotNull('supervisor_fname')
+                ->distinct('supervisor_fname')->count(),
+            'partner_companies' => $studentsQuery->whereNotNull('assigned_office')
+                ->distinct('assigned_office')->count(),
+        ];
+
+        // Recent activities
+        $recentStudents = $studentsQuery->with(['schoolInformation.personalInformation'])
+            ->orderBy('updated_at', 'desc')->limit(5)->get();
+
+        // Pending leave requests (we'll create this table later)
+        $pendingLeaveRequests = 0; // Placeholder
+
+        // Recent attendance summary
+        $attendanceSummary = $this->getAttendanceSummary($coordinatorName);
+
+        return view('coordinator.dashboard', compact(
+            'metrics', 
+            'recentStudents', 
+            'pendingLeaveRequests',
+            'attendanceSummary'
+        ));
+    }
+
+    /**
+     * Get coordinator's students query
+     */
+    private function getCoordinatorStudentsQuery($coordinatorName)
+    {
+        return OjtInfomation::where('coordinator_fname', $coordinatorName);
+    }
+
+    /**
+     * Get attendance summary for coordinator's students
+     */
+    private function getAttendanceSummary($coordinatorName)
+    {
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+        
+        $today = Carbon::today();
+        $thisWeek = Carbon::now()->startOfWeek();
+        
+        return [
+            'today_present' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->whereDate('date', $today)
+                ->where('daily_status', 'Present')
+                ->count(),
+            'today_total' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->whereDate('date', $today)
+                ->count(),
+            'week_attendance_rate' => $this->calculateWeeklyAttendanceRate($studentIds, $thisWeek),
+        ];
+    }
+
+    /**
+     * Calculate weekly attendance rate
+     */
+    private function calculateWeeklyAttendanceRate($studentIds, $weekStart)
+    {
+        $weekEnd = $weekStart->copy()->endOfWeek();
+        
+        $totalRecords = DailyTimeRecord::whereIn('student_id', $studentIds)
+            ->whereBetween('date', [$weekStart, $weekEnd])
+            ->count();
             
-            $metrics = [
-                'total_placements' => $assignedStudents->count(),
-                'active_supervisors' => DB::table('ojt_infomation')
-                    ->whereNotNull('supervisor_fname')
-                    ->distinct('supervisor_fname')
-                    ->count(),
-                'partner_companies' => DB::table('ojt_infomation')
-                    ->whereNotNull('assigned_office')
-                    ->distinct('assigned_office')
-                    ->count(),
-                'pending_evaluations' => DB::table('ojt_infomation')
-                    ->where('ojt_status', 'Pending')
-                    ->count(),
-            ];
-        } else {
-            // Regular coordinator sees only their assigned students
-            $coordinatorName = $user->name;
-            $assignedStudents = DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->pluck('student_id');
+        $presentRecords = DailyTimeRecord::whereIn('student_id', $studentIds)
+            ->whereBetween('date', [$weekStart, $weekEnd])
+            ->whereIn('daily_status', ['Present', 'Late'])
+            ->count();
+            
+        return $totalRecords > 0 ? round(($presentRecords / $totalRecords) * 100, 1) : 0;
+    }
 
-            $metrics = [
-                'total_placements' => $assignedStudents->count(),
-                'active_supervisors' => DB::table('ojt_infomation')
-                    ->where('coordinator_fname', $coordinatorName)
-                    ->whereNotNull('supervisor_fname')
-                    ->distinct('supervisor_fname')
-                    ->count(),
-                'partner_companies' => DB::table('ojt_infomation')
-                    ->where('coordinator_fname', $coordinatorName)
-                    ->whereNotNull('assigned_office')
-                    ->distinct('assigned_office')
-                    ->count(),
-                'pending_evaluations' => DB::table('ojt_infomation')
-                    ->where('coordinator_fname', $coordinatorName)
-                    ->where('ojt_status', 'Pending')
-                    ->count(),
-            ];
+    // ==========================================
+    // 1. STUDENT MANAGEMENT (CRUD)
+    // ==========================================
+
+    /**
+     * Display all students managed by this coordinator
+     */
+    public function students(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinatorName);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('schoolInformation.personalInformation', function($q) use ($search) {
+                $q->where('fname', 'LIKE', "%{$search}%")
+                  ->orWhere('lname', 'LIKE', "%{$search}%")
+                  ->orWhere('student_id', 'LIKE', "%{$search}%");
+            });
         }
 
-        return view('coordinator.dashboard', compact('metrics'));
+        if ($request->filled('status')) {
+            $query->where('ojt_status', $request->status);
+        }
+
+        if ($request->filled('office')) {
+            $query->where('assigned_office', $request->office);
+        }
+
+        $students = $query->orderBy('updated_at', 'desc')->paginate(15);
+
+        // Get filter options
+        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->distinct('assigned_office')
+            ->pluck('assigned_office');
+
+        $statuses = ['Pending', 'Ongoing', 'Completed'];
+
+        return view('coordinator.students.index', compact('students', 'offices', 'statuses'));
     }
+
+    /**
+     * Show form to create new student
+     */
+    public function createStudent()
+    {
+        $offices = Office::where('status', 'active')->get();
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+
+        return view('coordinator.students.create', compact('offices', 'supervisors'));
+    }
+
+    /**
+     * Store new student
+     */
+    public function storeStudent(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            // Personal Information
+            'student_id' => 'required|string|unique:personal_information,student_id',
+            'fname' => 'required|string|max:255',
+            'lname' => 'required|string|max:255',
+            'email' => 'required|email|unique:personal_information,email',
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:500',
+            'birthdate' => 'nullable|date',
+            'gender' => 'nullable|in:Male,Female',
+            
+            // School Information
+            'school_name' => 'required|string|max:255',
+            'course' => 'required|string|max:255',
+            'department' => 'required|string|max:255',
+            'year_level' => 'required|string|max:50',
+            
+            // OJT Information
+            'assigned_office' => 'nullable|string|max:255',
+            'supervisor_fname' => 'nullable|string|max:255',
+            'required_ojt_hours' => 'required|integer|min:1',
+            'skills_specialization' => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        DB::beginTransaction();
+        try {
+            // Create Personal Information
+            $personal = PersonalInformation::create([
+                'student_id' => $request->student_id,
+                'fname' => $request->fname,
+                'lname' => $request->lname,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'address' => $request->address,
+                'birthdate' => $request->birthdate,
+                'gender' => $request->gender,
+            ]);
+
+            // Create School Information
+            $school = SchoolInformation::create([
+                'per_id' => $personal->per_id,
+                'school_name' => $request->school_name,
+                'course' => $request->course,
+                'department' => $request->department,
+                'year_level' => $request->year_level,
+            ]);
+
+            // Create OJT Information
+            $maxOjtId = OjtInfomation::max('ojt_id') ?? 0;
+            OjtInfomation::create([
+                'ojt_id' => $maxOjtId + 1,
+                'student_id' => $request->student_id,
+                'assigned_office' => $request->assigned_office ?? 'Not Assigned',
+                'supervisor_fname' => $request->supervisor_fname ?? 'Not Assigned',
+                'coordinator_fname' => Auth::user()->name,
+                'required_ojt_hours' => $request->required_ojt_hours,
+                'hours_rendered' => 0,
+                'ojt_start_date' => now()->format('Y-m-d'),
+                'ojt_end_date' => now()->addMonths(3)->format('Y-m-d'),
+                'skills_specialization' => $request->skills_specialization ?? 'General',
+                'ojt_status' => 'Pending',
+                'remarks' => 'Created by coordinator',
+                'school_id' => 1,
+            ]);
+
+            DB::commit();
+            return redirect()->route('coordinator.students')
+                ->with('success', 'Student created successfully!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()
+                ->with('error', 'Error creating student: ' . $e->getMessage())
+                ->withInput();
+        }
+    }
+
+    /**
+     * Show student details
+     */
+    public function showStudent($ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinatorName)
+            ->where('ojt_id', $ojtId)
+            ->firstOrFail();
+
+        // Get student's tasks (view only)
+        $tasks = Task::where('student_id', $student->student_id)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Get recent attendance
+        $attendance = DailyTimeRecord::where('student_id', $student->student_id)
+            ->orderBy('date', 'desc')
+            ->limit(10)
+            ->get();
+
+        // Calculate attendance stats
+        $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
+
+        return view('coordinator.students.show', compact('student', 'tasks', 'attendance', 'attendanceStats'));
+    }
+
+    /**
+     * Show form to edit student
+     */
+    public function editStudent($ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinatorName)
+            ->where('ojt_id', $ojtId)
+            ->firstOrFail();
+
+        $offices = Office::where('status', 'active')->get();
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+
+        return view('coordinator.students.edit', compact('student', 'offices', 'supervisors'));
+    }
+
+    /**
+     * Update student information
+     */
+    public function updateStudent(Request $request, $ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinatorName)
+            ->where('ojt_id', $ojtId)
+            ->firstOrFail();
+
+        $validator = Validator::make($request->all(), [
+            // Personal Information
+            'fname' => 'required|string|max:255',
+            'lname' => 'required|string|max:255',
+            'email' => 'required|email|unique:personal_information,email,' . $student->schoolInformation->personalInformation->per_id . ',per_id',
+            'phone' => 'nullable|string|max:20',
+            'address' => 'nullable|string|max:500',
+            
+            // School Information
+            'course' => 'required|string|max:255',
+            'department' => 'required|string|max:255',
+            'year_level' => 'required|string|max:50',
+            
+            // OJT Information
+            'assigned_office' => 'nullable|string|max:255',
+            'supervisor_fname' => 'nullable|string|max:255',
+            'required_ojt_hours' => 'required|integer|min:1',
+            'ojt_status' => 'required|in:Pending,Ongoing,Completed',
+            'skills_specialization' => 'nullable|string|max:500',
+        ]);
+
+        if ($validator->fails()) {
+            return redirect()->back()
+                ->withErrors($validator)
+                ->withInput();
+        }
+
+        DB::beginTransaction();
+        try {
+            // Update Personal Information
+            $student->schoolInformation->personalInformation->update([
+                'fname' => $request->fname,
+                'lname' => $request->lname,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'address' => $request->address,
+            ]);
+
+            // Update School Information
+            $student->schoolInformation->update([
+                'course' => $request->course,
+                'department' => $request->department,
+                'year_level' => $request->year_level,
+            ]);
+
+            // Update OJT Information
+            $student->update([
+                'assigned_office' => $request->assigned_office ?? 'Not Assigned',
+                'supervisor_fname' => $request->supervisor_fname ?? 'Not Assigned',
+                'required_ojt_hours' => $request->required_ojt_hours,
+                'ojt_status' => $request->ojt_status,
+                'skills_specialization' => $request->skills_specialization ?? 'General',
+            ]);
+
+            DB::commit();
+            return redirect()->route('coordinator.students.show', $ojtId)
+                ->with('success', 'Student updated successfully!');
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            return redirect()->back()
+                ->with('error', 'Error updating student: ' . $e->getMessage())
+                ->withInput();
+        }
+    }
+
+    /**
+     * Delete student (soft delete by changing status)
+     */
+    public function deleteStudent($ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $student = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->where('ojt_id', $ojtId)
+            ->firstOrFail();
+
+        // Instead of hard delete, we'll mark as inactive
+        $student->update([
+            'ojt_status' => 'Inactive',
+            'remarks' => 'Deactivated by coordinator on ' . now()->format('Y-m-d H:i:s'),
+        ]);
+
+        return redirect()->route('coordinator.students')
+            ->with('success', 'Student record deactivated successfully!');
+    }
+
+    // ==========================================
+    // 2. TASK MANAGEMENT (VIEW ONLY)
+    // ==========================================
+
+    /**
+     * View all tasks assigned to coordinator's students
+     */
+    public function tasks(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        // Get student IDs under this coordinator
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+        
+        $query = Task::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'LIKE', "%{$search}%")
+                  ->orWhere('assigned_by', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+
+        if ($request->filled('supervisor')) {
+            $query->where('assigned_by', $request->supervisor);
+        }
+
+        $tasks = $query->orderBy('created_at', 'desc')->paginate(20);
+
+        // Get filter options
+        $supervisors = Task::whereIn('student_id', $studentIds)
+            ->distinct('assigned_by')
+            ->pluck('assigned_by');
+
+        $statuses = ['Assigned', 'In Progress', 'Submitted', 'Completed'];
+        $priorities = ['Low', 'Medium', 'High'];
+
+        // Task statistics
+        $taskStats = [
+            'total' => Task::whereIn('student_id', $studentIds)->count(),
+            'pending' => Task::whereIn('student_id', $studentIds)->where('status', 'Assigned')->count(),
+            'in_progress' => Task::whereIn('student_id', $studentIds)->where('status', 'In Progress')->count(),
+            'completed' => Task::whereIn('student_id', $studentIds)->where('status', 'Completed')->count(),
+            'overdue' => Task::whereIn('student_id', $studentIds)
+                ->where('deadline', '<', now())
+                ->whereNotIn('status', ['Completed'])
+                ->count(),
+        ];
+
+        return view('coordinator.tasks.index', compact('tasks', 'supervisors', 'statuses', 'priorities', 'taskStats'));
+    }
+
+    /**
+     * View specific task details
+     */
+    public function showTask($taskId)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+        
+        $task = Task::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->where('id', $taskId)
+            ->firstOrFail();
+
+        return view('coordinator.tasks.show', compact('task'));
+    }
+
+    // ==========================================
+    // EVALUATIONS MANAGEMENT (VIEW ONLY)
+    // ==========================================
+
+    /**
+     * View all evaluations for coordinator's students
+     */
+    public function evaluations(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        // Get student IDs under this coordinator
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+        
+        // For now, we'll use a simple approach to get evaluations
+        // In a full implementation, you'd have a dedicated evaluations table
+        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->whereNotNull('supervisor_fname')
+            ->where('supervisor_fname', '!=', 'Not Assigned');
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('schoolInformation.personalInformation', function($q) use ($search) {
+                $q->where('fname', 'LIKE', "%{$search}%")
+                  ->orWhere('lname', 'LIKE', "%{$search}%")
+                  ->orWhere('student_id', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('ojt_status', $request->status);
+        }
+
+        if ($request->filled('supervisor')) {
+            $query->where('supervisor_fname', $request->supervisor);
+        }
+
+        if ($request->filled('office')) {
+            $query->where('assigned_office', $request->office);
+        }
+
+        $evaluations = $query->orderBy('updated_at', 'desc')->paginate(20);
+
+        // Get filter options
+        $supervisors = $this->getCoordinatorStudentsQuery($coordinatorName)
+            ->whereNotNull('supervisor_fname')
+            ->where('supervisor_fname', '!=', 'Not Assigned')
+            ->distinct('supervisor_fname')
+            ->pluck('supervisor_fname');
+
+        $offices = $this->getCoordinatorStudentsQuery($coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->distinct('assigned_office')
+            ->pluck('assigned_office');
+
+        $statuses = ['Pending', 'Ongoing', 'Completed'];
+
+        // Evaluation statistics
+        $evaluationStats = [
+            'total_students' => $evaluations->total(),
+            'pending_evaluation' => $this->getCoordinatorStudentsQuery($coordinatorName)
+                ->where('ojt_status', 'Ongoing')
+                ->count(),
+            'completed_evaluation' => $this->getCoordinatorStudentsQuery($coordinatorName)
+                ->where('ojt_status', 'Completed')
+                ->count(),
+            'needs_attention' => $this->getCoordinatorStudentsQuery($coordinatorName)
+                ->where('ojt_status', 'Ongoing')
+                ->where('updated_at', '<', now()->subWeeks(2))
+                ->count(),
+        ];
+
+        return view('coordinator.evaluations.index', compact('evaluations', 'supervisors', 'offices', 'statuses', 'evaluationStats'));
+    }
+
+    /**
+     * View specific evaluation details
+     */
+    public function showEvaluation($evaluationId)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+        
+        $evaluation = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->where('ojt_id', $evaluationId)
+            ->firstOrFail();
+
+        // Get student's tasks and attendance for evaluation context
+        $tasks = Task::where('student_id', $evaluation->student_id)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        $attendanceStats = DailyTimeRecord::getAttendanceSummary($evaluation->student_id);
+
+        return view('coordinator.evaluations.show', compact('evaluation', 'tasks', 'attendanceStats'));
+    }
+
+    // ==========================================
+    // 3. ATTENDANCE MONITORING (VIEW ONLY)
+    // ==========================================
+
+    /**
+     * View attendance records for all coordinator's students
+     */
+    public function attendanceRecords(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+
+        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('ojtInformation.schoolInformation.personalInformation', function($q) use ($search) {
+                $q->where('fname', 'LIKE', "%{$search}%")
+                  ->orWhere('lname', 'LIKE', "%{$search}%")
+                  ->orWhere('student_id', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('daily_status', $request->status);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->where('date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('office')) {
+            $query->whereHas('ojtInformation', function($q) use ($request) {
+                $q->where('assigned_office', $request->office);
+            });
+        }
+
+        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(25);
+
+        // Get filter options
+        $offices = $this->getCoordinatorStudentsQuery($coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->distinct('assigned_office')
+            ->pluck('assigned_office');
+
+        $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+
+        // Attendance statistics
+        $attendanceStats = [
+            'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)->count(),
+            'present' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Present')->count(),
+            'late' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Late')->count(),
+            'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Absent')->count(),
+            'excused' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Excused')->count(),
+        ];
+
+        $attendanceStats['attendance_rate'] = $attendanceStats['total_records'] > 0 
+            ? round((($attendanceStats['present'] + $attendanceStats['late']) / $attendanceStats['total_records']) * 100, 1) 
+            : 0;
+
+        return view('coordinator.attendance.index', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats'));
+    }
+
+    /**
+     * View individual student's attendance details
+     */
+    public function studentAttendance($studentId)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+        
+        if (!$studentIds->contains($studentId)) {
+            abort(403, 'Unauthorized access to student records.');
+        }
+
+        $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('student_id', $studentId)
+            ->firstOrFail();
+
+        $attendanceRecords = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'desc')
+            ->paginate(30);
+
+        $attendanceStats = DailyTimeRecord::getAttendanceSummary($studentId);
+
+        return view('coordinator.attendance.student', compact('student', 'attendanceRecords', 'attendanceStats'));
+    }
+
+    // ==========================================
+    // 4. LEAVE / ABSENCE REQUESTS
+    // ==========================================
+
+    /**
+     * View all leave/absence requests from coordinator's students
+     */
+    public function leaveRequests(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+
+        // For now, we'll create a simple leave request system using DailyTimeRecord remarks
+        // In a full implementation, you'd create a separate leave_requests table
+        
+        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->where('daily_status', 'Excused')
+            ->whereNotNull('remarks');
+
+        // Apply filters
+        if ($request->filled('status')) {
+            // We'll use supervisor_approved field to track approval status
+            if ($request->status === 'pending') {
+                $query->where('supervisor_approved', false);
+            } elseif ($request->status === 'approved') {
+                $query->where('supervisor_approved', true);
+            }
+        }
+
+        if ($request->filled('date_from')) {
+            $query->where('date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('date', '<=', $request->date_to);
+        }
+
+        $leaveRequests = $query->orderBy('date', 'desc')->paginate(20);
+
+        // Statistics
+        $leaveStats = [
+            'total' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->where('daily_status', 'Excused')
+                ->whereNotNull('remarks')
+                ->count(),
+            'pending' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->where('daily_status', 'Excused')
+                ->whereNotNull('remarks')
+                ->where('supervisor_approved', false)
+                ->count(),
+            'approved' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->where('daily_status', 'Excused')
+                ->whereNotNull('remarks')
+                ->where('supervisor_approved', true)
+                ->count(),
+        ];
+
+        return view('coordinator.leave.index', compact('leaveRequests', 'leaveStats'));
+    }
+
+    /**
+     * Approve or reject leave request
+     */
+    public function processLeaveRequest(Request $request, $recordId)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+
+        $leaveRequest = DailyTimeRecord::whereIn('student_id', $studentIds)
+            ->where('id', $recordId)
+            ->where('daily_status', 'Excused')
+            ->firstOrFail();
+
+        $request->validate([
+            'action' => 'required|in:approve,reject',
+            'coordinator_remarks' => 'nullable|string|max:500',
+        ]);
+
+        $approved = $request->action === 'approve';
+        
+        $leaveRequest->update([
+            'supervisor_approved' => $approved,
+            'approved_at' => now(),
+            'approved_by' => $coordinatorName,
+            'remarks' => $leaveRequest->remarks . "\n\nCoordinator Decision: " . 
+                        ($approved ? 'APPROVED' : 'REJECTED') . 
+                        ($request->coordinator_remarks ? " - " . $request->coordinator_remarks : ''),
+        ]);
+
+        $action = $approved ? 'approved' : 'rejected';
+        return redirect()->back()->with('success', "Leave request {$action} successfully!");
+    }
+
+    // ==========================================
+    // 5. REPORTS / SUMMARY
+    // ==========================================
+
+    /**
+     * Generate comprehensive reports
+     */
+    public function reports(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+
+        // Date range for reports
+        $startDate = $request->get('start_date', Carbon::now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', Carbon::now()->endOfMonth()->format('Y-m-d'));
+
+        $reportData = [
+            // Student Status Distribution
+            'student_status' => $this->getCoordinatorStudentsQuery($coordinatorName)
+                ->selectRaw('ojt_status, COUNT(*) as count')
+                ->groupBy('ojt_status')
+                ->get(),
+
+            // Office Distribution
+            'office_distribution' => $this->getCoordinatorStudentsQuery($coordinatorName)
+                ->whereNotNull('assigned_office')
+                ->selectRaw('assigned_office, COUNT(*) as count')
+                ->groupBy('assigned_office')
+                ->get(),
+
+            // Attendance Summary
+            'attendance_summary' => [
+                'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->count(),
+                'present' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Present')
+                    ->count(),
+                'late' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Late')
+                    ->count(),
+                'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Absent')
+                    ->count(),
+                'excused' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Excused')
+                    ->count(),
+            ],
+
+            // Task Performance
+            'task_performance' => [
+                'total_tasks' => Task::whereIn('student_id', $studentIds)->count(),
+                'completed_tasks' => Task::whereIn('student_id', $studentIds)
+                    ->where('status', 'Completed')
+                    ->count(),
+                'overdue_tasks' => Task::whereIn('student_id', $studentIds)
+                    ->where('deadline', '<', now())
+                    ->whereNotIn('status', ['Completed'])
+                    ->count(),
+            ],
+
+            // Leave Requests Summary
+            'leave_summary' => [
+                'total_requests' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Excused')
+                    ->whereNotNull('remarks')
+                    ->count(),
+                'approved_requests' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Excused')
+                    ->where('supervisor_approved', true)
+                    ->count(),
+                'pending_requests' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Excused')
+                    ->where('supervisor_approved', false)
+                    ->count(),
+            ],
+
+            // Top Performing Students
+            'top_students' => $this->getTopPerformingStudents($studentIds, $startDate, $endDate),
+
+            // Students Needing Attention
+            'attention_students' => $this->getStudentsNeedingAttention($studentIds),
+        ];
+
+        return view('coordinator.reports.index', compact('reportData', 'startDate', 'endDate'));
+    }
+
+    /**
+     * Get top performing students based on attendance and task completion
+     */
+    private function getTopPerformingStudents($studentIds, $startDate, $endDate)
+    {
+        return OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->get()
+            ->map(function($student) use ($startDate, $endDate) {
+                $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id, $startDate, $endDate);
+                $taskStats = [
+                    'total' => Task::where('student_id', $student->student_id)->count(),
+                    'completed' => Task::where('student_id', $student->student_id)
+                        ->where('status', 'Completed')
+                        ->count(),
+                ];
+                
+                $student->performance_score = ($attendanceStats['attendance_rate'] * 0.6) + 
+                    (($taskStats['total'] > 0 ? ($taskStats['completed'] / $taskStats['total']) * 100 : 0) * 0.4);
+                
+                return $student;
+            })
+            ->sortByDesc('performance_score')
+            ->take(10);
+    }
+
+    /**
+     * Get students that need attention (low attendance, overdue tasks, etc.)
+     */
+    private function getStudentsNeedingAttention($studentIds)
+    {
+        return OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->get()
+            ->filter(function($student) {
+                $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
+                $overdueTasks = Task::where('student_id', $student->student_id)
+                    ->where('deadline', '<', now())
+                    ->whereNotIn('status', ['Completed'])
+                    ->count();
+                
+                return $attendanceStats['attendance_rate'] < 80 || $overdueTasks > 0;
+            })
+            ->take(10);
+    }
+
+    /**
+     * Export reports to Excel/PDF
+     */
+    public function exportReports(Request $request)
+    {
+        // Implementation for export functionality
+        // This would typically use packages like Laravel Excel or DomPDF
+        return redirect()->back()->with('info', 'Export functionality will be implemented soon.');
+    }
+
+
+
+    // ==========================================
+    // ADDITIONAL COORDINATOR FUNCTIONS
+    // ==========================================
 
     /**
      * Manage OJT Assignments - Assign students to supervisors/companies
      */
-    public function assignments()
+    public function assignments(Request $request)
     {
-        $user = Auth::user();
-        $coordinatorName = $user->name;
+        $coordinatorName = Auth::user()->name;
 
-        $assignments = DB::table('ojt_infomation as oi')
-            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-            ->where('oi.coordinator_fname', $coordinatorName)
-            ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
-            ->paginate(15);
+        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinatorName);
 
-        $availableSupervisors = DB::table('users')
-            ->join('roles', 'users.role_id', '=', 'roles.id')
-            ->where('roles.slug', 'supervisor')
-            ->select('users.name')
-            ->get();
+        // Apply filters
+        if ($request->filled('status')) {
+            $query->where('ojt_status', $request->status);
+        }
 
-        return view('coordinator.assignments', compact('assignments', 'availableSupervisors'));
+        if ($request->filled('office')) {
+            $query->where('assigned_office', $request->office);
+        }
+
+        $assignments = $query->orderBy('updated_at', 'desc')->paginate(15);
+
+        $availableSupervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+
+        $availableOffices = Office::where('status', 'active')->get();
+
+        return view('coordinator.assignments.index', compact('assignments', 'availableSupervisors', 'availableOffices'));
     }
 
     /**
-     * Attendance & Evaluation Records
-     */
-    public function attendanceRecords()
-    {
-        $user = Auth::user();
-        $coordinatorName = $user->name;
-
-        $attendanceData = DB::table('attendance as a')
-            ->join('ojt_infomation as oi', 'a.ojt_id', '=', 'oi.ojt_id')
-            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-            ->where('oi.coordinator_fname', $coordinatorName)
-            ->select('a.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'oi.assigned_office')
-            ->orderBy('a.date', 'desc')
-            ->paginate(20);
-
-        return view('coordinator.attendance', compact('attendanceData'));
-    }
-
-    /**
-     * Company Management - Add/edit company partners
-     */
-    public function companies()
-    {
-        $user = Auth::user();
-        $coordinatorName = $user->name;
-
-        $companies = DB::table('ojt_infomation')
-            ->where('coordinator_fname', $coordinatorName)
-            ->whereNotNull('assigned_office')
-            ->select('assigned_office', DB::raw('COUNT(*) as student_count'))
-            ->groupBy('assigned_office')
-            ->get();
-
-        return view('coordinator.companies', compact('companies'));
-    }
-
-    /**
-     * Reports - Department-wide analytics
-     */
-    public function reports()
-    {
-        $user = Auth::user();
-        $coordinatorName = $user->name;
-
-        $reportData = [
-            'completion_rates' => DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->selectRaw('ojt_status, COUNT(*) as count')
-                ->groupBy('ojt_status')
-                ->get(),
-            'office_distribution' => DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->selectRaw('assigned_office, COUNT(*) as count')
-                ->groupBy('assigned_office')
-                ->get(),
-        ];
-
-        return view('coordinator.reports', compact('reportData'));
-    }
-
-    /**
-     * Announcements - Post important internship announcements
-     */
-    public function announcements()
-    {
-        // This would require an announcements table
-        return view('coordinator.announcements');
-    }
-
-    /**
-     * Assign student to supervisor
+     * Assign student to supervisor and office
      */
     public function assignStudent(Request $request)
     {
+        $coordinatorName = Auth::user()->name;
+
         $request->validate([
             'ojt_id' => 'required|exists:ojt_infomation,ojt_id',
             'supervisor_name' => 'required|string',
             'assigned_office' => 'required|string',
+            'ojt_start_date' => 'nullable|date',
+            'ojt_end_date' => 'nullable|date|after:ojt_start_date',
         ]);
 
-        DB::table('ojt_infomation')
-            ->where('ojt_id', $request->ojt_id)
+        // Verify the student belongs to this coordinator
+        $student = OjtInfomation::where('ojt_id', $request->ojt_id)
+            ->where('coordinator_fname', $coordinatorName)
+            ->firstOrFail();
+
+        $student->update([
+            'supervisor_fname' => $request->supervisor_name,
+            'assigned_office' => $request->assigned_office,
+            'ojt_start_date' => $request->ojt_start_date ?? $student->ojt_start_date,
+            'ojt_end_date' => $request->ojt_end_date ?? $student->ojt_end_date,
+            'ojt_status' => 'Ongoing',
+            'updated_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Student assignment updated successfully.');
+    }
+
+    /**
+     * Bulk assign multiple students
+     */
+    public function bulkAssign(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+
+        $request->validate([
+            'student_ids' => 'required|array',
+            'student_ids.*' => 'exists:ojt_infomation,ojt_id',
+            'supervisor_name' => 'required|string',
+            'assigned_office' => 'required|string',
+        ]);
+
+        // Verify all students belong to this coordinator
+        $students = OjtInfomation::whereIn('ojt_id', $request->student_ids)
+            ->where('coordinator_fname', $coordinatorName)
+            ->get();
+
+        if ($students->count() !== count($request->student_ids)) {
+            return redirect()->back()->with('error', 'Some students do not belong to your coordination.');
+        }
+
+        // Update all selected students
+        OjtInfomation::whereIn('ojt_id', $request->student_ids)
+            ->where('coordinator_fname', $coordinatorName)
             ->update([
                 'supervisor_fname' => $request->supervisor_name,
                 'assigned_office' => $request->assigned_office,
+                'ojt_status' => 'Ongoing',
                 'updated_at' => now(),
             ]);
 
-        return redirect()->back()->with('success', 'Student assignment updated successfully.');
+        return redirect()->back()->with('success', count($request->student_ids) . ' students assigned successfully.');
+    }
+
+    /**
+     * Company/Office Management
+     */
+    public function companies()
+    {
+        $coordinatorName = Auth::user()->name;
+
+        $companies = $this->getCoordinatorStudentsQuery($coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->selectRaw('assigned_office, COUNT(*) as student_count, 
+                        SUM(CASE WHEN ojt_status = "Ongoing" THEN 1 ELSE 0 END) as active_students,
+                        SUM(CASE WHEN ojt_status = "Completed" THEN 1 ELSE 0 END) as completed_students')
+            ->groupBy('assigned_office')
+            ->get();
+
+        return view('coordinator.companies.index', compact('companies'));
+    }
+
+    /**
+     * Get coordinator dashboard data for API/AJAX calls
+     */
+    public function getDashboardData()
+    {
+        $coordinatorName = Auth::user()->name;
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+
+        return response()->json([
+            'metrics' => [
+                'total_students' => $studentIds->count(),
+                'active_students' => $this->getCoordinatorStudentsQuery($coordinatorName)->where('ojt_status', 'Ongoing')->count(),
+                'today_attendance' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereDate('date', today())
+                    ->where('daily_status', 'Present')
+                    ->count(),
+                'pending_leave_requests' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->where('daily_status', 'Excused')
+                    ->where('supervisor_approved', false)
+                    ->count(),
+            ],
+            'recent_activities' => $this->getRecentActivities($coordinatorName),
+        ]);
+    }
+
+    /**
+     * Get recent activities for dashboard
+     */
+    private function getRecentActivities($coordinatorName)
+    {
+        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
+
+        $activities = collect();
+
+        // Recent task submissions
+        $recentTasks = Task::whereIn('student_id', $studentIds)
+            ->where('status', 'Submitted')
+            ->orderBy('updated_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        foreach ($recentTasks as $task) {
+            $activities->push([
+                'type' => 'task_submitted',
+                'message' => "Task '{$task->title}' submitted",
+                'student_id' => $task->student_id,
+                'date' => $task->updated_at,
+            ]);
+        }
+
+        // Recent leave requests
+        $recentLeave = DailyTimeRecord::whereIn('student_id', $studentIds)
+            ->where('daily_status', 'Excused')
+            ->whereNotNull('remarks')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+
+        foreach ($recentLeave as $leave) {
+            $activities->push([
+                'type' => 'leave_request',
+                'message' => "Leave request submitted",
+                'student_id' => $leave->student_id,
+                'date' => $leave->created_at,
+            ]);
+        }
+
+        return $activities->sortByDesc('date')->take(10)->values();
     }
 }

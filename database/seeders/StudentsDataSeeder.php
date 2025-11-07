@@ -110,7 +110,7 @@ class StudentsDataSeeder extends Seeder
 
             $totalHours = 0;
             foreach ($dates as $dateObj) {
-                $attendId = (int) (DB::table('attendance')->max('attend_id') ?? 0) + 1;
+                $attendId = (int) (DB::table('daily_time_records')->max('id') ?? 0) + 1;
                 // Determine status: mostly Present, some Late, some Excused, rare Absent
                 $kind = $faker->randomElement(array_merge(
                     array_fill(0, 6, 'Present'), 
@@ -170,14 +170,14 @@ class StudentsDataSeeder extends Seeder
                 // All attendance records are for the assigned office (Caraga State University)
                 $attOffice = $assignedOffice;
 
-                DB::table('attendance')->insert([
-                    'attend_id' => $attendId,
+                DB::table('daily_time_records')->insert([
                     'student_id' => (string) $faker->numerify('STU#####'),
+                    'ojt_id' => $ojtId,
                     'date' => $dateObj->format('Y-m-d'),
-                    'time_in' => $timeIn,
-                    'time_out' => $timeOut,
-                    'ojt_status' => $status,
-                    'assigned_office' => $attOffice,
+                    'am_time_in' => $timeIn,
+                    'am_time_out' => $timeOut,
+                    'daily_status' => $status,
+                    'total_hours' => $hours,
                     'ojt_id' => $ojtId,
                     'created_at' => now(),
                     'updated_at' => now(),

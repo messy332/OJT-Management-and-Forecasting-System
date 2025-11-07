@@ -397,7 +397,7 @@ class SystemValidatorController extends Controller
             ['name' => 'Super Admin', 'slug' => 'super_admin', 'hierarchy_level' => 4],
             ['name' => 'Coordinator', 'slug' => 'coordinator', 'hierarchy_level' => 3],
             ['name' => 'Supervisor', 'slug' => 'supervisor', 'hierarchy_level' => 2],
-            ['name' => 'Student', 'slug' => 'student', 'hierarchy_level' => 1]
+            ['name' => 'OJT Student', 'slug' => 'ojt_student', 'hierarchy_level' => 1]
         ];
 
         foreach ($requiredRoles as $roleData) {

@@ -86,19 +86,20 @@ class User extends Authenticatable
     }
 
     /**
-     * Check if user is Student
-     */
-    public function isStudent()
-    {
-        return $this->role && $this->role->slug === 'student';
-    }
-
-    /**
-     * Check if user is OJT Student (legacy compatibility)
+     * Check if user is OJT Student
      */
     public function isOjtStudent()
     {
-        return $this->isStudent();
+        return $this->role && $this->role->slug === 'ojt_student';
+    }
+
+    /**
+     * Check if user is Student (legacy compatibility - redirects to OJT Student)
+     * @deprecated Use isOjtStudent() instead
+     */
+    public function isStudent()
+    {
+        return $this->isOjtStudent();
     }
 
     /**

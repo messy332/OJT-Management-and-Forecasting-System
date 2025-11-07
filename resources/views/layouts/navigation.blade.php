@@ -72,9 +72,7 @@
                             <x-dropdown-link :href="route('admin.offices')">
                                 🏢 {{ __('Manage Offices') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.settings')">
-                                ⚙️ {{ __('System Settings') }}
-                            </x-dropdown-link>
+
                             
                             <!-- Supervisor Features (Admin can access all) -->
                             <div class="border-t border-gray-100 my-1"></div>
@@ -113,9 +111,7 @@
                             <x-dropdown-link :href="route('coordinator.reports')">
                                 📊 {{ __('Coordinator Reports') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('coordinator.announcements')">
-                                📢 {{ __('Coordinator Announcements') }}
-                            </x-dropdown-link>
+
                             
                             <!-- Reports & Analytics -->
                             <div class="border-t border-gray-100 my-1"></div>
@@ -123,12 +119,7 @@
                             <x-dropdown-link :href="route('admin.attendance')">
                                 🧾 {{ __('All Attendance Records') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.evaluations')">
-                                📊 {{ __('All Evaluations & Reports') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.announcements')">
-                                📣 {{ __('System Announcements') }}
-                            </x-dropdown-link>
+
 
                             
                             <div class="border-t border-gray-100 my-1"></div>
@@ -193,9 +184,7 @@
                             <x-dropdown-link :href="route('coordinator.reports')">
                                 📊 {{ __('Reports') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('coordinator.announcements')">
-                                📢 {{ __('Announcements') }}
-                            </x-dropdown-link>
+
                             <x-dropdown-link :href="route('help')">
                                 ❓ {{ __('Help & Support') }}
                             </x-dropdown-link>

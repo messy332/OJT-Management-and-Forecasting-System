@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\OjtInfomation;
-use App\Models\Attendance;
+
 use App\Models\PersonalInformation;
 use App\Models\Task;
 use App\Models\DailyTimeRecord;
@@ -38,31 +38,33 @@ class SupervisorController extends Controller
         // Get recent attendance records for assigned students
         if ($user->role->slug === 'super_admin') {
             // Super Admin sees all attendance records
-            $recentAttendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+            $recentAttendance = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
                 ->orderBy('date', 'desc')
                 ->limit(10)
                 ->get();
 
-            $pendingApprovals = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
+            $pendingApprovals = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
                 ->where('date', '>=', now()->subDays(7))
+                ->where('supervisor_approved', false)
                 ->orderBy('date', 'desc')
                 ->get();
         } else {
             // Regular supervisor sees only their students' attendance
             $supervisorName = $user->name;
-            $recentAttendance = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-                ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+            $recentAttendance = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+                ->whereHas('ojtInformation', function($query) use ($supervisorName) {
                     $query->where('supervisor_fname', $supervisorName);
                 })
                 ->orderBy('date', 'desc')
                 ->limit(10)
                 ->get();
 
-            $pendingApprovals = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-                ->whereHas('ojtInfomation', function($query) use ($supervisorName) {
+            $pendingApprovals = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+                ->whereHas('ojtInformation', function($query) use ($supervisorName) {
                     $query->where('supervisor_fname', $supervisorName);
                 })
                 ->where('date', '>=', now()->subDays(7))
+                ->where('supervisor_approved', false)
                 ->orderBy('date', 'desc')
                 ->get();
         }
@@ -382,17 +384,7 @@ class SupervisorController extends Controller
         return view('supervisor.evaluations', compact('students'));
     }
 
-    public function charges()
-    {
-        $user = Auth::user();
-        $supervisorName = $user->name;
 
-        // Get charges/violations for assigned students
-        // This assumes we have a charges table - for now, we'll show empty
-        $charges = collect(); // Placeholder
-
-        return view('supervisor.charges', compact('charges'));
-    }
 
     public function reports()
     {
@@ -412,19 +404,7 @@ class SupervisorController extends Controller
         return view('supervisor.reports', compact('students'));
     }
 
-    public function generateReport($ojtId)
-    {
-        $user = Auth::user();
-        $supervisorName = $user->name;
 
-        $ojt = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
-            ->where('supervisor_fname', $supervisorName)
-            ->findOrFail($ojtId);
-
-        // Generate PDF report logic here
-        // For now, return view
-        return view('supervisor.report_detail', compact('ojt'));
-    }
 
     public function showStudent($ojtId)
     {
@@ -446,7 +426,7 @@ class SupervisorController extends Controller
         $attendanceStats = $this->calculateAttendanceStats($student);
         
         // Get recent attendance records
-        $recentAttendance = Attendance::where('ojt_id', $ojtId)
+        $recentAttendance = DailyTimeRecord::where('ojt_id', $ojtId)
             ->orderBy('date', 'desc')
             ->limit(10)
             ->get();
@@ -456,13 +436,13 @@ class SupervisorController extends Controller
 
     private function calculateAttendanceStats($student)
     {
-        $attendance = Attendance::where('ojt_id', $student->ojt_id)->get();
+        $attendance = DailyTimeRecord::where('ojt_id', $student->ojt_id)->get();
         
         $totalDays = $attendance->count();
-        $presentDays = $attendance->where('ojt_status', 'Present')->count();
-        $lateDays = $attendance->where('ojt_status', 'Late')->count();
-        $absentDays = $attendance->where('ojt_status', 'Absent')->count();
-        $excusedDays = $attendance->where('ojt_status', 'Excused')->count();
+        $presentDays = $attendance->where('daily_status', 'Present')->count();
+        $lateDays = $attendance->where('daily_status', 'Late')->count();
+        $absentDays = $attendance->where('daily_status', 'Absent')->count();
+        $excusedDays = $attendance->where('daily_status', 'Excused')->count();
         
         $attendanceRate = $totalDays > 0 ? (($presentDays + $lateDays) / $totalDays) * 100 : 0;
         

@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\PersonalInformation;
-use App\Models\Attendance;
+use App\Models\DailyTimeRecord;
 use App\Models\OjtInfomation;
 use App\Models\SchoolInformation;
 use App\Models\Role;
@@ -50,10 +50,10 @@ class WelcomeController extends Controller
         $avgDuration = $this->getAverageInternshipDuration();
         
         // Count today's attendance
-        $todayAttendance = Attendance::whereDate('date', today())->count();
+        $todayAttendance = DailyTimeRecord::whereDate('date', today())->count();
         
         // Count this month's attendance
-        $monthlyAttendance = Attendance::whereMonth('date', now()->month)
+        $monthlyAttendance = DailyTimeRecord::whereMonth('date', now()->month)
             ->whereYear('date', now()->year)
             ->count();
         

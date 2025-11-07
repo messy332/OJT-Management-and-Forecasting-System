@@ -130,7 +130,7 @@
                         </div>
                         <div class="mt-3 text-center">
                             <span class="inline-flex items-center px-2 py-1 bg-yellow-100 text-yellow-800 text-xs font-medium rounded-full">
-                                {{ \App\Models\User::whereHas('role', fn($q) => $q->where('slug', 'student'))->count() }} Users
+                                {{ \App\Models\User::whereHas('role', fn($q) => $q->where('slug', 'ojt_student'))->count() }} Users
                             </span>
                         </div>
                     </div>

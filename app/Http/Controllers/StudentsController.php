@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PersonalInformation;
 use App\Models\SchoolInformation;
 use App\Models\OjtInfomation;
-use App\Models\Attendance;
+
 use App\Models\DailyTimeRecord;
 use App\Models\Task;
 use App\Models\User;
@@ -114,6 +114,14 @@ class StudentsController extends Controller
         return view('students.personal', compact('people', 'statistics'));
     }
 
+    /**
+     * Show the form for creating a new student
+     */
+    public function personalCreate()
+    {
+        return view('students.personal_create');
+    }
+
     public function schoolIndex()
     {
         $q = trim((string) request('q', ''));
@@ -149,12 +157,11 @@ class StudentsController extends Controller
     public function attendanceByStudent($perId)
     {
         $personal = PersonalInformation::findOrFail($perId);
-        $records = Attendance::with(['ojtInfomation.schoolInformation.personalInformation'])
-            ->whereHas('ojtInfomation.schoolInformation', function ($q) use ($perId) {
+        $records = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereHas('ojtInformation.schoolInformation', function ($q) use ($perId) {
                 $q->where('per_id', $perId);
             })
             ->orderByDesc('date')
-            ->orderByDesc('time_in')
             ->paginate(30);
         return view('students.attendance_student', compact('records', 'personal'));
     }
@@ -220,36 +227,33 @@ class StudentsController extends Controller
     private function createOrUpdateAttendance($studentId, $ojtId, $date, $session, $action, $time)
     {
         // Check if attendance record exists for this date
-        $attendance = Attendance::where('student_id', $studentId)
+        $attendance = DailyTimeRecord::where('student_id', $studentId)
             ->where('date', $date)
             ->first();
 
         if ($attendance) {
             // Update existing record
             if ($session === 'AM' && $action === 'time_in') {
-                $attendance->time_in = $time;
+                $attendance->am_time_in = $time;
             } elseif ($session === 'PM' && $action === 'time_out') {
-                $attendance->time_out = $time;
+                $attendance->pm_time_out = $time;
             }
             $attendance->save();
         } else {
             // Create new attendance record
-            $nextAttendId = ((int) (Attendance::max('attend_id') ?? 0)) + 1;
-            
             $attendanceData = [
-                'attend_id' => $nextAttendId,
                 'student_id' => $studentId,
                 'date' => $date,
                 'ojt_id' => $ojtId,
             ];
 
             if ($session === 'AM' && $action === 'time_in') {
-                $attendanceData['time_in'] = $time;
+                $attendanceData['am_time_in'] = $time;
             } elseif ($session === 'PM' && $action === 'time_out') {
-                $attendanceData['time_out'] = $time;
+                $attendanceData['pm_time_out'] = $time;
             }
 
-            Attendance::create($attendanceData);
+            DailyTimeRecord::create($attendanceData);
         }
     }
 
@@ -822,7 +826,23 @@ class StudentsController extends Controller
             $query->where('per_id', $student->per_id);
         })->first();
 
-        return view('student.dashboard', compact('student', 'tasks', 'taskStats', 'ojt'));
+        // Get today's attendance record
+        $todayAttendance = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereDate('date', today())
+            ->first();
+
+        // Get attendance statistics
+        $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
+
+        // Get recent requests (last 5)
+        $recentRequests = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereNotNull('remarks')
+            ->where('remarks', 'LIKE', 'REQUEST:%')
+            ->orderBy('date', 'desc')
+            ->limit(5)
+            ->get();
+
+        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'recentRequests'));
     }
 
     /**
@@ -846,7 +866,7 @@ class StudentsController extends Controller
             ->orderBy('deadline', 'asc')
             ->paginate(15);
 
-        return view('student.tasks', compact('student', 'tasks'));
+        return view('ojt.tasks', compact('student', 'tasks'));
     }
 
     /**
@@ -981,13 +1001,13 @@ class StudentsController extends Controller
     private function createStudentUserAccount(PersonalInformation $student)
     {
         // Get student role
-        $studentRole = Role::where('slug', 'student')->first();
+        $studentRole = Role::where('slug', 'ojt_student')->first();
         
         if (!$studentRole) {
             // Create student role if it doesn't exist
             $studentRole = Role::create([
-                'name' => 'Student',
-                'slug' => 'student',
+                'name' => 'OJT Student',
+                'slug' => 'ojt_student',
                 'hierarchy_level' => 1, // Lowest level in hierarchy
                 'permissions' => json_encode([
                     'view_own_profile',
@@ -1000,8 +1020,8 @@ class StudentsController extends Controller
             ]);
         }
 
-        // Generate username from first name
-        $username = User::generateDefaultUsername($student->fname);
+        // Generate username from first name and last name
+        $username = $student->fname . ' ' . $student->lname;
         
         // Create user account
         $user = User::create([
@@ -1018,5 +1038,353 @@ class StudentsController extends Controller
         $student->update(['username' => $username]);
 
         return $user;
+    }
+
+    // ==========================================
+    // STUDENT ATTENDANCE MANAGEMENT
+    // ==========================================
+
+    /**
+     * Student Attendance - View personal attendance history
+     */
+    public function studentAttendance()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get attendance records
+        $attendanceRecords = DailyTimeRecord::where('student_id', $student->student_id)
+            ->orderBy('date', 'desc')
+            ->paginate(30);
+
+        // Get attendance statistics
+        $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
+
+        // Get OJT information
+        $ojtInfo = OjtInfomation::where('student_id', $student->student_id)->first();
+
+        return view('ojt.attendance.index', compact('attendanceRecords', 'attendanceStats', 'student', 'ojtInfo'));
+    }
+
+    /**
+     * Student Check-in/Check-out page
+     */
+    public function studentCheckin()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get today's attendance record
+        $todayRecord = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereDate('date', today())
+            ->first();
+
+        // Get OJT information
+        $ojtInfo = OjtInfomation::where('student_id', $student->student_id)->first();
+
+        return view('ojt.attendance.checkin', compact('student', 'todayRecord', 'ojtInfo'));
+    }
+
+    /**
+     * Store check-in
+     */
+    public function storeCheckin(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Check if already checked in today
+        $todayRecord = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereDate('date', today())
+            ->first();
+
+        if ($todayRecord && $todayRecord->time_in) {
+            return redirect()->back()->with('error', 'You have already checked in today.');
+        }
+
+        $timeIn = now();
+        $status = 'Present';
+
+        // Check if late (assuming 8:00 AM is the standard time)
+        if ($timeIn->format('H:i') > '08:00') {
+            $status = 'Late';
+        }
+
+        if ($todayRecord) {
+            // Update existing record
+            $todayRecord->update([
+                'time_in' => $timeIn,
+                'daily_status' => $status,
+            ]);
+        } else {
+            // Create new record
+            DailyTimeRecord::create([
+                'student_id' => $student->student_id,
+                'date' => today(),
+                'time_in' => $timeIn,
+                'daily_status' => $status,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Checked in successfully at ' . $timeIn->format('h:i A'));
+    }
+
+    /**
+     * Store check-out
+     */
+    public function storeCheckout(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get today's record
+        $todayRecord = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereDate('date', today())
+            ->first();
+
+        if (!$todayRecord || !$todayRecord->time_in) {
+            return redirect()->back()->with('error', 'You must check in first before checking out.');
+        }
+
+        if ($todayRecord->time_out) {
+            return redirect()->back()->with('error', 'You have already checked out today.');
+        }
+
+        $timeOut = now();
+        $timeIn = \Carbon\Carbon::parse($todayRecord->time_in);
+        $hoursRendered = $timeOut->diffInHours($timeIn, false);
+
+        $todayRecord->update([
+            'time_out' => $timeOut,
+            'hours_rendered' => max(0, $hoursRendered), // Ensure non-negative
+        ]);
+
+        return redirect()->back()->with('success', 'Checked out successfully at ' . $timeOut->format('h:i A'));
+    }
+
+    /**
+     * Submit attendance request/correction
+     */
+    public function submitAttendanceRequest(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        $validated = $request->validate([
+            'request_type' => 'required|in:absence_justification,attendance_correction,leave_request',
+            'date' => 'required|date',
+            'reason' => 'required|string|max:500',
+            'supporting_documents' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:2048'
+        ]);
+
+        // Create a request record (you might want to create a separate table for this)
+        // For now, we'll use the DailyTimeRecord with special remarks
+        $existingRecord = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereDate('date', $validated['date'])
+            ->first();
+
+        $requestText = "REQUEST: " . strtoupper(str_replace('_', ' ', $validated['request_type'])) . 
+                      " - " . $validated['reason'];
+
+        if ($existingRecord) {
+            $existingRecord->update([
+                'remarks' => $existingRecord->remarks ? $existingRecord->remarks . "\n\n" . $requestText : $requestText,
+                'daily_status' => $validated['request_type'] === 'leave_request' ? 'Excused' : $existingRecord->daily_status,
+            ]);
+        } else {
+            DailyTimeRecord::create([
+                'student_id' => $student->student_id,
+                'date' => $validated['date'],
+                'daily_status' => $validated['request_type'] === 'leave_request' ? 'Excused' : 'Absent',
+                'remarks' => $requestText,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Request submitted successfully. Your supervisor will review it.');
+    }
+
+    /**
+     * Complete a task
+     */
+    public function completeTask(Request $request, $taskId)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        $validated = $request->validate([
+            'submission_text' => 'required|string|max:1000',
+        ]);
+
+        // Find the task and ensure it belongs to this student
+        $task = Task::forStudent($student->student_id)->findOrFail($taskId);
+
+        $task->update([
+            'status' => 'Submitted',
+            'submission_text' => $validated['submission_text'],
+            'submitted_at' => now(),
+        ]);
+
+        return redirect()->back()->with('success', 'Task marked as completed and submitted for review.');
+    }
+
+    // ==========================================
+    // STUDENT COMMUNICATION & REQUESTS
+    // ==========================================
+
+    /**
+     * Student Requests - View and manage requests
+     */
+    public function studentRequests()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get requests from attendance records with remarks
+        $requests = DailyTimeRecord::where('student_id', $student->student_id)
+            ->whereNotNull('remarks')
+            ->where('remarks', 'LIKE', 'REQUEST:%')
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        return view('ojt.requests.index', compact('requests', 'student'));
+    }
+
+    /**
+     * Submit a new request
+     */
+    public function submitRequest(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        $validated = $request->validate([
+            'request_type' => 'required|in:attendance_correction,leave_request,task_clarification,general_inquiry',
+            'subject' => 'required|string|max:200',
+            'message' => 'required|string|max:1000',
+            'related_date' => 'nullable|date',
+        ]);
+
+        // Create a request record using DailyTimeRecord
+        $requestText = "REQUEST: " . strtoupper(str_replace('_', ' ', $validated['request_type'])) . 
+                      "\nSubject: " . $validated['subject'] . 
+                      "\nMessage: " . $validated['message'];
+
+        if ($validated['related_date']) {
+            $date = $validated['related_date'];
+            $existingRecord = DailyTimeRecord::where('student_id', $student->student_id)
+                ->whereDate('date', $date)
+                ->first();
+
+            if ($existingRecord) {
+                $existingRecord->update([
+                    'remarks' => $existingRecord->remarks ? $existingRecord->remarks . "\n\n" . $requestText : $requestText,
+                ]);
+            } else {
+                DailyTimeRecord::create([
+                    'student_id' => $student->student_id,
+                    'date' => $date,
+                    'daily_status' => 'Pending',
+                    'remarks' => $requestText,
+                ]);
+            }
+        } else {
+            // Create a general request for today
+            DailyTimeRecord::create([
+                'student_id' => $student->student_id,
+                'date' => today(),
+                'daily_status' => 'Present',
+                'remarks' => $requestText,
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Request submitted successfully.');
+    }
+
+    /**
+     * Show a specific request
+     */
+    public function showRequest($requestId)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        $request = DailyTimeRecord::where('student_id', $student->student_id)
+            ->where('id', $requestId)
+            ->whereNotNull('remarks')
+            ->firstOrFail();
+
+        return view('ojt.requests.show', compact('request', 'student'));
     }
 }

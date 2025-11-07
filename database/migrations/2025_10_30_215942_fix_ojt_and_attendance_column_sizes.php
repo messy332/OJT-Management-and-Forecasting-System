@@ -21,11 +21,17 @@ return new class extends Migration
             $table->string('ojt_status', 50)->change();
         });
 
-        // Fix attendance table column sizes
-        Schema::table('attendance', function (Blueprint $table) {
-            $table->string('assigned_office', 100)->change();
-            $table->string('ojt_status', 50)->change();
-        });
+        // Fix daily_time_records table column sizes (if it exists)
+        if (Schema::hasTable('daily_time_records')) {
+            Schema::table('daily_time_records', function (Blueprint $table) {
+                if (Schema::hasColumn('daily_time_records', 'assigned_office')) {
+                    $table->string('assigned_office', 100)->change();
+                }
+                if (Schema::hasColumn('daily_time_records', 'ojt_status')) {
+                    $table->string('ojt_status', 50)->change();
+                }
+            });
+        }
     }
 
     /**
@@ -43,10 +49,16 @@ return new class extends Migration
             $table->string('ojt_status', 40)->change();
         });
 
-        // Revert attendance table column sizes
-        Schema::table('attendance', function (Blueprint $table) {
-            $table->string('assigned_office', 40)->change();
-            $table->string('ojt_status', 40)->change();
-        });
+        // Revert daily_time_records table column sizes (if it exists)
+        if (Schema::hasTable('daily_time_records')) {
+            Schema::table('daily_time_records', function (Blueprint $table) {
+                if (Schema::hasColumn('daily_time_records', 'assigned_office')) {
+                    $table->string('assigned_office', 40)->change();
+                }
+                if (Schema::hasColumn('daily_time_records', 'ojt_status')) {
+                    $table->string('ojt_status', 40)->change();
+                }
+            });
+        }
     }
 };

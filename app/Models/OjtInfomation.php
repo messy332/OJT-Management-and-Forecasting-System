@@ -42,9 +42,9 @@ class OjtInfomation extends Model
         return $this->belongsTo(SchoolInformation::class, 'school_id', 'school_id');
     }
 
-    public function attendance()
+    public function dailyTimeRecords()
     {
-        return $this->hasMany(Attendance::class, 'ojt_id', 'ojt_id');
+        return $this->hasMany(DailyTimeRecord::class, 'ojt_id', 'ojt_id');
     }
 
     protected $casts = [

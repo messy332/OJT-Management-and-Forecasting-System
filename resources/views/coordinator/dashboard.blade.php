@@ -44,9 +44,9 @@
                             </div>
                         </div>
                         <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-500">Total Placements</p>
-                            <p class="text-3xl font-bold text-gray-900">{{ $metrics['total_placements'] }}</p>
-                            <p class="text-xs text-gray-400 mt-1">OJT assignments</p>
+                            <p class="text-sm font-medium text-gray-500">Total Students</p>
+                            <p class="text-3xl font-bold text-gray-900">{{ $metrics['total_students'] }}</p>
+                            <p class="text-xs text-gray-400 mt-1">Under coordination</p>
                         </div>
                     </div>
                 </div>
@@ -92,7 +92,7 @@
                 </div>
             </div>
 
-            <!-- Pending Evaluations -->
+            <!-- Pending Students -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg hover:shadow-md transition-shadow duration-200">
                 <div class="p-6">
                     <div class="flex items-center">
@@ -104,9 +104,29 @@
                             </div>
                         </div>
                         <div class="ml-4">
-                            <p class="text-sm font-medium text-gray-500">Pending Evaluations</p>
-                            <p class="text-3xl font-bold text-gray-900">{{ $metrics['pending_evaluations'] }}</p>
-                            <p class="text-xs text-gray-400 mt-1">Awaiting review</p>
+                            <p class="text-sm font-medium text-gray-500">Pending Students</p>
+                            <p class="text-3xl font-bold text-gray-900">{{ $metrics['pending_students'] }}</p>
+                            <p class="text-xs text-gray-400 mt-1">Awaiting assignment</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Students -->
+            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg hover:shadow-md transition-shadow duration-200">
+                <div class="p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0">
+                            <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <p class="text-sm font-medium text-gray-500">Active Students</p>
+                            <p class="text-3xl font-bold text-gray-900">{{ $metrics['active_students'] }}</p>
+                            <p class="text-xs text-gray-400 mt-1">Currently in OJT</p>
                         </div>
                     </div>
                 </div>
@@ -124,7 +144,7 @@
                 </h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     <!-- Manage Assignments -->
-                    <a href="{{ route('coordinator.assignments') }}" class="group flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all duration-200 hover:scale-105">
+                    <a href="{{ route('coordinator.assignments.index') }}" class="group flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-all duration-200 hover:scale-105">
                         <div class="flex-shrink-0">
                             <div class="w-10 h-10 bg-blue-200 rounded-lg flex items-center justify-center group-hover:bg-blue-300 transition-colors duration-200">
                                 <svg class="w-5 h-5 text-blue-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -154,7 +174,7 @@
                     </a>
                     
                     <!-- Manage Companies -->
-                    <a href="{{ route('coordinator.companies') }}" class="group flex items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all duration-200 hover:scale-105">
+                    <a href="{{ route('coordinator.companies.index') }}" class="group flex items-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-all duration-200 hover:scale-105">
                         <div class="flex-shrink-0">
                             <div class="w-10 h-10 bg-purple-200 rounded-lg flex items-center justify-center group-hover:bg-purple-300 transition-colors duration-200">
                                 <svg class="w-5 h-5 text-purple-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -167,21 +187,22 @@
                             <p class="text-sm text-purple-600">Manage partners</p>
                         </div>
                     </a>
-                    
-                    <!-- Post Announcements -->
-                    <a href="{{ route('coordinator.announcements') }}" class="group flex items-center p-4 bg-orange-50 rounded-lg hover:bg-orange-100 transition-all duration-200 hover:scale-105">
+
+                    <!-- Manage Students -->
+                    <a href="{{ route('coordinator.students') }}" class="group flex items-center p-4 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-all duration-200 hover:scale-105">
                         <div class="flex-shrink-0">
-                            <div class="w-10 h-10 bg-orange-200 rounded-lg flex items-center justify-center group-hover:bg-orange-300 transition-colors duration-200">
-                                <svg class="w-5 h-5 text-orange-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                            <div class="w-10 h-10 bg-indigo-200 rounded-lg flex items-center justify-center group-hover:bg-indigo-300 transition-colors duration-200">
+                                <svg class="w-5 h-5 text-indigo-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
                                 </svg>
                             </div>
                         </div>
                         <div class="ml-3">
-                            <p class="font-semibold text-orange-900">Announcements</p>
-                            <p class="text-sm text-orange-600">Post updates</p>
+                            <p class="font-semibold text-indigo-900">Students</p>
+                            <p class="text-sm text-indigo-600">Manage records</p>
                         </div>
                     </a>
+
                 </div>
             </div>
         </div>
@@ -214,7 +235,7 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <span class="text-2xl font-bold text-gray-900">{{ $metrics['total_placements'] }}</span>
+                                <span class="text-2xl font-bold text-gray-900">{{ $metrics['total_students'] }}</span>
                             </div>
                         </div>
 
@@ -248,7 +269,7 @@
                                 </div>
                             </div>
                             <div class="text-right">
-                                <a href="{{ route('coordinator.reports') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">View →</a>
+                                <a href="{{ route('coordinator.reports.index') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">View →</a>
                             </div>
                         </div>
                     </div>
@@ -267,15 +288,55 @@
                         </h3>
                     </div>
                     
-                    <div class="text-center py-12 text-gray-500">
-                        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
+                    @if(isset($recentStudents) && $recentStudents->count() > 0)
+                        <div class="space-y-4">
+                            @foreach($recentStudents->take(5) as $student)
+                                <div class="flex items-center p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200">
+                                    <div class="flex-shrink-0">
+                                        <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                            </svg>
+                                        </div>
+                                    </div>
+                                    <div class="ml-3 flex-1">
+                                        <p class="text-sm font-medium text-gray-900">
+                                            @if($student->schoolInformation && $student->schoolInformation->personalInformation)
+                                                {{ $student->schoolInformation->personalInformation->fname }} 
+                                                {{ $student->schoolInformation->personalInformation->lname }}
+                                            @else
+                                                Unknown Student
+                                            @endif
+                                        </p>
+                                        <p class="text-xs text-gray-500">{{ $student->assigned_office ?? 'Not Assigned' }}</p>
+                                    </div>
+                                    <div class="flex-shrink-0">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                            {{ $student->ojt_status == 'Completed' ? 'bg-green-100 text-green-800' : 
+                                               ($student->ojt_status == 'Ongoing' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800') }}">
+                                            {{ $student->ojt_status }}
+                                        </span>
+                                    </div>
+                                </div>
+                            @endforeach
+                            
+                            <div class="text-center pt-4">
+                                <a href="{{ route('coordinator.students') }}" class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                                    View All Students →
+                                </a>
+                            </div>
                         </div>
-                        <p class="font-medium">No recent activities</p>
-                        <p class="text-sm mt-2">Activities will appear here as you manage OJT assignments and evaluations.</p>
-                    </div>
+                    @else
+                        <div class="text-center py-12 text-gray-500">
+                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <p class="font-medium">No recent activities</p>
+                            <p class="text-sm mt-2">Activities will appear here as you manage OJT assignments and evaluations.</p>
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

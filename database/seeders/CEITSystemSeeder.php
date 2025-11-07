@@ -53,7 +53,7 @@ class CEITSystemSeeder extends Seeder
             ['name' => 'Super Admin', 'slug' => 'super_admin', 'hierarchy_level' => 4],
             ['name' => 'Coordinator', 'slug' => 'coordinator', 'hierarchy_level' => 3],
             ['name' => 'Supervisor', 'slug' => 'supervisor', 'hierarchy_level' => 2],
-            ['name' => 'Student', 'slug' => 'student', 'hierarchy_level' => 1],
+            ['name' => 'OJT Student', 'slug' => 'ojt_student', 'hierarchy_level' => 1],
         ];
 
         foreach ($roles as $roleData) {
@@ -74,7 +74,7 @@ class CEITSystemSeeder extends Seeder
             'super_admin' => ['*'], // All permissions
             'coordinator' => ['manage_supervisors', 'view_all_students', 'generate_reports'],
             'supervisor' => ['manage_students', 'approve_attendance', 'create_evaluations'],
-            'student' => ['view_own_profile', 'update_own_profile', 'record_attendance', 'view_own_tasks']
+            'ojt_student' => ['view_own_profile', 'update_own_profile', 'record_attendance', 'view_own_tasks']
         ];
 
         return $permissions[$slug] ?? [];
@@ -208,7 +208,7 @@ class CEITSystemSeeder extends Seeder
 
     private function createCEITStudents($offices, $supervisors, $coordinator)
     {
-        $studentRole = Role::where('slug', 'student')->first();
+        $studentRole = Role::where('slug', 'ojt_student')->first();
         $students = [];
 
         $ceitPrograms = [
@@ -240,7 +240,7 @@ class CEITSystemSeeder extends Seeder
 
         foreach ($studentData as $index => $data) {
             $studentId = '2024-' . str_pad($index + 1001, 4, '0', STR_PAD_LEFT);
-            $username = User::generateDefaultUsername($data['fname']);
+            $username = $data['fname'] . ' ' . $data['lname'];
             $email = strtolower($data['fname']) . '.' . strtolower($data['lname']) . '@student.ceit.edu';
             
             // Create user account

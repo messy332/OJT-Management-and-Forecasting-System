@@ -53,8 +53,8 @@ return new class extends Migration
                 ])
             ],
             [
-                'name' => 'Student',
-                'slug' => 'student',
+                'name' => 'OJT Student',
+                'slug' => 'ojt_student',
                 'hierarchy_level' => 1,
                 'description' => 'Logs attendance and completes assigned tasks as part of their OJT activities. Can view their own records and submit required documents.',
                 'permissions' => json_encode([

@@ -32,10 +32,27 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
 // Routes that require password change check
 Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->group(function () {
-    // Student self-service routes (for OJT students)
-    Route::get('/student/dashboard', [StudentsController::class, 'studentDashboard'])->name('student.dashboard');
-    Route::get('/student/tasks', [StudentsController::class, 'studentTasks'])->name('student.tasks');
-    Route::post('/student/tasks/{taskId}/update', [StudentsController::class, 'updateStudentTask'])->name('student.tasks.update');
+    // OJT Student self-service routes
+    Route::get('/ojt/dashboard', [StudentsController::class, 'studentDashboard'])->name('ojt.dashboard');
+    
+    // OJT Student Attendance Management
+    Route::get('/ojt/attendance', [StudentsController::class, 'studentAttendance'])->name('ojt.attendance');
+    Route::get('/ojt/attendance/checkin', [StudentsController::class, 'studentCheckin'])->name('ojt.attendance.checkin');
+    Route::post('/ojt/attendance/checkin', [StudentsController::class, 'storeCheckin'])->name('ojt.attendance.checkin.store');
+    Route::post('/ojt/attendance/checkout', [StudentsController::class, 'storeCheckout'])->name('ojt.attendance.checkout.store');
+    Route::post('/ojt/attendance/request', [StudentsController::class, 'submitAttendanceRequest'])->name('ojt.attendance.request');
+    
+    // OJT Student Task Management
+    Route::get('/ojt/tasks', [StudentsController::class, 'studentTasks'])->name('ojt.tasks');
+    Route::post('/ojt/tasks/{taskId}/update', [StudentsController::class, 'updateStudentTask'])->name('ojt.tasks.update');
+    Route::post('/ojt/tasks/{taskId}/complete', [StudentsController::class, 'completeTask'])->name('ojt.tasks.complete');
+    
+    // OJT Student Communication & Requests
+    Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');
+    Route::post('/ojt/requests', [StudentsController::class, 'submitRequest'])->name('ojt.requests.submit');
+    Route::get('/ojt/requests/{requestId}', [StudentsController::class, 'showRequest'])->name('ojt.requests.show');
+    
+    // Legacy routes (keeping for backward compatibility)
     Route::get('/students/attendance/{perId}', [StudentsController::class, 'attendanceByStudent'])->name('students.attendance.student');
     Route::post('/students/{perId}/attendance', [StudentsController::class, 'storeAttendance'])->name('students.attendance.store');
 
@@ -89,25 +106,30 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::put('/admin/offices/{office}', [AdminController::class, 'updateOffice'])->name('admin.offices.update');
     Route::delete('/admin/offices/{office}', [AdminController::class, 'deleteOffice'])->name('admin.offices.delete');
     
-    // Attendance Records
+    // Attendance Records - Admin sees ALL attendance from all supervisors/coordinators
     Route::get('/admin/attendance', [AdminController::class, 'attendanceRecords'])->name('admin.attendance');
     Route::get('/admin/attendance/export', [AdminController::class, 'exportAttendance'])->name('admin.attendance.export');
     Route::patch('/admin/attendance/{attendance}/verify', [AdminController::class, 'verifyAttendance'])->name('admin.attendance.verify');
     Route::get('/admin/dtr/{dtr}/edit', [AdminController::class, 'editDTR'])->name('admin.dtr.edit');
     Route::put('/admin/dtr/{dtr}', [AdminController::class, 'updateDTR'])->name('admin.dtr.update');
     
-    // Evaluations & Reports
-    Route::get('/admin/evaluations', [AdminController::class, 'evaluationsReports'])->name('admin.evaluations');
-    Route::get('/admin/evaluations/templates', [AdminController::class, 'evaluationTemplates'])->name('admin.evaluations.templates');
-    Route::post('/admin/evaluations/templates', [AdminController::class, 'createEvaluationTemplate'])->name('admin.evaluations.templates.create');
-    Route::get('/admin/evaluations/consolidated', [AdminController::class, 'consolidatedEvaluations'])->name('admin.evaluations.consolidated');
-    Route::patch('/admin/evaluations/{evaluation}/approve', [AdminController::class, 'approveEvaluation'])->name('admin.evaluations.approve');
+    // Tasks Management - Admin sees ALL tasks from all supervisors
+    Route::get('/admin/tasks', [AdminController::class, 'allTasks'])->name('admin.tasks');
     
-    // Announcements
-    Route::get('/admin/announcements', [AdminController::class, 'manageAnnouncements'])->name('admin.announcements');
-    Route::post('/admin/announcements', [AdminController::class, 'createAnnouncement'])->name('admin.announcements.create');
-    Route::put('/admin/announcements/{announcement}', [AdminController::class, 'updateAnnouncement'])->name('admin.announcements.update');
-    Route::delete('/admin/announcements/{announcement}', [AdminController::class, 'deleteAnnouncement'])->name('admin.announcements.delete');
+    // Evaluations Management - Admin sees ALL evaluations from all supervisors
+    Route::get('/admin/evaluations', [AdminController::class, 'allEvaluations'])->name('admin.evaluations');
+    
+    // Individual student evaluation routes
+    Route::get('/admin/student/{ojtId}/evaluation', [AdminController::class, 'viewStudentEvaluation'])->name('admin.student.evaluation.view');
+    Route::get('/admin/student/{ojtId}/evaluation/create', [AdminController::class, 'createStudentEvaluation'])->name('admin.student.evaluation.create');
+    Route::post('/admin/student/{ojtId}/evaluation', [AdminController::class, 'storeStudentEvaluation'])->name('admin.student.evaluation.store');
+    Route::get('/admin/student/{studentId}/tasks', [AdminController::class, 'viewStudentTasks'])->name('admin.student.tasks');
+    Route::get('/admin/student/{studentId}/attendance', [AdminController::class, 'viewStudentAttendance'])->name('admin.student.attendance');
+    
+    // Admin Overview - Combined Tasks and Evaluations Dashboard
+    Route::get('/admin/overview', [AdminController::class, 'adminOverview'])->name('admin.overview');
+    
+
     
     // OJT Records (Legacy route - redirects to students management)
     Route::get('/admin/ojt-records', [AdminController::class, 'ojtRecords'])->name('admin.ojt_records');
@@ -118,9 +140,7 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::post('/admin/override-action', [AdminController::class, 'overrideAction'])->name('admin.override');
     Route::get('/admin/override-history', [AdminController::class, 'overrideHistory'])->name('admin.override.history');
     
-    // Settings
-    Route::get('/admin/settings', [AdminController::class, 'settings'])->name('admin.settings');
-    Route::post('/admin/settings', [AdminController::class, 'updateSettings'])->name('admin.settings.update');
+
     
     // Legacy routes
     Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
@@ -151,25 +171,57 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     Route::post('/supervisor/tasks/{taskId}/status', [SupervisorController::class, 'updateTaskStatus'])->name('supervisor.tasks.status');
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
-    Route::get('/supervisor/charges', [SupervisorController::class, 'charges'])->name('supervisor.charges');
 });
 
 // Coordinator Routes (Super Admin can also access)
 Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'check-password-change'])->group(function () {
+    // Dashboard
     Route::get('/coordinator/dashboard', [CoordinatorController::class, 'dashboard'])->name('coordinator.dashboard');
-    Route::get('/coordinator/assignments', [CoordinatorController::class, 'assignments'])->name('coordinator.assignments');
-    Route::post('/coordinator/assignments', [CoordinatorController::class, 'assignStudent'])->name('coordinator.assignments.store');
+    Route::get('/coordinator/dashboard/data', [CoordinatorController::class, 'getDashboardData'])->name('coordinator.dashboard.data');
+    
+    // 1. Student Management (CRUD)
+    Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
+    Route::get('/coordinator/students/create', [CoordinatorController::class, 'createStudent'])->name('coordinator.students.create');
+    Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
+    Route::get('/coordinator/students/{ojtId}', [CoordinatorController::class, 'showStudent'])->name('coordinator.students.show');
+    Route::get('/coordinator/students/{ojtId}/edit', [CoordinatorController::class, 'editStudent'])->name('coordinator.students.edit');
+    Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.update');
+    Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.delete');
+    
+    // 2. Task Management (View Only)
+    Route::get('/coordinator/tasks', [CoordinatorController::class, 'tasks'])->name('coordinator.tasks');
+    Route::get('/coordinator/tasks/{taskId}', [CoordinatorController::class, 'showTask'])->name('coordinator.tasks.show');
+    
+    // 3. Evaluations Management (View Only)
+    Route::get('/coordinator/evaluations', [CoordinatorController::class, 'evaluations'])->name('coordinator.evaluations');
+    Route::get('/coordinator/evaluations/{evaluationId}', [CoordinatorController::class, 'showEvaluation'])->name('coordinator.evaluations.show');
+    
+    // 4. Attendance Monitoring (View Only)
     Route::get('/coordinator/attendance', [CoordinatorController::class, 'attendanceRecords'])->name('coordinator.attendance');
-    Route::get('/coordinator/companies', [CoordinatorController::class, 'companies'])->name('coordinator.companies');
-    Route::get('/coordinator/reports', [CoordinatorController::class, 'reports'])->name('coordinator.reports');
-    Route::get('/coordinator/announcements', [CoordinatorController::class, 'announcements'])->name('coordinator.announcements');
+    Route::get('/coordinator/attendance/student/{studentId}', [CoordinatorController::class, 'studentAttendance'])->name('coordinator.attendance.student');
+    
+    // 4. Leave/Absence Requests (Approve/Reject)
+    Route::get('/coordinator/leave-requests', [CoordinatorController::class, 'leaveRequests'])->name('coordinator.leave.index');
+    Route::post('/coordinator/leave-requests/{recordId}/process', [CoordinatorController::class, 'processLeaveRequest'])->name('coordinator.leave.process');
+    
+    // 5. Reports/Summary
+    Route::get('/coordinator/reports', [CoordinatorController::class, 'reports'])->name('coordinator.reports.index');
+    Route::get('/coordinator/reports/export', [CoordinatorController::class, 'exportReports'])->name('coordinator.reports.export');
+    
+    // Assignment Management
+    Route::get('/coordinator/assignments', [CoordinatorController::class, 'assignments'])->name('coordinator.assignments.index');
+    Route::post('/coordinator/assignments', [CoordinatorController::class, 'assignStudent'])->name('coordinator.assignments.store');
+    Route::post('/coordinator/assignments/bulk', [CoordinatorController::class, 'bulkAssign'])->name('coordinator.assignments.bulk');
+    
+    // Company/Office Management
+    Route::get('/coordinator/companies', [CoordinatorController::class, 'companies'])->name('coordinator.companies.index');
 });
 
 // Student Management Routes (Super Admin & Supervisor only)
 Route::middleware(['auth', 'student-manager', 'prevent-back-history', 'check-password-change'])->group(function () {
     // Student Management
     Route::get('/students/personal', [StudentsController::class, 'personalIndex'])->name('students.personal.index');
-
+    Route::get('/students/personal/create', [StudentsController::class, 'personalCreate'])->name('students.personal.create');
     Route::post('/students/personal', [StudentsController::class, 'personalStore'])->name('students.personal.store');
     Route::get('/students/school', [StudentsController::class, 'schoolIndex'])->name('students.school.index');
     Route::get('/students/ojt', [StudentsController::class, 'ojtIndex'])->name('students.ojt.index');

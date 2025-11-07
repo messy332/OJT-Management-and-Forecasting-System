@@ -37,9 +37,9 @@ class CreateTestStudent extends Command
 
         // Get or create student role
         $studentRole = Role::firstOrCreate(
-            ['slug' => 'student'],
+            ['slug' => 'ojt_student'],
             [
-                'name' => 'Student',
+                'name' => 'OJT Student',
                 'hierarchy_level' => 1,
                 'permissions' => json_encode([
                     'view_own_profile',
@@ -113,8 +113,8 @@ class CreateTestStudent extends Command
             'school_id' => $nextSchoolId,
         ]);
 
-        // Generate username from first name
-        $username = User::generateDefaultUsername($fname);
+        // Generate username from first name and last name
+        $username = $fname . ' ' . $lname;
         
         // Create user account with default credentials
         $user = User::create([

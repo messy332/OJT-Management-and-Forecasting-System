@@ -14,9 +14,8 @@ return new class extends Migration
         // Add hierarchical access columns to key tables
         $tables = [
             'ojt_infomation',
-            'attendance_records', 
-            'evaluations',
-            'announcements',
+            'daily_time_records',
+            'tasks',
             'offices'
         ];
 
@@ -26,7 +25,6 @@ return new class extends Migration
                     // Determine the primary key column for each table
                     $primaryKey = match($tableName) {
                         'ojt_infomation' => 'ojt_id',
-                        'attendance_records' => 'attend_id',
                         default => 'id'
                     };
 
@@ -76,9 +74,8 @@ return new class extends Migration
         
         $tables = [
             'ojt_infomation',
-            'attendance_records', 
-            'evaluations',
-            'announcements',
+            'daily_time_records',
+            'tasks',
             'offices'
         ];
 
