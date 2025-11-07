@@ -119,11 +119,12 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     
     // Evaluations Management - Admin sees ALL evaluations from all supervisors
     Route::get('/admin/evaluations', [AdminController::class, 'allEvaluations'])->name('admin.evaluations');
+    Route::resource('evaluations', \App\Http\Controllers\EvaluationController::class);
     
     // Individual student evaluation routes
-    Route::get('/admin/student/{ojtId}/evaluation', [AdminController::class, 'viewStudentEvaluation'])->name('admin.student.evaluation.view');
-    Route::get('/admin/student/{ojtId}/evaluation/create', [AdminController::class, 'createStudentEvaluation'])->name('admin.student.evaluation.create');
-    Route::post('/admin/student/{ojtId}/evaluation', [AdminController::class, 'storeStudentEvaluation'])->name('admin.student.evaluation.store');
+    Route::get('/admin/student/{studentId}/evaluation', [AdminController::class, 'viewStudentEvaluation'])->name('admin.student.evaluation.view');
+    Route::get('/admin/student/{studentId}/evaluation/create', [\App\Http\Controllers\EvaluationController::class, 'create'])->name('admin.student.evaluation.create');
+    Route::post('/admin/student/{studentId}/evaluation', [\App\Http\Controllers\EvaluationController::class, 'store'])->name('admin.student.evaluation.store');
     Route::get('/admin/student/{studentId}/tasks', [AdminController::class, 'viewStudentTasks'])->name('admin.student.tasks');
     Route::get('/admin/student/{studentId}/attendance', [AdminController::class, 'viewStudentAttendance'])->name('admin.student.attendance');
     

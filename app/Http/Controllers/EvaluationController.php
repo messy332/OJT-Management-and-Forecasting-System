@@ -1,0 +1,172 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Evaluation;
+use App\Models\PersonalInformation;
+use App\Models\OjtInfomation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class EvaluationController extends Controller
+{
+    /**
+     * Display a listing of evaluations
+     */
+    public function index()
+    {
+        $evaluations = Evaluation::with(['personalInformation', 'ojtInformation', 'evaluator'])
+            ->latest()
+            ->paginate(15);
+
+        return view('evaluations.index', compact('evaluations'));
+    }
+
+    /**
+     * Show the form for creating a new evaluation
+     */
+    public function create(Request $request, $studentId = null)
+    {
+        // Get student_id from route parameter or query string
+        $studentId = $studentId ?? $request->query('student_id');
+        
+        if (!$studentId) {
+            return redirect()->back()->with('error', 'Student ID is required');
+        }
+
+        $student = PersonalInformation::where('student_id', $studentId)->first();
+        
+        if (!$student) {
+            return redirect()->back()->with('error', "Student with ID {$studentId} not found");
+        }
+        
+        $ojtInfo = OjtInfomation::where('student_id', $studentId)->first();
+
+        return view('evaluations.create', compact('student', 'ojtInfo'));
+    }
+
+    /**
+     * Store a newly created evaluation
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'student_id' => 'required|string|exists:personal_information,student_id',
+            'ojt_id' => 'nullable|exists:ojt_infomation,ojt_id',
+            'evaluation_date' => 'required|date',
+            'technical_skills_rating' => 'required|integer|min:1|max:5',
+            'communication_rating' => 'required|integer|min:1|max:5',
+            'teamwork_rating' => 'required|integer|min:1|max:5',
+            'punctuality_rating' => 'required|integer|min:1|max:5',
+            'initiative_rating' => 'required|integer|min:1|max:5',
+            'overall_rating' => 'required|integer|min:1|max:5',
+            'comments' => 'nullable|string',
+            'recommendations' => 'nullable|string',
+        ]);
+
+        $evaluation = Evaluation::create([
+            'student_id' => $validated['student_id'],
+            'ojt_id' => $validated['ojt_id'],
+            'evaluator_id' => Auth::id(),
+            'evaluation_date' => $validated['evaluation_date'],
+            'technical_skills_rating' => $validated['technical_skills_rating'],
+            'communication_rating' => $validated['communication_rating'],
+            'teamwork_rating' => $validated['teamwork_rating'],
+            'punctuality_rating' => $validated['punctuality_rating'],
+            'initiative_rating' => $validated['initiative_rating'],
+            'professionalism_rating' => $validated['overall_rating'],
+            'comments' => $validated['comments'],
+            'recommendations' => $validated['recommendations'],
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
+
+        // Calculate overall rating
+        $evaluation->overall_rating = $evaluation->calculateOverallRating();
+        $evaluation->save();
+
+        return redirect()->route('evaluations.show', $evaluation)
+            ->with('success', 'Evaluation submitted successfully');
+    }
+
+    /**
+     * Display the specified evaluation
+     */
+    public function show(Evaluation $evaluation)
+    {
+        $evaluation->load(['personalInformation', 'ojtInformation', 'evaluator']);
+        
+        return view('evaluations.show', compact('evaluation'));
+    }
+
+    /**
+     * Show the form for editing the specified evaluation
+     */
+    public function edit(Evaluation $evaluation)
+    {
+        if (!$evaluation->isEditable()) {
+            return redirect()->back()->with('error', 'This evaluation cannot be edited');
+        }
+
+        $student = $evaluation->personalInformation;
+        $ojtInfo = $evaluation->ojtInformation;
+
+        return view('evaluations.edit', compact('evaluation', 'student', 'ojtInfo'));
+    }
+
+    /**
+     * Update the specified evaluation
+     */
+    public function update(Request $request, Evaluation $evaluation)
+    {
+        if (!$evaluation->isEditable()) {
+            return redirect()->back()->with('error', 'This evaluation cannot be edited');
+        }
+
+        $validated = $request->validate([
+            'evaluation_date' => 'required|date',
+            'technical_skills_rating' => 'required|integer|min:1|max:5',
+            'communication_rating' => 'required|integer|min:1|max:5',
+            'teamwork_rating' => 'required|integer|min:1|max:5',
+            'punctuality_rating' => 'required|integer|min:1|max:5',
+            'initiative_rating' => 'required|integer|min:1|max:5',
+            'overall_rating' => 'required|integer|min:1|max:5',
+            'comments' => 'nullable|string',
+            'recommendations' => 'nullable|string',
+        ]);
+
+        $evaluation->update([
+            'evaluation_date' => $validated['evaluation_date'],
+            'technical_skills_rating' => $validated['technical_skills_rating'],
+            'communication_rating' => $validated['communication_rating'],
+            'teamwork_rating' => $validated['teamwork_rating'],
+            'punctuality_rating' => $validated['punctuality_rating'],
+            'initiative_rating' => $validated['initiative_rating'],
+            'professionalism_rating' => $validated['overall_rating'],
+            'comments' => $validated['comments'],
+            'recommendations' => $validated['recommendations'],
+        ]);
+
+        // Recalculate overall rating
+        $evaluation->overall_rating = $evaluation->calculateOverallRating();
+        $evaluation->save();
+
+        return redirect()->route('evaluations.show', $evaluation)
+            ->with('success', 'Evaluation updated successfully');
+    }
+
+    /**
+     * Remove the specified evaluation
+     */
+    public function destroy(Evaluation $evaluation)
+    {
+        if (!$evaluation->isEditable()) {
+            return redirect()->back()->with('error', 'This evaluation cannot be deleted');
+        }
+
+        $evaluation->delete();
+
+        return redirect()->route('evaluations.index')
+            ->with('success', 'Evaluation deleted successfully');
+    }
+}
