@@ -151,7 +151,7 @@
                             </div>
                         </a>
                     @elseif(Auth::user()->isCoordinator())
-                        <a href="{{ route('coordinator.assignments') }}" class="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition duration-200">
+                        <a href="{{ route('coordinator.assignments.index') }}" class="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition duration-200">
                             <span class="text-blue-600 text-2xl mr-3">👥</span>
                             <div>
                                 <p class="font-medium text-blue-900">Assignments</p>

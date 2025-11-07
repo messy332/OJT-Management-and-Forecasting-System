@@ -99,7 +99,7 @@
                             <x-dropdown-link :href="route('coordinator.dashboard')">
                                 🏠 {{ __('Coordinator Dashboard') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('coordinator.assignments')">
+                            <x-dropdown-link :href="route('coordinator.assignments.index')">
                                 👥 {{ __('Manage Assignments') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('coordinator.attendance')">
@@ -172,7 +172,7 @@
                             <x-dropdown-link :href="route('coordinator.dashboard')">
                                 🏠 {{ __('Dashboard') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('coordinator.assignments')">
+                            <x-dropdown-link :href="route('coordinator.assignments.index')">
                                 👥 {{ __('Manage Assignments') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('coordinator.attendance')">
