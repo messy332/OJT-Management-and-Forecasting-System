@@ -66,23 +66,6 @@
                     <form method="POST" action="{{ route('students.password.change') }}">
                         @csrf
 
-                        @if(!$user->is_default_password)
-                        <!-- Current Password -->
-                        <div class="mb-4">
-                            <label for="current_password" class="block text-sm font-medium text-gray-700 mb-2">
-                                Current Password
-                            </label>
-                            <input type="password" 
-                                   id="current_password" 
-                                   name="current_password" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                   required>
-                            @error('current_password')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        @endif
-
                         <!-- New Password -->
                         <div class="mb-4">
                             <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
@@ -256,7 +239,7 @@
         @if(!$user->needsPasswordChange())
         <!-- Navigation -->
         <div class="mt-6 text-center">
-            <a href="{{ route('student.dashboard') }}" 
+            <a href="{{ route('ojt.dashboard') }}" 
                class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>

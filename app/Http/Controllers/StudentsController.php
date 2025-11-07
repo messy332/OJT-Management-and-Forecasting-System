@@ -20,7 +20,7 @@ class StudentsController extends Controller
     public function ojtIndex()
     {
         $q = trim((string) request('q', ''));
-        $ojts = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
+        $ojts = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('assigned_office', 'like', "%$q%")
@@ -972,17 +972,10 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
 
-        // For first-time password change, don't require current password
-        if ($user->is_default_password) {
-            $request->validate([
-                'password' => ['required', 'string', 'min:8', 'confirmed'],
-            ]);
-        } else {
-            $request->validate([
-                'current_password' => ['required', 'current_password'],
-                'password' => ['required', 'string', 'min:8', 'confirmed'],
-            ]);
-        }
+        // Validate new password and confirmation only
+        $request->validate([
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
 
         // Update password
         $user->update([
@@ -992,7 +985,7 @@ class StudentsController extends Controller
         // Mark password as changed
         $user->markPasswordChanged();
 
-        return redirect()->route('student.dashboard')->with('success', 'Password changed successfully! You can now access all features.');
+        return redirect()->route('ojt.dashboard')->with('success', 'Password changed successfully! You can now access all features.');
     }
 
     /**

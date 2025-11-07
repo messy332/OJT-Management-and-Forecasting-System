@@ -47,6 +47,14 @@ class OjtInfomation extends Model
         return $this->hasMany(DailyTimeRecord::class, 'ojt_id', 'ojt_id');
     }
 
+    /**
+     * Alias for dailyTimeRecords (for backward compatibility)
+     */
+    public function attendance()
+    {
+        return $this->dailyTimeRecords();
+    }
+
     protected $casts = [
         'ojt_start_date' => 'date',
         'ojt_end_date' => 'date',

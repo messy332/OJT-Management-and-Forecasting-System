@@ -185,9 +185,6 @@
             </div>
         </div>
 
-        <!-- System Status Widget -->
-        <x-system-status-widget />
-
         <!-- Main Content Grid -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
             <!-- Recent Activities -->
@@ -393,8 +390,8 @@
             datasets: [{
                 label: 'Student Registrations',
                 data: [12, 19, 15, 25, 22, 30, 28, 35, 32, 40, 38, 45],
-                backgroundColor: 'rgba(59, 130, 246, 0.8)',
-                borderColor: 'rgba(59, 130, 246, 1)',
+                backgroundColor: 'rgba(249, 115, 22, 0.8)',
+                borderColor: 'rgba(249, 115, 22, 1)',
                 borderWidth: 1,
                 borderRadius: 4,
             }]

@@ -70,7 +70,7 @@ class ProfileController extends Controller
 
         // Redirect based on user role
         if ($user->isStudent()) {
-            return redirect()->route('student.dashboard')->with('success', 'Password changed successfully! You can now access all features.');
+            return redirect()->route('ojt.dashboard')->with('success', 'Password changed successfully! You can now access all features.');
         }
 
         return redirect()->route('dashboard')->with('success', 'Password changed successfully!');

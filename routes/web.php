@@ -27,6 +27,9 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     // Student profile and password management (excluded from password check middleware)
     Route::get('/students/profile', [StudentsController::class, 'showProfile'])->name('students.profile');
     Route::put('/students/profile', [StudentsController::class, 'updateProfile'])->name('students.profile.update');
+    Route::get('/students/password/change', function() {
+        return redirect()->route('students.profile')->with('info', 'Please use the form below to change your password.');
+    });
     Route::post('/students/password/change', [StudentsController::class, 'changePassword'])->name('students.password.change');
 });
 
@@ -94,9 +97,7 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
         return view('admin.role_hierarchy');
     })->name('admin.roles');
     
-    // System Validation
-    Route::get('/admin/system/validate', [App\Http\Controllers\SystemValidatorController::class, 'validateSystem'])->name('admin.system.validate');
-    Route::post('/admin/system/autofix', [App\Http\Controllers\SystemValidatorController::class, 'autoFix'])->name('admin.system.autofix');
+
     
     // Offices Management
     Route::get('/admin/offices', [AdminController::class, 'manageOffices'])->name('admin.offices');

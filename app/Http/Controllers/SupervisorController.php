@@ -412,12 +412,12 @@ class SupervisorController extends Controller
         
         if ($user->role->slug === 'super_admin') {
             // Super Admin can view any student
-            $student = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
+            $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
                 ->findOrFail($ojtId);
         } else {
             // Regular supervisor can only view their assigned students
             $supervisorName = $user->name;
-            $student = OjtInfomation::with(['schoolInformation.personalInformation', 'attendance'])
+            $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
                 ->where('supervisor_fname', $supervisorName)
                 ->findOrFail($ojtId);
         }
