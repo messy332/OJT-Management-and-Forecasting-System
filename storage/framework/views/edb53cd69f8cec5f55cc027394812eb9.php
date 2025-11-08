@@ -100,9 +100,9 @@ unset($__errorArgs, $__bag); ?>
                     <!-- Time Fields -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <!-- Morning Session -->
-                        <div class="bg-gradient-to-br from-amber-50 to-yellow-50 p-6 rounded-xl border-2 border-amber-200 shadow-md hover:shadow-lg transition-shadow duration-200">
-                            <h4 class="text-xl font-bold text-amber-900 mb-5 flex items-center">
-                                <div class="w-10 h-10 bg-amber-500 rounded-lg flex items-center justify-center mr-3 shadow-md">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold text-gray-900 mb-5 flex items-center">
+                                <div class="w-10 h-10 bg-gray-500 rounded-lg flex items-center justify-center mr-3 shadow-md">
                                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
                                     </svg>
@@ -117,7 +117,7 @@ unset($__errorArgs, $__bag); ?>
                                                name="am_time_in" 
                                                id="am_time_in" 
                                                value="<?php echo e(old('am_time_in', $dtr->am_time_in ? \Carbon\Carbon::parse($dtr->am_time_in)->format('H:i') : '')); ?>"
-                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500 text-base py-3 px-4 transition-all duration-200">
+                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 text-base py-3 px-4 transition-all duration-200">
                                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -148,7 +148,7 @@ unset($__errorArgs, $__bag); ?>
                                                name="am_time_out" 
                                                id="am_time_out" 
                                                value="<?php echo e(old('am_time_out', $dtr->am_time_out ? \Carbon\Carbon::parse($dtr->am_time_out)->format('H:i') : '')); ?>"
-                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-amber-500 focus:ring-2 focus:ring-amber-500 text-base py-3 px-4 transition-all duration-200">
+                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 text-base py-3 px-4 transition-all duration-200">
                                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -176,9 +176,9 @@ unset($__errorArgs, $__bag); ?>
                         </div>
 
                         <!-- Afternoon Session -->
-                        <div class="bg-gradient-to-br from-orange-50 to-red-50 p-6 rounded-xl border-2 border-orange-200 shadow-md hover:shadow-lg transition-shadow duration-200">
-                            <h4 class="text-xl font-bold text-orange-900 mb-5 flex items-center">
-                                <div class="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mr-3 shadow-md">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold text-gray-900 mb-5 flex items-center">
+                                <div class="w-10 h-10 bg-gray-500 rounded-lg flex items-center justify-center mr-3 shadow-md">
                                     <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
                                     </svg>
@@ -193,7 +193,7 @@ unset($__errorArgs, $__bag); ?>
                                                name="pm_time_in" 
                                                id="pm_time_in" 
                                                value="<?php echo e(old('pm_time_in', $dtr->pm_time_in ? \Carbon\Carbon::parse($dtr->pm_time_in)->format('H:i') : '')); ?>"
-                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500 text-base py-3 px-4 transition-all duration-200">
+                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 text-base py-3 px-4 transition-all duration-200">
                                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -224,7 +224,7 @@ unset($__errorArgs, $__bag); ?>
                                                name="pm_time_out" 
                                                id="pm_time_out" 
                                                value="<?php echo e(old('pm_time_out', $dtr->pm_time_out ? \Carbon\Carbon::parse($dtr->pm_time_out)->format('H:i') : '')); ?>"
-                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-orange-500 focus:ring-2 focus:ring-orange-500 text-base py-3 px-4 transition-all duration-200">
+                                               class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-500 text-base py-3 px-4 transition-all duration-200">
                                         <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
                                             <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>

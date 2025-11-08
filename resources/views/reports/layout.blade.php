@@ -51,28 +51,13 @@
       @yield('filters')
     @endif
 
-    <div class="actions">
-      @hasSection('actions')
+    @hasSection('actions')
+      <div class="actions">
         @yield('actions')
-      @else
-        <button class="btn" onclick="window.print()">Print</button>
-      @endif
-    </div>
+      </div>
+    @endif
 
     @yield('content')
-
-    <div class="section">
-      <table style="width:100%; border:0">
-        <tr>
-          <td style="width:50%; vertical-align:top;">Prepared by: ____________________<br/>Date: ___________</td>
-          <td style="width:50%; vertical-align:top;">Supervisor: ____________________<br/>Date: ___________</td>
-        </tr>
-        <tr>
-          <td style="width:50%; vertical-align:top; padding-top:10px;">Coordinator: ____________________<br/>Date: ___________</td>
-          <td style="width:50%; vertical-align:top; padding-top:10px;">Student: ____________________<br/>Date: ___________</td>
-        </tr>
-      </table>
-    </div>
   </div>
 
   <script></script>

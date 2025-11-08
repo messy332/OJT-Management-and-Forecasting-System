@@ -304,42 +304,50 @@
           </div>
 
           <!-- Modal Body -->
-          <div class="bg-white px-6 py-4 max-h-96 overflow-y-auto">
+          <div class="bg-white px-6 py-4 max-h-96 overflow-y-auto" x-data="{ assignedOffice: '', dobAge: { dob: '', age: '' } }">
             <!-- Personal Information Section -->
             <div class="mb-6">
               <h4 class="text-md font-medium text-gray-900 mb-4">Personal Information</h4>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Student ID *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Student ID <span class="text-red-500">*</span></label>
                   <input name="student_id" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="2024-0001" pattern="^\d{4}-\d{4}$">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">First Name *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">First Name <span class="text-red-500">*</span></label>
                   <input name="fname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter first name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Last Name *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Last Name <span class="text-red-500">*</span></label>
                   <input name="lname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter last name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Age *</label>
-                  <input name="age" type="number" required min="16" max="65"
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter age">
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth <span class="text-red-500">*</span></label>
                   <input name="date_of_birth" type="date" required 
+                         x-model="dobAge.dob"
+                         @change="dobAge.age = calculateAge(dobAge.dob)"
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Gender *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Age <span class="text-red-500">*</span></label>
+                  <input name="age" type="number" required min="16" max="65" readonly
+                         x-model="dobAge.age"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed"
+                         placeholder="Calculated from DOB">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Gender <span class="text-red-500">*</span></label>
                   <select name="gender" required 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="">Select Gender</option>
@@ -347,48 +355,44 @@
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                   </select>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Address <span class="text-red-500">*</span></label>
                   <input name="address" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter complete address">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Contact Number <span class="text-red-500">*</span></label>
                   <input name="contact_number" type="text" required pattern="^09\d{9}$"
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="09XXXXXXXXX">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                   <input name="email" type="email" 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="example@email.com">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Username *</label>
-                  <input name="username" type="text" required 
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter username">
-                </div>
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Password *</label>
-                  <input name="password" type="password" required minlength="8"
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter password">
-                </div>
+
+
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Person to Contact</label>
                   <input name="person_contact" type="text" 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Emergency contact name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Person Contact Number</label>
                   <input name="person_contact_number" type="text" 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Emergency contact number">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
               </div>
             </div>
@@ -398,57 +402,68 @@
               <h4 class="text-md font-medium text-gray-900 mb-4">School Information</h4>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">School Name *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">School Name <span class="text-red-500">*</span></label>
                   <input name="school_name" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter school name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Department *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Department <span class="text-red-500">*</span></label>
                   <input name="department" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter department">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Course *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Course <span class="text-red-500">*</span></label>
                   <input name="course" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter course">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Year Level *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Year Level <span class="text-red-500">*</span></label>
                   <select name="year_level" required 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="">Select Year Level</option>
                     <option value="4th Year">4th Year</option>
                   </select>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Semester *</label>
-                  <input name="semester" type="text" required 
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="e.g., 1st Semester">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Semester <span class="text-red-500">*</span></label>
+                  <select name="semester" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    <option value="">Select Semester</option>
+                    <option value="1st Sem">1st Sem</option>
+                    <option value="2nd Sem">2nd Sem</option>
+                  </select>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Section *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Section <span class="text-red-500">*</span></label>
                   <input name="section" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="e.g., A, B, C">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Student Type *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Student Type <span class="text-red-500">*</span></label>
                   <select name="student_type" required 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="">Select Type</option>
                     <option value="Regular">Regular</option>
                     <option value="Irregular">Irregular</option>
                   </select>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Academic Year *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Academic Year <span class="text-red-500">*</span></label>
                   <input name="academic_year" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="e.g., 2024-2025">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
               </div>
             </div>
@@ -457,9 +472,9 @@
             <div class="mb-6">
               <h4 class="text-md font-medium text-gray-900 mb-4">OJT Information</h4>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Office *</label>
-                  <select name="assigned_office" required 
+                <div class="md:col-span-2">
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Office <span class="text-red-500">*</span></label>
+                  <select name="assigned_office" x-model="assignedOffice" required 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <option value="">Select Office</option>
                     <option value="IT Department">IT Department</option>
@@ -469,67 +484,77 @@
                     <option value="Operations Department">Operations Department</option>
                     <option value="Other">Other</option>
                   </select>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                  <div x-show="assignedOffice === 'Other'" x-transition class="mt-2">
+                    <input name="assigned_office_other" type="text" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Please specify the office">
+                    <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                  </div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Skills Specialization *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Skills Specialization <span class="text-red-500">*</span></label>
                   <input name="skills_specialization" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter skills/specialization">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Required OJT Hours *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Required OJT Hours <span class="text-red-500">*</span></label>
                   <input name="required_ojt_hours" type="number" required min="0"
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="e.g., 200">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Hours Rendered</label>
-                  <input name="hours_rendered" type="number" min="0" value="0"
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Hours Rendered <span class="text-red-500">*</span></label>
+                  <input name="hours_rendered" type="number" min="0" value="0" required
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="0">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT Start Date *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT Start Date <span class="text-red-500">*</span></label>
                   <input name="ojt_start_date" type="date" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT End Date *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT End Date <span class="text-red-500">*</span></label>
                   <input name="ojt_end_date" type="date" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name <span class="text-red-500">*</span></label>
                   <input name="supervisor_fname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter supervisor name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Name *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Name <span class="text-red-500">*</span></label>
                   <input name="coordinator_fname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Enter coordinator name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Contact</label>
                   <input name="coordinator_contact_number" type="text" 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                          placeholder="Coordinator contact number">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status *</label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
                   <select name="ojt_status" required 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="Pending">Pending</option>
+                    <option value="Pending" selected>Pending (Default)</option>
                     <option value="Ongoing">Ongoing</option>
                     <option value="Completed">Completed</option>
                   </select>
-                </div>
-                <div class="md:col-span-2">
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
-                  <textarea name="remarks" rows="3"
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            placeholder="Additional remarks or notes"></textarea>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
               </div>
             </div>
@@ -563,6 +588,129 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         // Remove hash from URL
         history.replaceState(null, null, window.location.pathname + window.location.search);
+    }
+});
+
+// Age calculation function for Alpine.js
+window.calculateAge = function(dateOfBirth) {
+    if (!dateOfBirth) return '';
+    
+    const today = new Date();
+    const birthDate = new Date(dateOfBirth);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+    
+    return age;
+}
+
+// Form validation
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action*="students.personal.store"]');
+    if (!form) return;
+    
+    // Add validation on form submit
+    form.addEventListener('submit', function(e) {
+        let isValid = true;
+        const requiredFields = form.querySelectorAll('input[required], select[required]');
+        
+        // Clear previous error messages
+        form.querySelectorAll('.error-message').forEach(error => {
+            error.classList.add('hidden');
+            error.textContent = '';
+        });
+        
+        // Clear error styling
+        form.querySelectorAll('.border-red-500').forEach(field => {
+            field.classList.remove('border-red-500');
+        });
+        
+        requiredFields.forEach(field => {
+            const value = field.value.trim();
+            const errorDiv = field.parentNode.querySelector('.error-message');
+            
+            if (!value) {
+                showFieldError(field, errorDiv, getFieldLabel(field.name) + ' is required');
+                isValid = false;
+            } else {
+                // Additional validation
+                if (field.name === 'student_id' && !/^\d{4}-\d{4}$/.test(value)) {
+                    showFieldError(field, errorDiv, 'Student ID must be in format YYYY-XXXX');
+                    isValid = false;
+                } else if (field.name === 'contact_number' && !/^09\d{9}$/.test(value)) {
+                    showFieldError(field, errorDiv, 'Contact number must start with 09 and have 11 digits');
+                    isValid = false;
+                } else if (field.name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                    showFieldError(field, errorDiv, 'Please enter a valid email address');
+                    isValid = false;
+                } else if (field.name === 'age' && (value < 16 || value > 65)) {
+                    showFieldError(field, errorDiv, 'Age must be between 16 and 65');
+                    isValid = false;
+                }
+            }
+        });
+        
+        // Check if "Other" office is selected but no custom office provided
+        const assignedOffice = form.querySelector('select[name="assigned_office"]');
+        const customOffice = form.querySelector('input[name="assigned_office_other"]');
+        if (assignedOffice && assignedOffice.value === 'Other' && (!customOffice || !customOffice.value.trim())) {
+            const errorDiv = customOffice.parentNode.querySelector('.error-message');
+            showFieldError(customOffice, errorDiv, 'Please specify the office name');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+            // Scroll to first error
+            const firstError = form.querySelector('.border-red-500');
+            if (firstError) {
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                firstError.focus();
+            }
+        }
+    });
+    
+    function showFieldError(field, errorDiv, message) {
+        field.classList.add('border-red-500');
+        if (errorDiv) {
+            errorDiv.textContent = message;
+            errorDiv.classList.remove('hidden');
+        }
+    }
+    
+    function getFieldLabel(fieldName) {
+        const labels = {
+            'student_id': 'Student ID',
+            'fname': 'First Name',
+            'lname': 'Last Name',
+            'age': 'Age',
+            'date_of_birth': 'Date of Birth',
+            'gender': 'Gender',
+            'address': 'Address',
+            'contact_number': 'Contact Number',
+            'email': 'Email',
+            'school_name': 'School Name',
+            'department': 'Department',
+            'course': 'Course',
+            'year_level': 'Year Level',
+            'semester': 'Semester',
+            'section': 'Section',
+            'student_type': 'Student Type',
+            'academic_year': 'Academic Year',
+            'assigned_office': 'Assigned Office',
+            'skills_specialization': 'Skills Specialization',
+            'required_ojt_hours': 'Required OJT Hours',
+            'hours_rendered': 'Hours Rendered',
+            'ojt_start_date': 'OJT Start Date',
+            'ojt_end_date': 'OJT End Date',
+            'supervisor_fname': 'Supervisor Name',
+            'coordinator_fname': 'Coordinator Name',
+            'ojt_status': 'OJT Status'
+        };
+        return labels[fieldName] || fieldName;
     }
 });
 </script>

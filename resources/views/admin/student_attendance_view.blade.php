@@ -202,12 +202,12 @@
                                     <div class="text-sm text-gray-500">{{ \Carbon\Carbon::parse($record->date)->format('l') }}</div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 min-w-[180px]">
+                                    <div class="p-3 min-w-[180px]">
                                         <div class="flex items-center mb-2">
-                                            <svg class="w-4 h-4 text-yellow-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="w-4 h-4 text-gray-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
                                             </svg>
-                                            <span class="text-xs font-semibold text-yellow-800 uppercase">Morning</span>
+                                            <span class="text-xs font-semibold text-gray-800 uppercase">Morning</span>
                                         </div>
                                         <div class="space-y-1.5">
                                             <div class="flex items-center justify-between">
@@ -235,12 +235,12 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-3 min-w-[180px]">
+                                    <div class="p-3 min-w-[180px]">
                                         <div class="flex items-center mb-2">
-                                            <svg class="w-4 h-4 text-orange-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="w-4 h-4 text-gray-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
                                             </svg>
-                                            <span class="text-xs font-semibold text-orange-800 uppercase">Afternoon</span>
+                                            <span class="text-xs font-semibold text-gray-800 uppercase">Afternoon</span>
                                         </div>
                                         <div class="space-y-1.5">
                                             <div class="flex items-center justify-between">
@@ -260,8 +260,8 @@
                                                 @endif
                                             </div>
                                             @if($record->pm_status == 'Late')
-                                                <div class="mt-1 pt-1 border-t border-orange-300">
-                                                    <span class="text-xs text-orange-700 font-medium">⚠ Late</span>
+                                                <div class="mt-1 pt-1 border-t border-gray-300">
+                                                    <span class="text-xs text-gray-700 font-medium">⚠ Late</span>
                                                 </div>
                                             @endif
                                         </div>

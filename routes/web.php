@@ -110,8 +110,31 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     // Attendance Records - Admin sees ALL attendance from all supervisors/coordinators
     Route::get('/admin/attendance', [AdminController::class, 'attendanceRecords'])->name('admin.attendance');
     Route::get('/admin/attendance/student/{studentId}/view', [AdminController::class, 'viewStudentAttendance'])->name('admin.student.attendance.view');
+    
+    // Coordinator Management - Admin manages all coordinator functionality
+    Route::get('/admin/coordinators', [AdminController::class, 'manageCoordinators'])->name('admin.coordinators.index');
+    Route::get('/admin/coordinators/create', [AdminController::class, 'createCoordinator'])->name('admin.coordinators.create');
+    Route::post('/admin/coordinators', [AdminController::class, 'storeCoordinator'])->name('admin.coordinators.store');
+    Route::get('/admin/coordinators/{coordinatorId}', [AdminController::class, 'showCoordinator'])->name('admin.coordinators.show');
+    Route::get('/admin/coordinators/{coordinatorId}/edit', [AdminController::class, 'editCoordinator'])->name('admin.coordinators.edit');
+    Route::put('/admin/coordinators/{coordinatorId}', [AdminController::class, 'updateCoordinator'])->name('admin.coordinators.update');
+    
+    // Coordinator Student Management (Admin Override)
+    Route::get('/admin/coordinators/{coordinatorId}/students', [AdminController::class, 'coordinatorStudents'])->name('admin.coordinators.students');
+    Route::post('/admin/coordinators/assign-students', [AdminController::class, 'assignStudentsToCoordinator'])->name('admin.coordinators.assign-students');
+    
+    // Coordinator Attendance Management (Admin Override)
+    Route::get('/admin/coordinators/{coordinatorId}/attendance', [AdminController::class, 'coordinatorAttendance'])->name('admin.coordinators.attendance');
+    
+    // Coordinator Leave Requests Management (Admin Override)
+    Route::get('/admin/coordinators/{coordinatorId}/leave-requests', [AdminController::class, 'coordinatorLeaveRequests'])->name('admin.coordinators.leave-requests');
+    Route::post('/admin/coordinators/{coordinatorId}/leave-requests/{recordId}/process', [AdminController::class, 'processCoordinatorLeaveRequest'])->name('admin.coordinators.leave-requests.process');
+    
+    // Coordinator Reports (Admin View)
+    Route::get('/admin/coordinators/{coordinatorId}/reports', [AdminController::class, 'coordinatorReports'])->name('admin.coordinators.reports');
     Route::get('/admin/attendance/export', [AdminController::class, 'exportAttendance'])->name('admin.attendance.export');
     Route::patch('/admin/attendance/{attendance}/verify', [AdminController::class, 'verifyAttendance'])->name('admin.attendance.verify');
+    Route::post('/admin/attendance/manual/store', [AdminController::class, 'storeManualAttendance'])->name('admin.attendance.manual.store');
     Route::get('/admin/dtr/{dtr}/edit', [AdminController::class, 'editDTR'])->name('admin.dtr.edit');
     Route::put('/admin/dtr/{dtr}', [AdminController::class, 'updateDTR'])->name('admin.dtr.update');
     

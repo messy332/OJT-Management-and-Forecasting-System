@@ -111,6 +111,9 @@
                             <x-dropdown-link :href="route('coordinator.reports')">
                                 📊 {{ __('Coordinator Reports') }}
                             </x-dropdown-link>
+                            <x-dropdown-link :href="route('admin.coordinators.index')">
+                                👨‍💼 {{ __('Manage Coordinators') }}
+                            </x-dropdown-link>
 
                             
                             <!-- Reports & Analytics -->

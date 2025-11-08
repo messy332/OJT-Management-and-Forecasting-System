@@ -30,7 +30,9 @@ class OjtInfomation extends Model
         'coordinator_contact_number',
         'skills_specialization',
         'ojt_status',
-        'remarks',
+        'manual_status_override',
+        'status_last_modified',
+        'status_modified_by',
         'register_at',
         'school_id',
         'created_at',
@@ -67,6 +69,8 @@ class OjtInfomation extends Model
         'ojt_start_date' => 'date',
         'ojt_end_date' => 'date',
         'register_at' => 'datetime',
+        'status_last_modified' => 'datetime',
+        'manual_status_override' => 'boolean',
     ];
 
     /**
@@ -74,6 +78,11 @@ class OjtInfomation extends Model
      */
     public function getAutoOjtStatusAttribute()
     {
+        // If status has been manually overridden, return the current status
+        if ($this->manual_status_override) {
+            return $this->ojt_status;
+        }
+
         $today = now()->toDateString();
         $startDate = $this->ojt_start_date ? $this->ojt_start_date->toDateString() : null;
         $endDate = $this->ojt_end_date ? $this->ojt_end_date->toDateString() : null;
@@ -115,6 +124,18 @@ class OjtInfomation extends Model
         // 2. Extensions (after end date but still ongoing)
         // 3. Special circumstances
         return true;
+    }
+
+    /**
+     * Reset manual status override and recalculate automatic status
+     */
+    public function resetStatusToAutomatic()
+    {
+        $this->manual_status_override = false;
+        $this->status_last_modified = now();
+        $this->status_modified_by = auth()->id();
+        $this->ojt_status = $this->getAutoOjtStatusAttribute();
+        return $this->save();
     }
 
     /**

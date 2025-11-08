@@ -298,6 +298,421 @@ class AdminController extends Controller
         return redirect()->route('students.personal.index');
     }
 
+    // ==========================================
+    // COORDINATOR MANAGEMENT FROM ADMIN
+    // ==========================================
+
+    /**
+     * Manage Coordinators - Admin can view, create, edit coordinators
+     */
+    public function manageCoordinators(Request $request)
+    {
+        $query = User::with('role')->whereHas('role', function($q) {
+            $q->where('slug', 'coordinator');
+        });
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $coordinators = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        // Get coordinator statistics
+        $coordinatorStats = [];
+        foreach ($coordinators as $coordinator) {
+            $studentCount = OjtInfomation::where('coordinator_fname', $coordinator->name)->count();
+            $activeStudents = OjtInfomation::where('coordinator_fname', $coordinator->name)
+                ->where('ojt_status', 'Ongoing')->count();
+            
+            $coordinatorStats[$coordinator->id] = [
+                'total_students' => $studentCount,
+                'active_students' => $activeStudents,
+                'completed_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
+                    ->where('ojt_status', 'Completed')->count(),
+            ];
+        }
+
+        return view('admin.coordinators.index', compact('coordinators', 'coordinatorStats'));
+    }
+
+    /**
+     * Create new coordinator
+     */
+    public function createCoordinator()
+    {
+        return view('admin.coordinators.create');
+    }
+
+    /**
+     * Store new coordinator
+     */
+    public function storeCoordinator(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:8|confirmed',
+            'department' => 'nullable|string|max:255',
+            'contact_number' => 'nullable|string|max:20',
+        ]);
+
+        $coordinatorRole = Role::where('slug', 'coordinator')->first();
+        
+        $coordinator = User::create([
+            'name' => $request->name,
+            'email' => $request->email,
+            'password' => Hash::make($request->password),
+            'role_id' => $coordinatorRole->id,
+            'department' => $request->department,
+            'contact_number' => $request->contact_number,
+            'status' => 'active',
+            'password_changed' => false, // Force password change on first login
+        ]);
+
+        return redirect()->route('admin.coordinators.index')
+            ->with('success', 'Coordinator created successfully!');
+    }
+
+    /**
+     * View coordinator details and their students
+     */
+    public function showCoordinator($coordinatorId)
+    {
+        $coordinator = User::with('role')->findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        // Get coordinator's students
+        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinator->name)
+            ->orderBy('updated_at', 'desc')
+            ->paginate(20);
+
+        // Get coordinator statistics
+        $stats = [
+            'total_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)->count(),
+            'active_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
+                ->where('ojt_status', 'Ongoing')->count(),
+            'completed_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
+                ->where('ojt_status', 'Completed')->count(),
+            'pending_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
+                ->where('ojt_status', 'Pending')->count(),
+        ];
+
+        // Recent activities
+        $recentActivities = OjtInfomation::where('coordinator_fname', $coordinator->name)
+            ->orderBy('updated_at', 'desc')
+            ->limit(10)
+            ->get();
+
+        return view('admin.coordinators.show', compact('coordinator', 'students', 'stats', 'recentActivities'));
+    }
+
+    /**
+     * Edit coordinator
+     */
+    public function editCoordinator($coordinatorId)
+    {
+        $coordinator = User::with('role')->findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        return view('admin.coordinators.edit', compact('coordinator'));
+    }
+
+    /**
+     * Update coordinator
+     */
+    public function updateCoordinator(Request $request, $coordinatorId)
+    {
+        $coordinator = User::findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        $request->validate([
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $coordinatorId,
+            'department' => 'nullable|string|max:255',
+            'contact_number' => 'nullable|string|max:20',
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        $oldName = $coordinator->name;
+        
+        $coordinator->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'department' => $request->department,
+            'contact_number' => $request->contact_number,
+            'status' => $request->status,
+        ]);
+
+        // Update coordinator name in OJT records if name changed
+        if ($oldName !== $request->name) {
+            OjtInfomation::where('coordinator_fname', $oldName)
+                ->update(['coordinator_fname' => $request->name]);
+        }
+
+        return redirect()->route('admin.coordinators.show', $coordinatorId)
+            ->with('success', 'Coordinator updated successfully!');
+    }
+
+    /**
+     * Assign students to coordinator
+     */
+    public function assignStudentsToCoordinator(Request $request)
+    {
+        $request->validate([
+            'coordinator_id' => 'required|exists:users,id',
+            'student_ids' => 'required|array',
+            'student_ids.*' => 'exists:ojt_infomation,ojt_id',
+        ]);
+
+        $coordinator = User::findOrFail($request->coordinator_id);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            return redirect()->back()->with('error', 'Invalid coordinator selected.');
+        }
+
+        // Update students' coordinator assignment
+        OjtInfomation::whereIn('ojt_id', $request->student_ids)
+            ->update([
+                'coordinator_fname' => $coordinator->name,
+                'updated_at' => now(),
+            ]);
+
+        return redirect()->back()->with('success', 
+            count($request->student_ids) . ' students assigned to coordinator successfully!');
+    }
+
+    /**
+     * View coordinator's student management (Admin override)
+     */
+    public function coordinatorStudents($coordinatorId, Request $request)
+    {
+        $coordinator = User::findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinator->name);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->whereHas('schoolInformation.personalInformation', function($q) use ($search) {
+                $q->where('fname', 'LIKE', "%{$search}%")
+                  ->orWhere('lname', 'LIKE', "%{$search}%")
+                  ->orWhere('student_id', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('ojt_status', $request->status);
+        }
+
+        $students = $query->orderBy('updated_at', 'desc')->paginate(15);
+
+        return view('admin.coordinators.students', compact('coordinator', 'students'));
+    }
+
+    /**
+     * View coordinator's attendance monitoring (Admin override)
+     */
+    public function coordinatorAttendance($coordinatorId, Request $request)
+    {
+        $coordinator = User::findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        // Get student IDs under this coordinator
+        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)
+            ->pluck('student_id');
+
+        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds);
+
+        // Apply filters
+        if ($request->filled('date_from')) {
+            $query->where('date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('status')) {
+            $query->where('daily_status', $request->status);
+        }
+
+        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(25);
+
+        // Attendance statistics
+        $attendanceStats = [
+            'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)->count(),
+            'present' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Present')->count(),
+            'late' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Late')->count(),
+            'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Absent')->count(),
+        ];
+
+        return view('admin.coordinators.attendance', compact('coordinator', 'attendanceRecords', 'attendanceStats'));
+    }
+
+    /**
+     * View coordinator's leave requests management (Admin override)
+     */
+    public function coordinatorLeaveRequests($coordinatorId, Request $request)
+    {
+        $coordinator = User::findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        // Get student IDs under this coordinator
+        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)
+            ->pluck('student_id');
+
+        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->whereIn('student_id', $studentIds)
+            ->where('daily_status', 'Excused')
+            ->whereNotNull('remarks');
+
+        // Apply filters
+        if ($request->filled('status')) {
+            if ($request->status === 'pending') {
+                $query->where('supervisor_approved', false);
+            } elseif ($request->status === 'approved') {
+                $query->where('supervisor_approved', true);
+            }
+        }
+
+        $leaveRequests = $query->orderBy('date', 'desc')->paginate(20);
+
+        // Statistics
+        $leaveStats = [
+            'total' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->where('daily_status', 'Excused')
+                ->whereNotNull('remarks')
+                ->count(),
+            'pending' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->where('daily_status', 'Excused')
+                ->where('supervisor_approved', false)
+                ->count(),
+            'approved' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                ->where('daily_status', 'Excused')
+                ->where('supervisor_approved', true)
+                ->count(),
+        ];
+
+        return view('admin.coordinators.leave-requests', compact('coordinator', 'leaveRequests', 'leaveStats'));
+    }
+
+    /**
+     * Process leave request on behalf of coordinator (Admin override)
+     */
+    public function processCoordinatorLeaveRequest(Request $request, $coordinatorId, $recordId)
+    {
+        $coordinator = User::findOrFail($coordinatorId);
+        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)->pluck('student_id');
+
+        $leaveRequest = DailyTimeRecord::whereIn('student_id', $studentIds)
+            ->where('id', $recordId)
+            ->where('daily_status', 'Excused')
+            ->firstOrFail();
+
+        $request->validate([
+            'action' => 'required|in:approve,reject',
+            'admin_remarks' => 'nullable|string|max:500',
+        ]);
+
+        $approved = $request->action === 'approve';
+        
+        $leaveRequest->update([
+            'supervisor_approved' => $approved,
+            'approved_at' => now(),
+            'approved_by' => auth()->user()->name . ' (Admin Override)',
+            'remarks' => $leaveRequest->remarks . "\n\nAdmin Decision: " . 
+                        ($approved ? 'APPROVED' : 'REJECTED') . 
+                        ($request->admin_remarks ? " - " . $request->admin_remarks : ''),
+        ]);
+
+        $this->addAdminOverride($leaveRequest, 'leave_request_processed');
+
+        $action = $approved ? 'approved' : 'rejected';
+        return redirect()->back()->with('success', "Leave request {$action} successfully (Admin Override)!");
+    }
+
+    /**
+     * Generate coordinator reports (Admin view)
+     */
+    public function coordinatorReports($coordinatorId, Request $request)
+    {
+        $coordinator = User::findOrFail($coordinatorId);
+        
+        if ($coordinator->role->slug !== 'coordinator') {
+            abort(404, 'Coordinator not found.');
+        }
+
+        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)
+            ->pluck('student_id');
+
+        // Date range for reports
+        $startDate = $request->get('start_date', now()->startOfMonth()->format('Y-m-d'));
+        $endDate = $request->get('end_date', now()->endOfMonth()->format('Y-m-d'));
+
+        $reportData = [
+            'coordinator' => $coordinator,
+            'student_status' => OjtInfomation::where('coordinator_fname', $coordinator->name)
+                ->selectRaw('ojt_status, COUNT(*) as count')
+                ->groupBy('ojt_status')
+                ->get(),
+            'office_distribution' => OjtInfomation::where('coordinator_fname', $coordinator->name)
+                ->whereNotNull('assigned_office')
+                ->selectRaw('assigned_office, COUNT(*) as count')
+                ->groupBy('assigned_office')
+                ->get(),
+            'attendance_summary' => [
+                'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->count(),
+                'present' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Present')
+                    ->count(),
+                'late' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Late')
+                    ->count(),
+                'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)
+                    ->whereBetween('date', [$startDate, $endDate])
+                    ->where('daily_status', 'Absent')
+                    ->count(),
+            ],
+        ];
+
+        return view('admin.coordinators.reports', compact('reportData', 'startDate', 'endDate'));
+    }
+
     /**
      * Override supervisor/coordinator actions
      */
@@ -833,7 +1248,6 @@ class AdminController extends Controller
             'coordinator_contact_number' => 'Not Assigned',
             'skills_specialization' => 'Not Assigned',
             'ojt_status' => $request->status,
-            'remarks' => 'Approved for OJT by admin',
             'register_at' => now(),
             'school_id' => 1,
             'admin_override' => 0,
@@ -1501,5 +1915,111 @@ class AdminController extends Controller
         $deletedCount = Task::where('student_id', $studentId)->delete();
 
         return redirect()->route('admin.tasks')->with('success', "Successfully deleted {$deletedCount} task(s) for {$student->fname} {$student->lname}!");
+    }
+
+    /**
+     * Store Manual Attendance - Admin can manually add attendance for any OJT student
+     */
+    public function storeManualAttendance(Request $request)
+    {
+        $request->validate([
+            'student_id' => 'required|exists:personal_information,student_id',
+            'attendance_date' => 'required|date',
+            'am_time_in' => 'nullable|date_format:H:i',
+            'am_time_out' => 'nullable|date_format:H:i|after:am_time_in',
+            'pm_time_in' => 'nullable|date_format:H:i',
+            'pm_time_out' => 'nullable|date_format:H:i|after:pm_time_in',
+            'daily_status' => 'required|in:Present,Late,Absent,Excused',
+            'remarks' => 'nullable|string|max:500'
+        ]);
+
+        try {
+            // Get student information
+            $student = DB::table('personal_information')->where('student_id', $request->student_id)->first();
+            if (!$student) {
+                return response()->json(['success' => false, 'message' => 'Student not found'], 404);
+            }
+
+            // Get OJT information for the student
+            $ojtInfo = DB::table('ojt_infomation')->where('student_id', $request->student_id)->first();
+            if (!$ojtInfo) {
+                return response()->json(['success' => false, 'message' => 'No OJT record found for this student'], 404);
+            }
+
+            // Check if attendance record already exists for this date
+            $existingRecord = DB::table('daily_time_records')
+                ->where('student_id', $request->student_id)
+                ->where('date', $request->attendance_date)
+                ->first();
+
+            if ($existingRecord) {
+                return response()->json(['success' => false, 'message' => 'Attendance record already exists for this date'], 422);
+            }
+
+            // Prepare attendance data
+            $attendanceData = [
+                'student_id' => $request->student_id,
+                'ojt_id' => $ojtInfo->ojt_id,
+                'date' => $request->attendance_date,
+                'daily_status' => $request->daily_status,
+                'remarks' => $request->remarks,
+                'supervisor_approved' => true, // Admin entries are auto-approved
+                'approved_at' => now(),
+                'approved_by' => auth()->user()->name,
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+
+            // Add time fields if provided
+            if ($request->am_time_in) {
+                $attendanceData['am_time_in'] = $request->attendance_date . ' ' . $request->am_time_in . ':00';
+            }
+            if ($request->am_time_out) {
+                $attendanceData['am_time_out'] = $request->attendance_date . ' ' . $request->am_time_out . ':00';
+            }
+            if ($request->pm_time_in) {
+                $attendanceData['pm_time_in'] = $request->attendance_date . ' ' . $request->pm_time_in . ':00';
+            }
+            if ($request->pm_time_out) {
+                $attendanceData['pm_time_out'] = $request->attendance_date . ' ' . $request->pm_time_out . ':00';
+            }
+
+            // Calculate total hours if both AM and PM sessions have complete times
+            $totalHours = 0;
+            if ($request->am_time_in && $request->am_time_out) {
+                $amStart = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->am_time_in);
+                $amEnd = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->am_time_out);
+                $totalHours += $amEnd->diffInHours($amStart, false);
+            }
+            if ($request->pm_time_in && $request->pm_time_out) {
+                $pmStart = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->pm_time_in);
+                $pmEnd = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->pm_time_out);
+                $totalHours += $pmEnd->diffInHours($pmStart, false);
+            }
+            
+            if ($totalHours > 0) {
+                $attendanceData['total_hours'] = max(0, $totalHours); // Ensure non-negative
+            }
+
+            // Insert the attendance record
+            DB::table('daily_time_records')->insert($attendanceData);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Manual attendance added successfully for ' . $student->fname . ' ' . $student->lname
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Manual Attendance Error', [
+                'error' => $e->getMessage(),
+                'student_id' => $request->student_id,
+                'date' => $request->attendance_date
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Error adding manual attendance: ' . $e->getMessage()
+            ], 500);
+        }
     }
 }

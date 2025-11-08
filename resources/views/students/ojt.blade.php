@@ -239,6 +239,8 @@ function updateOJTStatus(ojtId, newStatus) {
     const originalValue = selectElement.value;
     selectElement.disabled = true;
     
+    console.log('Updating OJT Status:', { ojtId, newStatus, originalValue });
+    
     fetch(`/students/ojt/${ojtId}/status`, {
         method: 'PATCH',
         headers: {
@@ -250,8 +252,19 @@ function updateOJTStatus(ojtId, newStatus) {
             status: newStatus
         })
     })
-    .then(response => response.json())
+    .then(response => {
+        console.log('Response status:', response.status);
+        console.log('Response headers:', response.headers);
+        
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        return response.json();
+    })
     .then(data => {
+        console.log('Response data:', data);
+        
         if (data.success) {
             // Update the select styling based on new status
             selectElement.className = selectElement.className.replace(
@@ -281,13 +294,13 @@ function updateOJTStatus(ojtId, newStatus) {
         } else {
             // Revert to original value on error
             selectElement.value = originalValue;
-            showNotification('Error updating OJT status: ' + data.message, 'error');
+            showNotification('Error updating OJT status: ' + (data.message || 'Unknown error'), 'error');
         }
     })
     .catch(error => {
-        console.error('Error:', error);
+        console.error('Error details:', error);
         selectElement.value = originalValue;
-        showNotification('Error updating OJT status', 'error');
+        showNotification('Error updating OJT status: ' + error.message, 'error');
     })
     .finally(() => {
         selectElement.disabled = false;

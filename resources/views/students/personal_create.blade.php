@@ -109,17 +109,6 @@
                   <svg class="w-5 h-5 text-blue-600 mr-2 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                   </svg>
-                  <div>
-                    <h4 class="text-sm font-semibold text-blue-800 mb-1">Login Credentials</h4>
-                    <p class="text-sm text-blue-700">
-                      The system will automatically generate login credentials for this student:
-                    </p>
-                    <ul class="text-sm text-blue-700 mt-2 space-y-1">
-                      <li><strong>Username:</strong> Based on first name (e.g., "juan")</li>
-                      <li><strong>Password:</strong> Default password "12345678"</li>
-                      <li><strong>First Login:</strong> Student must change password before accessing features</li>
-                    </ul>
-                  </div>
                 </div>
               </div>
 
@@ -185,9 +174,8 @@
                 <label class="block text-sm text-gray-700">Semester <span class="text-red-500">*</span></label>
                 <select name="semester" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select Semester</option>
-                  <option value="1st Semester" @selected(old('semester')==='1st Semester')>1st Semester</option>
-                  <option value="2nd Semester" @selected(old('semester')==='2nd Semester')>2nd Semester</option>
-                  <option value="Summer" @selected(old('semester')==='Summer')>Summer</option>
+                  <option value="1st Sem" @selected(old('semester')==='1st Sem')>1st Sem</option>
+                  <option value="2nd Sem" @selected(old('semester')==='2nd Sem')>2nd Sem</option>
                 </select>
               </div>
               @error('semester')
@@ -328,23 +316,17 @@
                 <label class="block text-sm text-gray-700">OJT Status <span class="text-red-500">*</span></label>
                 <select name="ojt_status" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select status</option>
-                  <option value="Pending" @selected(old('ojt_status', 'Pending')==='Pending')>Pending (Default - OJT not started yet)</option>
-                  <option value="Ongoing" @selected(old('ojt_status')==='Ongoing')>Ongoing (OJT in progress)</option>
-                  <option value="Completed" @selected(old('ojt_status')==='Completed')>Completed (OJT finished)</option>
+                  <option value="Pending" @selected(old('ojt_status', 'Pending')==='Pending')>Pending (Default)</option>
+                  <option value="Ongoing" @selected(old('ojt_status')==='Ongoing')>Ongoing</option>
+                  <option value="Completed" @selected(old('ojt_status')==='Completed')>Completed</option>
                 </select>
-                <p class="mt-1 text-xs text-gray-500">New students should typically start as "Pending"</p>
+                <p class="mt-1 text-xs text-gray-500">Status will be automatically updated based on start date. Admin can override if needed.</p>
               </div>
               @error('ojt_status')
                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
               @enderror
               </div>
-              <div class="col-span-3">
-                <label class="block text-sm text-gray-700">Remarks</label>
-                <textarea name="remarks" class="w-full border rounded px-3 py-2" rows="3" maxlength="200" title="Max 200 characters.">{{ old('remarks') }}</textarea>
-                @error('remarks')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-              </div>
+
             </div>
           </div>
 

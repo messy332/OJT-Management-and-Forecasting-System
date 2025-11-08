@@ -220,12 +220,12 @@
                                     <div class="text-sm text-gray-500"><?php echo e(\Carbon\Carbon::parse($record->date)->format('l')); ?></div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-2.5 min-w-[160px]">
+                                    <div class="p-2.5 min-w-[160px]">
                                         <div class="flex items-center mb-1.5">
-                                            <svg class="w-3.5 h-3.5 text-yellow-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="w-3.5 h-3.5 text-gray-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
                                             </svg>
-                                            <span class="text-xs font-semibold text-yellow-800 uppercase">Morning</span>
+                                            <span class="text-xs font-semibold text-gray-800 uppercase">Morning</span>
                                         </div>
                                         <div class="space-y-1">
                                             <div class="flex items-center justify-between">
@@ -246,12 +246,12 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-2.5 min-w-[160px]">
+                                    <div class="p-2.5 min-w-[160px]">
                                         <div class="flex items-center mb-1.5">
-                                            <svg class="w-3.5 h-3.5 text-orange-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                            <svg class="w-3.5 h-3.5 text-gray-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
                                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
                                             </svg>
-                                            <span class="text-xs font-semibold text-orange-800 uppercase">Afternoon</span>
+                                            <span class="text-xs font-semibold text-gray-800 uppercase">Afternoon</span>
                                         </div>
                                         <div class="space-y-1">
                                             <div class="flex items-center justify-between">
@@ -304,15 +304,13 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                             </svg>
                                         </a>
-                                        <?php if(!$record->supervisor_approved): ?>
-                                        <button onclick="verifyAttendance(<?php echo e($record->id); ?>)" 
+                                        <button onclick="addManualAttendance(<?php echo e($record->student_id); ?>, '<?php echo e($record->date); ?>')" 
                                                 class="text-green-600 hover:text-green-800 transition-colors duration-200"
-                                                title="Verify Attendance">
+                                                title="Add Manual Attendance">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                             </svg>
                                         </button>
-                                        <?php endif; ?>
                                         <a href="<?php echo e(route('admin.dtr.edit', $record->id)); ?>" 
                                            class="text-blue-600 hover:text-blue-800 transition-colors duration-200"
                                            title="Edit Record">
@@ -362,28 +360,128 @@ function updateSort(sortBy) {
     window.location.href = url.toString();
 }
 
-function verifyAttendance(recordId) {
-    if (confirm('Verify this attendance record?')) {
-        fetch(`/admin/attendance/${recordId}/verify`, {
-            method: 'PATCH',
-            headers: {
-                'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>',
-                'Content-Type': 'application/json',
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Error verifying attendance');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error verifying attendance');
-        });
+function addManualAttendance(studentId, date) {
+    // Open a modal for manual attendance entry
+    showManualAttendanceModal(studentId, date);
+}
+
+function showManualAttendanceModal(studentId, date) {
+    // Create modal HTML
+    const modalHtml = `
+        <div id="manualAttendanceModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Add Manual Attendance</h3>
+                    <form id="manualAttendanceForm">
+                        <input type="hidden" name="student_id" value="${studentId}">
+                        <input type="hidden" name="date" value="${date}">
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" name="attendance_date" value="${date}" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">AM Time In</label>
+                                <input type="time" name="am_time_in" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">AM Time Out</label>
+                                <input type="time" name="am_time_out" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">PM Time In</label>
+                                <input type="time" name="pm_time_in" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">PM Time Out</label>
+                                <input type="time" name="pm_time_out" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                            <select name="daily_status" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Excused">Excused</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Remarks (Optional)</label>
+                            <textarea name="remarks" rows="3" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                      placeholder="Add any notes or remarks..."></textarea>
+                        </div>
+                        
+                        <div class="flex items-center justify-end space-x-3">
+                            <button type="button" onclick="closeManualAttendanceModal()" 
+                                    class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit" 
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                Add Attendance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add modal to page
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    
+    // Add form submit handler
+    document.getElementById('manualAttendanceForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        submitManualAttendance(this);
+    });
+}
+
+function closeManualAttendanceModal() {
+    const modal = document.getElementById('manualAttendanceModal');
+    if (modal) {
+        modal.remove();
     }
+}
+
+function submitManualAttendance(form) {
+    const formData = new FormData(form);
+    
+    fetch('/admin/attendance/manual/store', {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>',
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeManualAttendanceModal();
+            location.reload();
+        } else {
+            alert('Error: ' + (data.message || 'Failed to add attendance'));
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error adding attendance');
+    });
 }
 
 

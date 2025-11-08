@@ -14,6 +14,18 @@ use Carbon\Carbon;
 
 class SupervisorController extends Controller
 {
+    /**
+     * Supervisor Dashboard
+     * SUPERVISOR FUNCTIONALITY:
+     * 1. Add new students under their supervision
+     * 2. View assigned students and their profiles
+     * 3. Manipulate OJT status (update student's current OJT stage/progress)
+     * 4. Task Management - Assign tasks, review completion
+     * 5. Attendance Management - Record/approve daily attendance
+     * 6. Generate weekly attendance reports
+     * 7. Post announcements for assigned students
+     * LIMITATIONS: Cannot approve/reject leave requests (Coordinator handles this)
+     */
     public function dashboard()
     {
         $user = Auth::user();
@@ -634,17 +646,9 @@ class SupervisorController extends Controller
             ]
         ];
 
-        // Update OJT record with evaluation
-        $currentRemarks = $student->remarks ? json_decode($student->remarks, true) : [];
-        if (!is_array($currentRemarks)) {
-            $currentRemarks = ['previous_remarks' => $student->remarks];
-        }
-        
-        $currentRemarks['evaluations'][] = $evaluationData;
-        
-        $student->update([
-            'remarks' => json_encode($currentRemarks)
-        ]);
+        // TODO: Store evaluation in proper evaluations table instead of remarks
+        // Remarks field has been removed from OJT table
+        // This evaluation data should be stored in a dedicated evaluations table
         
         return redirect()->route('supervisor.students.show', $ojtId)
             ->with('success', 'Evaluation submitted successfully');

@@ -8,6 +8,21 @@
         <p class="text-gray-600 mt-2">For: <?php echo e($student->fname); ?> <?php echo e($student->lname); ?> (<?php echo e($student->student_id); ?>)</p>
     </div>
 
+    <!-- Success/Error Messages -->
+    <?php if(session('success')): ?>
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+            <?php echo e(session('success')); ?>
+
+        </div>
+    <?php endif; ?>
+
+    <?php if(session('error')): ?>
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <?php echo e(session('error')); ?>
+
+        </div>
+    <?php endif; ?>
+
     <!-- Form -->
     <div class="bg-white rounded-lg shadow-md p-6">
         <form action="<?php echo e(route('admin.tasks.store', $student->student_id)); ?>" method="POST">

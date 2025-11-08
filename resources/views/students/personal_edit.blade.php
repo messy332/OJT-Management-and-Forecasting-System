@@ -72,22 +72,23 @@
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Age <span class="text-red-500">*</span></label>
-                <input type="number" name="age" value="{{ old('age', $personal->age) }}" class="w-full border rounded px-3 py-2" min="16" max="65" 
-                       title="Age must be between 16 and 65" 
-                       placeholder="Enter age" />
-                @error('age')
+                <label class="block text-sm text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
+                <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $personal->date_of_birth) }}" class="w-full border rounded px-3 py-2" 
+                       max="{{ date('Y-m-d', strtotime('-16 years')) }}" 
+                       min="{{ date('Y-m-d', strtotime('-65 years')) }}" 
+                       title="Must be between 16-65 years old" 
+                       onchange="updateAgeFromDOB(this)" />
+                @error('date_of_birth')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
-                <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $personal->date_of_birth) }}" class="w-full border rounded px-3 py-2" 
-                       max="{{ date('Y-m-d', strtotime('-16 years')) }}" 
-                       min="{{ date('Y-m-d', strtotime('-65 years')) }}" 
-                       title="Must be between 16-65 years old" />
-                @error('date_of_birth')
+                <label class="block text-sm text-gray-700">Age <span class="text-red-500">*</span></label>
+                <input type="number" name="age" value="{{ old('age', $personal->age) }}" class="w-full border rounded px-3 py-2 bg-gray-100" min="16" max="65" readonly
+                       title="Age is calculated from Date of Birth" 
+                       placeholder="Calculated from DOB" />
+                @error('age')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
@@ -124,17 +125,7 @@
                 @enderror
               </div>
 
-              <div>
-                <label class="block text-sm text-gray-700">Username</label>
-                <input name="username" value="{{ old('username', $personal->username) }}" class="w-full border rounded px-3 py-2" 
-                       pattern="[A-Za-z0-9_]{3,20}" 
-                       title="Username must be 3-20 characters (letters, numbers, underscore)" 
-                       maxlength="20" 
-                       placeholder="Enter username" />
-                @error('username')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-              </div>
+
               <div class="col-span-2">
                 <label class="block text-sm text-gray-700">Address <span class="text-red-500">*</span></label>
                 <input name="address" value="{{ old('address', $personal->address) }}" class="w-full border rounded px-3 py-2" required 
@@ -217,9 +208,8 @@
                 <label class="block text-sm text-gray-700">Semester <span class="text-red-500">*</span></label>
                 <select name="semester" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select Semester</option>
-                  <option value="1st Semester" @selected(old('semester', $school->semester ?? '')==='1st Semester')>1st Semester</option>
-                  <option value="2nd Semester" @selected(old('semester', $school->semester ?? '')==='2nd Semester')>2nd Semester</option>
-                  <option value="Summer" @selected(old('semester', $school->semester ?? '')==='Summer')>Summer</option>
+                  <option value="1st Sem" @selected(old('semester', $school->semester ?? '')==='1st Sem')>1st Sem</option>
+                  <option value="2nd Sem" @selected(old('semester', $school->semester ?? '')==='2nd Sem')>2nd Sem</option>
                 </select>
                 @error('semester')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -300,18 +290,14 @@
 
               <div>
                 <label class="block text-sm text-gray-700">OJT Start Date <span class="text-red-500">*</span></label>
-                <input type="date" name="ojt_start_date" value="{{ old('ojt_start_date', $ojt->ojt_start_date ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       min="{{ date('Y-m-d') }}" 
-                       title="Start date cannot be in the past" />
+                <input type="date" name="ojt_start_date" value="{{ old('ojt_start_date', $ojt->ojt_start_date ?? '') }}" class="w-full border rounded px-3 py-2" />
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">OJT End Date</label>
-                <input type="date" name="ojt_end_date" value="{{ old('ojt_end_date', $ojt->ojt_end_date ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       min="{{ date('Y-m-d') }}" 
-                       title="End date cannot be in the past" />
+                <input type="date" name="ojt_end_date" value="{{ old('ojt_end_date', $ojt->ojt_end_date ?? '') }}" class="w-full border rounded px-3 py-2" />
                 @error('ojt_end_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -361,16 +347,9 @@
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">OJT Status</label>
-                <input value="{{ $ojt->ojt_status ?? '' }}" class="w-full border rounded px-3 py-2 bg-gray-100" disabled />
-              </div>
-              <div class="col-span-3">
-                <label class="block text-sm text-gray-700">Remarks</label>
-                @php $allowRemarks = ($ojt && $ojt->ojt_status === 'Completed'); @endphp
-                <textarea name="remarks" class="w-full border rounded px-3 py-2 @if(!$allowRemarks) bg-gray-100 @endif" rows="3" @if(!$allowRemarks) disabled @endif>{{ old('remarks', $ojt->remarks ?? '') }}</textarea>
-                @if(!$allowRemarks)
-                  <p class="text-xs text-gray-500 mt-1">Remarks can only be edited when OJT is Completed.</p>
-                @endif
+                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status</label>
+                <input value="{{ $ojt->ojt_status ?? 'Pending' }}" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100" disabled />
+                <p class="text-xs text-gray-500 mt-1">Can be manually changed by authorized personnel</p>
               </div>
             </div>
           </div>
@@ -480,6 +459,31 @@ function getFieldLabel(fieldName) {
 </script>
 
 <script>
+// Age calculation function
+function updateAgeFromDOB(dobInput) {
+    const ageInput = document.querySelector('input[name="age"]');
+    if (!ageInput || !dobInput.value) return;
+    
+    const today = new Date();
+    const birthDate = new Date(dobInput.value);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+    
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+    
+    ageInput.value = age;
+}
+
+// Initialize age calculation on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const dobInput = document.querySelector('input[name="date_of_birth"]');
+    if (dobInput && dobInput.value) {
+        updateAgeFromDOB(dobInput);
+    }
+});
+
 document.addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('edit-student-form');
   if (!form) return;

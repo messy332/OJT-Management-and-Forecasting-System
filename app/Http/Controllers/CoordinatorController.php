@@ -19,6 +19,12 @@ class CoordinatorController extends Controller
 {
     /**
      * Coordinator Dashboard - Overview of all OJT placements and student performance
+     * COORDINATOR FUNCTIONALITY:
+     * 1. Student Management (CRUD) - Full control
+     * 2. Task Management (VIEW ONLY) - See supervisor assignments
+     * 3. Attendance Monitoring (VIEW ONLY) - See supervisor records
+     * 4. Leave/Absence Requests (APPROVE/REJECT) - Authority to process
+     * 5. Reports/Summary - Generate documentation
      */
     public function dashboard()
     {
@@ -236,7 +242,6 @@ class CoordinatorController extends Controller
                 'ojt_end_date' => now()->addMonths(3)->format('Y-m-d'),
                 'skills_specialization' => $request->skills_specialization ?? 'General',
                 'ojt_status' => 'Pending',
-                'remarks' => 'Created by coordinator',
                 'school_id' => 1,
             ]);
 
@@ -394,7 +399,6 @@ class CoordinatorController extends Controller
         // Instead of hard delete, we'll mark as inactive
         $student->update([
             'ojt_status' => 'Inactive',
-            'remarks' => 'Deactivated by coordinator on ' . now()->format('Y-m-d H:i:s'),
         ]);
 
         return redirect()->route('coordinator.students')

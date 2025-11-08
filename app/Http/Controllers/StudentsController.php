@@ -281,7 +281,6 @@ class StudentsController extends Controller
             'coordinator_contact_number' => 'nullable|string|max:15',
             'skills_specialization' => 'nullable|string|max:40',
             'ojt_status' => 'required|string|max:40',
-            'remarks' => 'nullable|string',
         ]);
 
         $nextId = ((int) (OjtInfomation::max('ojt_id') ?? 0)) + 1;
@@ -305,7 +304,7 @@ class StudentsController extends Controller
             'student_id' => ['required','string','max:64','regex:/^\d{4}-\d{4}$/','unique:personal_information,student_id'],
             'fname' => 'required|string|max:64',
             'lname' => 'required|string|max:64',
-            'age' => 'required|integer|min:18', // 4th-year eligibility example: >=18
+            'age' => 'required|integer|min:16|max:65', // Age range validation
             'date_of_birth' => 'required|date',
             'gender' => ['required','string', Rule::in(['Male','Female','Other'])],
             'address' => 'nullable|string|max:64',
@@ -319,7 +318,7 @@ class StudentsController extends Controller
             'department' => 'required|string|max:64',
             'course' => 'required|string|max:64',
             'year_level' => ['required','string', Rule::in(['4th Year'])],
-            'semester' => 'required|string|max:40',
+            'semester' => ['required','string', Rule::in(['1st Sem','2nd Sem'])],
             'section' => 'required|string|max:40',
             'student_type' => 'required|string|max:40',
             'academic_year' => 'required|string|max:40',
@@ -336,7 +335,6 @@ class StudentsController extends Controller
             'coordinator_fname' => 'required|string|max:64',
             'coordinator_contact_number' => 'nullable|string|max:25',
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
-            'remarks' => 'nullable|string',
         ]);
 
         DB::transaction(function () use ($validated) {
@@ -402,7 +400,7 @@ class StudentsController extends Controller
             $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
             $oi->skills_specialization = $validated['skills_specialization'];
             $oi->ojt_status = $validated['ojt_status'];
-            $oi->remarks = $validated['remarks'] ?? null;
+            $oi->remarks = null; // Remarks removed from form
             $oi->register_at = now();
             $oi->school_id = $nextSchoolId;
             $oi->save();
@@ -450,18 +448,15 @@ class StudentsController extends Controller
             'email' => 'nullable|email|max:64',
             'contact_number' => 'nullable|string|max:64',
             'address' => 'nullable|string|max:64',
-            'username' => 'nullable|string|max:40|unique:personal_information,username,'.$perId.',per_id',
             'person_contact' => 'nullable|string|max:64',
             'person_contact_number' => 'nullable|string|max:25',
-            // remarks (optional) for completed OJT only
-            'remarks' => 'nullable|string',
 
             // School (editable)
             'school_name' => 'nullable|string|max:64',
             'department' => 'nullable|string|max:64',
             'course' => 'nullable|string|max:64',
             'year_level' => 'nullable|string|max:40',
-            'semester' => 'nullable|string|max:40',
+            'semester' => 'nullable|string|in:1st Sem,2nd Sem',
             'section' => 'nullable|string|max:40',
             'student_type' => 'nullable|string|max:40',
             'academic_year' => 'nullable|string|max:40',
@@ -471,12 +466,19 @@ class StudentsController extends Controller
             'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
             'required_ojt_hours' => 'nullable|integer|min:0',
             'ojt_start_date' => 'nullable|date',
-            'ojt_end_date' => 'nullable|date|after_or_equal:ojt_start_date',
+            'ojt_end_date' => 'nullable|date',
             'supervisor_fname' => 'nullable|string|max:64',
             'coordinator_fname' => 'nullable|string|max:64',
             'coordinator_contact_number' => 'nullable|string|max:25',
             'skills_specialization' => 'nullable|string|max:40',
         ]);
+
+        // Custom validation for OJT dates
+        if (!empty($validated['ojt_start_date']) && !empty($validated['ojt_end_date'])) {
+            if (strtotime($validated['ojt_end_date']) < strtotime($validated['ojt_start_date'])) {
+                return back()->withErrors(['ojt_end_date' => 'OJT End Date must be after or equal to OJT Start Date.'])->withInput();
+            }
+        }
 
         $personal->fname = $validated['fname'];
         $personal->lname = $validated['lname'];
@@ -486,7 +488,7 @@ class StudentsController extends Controller
         $personal->email = $validated['email'] ?? $personal->email;
         $personal->contact_number = $validated['contact_number'] ?? $personal->contact_number;
         $personal->address = $validated['address'] ?? $personal->address;
-        $personal->username = $validated['username'] ?? $personal->username;
+        // Username is not editable from this form
         $personal->person_contact = $validated['person_contact'] ?? $personal->person_contact;
         $personal->person_contact_number = $validated['person_contact_number'] ?? $personal->person_contact_number;
         $personal->save();
@@ -517,11 +519,11 @@ class StudentsController extends Controller
                 if (array_key_exists('required_ojt_hours', $validated) && $validated['required_ojt_hours'] !== null) {
                     $ojt->required_ojt_hours = $validated['required_ojt_hours'];
                 }
-                if (!empty($validated['ojt_start_date'])) {
-                    $ojt->ojt_start_date = $validated['ojt_start_date'];
+                if (array_key_exists('ojt_start_date', $validated)) {
+                    $ojt->ojt_start_date = $validated['ojt_start_date'] ?? $ojt->ojt_start_date;
                 }
-                if (!empty($validated['ojt_end_date'])) {
-                    $ojt->ojt_end_date = $validated['ojt_end_date'];
+                if (array_key_exists('ojt_end_date', $validated)) {
+                    $ojt->ojt_end_date = $validated['ojt_end_date'] ?? $ojt->ojt_end_date;
                 }
                 if (array_key_exists('supervisor_fname', $validated)) {
                     $ojt->supervisor_fname = $validated['supervisor_fname'] ?? $ojt->supervisor_fname;
@@ -535,10 +537,7 @@ class StudentsController extends Controller
                 if (array_key_exists('skills_specialization', $validated)) {
                     $ojt->skills_specialization = $validated['skills_specialization'] ?? $ojt->skills_specialization;
                 }
-                // Remarks only if completed
-                if ($ojt->ojt_status === 'Completed' && array_key_exists('remarks', $validated)) {
-                    $ojt->remarks = $validated['remarks'];
-                }
+                // Remarks are no longer editable from this form
                 // Do not touch hours_rendered or ojt_status (auto-managed)
                 $ojt->save();
             }
@@ -559,44 +558,85 @@ class StudentsController extends Controller
      */
     public function updateOJTStatus(Request $request, $ojtId)
     {
-        $request->validate([
-            'status' => 'required|in:Pending,Ongoing,Completed'
-        ]);
+        try {
+            \Log::info('OJT Status Update Request', [
+                'ojt_id' => $ojtId,
+                'request_data' => $request->all(),
+                'user_id' => auth()->id(),
+                'user_role' => auth()->user()->role->slug ?? 'unknown'
+            ]);
 
-        $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
-        
-        if (!$ojt) {
-            return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
-        }
+            $request->validate([
+                'status' => 'required|in:Pending,Ongoing,Completed'
+            ]);
 
-        $requestedStatus = $request->status;
-        
-        // Update the status directly - admin has full control
-        $updateData = [
-            'ojt_status' => $requestedStatus,
-            'updated_at' => now()
-        ];
+            $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
+            
+            if (!$ojt) {
+                \Log::warning('OJT record not found', ['ojt_id' => $ojtId]);
+                return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
+            }
 
-        $updated = DB::table('ojt_infomation')
-            ->where('ojt_id', $ojtId)
-            ->update($updateData);
+            $requestedStatus = $request->status;
+            $oldStatus = $ojt->ojt_status;
+            
+            \Log::info('OJT Status Change', [
+                'ojt_id' => $ojtId,
+                'old_status' => $oldStatus,
+                'new_status' => $requestedStatus
+            ]);
+            
+            // Update the status using Eloquent model with manual override flag
+            $ojt->ojt_status = $requestedStatus;
+            $ojt->manual_status_override = true;
+            $ojt->status_last_modified = now();
+            $ojt->status_modified_by = auth()->id();
+            $ojt->updated_at = now();
+            $saved = $ojt->save();
 
-        if (!$updated) {
+            if (!$saved) {
+                \Log::error('Failed to save OJT status', ['ojt_id' => $ojtId]);
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to update OJT status'
+                ], 500);
+            }
+
+            // Verify the update by re-fetching the record
+            $updatedOjt = OjtInfomation::where('ojt_id', $ojtId)->first();
+            
+            \Log::info('OJT Status Update Success', [
+                'ojt_id' => $ojtId,
+                'old_status' => $oldStatus,
+                'requested_status' => $requestedStatus,
+                'current_status' => $updatedOjt->ojt_status,
+                'updated_at' => $updatedOjt->updated_at
+            ]);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'OJT status updated successfully!',
+                    'status' => $requestedStatus,
+                    'old_status' => $oldStatus,
+                    'current_status' => $updatedOjt->ojt_status
+                ]);
+            }
+
+            return redirect()->route('students.ojt.index')->with('success', 'OJT status updated successfully!');
+            
+        } catch (\Exception $e) {
+            \Log::error('OJT Status Update Error', [
+                'ojt_id' => $ojtId,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update OJT status'
+                'message' => 'An error occurred while updating the status: ' . $e->getMessage()
             ], 500);
         }
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'OJT status updated successfully!',
-                'status' => $requestedStatus
-            ]);
-        }
-
-        return redirect()->route('students.ojt.index')->with('success', 'OJT status updated successfully!');
     }
 
     /**
@@ -990,12 +1030,27 @@ class StudentsController extends Controller
             ]);
         }
 
-        // Generate username from first name and last name
-        $username = $student->fname . ' ' . $student->lname;
+        // Generate username from first name and last name (firstname.lastname format)
+        $firstName = strtolower(trim($student->fname));
+        $lastName = strtolower(trim($student->lname));
+        
+        // Replace spaces with hyphens and remove special characters
+        $firstName = preg_replace('/[^a-z0-9]/', '-', $firstName);
+        $lastName = preg_replace('/[^a-z0-9]/', '-', $lastName);
+        
+        // Remove multiple consecutive hyphens
+        $firstName = preg_replace('/-+/', '-', $firstName);
+        $lastName = preg_replace('/-+/', '-', $lastName);
+        
+        // Remove leading/trailing hyphens
+        $firstName = trim($firstName, '-');
+        $lastName = trim($lastName, '-');
+        
+        $username = $firstName . '.' . $lastName;
         
         // Create user account
         $user = User::create([
-            'name' => $username,
+            'name' => $student->fname . ' ' . $student->lname, // Display name
             'email' => $student->email ?: $username . '@student.local',
             'password' => bcrypt('12345678'), // Default password
             'role_id' => $studentRole->id,
