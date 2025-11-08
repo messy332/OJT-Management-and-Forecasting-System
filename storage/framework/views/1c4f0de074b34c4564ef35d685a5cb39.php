@@ -219,16 +219,56 @@
                                     <div class="text-sm font-medium text-gray-900"><?php echo e(\Carbon\Carbon::parse($record->date)->format('M d, Y')); ?></div>
                                     <div class="text-sm text-gray-500"><?php echo e(\Carbon\Carbon::parse($record->date)->format('l')); ?></div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    <div class="space-y-1">
-                                        <div><strong>In:</strong> <?php echo e($record->am_time_in ? \Carbon\Carbon::parse($record->am_time_in)->format('g:i A') : '--'); ?></div>
-                                        <div><strong>Out:</strong> <?php echo e($record->am_time_out ? \Carbon\Carbon::parse($record->am_time_out)->format('g:i A') : '--'); ?></div>
+                                <td class="px-6 py-4">
+                                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-2.5 min-w-[160px]">
+                                        <div class="flex items-center mb-1.5">
+                                            <svg class="w-3.5 h-3.5 text-yellow-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            <span class="text-xs font-semibold text-yellow-800 uppercase">Morning</span>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-gray-600">In:</span>
+                                                <span class="text-sm font-semibold <?php echo e($record->am_time_in ? 'text-gray-900' : 'text-red-600'); ?>">
+                                                    <?php echo e($record->am_time_in ? \Carbon\Carbon::parse($record->am_time_in)->format('h:i A') : '--:-- --'); ?>
+
+                                                </span>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-gray-600">Out:</span>
+                                                <span class="text-sm font-semibold <?php echo e($record->am_time_out ? 'text-gray-900' : 'text-red-600'); ?>">
+                                                    <?php echo e($record->am_time_out ? \Carbon\Carbon::parse($record->am_time_out)->format('h:i A') : '--:-- --'); ?>
+
+                                                </span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    <div class="space-y-1">
-                                        <div><strong>In:</strong> <?php echo e($record->pm_time_in ? \Carbon\Carbon::parse($record->pm_time_in)->format('g:i A') : '--'); ?></div>
-                                        <div><strong>Out:</strong> <?php echo e($record->pm_time_out ? \Carbon\Carbon::parse($record->pm_time_out)->format('g:i A') : '--'); ?></div>
+                                <td class="px-6 py-4">
+                                    <div class="bg-orange-50 border border-orange-200 rounded-lg p-2.5 min-w-[160px]">
+                                        <div class="flex items-center mb-1.5">
+                                            <svg class="w-3.5 h-3.5 text-orange-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                            </svg>
+                                            <span class="text-xs font-semibold text-orange-800 uppercase">Afternoon</span>
+                                        </div>
+                                        <div class="space-y-1">
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-gray-600">In:</span>
+                                                <span class="text-sm font-semibold <?php echo e($record->pm_time_in ? 'text-gray-900' : 'text-red-600'); ?>">
+                                                    <?php echo e($record->pm_time_in ? \Carbon\Carbon::parse($record->pm_time_in)->format('h:i A') : '--:-- --'); ?>
+
+                                                </span>
+                                            </div>
+                                            <div class="flex items-center justify-between">
+                                                <span class="text-xs text-gray-600">Out:</span>
+                                                <span class="text-sm font-semibold <?php echo e($record->pm_time_out ? 'text-gray-900' : 'text-red-600'); ?>">
+                                                    <?php echo e($record->pm_time_out ? \Carbon\Carbon::parse($record->pm_time_out)->format('h:i A') : '--:-- --'); ?>
+
+                                                </span>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -256,6 +296,14 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
+                                        <a href="<?php echo e(route('admin.student.attendance.view', $record->student_id)); ?>" 
+                                           class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
+                                           title="View Attendance History">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </a>
                                         <?php if(!$record->supervisor_approved): ?>
                                         <button onclick="verifyAttendance(<?php echo e($record->id); ?>)" 
                                                 class="text-green-600 hover:text-green-800 transition-colors duration-200"

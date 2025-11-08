@@ -1195,7 +1195,7 @@ class AdminController extends Controller
     /**
      * Delete student evaluation
      */
-    public function deleteStudentEvaluation($studentId)
+    public function deleteStudentEvaluation(Request $request, $studentId)
     {
         try {
             // Get the latest evaluation for this student
@@ -1204,11 +1204,24 @@ class AdminController extends Controller
                 ->first();
 
             if (!$evaluation) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'No evaluation found for this student.'
+                    ], 404);
+                }
                 return redirect()->route('admin.evaluations')
                     ->with('error', 'No evaluation found for this student.');
             }
 
             $evaluation->delete();
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Evaluation deleted successfully!'
+                ]);
+            }
 
             return redirect()->route('admin.evaluations')
                 ->with('success', 'Evaluation deleted successfully!');
@@ -1217,6 +1230,13 @@ class AdminController extends Controller
                 'error' => $e->getMessage(),
                 'student_id' => $studentId
             ]);
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Error deleting evaluation: ' . $e->getMessage()
+                ], 500);
+            }
             
             return redirect()->back()
                 ->with('error', 'Error deleting evaluation: ' . $e->getMessage());
@@ -1289,16 +1309,89 @@ class AdminController extends Controller
     }
 
     /**
-     * View student's attendance
+     * View student's attendance - Full DTR and Weekly Summary
      */
     public function viewStudentAttendance($studentId)
     {
-        // This would get attendance records for the specific student
-        $attendance = collect(); // Placeholder - implement based on your attendance model
+        // Get student information
+        $student = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->select(
+                'pi.*',
+                'oi.assigned_office',
+                'oi.supervisor_fname',
+                'oi.ojt_status'
+            )
+            ->where('pi.student_id', $studentId)
+            ->first();
 
-        $student = \App\Models\PersonalInformation::where('student_id', $studentId)->first();
+        if (!$student) {
+            abort(404, 'Student not found');
+        }
 
-        return view('admin.student_attendance_view', compact('attendance', 'student'));
+        $student->student_number = $student->student_id;
+
+        // Get all attendance records for this student
+        $records = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        // Calculate summary statistics
+        $summary = DailyTimeRecord::getAttendanceSummary($studentId);
+
+        // Calculate weekly data
+        $weeklyData = collect();
+        $allRecords = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'asc')
+            ->get();
+
+        if ($allRecords->count() > 0) {
+            $groupedByWeek = $allRecords->groupBy(function($record) {
+                return \Carbon\Carbon::parse($record->date)->startOfWeek()->format('Y-m-d');
+            });
+
+            $weekNumber = 1;
+            foreach ($groupedByWeek as $weekStart => $weekRecords) {
+                $weekStartDate = \Carbon\Carbon::parse($weekStart);
+                $weekEndDate = $weekStartDate->copy()->endOfWeek();
+
+                $present = $weekRecords->where('daily_status', 'Present')->count();
+                $late = $weekRecords->where('daily_status', 'Late')->count();
+                $absent = $weekRecords->where('daily_status', 'Absent')->count();
+                
+                // Count undertime (less than 8 hours but not absent)
+                $undertime = $weekRecords->filter(function($record) {
+                    return $record->total_hours < 8 && $record->daily_status != 'Absent';
+                })->count();
+
+                // Count missed time in (either AM or PM)
+                $missedTimeIn = $weekRecords->filter(function($record) {
+                    return !$record->am_time_in || !$record->pm_time_in;
+                })->count();
+
+                // Count missed time out (either AM or PM)
+                $missedTimeOut = $weekRecords->filter(function($record) {
+                    return !$record->am_time_out || !$record->pm_time_out;
+                })->count();
+
+                $totalHours = $weekRecords->sum('total_hours');
+
+                $weeklyData->push([
+                    'week_number' => $weekNumber++,
+                    'week_start' => $weekStartDate->format('M d, Y'),
+                    'week_end' => $weekEndDate->format('M d, Y'),
+                    'present' => $present,
+                    'late' => $late,
+                    'absent' => $absent,
+                    'undertime' => $undertime,
+                    'missed_time_in' => $missedTimeIn,
+                    'missed_time_out' => $missedTimeOut,
+                    'total_hours' => $totalHours,
+                ]);
+            }
+        }
+
+        return view('admin.student_attendance_view', compact('student', 'records', 'summary', 'weeklyData'));
     }
 
     /**

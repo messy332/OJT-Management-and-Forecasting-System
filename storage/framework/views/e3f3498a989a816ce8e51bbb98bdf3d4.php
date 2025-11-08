@@ -21,6 +21,21 @@
         </div>
     </div>
 
+    <!-- Success/Error Messages -->
+    <?php if(session('success')): ?>
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+            <?php echo e(session('success')); ?>
+
+        </div>
+    <?php endif; ?>
+
+    <?php if(session('error')): ?>
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <?php echo e(session('error')); ?>
+
+        </div>
+    <?php endif; ?>
+
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div class="bg-white rounded-lg shadow-sm border-l-4 border-blue-500 p-6">
@@ -264,20 +279,14 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                             </svg>
                                         </a>
-                                        <form action="<?php echo e(route('admin.student.evaluation.delete', $student->student_id)); ?>" 
-                                              method="POST" 
-                                              class="inline"
-                                              onsubmit="return confirm('Are you sure you want to delete this evaluation? This action cannot be undone.');">
-                                            <?php echo csrf_field(); ?>
-                                            <?php echo method_field('DELETE'); ?>
-                                            <button type="submit" 
-                                                    class="text-red-600 hover:text-red-900" 
-                                                    title="Delete Evaluation">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                </svg>
-                                            </button>
-                                        </form>
+                                        <button type="button" 
+                                                onclick="openDeleteModal('<?php echo e($student->student_id); ?>', '<?php echo e($student->schoolInformation->personalInformation->fname ?? ''); ?> <?php echo e($student->schoolInformation->personalInformation->lname ?? ''); ?>')"
+                                                class="text-red-600 hover:text-red-900" 
+                                                title="Delete Evaluation">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -304,6 +313,37 @@
 
                 </div>
             <?php endif; ?>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-8 border w-full max-w-md shadow-lg rounded-lg bg-white">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-semibold text-gray-900">Confirm Delete</h3>
+            <button type="button" class="text-gray-400 hover:text-gray-600" onclick="closeDeleteModal()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="mb-6">
+            <p class="text-gray-700 mb-4">Are you sure you want to delete the evaluation for <span id="deleteStudentName" class="font-semibold"></span>?</p>
+            <p class="text-red-600 font-medium">This action cannot be undone.</p>
+        </div>
+        <div class="flex justify-end space-x-3">
+            <button type="button" 
+                    class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500" 
+                    onclick="closeDeleteModal()">
+                Cancel
+            </button>
+            <button type="button" 
+                    id="confirmDeleteBtn"
+                    class="px-6 py-2.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                    onclick="confirmDelete()">
+                Delete Evaluation
+            </button>
         </div>
     </div>
 </div>
@@ -362,6 +402,87 @@
 </div>
 
 <script>
+// Delete Modal Functions
+let currentStudentId = null;
+let currentStudentName = null;
+
+function openDeleteModal(studentId, studentName) {
+    currentStudentId = studentId;
+    currentStudentName = studentName;
+    document.getElementById('deleteStudentName').textContent = studentName;
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+    currentStudentId = null;
+    currentStudentName = null;
+}
+
+function confirmDelete() {
+    if (!currentStudentId) return;
+    
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
+    
+    fetch(`/admin/student/evaluation/${currentStudentId}/delete`, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRF-TOKEN': '<?php echo e(csrf_token()); ?>',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        closeDeleteModal();
+        
+        if (data.success) {
+            // Show success message
+            showMessage('success', data.message || `Successfully deleted evaluation for ${currentStudentName}!`);
+            
+            // Optional: Remove the row from table or reload after a short delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        } else {
+            showMessage('error', data.message || 'Failed to delete evaluation');
+            btn.disabled = false;
+            btn.textContent = 'Delete Evaluation';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        closeDeleteModal();
+        showMessage('error', 'An error occurred while deleting the evaluation');
+        btn.disabled = false;
+        btn.textContent = 'Delete Evaluation';
+    });
+}
+
+function showMessage(type, message) {
+    // Remove any existing messages
+    const existingMessages = document.querySelectorAll('.alert-message');
+    existingMessages.forEach(msg => msg.remove());
+    
+    // Create new message
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert-message ${type === 'success' ? 'bg-green-100 border border-green-400 text-green-700' : 'bg-red-100 border border-red-400 text-red-700'} px-4 py-3 rounded mb-4`;
+    alertDiv.textContent = message;
+    
+    // Insert at the top of the content
+    const container = document.querySelector('.max-w-7xl');
+    const firstChild = container.firstElementChild;
+    container.insertBefore(alertDiv, firstChild.nextSibling);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+
+// Export Functions
 function toggleExportMenu() {
     const menu = document.getElementById('exportMenu');
     menu.classList.toggle('hidden');
@@ -383,11 +504,19 @@ function processExport() {
     closeExportModal();
 }
 
-// Close modal when clicking outside
-document.getElementById('exportModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeExportModal();
-    }
+// Close modals when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('deleteModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDeleteModal();
+        }
+    });
+
+    document.getElementById('exportModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeExportModal();
+        }
+    });
 });
 
 // Close export menu when clicking outside
@@ -397,16 +526,6 @@ document.addEventListener('click', function(e) {
     if (!button || !button.onclick || button.onclick.toString().indexOf('toggleExportMenu') === -1) {
         menu.classList.add('hidden');
     }
-});
-
-// Debug: Log when evaluation create links are clicked
-document.addEventListener('DOMContentLoaded', function() {
-    const createLinks = document.querySelectorAll('a[title="Create Evaluation"]');
-    createLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            console.log('Create Evaluation clicked for:', this.href);
-        });
-    });
 });
 </script>
 <?php $__env->stopSection(); ?>

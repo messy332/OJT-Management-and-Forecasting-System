@@ -23,6 +23,19 @@
         </div>
     </div>
 
+    <!-- Success/Error Messages -->
+    @if(session('success'))
+        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <div class="bg-white rounded-lg shadow-sm border-l-4 border-blue-500 p-6">
@@ -319,14 +332,12 @@
                     onclick="closeDeleteModal()">
                 Cancel
             </button>
-            <form id="deleteForm" method="POST" class="inline">
-                @csrf
-                @method('DELETE')
-                <button type="submit" 
-                        class="px-6 py-2.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
-                    Delete Evaluation
-                </button>
-            </form>
+            <button type="button" 
+                    id="confirmDeleteBtn"
+                    class="px-6 py-2.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500"
+                    onclick="confirmDelete()">
+                Delete Evaluation
+            </button>
         </div>
     </div>
 </div>
@@ -386,14 +397,83 @@
 
 <script>
 // Delete Modal Functions
+let currentStudentId = null;
+let currentStudentName = null;
+
 function openDeleteModal(studentId, studentName) {
+    currentStudentId = studentId;
+    currentStudentName = studentName;
     document.getElementById('deleteStudentName').textContent = studentName;
-    document.getElementById('deleteForm').action = `/admin/student/evaluation/${studentId}/delete`;
     document.getElementById('deleteModal').classList.remove('hidden');
 }
 
 function closeDeleteModal() {
     document.getElementById('deleteModal').classList.add('hidden');
+    currentStudentId = null;
+    currentStudentName = null;
+}
+
+function confirmDelete() {
+    if (!currentStudentId) return;
+    
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.disabled = true;
+    btn.textContent = 'Deleting...';
+    
+    fetch(`/admin/student/evaluation/${currentStudentId}/delete`, {
+        method: 'DELETE',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        closeDeleteModal();
+        
+        if (data.success) {
+            // Show success message
+            showMessage('success', data.message || `Successfully deleted evaluation for ${currentStudentName}!`);
+            
+            // Optional: Remove the row from table or reload after a short delay
+            setTimeout(() => {
+                window.location.reload();
+            }, 1500);
+        } else {
+            showMessage('error', data.message || 'Failed to delete evaluation');
+            btn.disabled = false;
+            btn.textContent = 'Delete Evaluation';
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        closeDeleteModal();
+        showMessage('error', 'An error occurred while deleting the evaluation');
+        btn.disabled = false;
+        btn.textContent = 'Delete Evaluation';
+    });
+}
+
+function showMessage(type, message) {
+    // Remove any existing messages
+    const existingMessages = document.querySelectorAll('.alert-message');
+    existingMessages.forEach(msg => msg.remove());
+    
+    // Create new message
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert-message ${type === 'success' ? 'bg-green-100 border border-green-400 text-green-700' : 'bg-red-100 border border-red-400 text-red-700'} px-4 py-3 rounded mb-4`;
+    alertDiv.textContent = message;
+    
+    // Insert at the top of the content
+    const container = document.querySelector('.max-w-7xl');
+    const firstChild = container.firstElementChild;
+    container.insertBefore(alertDiv, firstChild.nextSibling);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
 }
 
 // Export Functions

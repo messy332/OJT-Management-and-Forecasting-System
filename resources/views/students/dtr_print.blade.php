@@ -259,29 +259,16 @@
                             $dayUndertimeHours = 0;
                             $dayUndertimeMinutes = 0;
                             
-                            if($record) {
-                                $totalMinutes = 0;
+                            if($record && $record->pm_time_out) {
+                                // Check if PM time-out is before 5:00 PM (17:00)
+                                $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
+                                $requiredEndTime = \Carbon\Carbon::parse($record->date . ' 17:00:00');
                                 
-                                // Calculate AM hours
-                                if($record->am_time_in && $record->am_time_out) {
-                                    $amIn = \Carbon\Carbon::parse($record->am_time_in);
-                                    $amOut = \Carbon\Carbon::parse($record->am_time_out);
-                                    $totalMinutes += $amOut->diffInMinutes($amIn);
-                                }
-                                
-                                // Calculate PM hours
-                                if($record->pm_time_in && $record->pm_time_out) {
-                                    $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
-                                    $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                    $totalMinutes += $pmOut->diffInMinutes($pmIn);
-                                }
-                                
-                                // Standard work day is 8 hours (480 minutes)
-                                $standardMinutes = 480;
-                                if($totalMinutes < $standardMinutes && $totalMinutes > 0) {
-                                    $undertimeTotal = $standardMinutes - $totalMinutes;
-                                    $dayUndertimeHours = floor($undertimeTotal / 60);
-                                    $dayUndertimeMinutes = $undertimeTotal % 60;
+                                // Calculate undertime only if they left before 5:00 PM
+                                if($pmOut->lt($requiredEndTime)) {
+                                    $undertimeMinutes = $requiredEndTime->diffInMinutes($pmOut);
+                                    $dayUndertimeHours = floor($undertimeMinutes / 60);
+                                    $dayUndertimeMinutes = $undertimeMinutes % 60;
                                     
                                     $totalUndertimeHours += $dayUndertimeHours;
                                     $totalUndertimeMinutes += $dayUndertimeMinutes;
@@ -397,29 +384,16 @@
                             $dayUndertimeHours = 0;
                             $dayUndertimeMinutes = 0;
                             
-                            if($record) {
-                                $totalMinutes = 0;
+                            if($record && $record->pm_time_out) {
+                                // Check if PM time-out is before 5:00 PM (17:00)
+                                $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
+                                $requiredEndTime = \Carbon\Carbon::parse($record->date . ' 17:00:00');
                                 
-                                // Calculate AM hours
-                                if($record->am_time_in && $record->am_time_out) {
-                                    $amIn = \Carbon\Carbon::parse($record->am_time_in);
-                                    $amOut = \Carbon\Carbon::parse($record->am_time_out);
-                                    $totalMinutes += $amOut->diffInMinutes($amIn);
-                                }
-                                
-                                // Calculate PM hours
-                                if($record->pm_time_in && $record->pm_time_out) {
-                                    $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
-                                    $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                    $totalMinutes += $pmOut->diffInMinutes($pmIn);
-                                }
-                                
-                                // Standard work day is 8 hours (480 minutes)
-                                $standardMinutes = 480;
-                                if($totalMinutes < $standardMinutes && $totalMinutes > 0) {
-                                    $undertimeTotal = $standardMinutes - $totalMinutes;
-                                    $dayUndertimeHours = floor($undertimeTotal / 60);
-                                    $dayUndertimeMinutes = $undertimeTotal % 60;
+                                // Calculate undertime only if they left before 5:00 PM
+                                if($pmOut->lt($requiredEndTime)) {
+                                    $undertimeMinutes = $requiredEndTime->diffInMinutes($pmOut);
+                                    $dayUndertimeHours = floor($undertimeMinutes / 60);
+                                    $dayUndertimeMinutes = $undertimeMinutes % 60;
                                 }
                             }
                         @endphp
