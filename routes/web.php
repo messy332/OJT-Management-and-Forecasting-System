@@ -116,6 +116,13 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     
     // Tasks Management - Admin sees ALL tasks from all supervisors
     Route::get('/admin/tasks', [AdminController::class, 'allTasks'])->name('admin.tasks');
+    Route::get('/admin/tasks/student/{studentId}/view', [AdminController::class, 'viewStudentTasksPage'])->name('admin.tasks.view');
+    Route::get('/admin/tasks/student/{studentId}/add', [AdminController::class, 'addStudentTask'])->name('admin.tasks.add');
+    Route::post('/admin/tasks/student/{studentId}/store', [AdminController::class, 'storeStudentTask'])->name('admin.tasks.store');
+    Route::delete('/admin/tasks/student/{studentId}/delete-all', [AdminController::class, 'deleteAllStudentTasks'])->name('admin.tasks.deleteAll');
+    Route::get('/admin/tasks/task/{taskId}/edit', [AdminController::class, 'editStudentTask'])->name('admin.tasks.edit');
+    Route::put('/admin/tasks/task/{taskId}/update', [AdminController::class, 'updateStudentTask'])->name('admin.tasks.update');
+    Route::delete('/admin/tasks/task/{taskId}/delete', [AdminController::class, 'deleteStudentTask'])->name('admin.tasks.delete');
     
     // Evaluations Management - Admin sees ALL evaluations from all supervisors
     Route::get('/admin/evaluations', [AdminController::class, 'allEvaluations'])->name('admin.evaluations');
@@ -126,6 +133,9 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::get('/admin/student/{studentId}/evaluation', [AdminController::class, 'viewStudentEvaluation'])->name('admin.student.evaluation.view');
     Route::get('/admin/student/{studentId}/evaluation/create', [\App\Http\Controllers\EvaluationController::class, 'create'])->name('admin.student.evaluation.create');
     Route::post('/admin/student/{studentId}/evaluation', [\App\Http\Controllers\EvaluationController::class, 'store'])->name('admin.student.evaluation.store');
+    Route::get('/admin/student/{studentId}/evaluation/edit', [AdminController::class, 'editStudentEvaluation'])->name('admin.student.evaluation.edit');
+    Route::put('/admin/student/{studentId}/evaluation/update', [AdminController::class, 'updateStudentEvaluation'])->name('admin.student.evaluation.update');
+    Route::delete('/admin/student/{studentId}/evaluation/delete', [AdminController::class, 'deleteStudentEvaluation'])->name('admin.student.evaluation.delete');
     Route::get('/admin/student/{studentId}/tasks', [AdminController::class, 'viewStudentTasks'])->name('admin.student.tasks');
     Route::get('/admin/student/{studentId}/attendance', [AdminController::class, 'viewStudentAttendance'])->name('admin.student.attendance');
     

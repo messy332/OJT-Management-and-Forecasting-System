@@ -864,63 +864,50 @@ class AdminController extends Controller
     }
 
     /**
-     * All Tasks Management - Admin sees ALL tasks from all supervisors
+     * All Tasks Management - Admin sees ALL students for task management
      */
     public function allTasks(Request $request)
     {
-        // Admin sees ALL tasks assigned by any supervisor
-        $query = Task::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->orderBy('deadline', 'asc');
+        // Get all students with their OJT information
+        $query = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->select(
+                'pi.per_id',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id',
+                'pi.email',
+                'oi.ojt_status',
+                'oi.assigned_office'
+            );
 
-        // Apply filters
+        // Apply search filter
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('assigned_by', 'LIKE', "%{$search}%")
-                  ->orWhereHas('ojtInformation.schoolInformation.personalInformation', function($subQ) use ($search) {
-                      $subQ->where('fname', 'LIKE', "%{$search}%")
-                           ->orWhere('lname', 'LIKE', "%{$search}%")
-                           ->orWhere('student_id', 'LIKE', "%{$search}%");
-                  });
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.email', 'LIKE', "%{$search}%");
             });
         }
 
+        // Apply status filter
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $status = $request->status;
+            if ($status === 'no_ojt') {
+                $query->whereNull('oi.ojt_status');
+            } else {
+                $query->where('oi.ojt_status', $status);
+            }
         }
 
-        if ($request->filled('supervisor')) {
-            $query->where('assigned_by', $request->supervisor);
-        }
+        $students = $query->orderBy('pi.lname', 'asc')
+            ->orderBy('pi.fname', 'asc')
+            ->paginate(20)
+            ->appends($request->query());
 
-        if ($request->filled('priority')) {
-            $query->where('priority', $request->priority);
-        }
-
-        $tasks = $query->paginate(25)->appends($request->query());
-
-        // Get filter options
-        $supervisors = Task::select('assigned_by')
-            ->distinct()
-            ->whereNotNull('assigned_by')
-            ->orderBy('assigned_by')
-            ->pluck('assigned_by');
-
-        $statuses = ['Assigned', 'In Progress', 'Submitted', 'Completed', 'Overdue'];
-        $priorities = ['Low', 'Medium', 'High'];
-
-        // Calculate summary statistics
-        $stats = [
-            'total' => Task::count(),
-            'assigned' => Task::where('status', 'Assigned')->count(),
-            'in_progress' => Task::where('status', 'In Progress')->count(),
-            'submitted' => Task::where('status', 'Submitted')->count(),
-            'completed' => Task::where('status', 'Completed')->count(),
-            'overdue' => Task::where('deadline', '<', now())->whereNotIn('status', ['Completed'])->count()
-        ];
-
-        return view('admin.tasks', compact('tasks', 'supervisors', 'statuses', 'priorities', 'stats'));
+        return view('admin.tasks', compact('students'));
     }
 
     /**
@@ -1076,26 +1063,164 @@ class AdminController extends Controller
     /**
      * View individual student evaluation
      */
-    public function viewStudentEvaluation($ojtId)
+    public function viewStudentEvaluation($studentId)
     {
-        $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->findOrFail($ojtId);
+        try {
+            \Log::info('ViewStudentEvaluation called', ['student_id' => $studentId]);
+            
+            $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('student_id', $studentId)
+                ->firstOrFail();
 
-        // Get student's tasks
-        $tasks = \App\Models\Task::where('student_id', $student->student_id)
-            ->orderBy('created_at', 'desc')
-            ->get();
+            \Log::info('Student found', ['student' => $student->student_id]);
 
-        // Get student's attendance (if you have attendance model)
-        $attendanceStats = [
-            'total_days' => 0,
-            'present_days' => 0,
-            'late_days' => 0,
-            'absent_days' => 0,
-            'attendance_rate' => 0
-        ];
+            // Get student's tasks
+            $tasks = \App\Models\Task::where('student_id', $student->student_id)
+                ->orderBy('created_at', 'desc')
+                ->get();
 
-        return view('admin.student_evaluation_view', compact('student', 'tasks', 'attendanceStats'));
+            \Log::info('Tasks retrieved', ['count' => $tasks->count()]);
+
+            // Get student's evaluations
+            $evaluations = \App\Models\Evaluation::where('student_id', $student->student_id)
+                ->with(['evaluator'])
+                ->orderBy('evaluation_date', 'desc')
+                ->get();
+
+            \Log::info('Evaluations retrieved', ['count' => $evaluations->count()]);
+
+            // Get student's attendance (if you have attendance model)
+            $attendanceStats = [
+                'total_days' => 0,
+                'present_days' => 0,
+                'late_days' => 0,
+                'absent_days' => 0,
+                'attendance_rate' => 0
+            ];
+
+            \Log::info('About to return view');
+
+            return view('admin.student_evaluation_view', compact('student', 'tasks', 'evaluations', 'attendanceStats'));
+        } catch (\Exception $e) {
+            \Log::error('Error in viewStudentEvaluation', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            
+            return redirect()->route('admin.evaluations')
+                ->with('error', 'Error loading student evaluation: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Edit student evaluation
+     */
+    public function editStudentEvaluation($studentId)
+    {
+        try {
+            $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('student_id', $studentId)
+                ->firstOrFail();
+
+            // Get the latest evaluation for this student
+            $evaluation = \App\Models\Evaluation::where('student_id', $studentId)
+                ->latest('evaluation_date')
+                ->first();
+
+            if (!$evaluation) {
+                return redirect()->route('admin.student.evaluation.view', $studentId)
+                    ->with('error', 'No evaluation found for this student. Please create one first.');
+            }
+
+            return view('admin.student_evaluation_edit', compact('student', 'evaluation'));
+        } catch (\Exception $e) {
+            \Log::error('Error in editStudentEvaluation', [
+                'error' => $e->getMessage(),
+                'student_id' => $studentId
+            ]);
+            
+            return redirect()->route('admin.evaluations')
+                ->with('error', 'Error loading evaluation for editing: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Update student evaluation
+     */
+    public function updateStudentEvaluation(Request $request, $studentId)
+    {
+        try {
+            $validated = $request->validate([
+                'evaluation_id' => 'required|exists:evaluations,id',
+                'technical_skills' => 'required|integer|min:1|max:5',
+                'communication' => 'required|integer|min:1|max:5',
+                'teamwork' => 'required|integer|min:1|max:5',
+                'punctuality' => 'required|integer|min:1|max:5',
+                'initiative' => 'required|integer|min:1|max:5',
+                'overall_performance' => 'required|integer|min:1|max:5',
+                'comments' => 'nullable|string',
+                'recommendations' => 'nullable|string',
+            ]);
+
+            $evaluation = \App\Models\Evaluation::findOrFail($validated['evaluation_id']);
+
+            $evaluation->update([
+                'technical_skills_rating' => $validated['technical_skills'],
+                'communication_rating' => $validated['communication'],
+                'teamwork_rating' => $validated['teamwork'],
+                'punctuality_rating' => $validated['punctuality'],
+                'initiative_rating' => $validated['initiative'],
+                'professionalism_rating' => $validated['overall_performance'],
+                'comments' => $validated['comments'],
+                'recommendations' => $validated['recommendations'],
+            ]);
+
+            // Recalculate overall rating
+            $evaluation->overall_rating = $evaluation->calculateOverallRating();
+            $evaluation->save();
+
+            return redirect()->route('admin.student.evaluation.view', $studentId)
+                ->with('success', 'Evaluation updated successfully!');
+        } catch (\Exception $e) {
+            \Log::error('Error in updateStudentEvaluation', [
+                'error' => $e->getMessage(),
+                'student_id' => $studentId
+            ]);
+            
+            return redirect()->back()
+                ->with('error', 'Error updating evaluation: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete student evaluation
+     */
+    public function deleteStudentEvaluation($studentId)
+    {
+        try {
+            // Get the latest evaluation for this student
+            $evaluation = \App\Models\Evaluation::where('student_id', $studentId)
+                ->latest('evaluation_date')
+                ->first();
+
+            if (!$evaluation) {
+                return redirect()->route('admin.evaluations')
+                    ->with('error', 'No evaluation found for this student.');
+            }
+
+            $evaluation->delete();
+
+            return redirect()->route('admin.evaluations')
+                ->with('success', 'Evaluation deleted successfully!');
+        } catch (\Exception $e) {
+            \Log::error('Error in deleteStudentEvaluation', [
+                'error' => $e->getMessage(),
+                'student_id' => $studentId
+            ]);
+            
+            return redirect()->back()
+                ->with('error', 'Error deleting evaluation: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -1174,5 +1299,114 @@ class AdminController extends Controller
         $student = \App\Models\PersonalInformation::where('student_id', $studentId)->first();
 
         return view('admin.student_attendance_view', compact('attendance', 'student'));
+    }
+
+    /**
+     * View tasks for a specific student
+     */
+    public function viewStudentTasksPage($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        $tasks = Task::where('student_id', $studentId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return view('admin.student_tasks_view', compact('student', 'tasks'));
+    }
+
+    /**
+     * Show form to add a new task for a student
+     */
+    public function addStudentTask($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        return view('admin.task_add', compact('student'));
+    }
+
+    /**
+     * Store a new task for a student
+     */
+    public function storeStudentTask(Request $request, $studentId)
+    {
+        $request->validate([
+            'title' => 'required|string|max:200',
+            'description' => 'required|string',
+            'deadline' => 'required|date|after_or_equal:today',
+            'priority' => 'required|in:Low,Medium,High',
+        ]);
+
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        $ojtInfo = OjtInfomation::where('student_id', $studentId)->first();
+
+        Task::create([
+            'student_id' => $studentId,
+            'ojt_id' => $ojtInfo ? $ojtInfo->ojt_id : null,
+            'assigned_by' => auth()->user()->name,
+            'title' => $request->title,
+            'description' => $request->description,
+            'deadline' => $request->deadline,
+            'priority' => $request->priority,
+            'status' => 'Assigned',
+        ]);
+
+        return redirect()->route('admin.tasks')->with('success', 'Task added successfully!');
+    }
+
+    /**
+     * Show form to edit a task
+     */
+    public function editStudentTask($taskId)
+    {
+        $task = Task::with('personalInformation')->findOrFail($taskId);
+        return view('admin.task_edit', compact('task'));
+    }
+
+    /**
+     * Update a task
+     */
+    public function updateStudentTask(Request $request, $taskId)
+    {
+        $request->validate([
+            'title' => 'required|string|max:200',
+            'description' => 'required|string',
+            'deadline' => 'required|date',
+            'priority' => 'required|in:Low,Medium,High',
+            'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',
+            'supervisor_feedback' => 'nullable|string',
+        ]);
+
+        $task = Task::findOrFail($taskId);
+        $task->update([
+            'title' => $request->title,
+            'description' => $request->description,
+            'deadline' => $request->deadline,
+            'priority' => $request->priority,
+            'status' => $request->status,
+            'supervisor_feedback' => $request->supervisor_feedback,
+        ]);
+
+        return redirect()->route('admin.tasks')->with('success', 'Task updated successfully!');
+    }
+
+    /**
+     * Delete a task
+     */
+    public function deleteStudentTask($taskId)
+    {
+        $task = Task::findOrFail($taskId);
+        $task->delete();
+
+        return redirect()->route('admin.tasks')->with('success', 'Task deleted successfully!');
+    }
+
+    /**
+     * Delete all tasks for a student
+     */
+    public function deleteAllStudentTasks($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        $deletedCount = Task::where('student_id', $studentId)->delete();
+
+        return redirect()->route('admin.tasks')->with('success', "Successfully deleted {$deletedCount} task(s) for {$student->fname} {$student->lname}!");
     }
 }

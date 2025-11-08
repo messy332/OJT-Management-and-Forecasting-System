@@ -255,18 +255,20 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                             </svg>
                                         </a>
-                                        <a href="{{ route('admin.student.tasks', $student->student_id) }}" 
-                                           class="text-indigo-600 hover:text-indigo-900" title="View Tasks">
+                                        <a href="{{ route('admin.student.evaluation.edit', $student->student_id) }}" 
+                                           class="text-yellow-600 hover:text-yellow-900" title="Edit Evaluation">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                             </svg>
                                         </a>
-                                        <a href="{{ route('admin.student.attendance', $student->student_id) }}" 
-                                           class="text-yellow-600 hover:text-yellow-900" title="View Attendance">
+                                        <button type="button" 
+                                                onclick="openDeleteModal('{{ $student->student_id }}', '{{ $student->schoolInformation->personalInformation->fname ?? '' }} {{ $student->schoolInformation->personalInformation->lname ?? '' }}')"
+                                                class="text-red-600 hover:text-red-900" 
+                                                title="Delete Evaluation">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                             </svg>
-                                        </a>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -292,6 +294,39 @@
                     {{ $students->links() }}
                 </div>
             @endif
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-8 border w-full max-w-md shadow-lg rounded-lg bg-white">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-xl font-semibold text-gray-900">Confirm Delete</h3>
+            <button type="button" class="text-gray-400 hover:text-gray-600" onclick="closeDeleteModal()">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="mb-6">
+            <p class="text-gray-700 mb-4">Are you sure you want to delete the evaluation for <span id="deleteStudentName" class="font-semibold"></span>?</p>
+            <p class="text-red-600 font-medium">This action cannot be undone.</p>
+        </div>
+        <div class="flex justify-end space-x-3">
+            <button type="button" 
+                    class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500" 
+                    onclick="closeDeleteModal()">
+                Cancel
+            </button>
+            <form id="deleteForm" method="POST" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit" 
+                        class="px-6 py-2.5 text-sm font-medium text-white bg-red-600 border border-transparent rounded-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                    Delete Evaluation
+                </button>
+            </form>
         </div>
     </div>
 </div>
@@ -350,6 +385,18 @@
 </div>
 
 <script>
+// Delete Modal Functions
+function openDeleteModal(studentId, studentName) {
+    document.getElementById('deleteStudentName').textContent = studentName;
+    document.getElementById('deleteForm').action = `/admin/student/evaluation/${studentId}/delete`;
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteModal').classList.add('hidden');
+}
+
+// Export Functions
 function toggleExportMenu() {
     const menu = document.getElementById('exportMenu');
     menu.classList.toggle('hidden');
@@ -371,11 +418,19 @@ function processExport() {
     closeExportModal();
 }
 
-// Close modal when clicking outside
-document.getElementById('exportModal').addEventListener('click', function(e) {
-    if (e.target === this) {
-        closeExportModal();
-    }
+// Close modals when clicking outside
+document.addEventListener('DOMContentLoaded', function() {
+    document.getElementById('deleteModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeDeleteModal();
+        }
+    });
+
+    document.getElementById('exportModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeExportModal();
+        }
+    });
 });
 
 // Close export menu when clicking outside
@@ -385,16 +440,6 @@ document.addEventListener('click', function(e) {
     if (!button || !button.onclick || button.onclick.toString().indexOf('toggleExportMenu') === -1) {
         menu.classList.add('hidden');
     }
-});
-
-// Debug: Log when evaluation create links are clicked
-document.addEventListener('DOMContentLoaded', function() {
-    const createLinks = document.querySelectorAll('a[title="Create Evaluation"]');
-    createLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            console.log('Create Evaluation clicked for:', this.href);
-        });
-    });
 });
 </script>
 @endsection

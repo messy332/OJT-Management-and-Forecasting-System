@@ -70,30 +70,28 @@ class StudentsController extends Controller
         
         foreach($allStudents as $student) {
             $hasBasicInfo = !empty($student->fname) && !empty($student->lname) && !empty($student->email) && !empty($student->contact_number);
-            $hasSchoolInfo = $student->schoolInformation->isNotEmpty();
+            $hasSchoolInfo = $student->schoolInformation !== null;
             $hasOjtInfo = false;
             $studentCounted = false; // Flag to ensure each student is counted only once per status
             
             if ($hasSchoolInfo) {
-                foreach($student->schoolInformation as $school) {
-                    if ($school->ojtInfomations->isNotEmpty()) {
-                        $hasOjtInfo = true;
-                        
-                        // Count OJT statuses - prioritize latest status per student
-                        $latestOjt = $school->ojtInfomations->sortByDesc('ojt_start_date')->first();
-                        if ($latestOjt && !$studentCounted) {
-                            if ($latestOjt->ojt_status === 'Pending') {
-                                $pendingOJT++;
-                                $studentCounted = true;
-                            } elseif ($latestOjt->ojt_status === 'Ongoing') {
-                                $ongoingOJT++;
-                                $studentCounted = true;
-                            } elseif ($latestOjt->ojt_status === 'Completed') {
-                                $completedOJT++;
-                                $studentCounted = true;
-                            }
+                $school = $student->schoolInformation;
+                if ($school->ojtInfomations->isNotEmpty()) {
+                    $hasOjtInfo = true;
+                    
+                    // Count OJT statuses - prioritize latest status per student
+                    $latestOjt = $school->ojtInfomations->sortByDesc('ojt_start_date')->first();
+                    if ($latestOjt && !$studentCounted) {
+                        if ($latestOjt->ojt_status === 'Pending') {
+                            $pendingOJT++;
+                            $studentCounted = true;
+                        } elseif ($latestOjt->ojt_status === 'Ongoing') {
+                            $ongoingOJT++;
+                            $studentCounted = true;
+                        } elseif ($latestOjt->ojt_status === 'Completed') {
+                            $completedOJT++;
+                            $studentCounted = true;
                         }
-                        break; // Only check first school with OJT info
                     }
                 }
             }
@@ -562,8 +560,7 @@ class StudentsController extends Controller
     public function updateOJTStatus(Request $request, $ojtId)
     {
         $request->validate([
-            'status' => 'required|in:Pending,Ongoing,Completed',
-            'override_reason' => 'nullable|string|max:255'
+            'status' => 'required|in:Pending,Ongoing,Completed'
         ]);
 
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
@@ -572,54 +569,34 @@ class StudentsController extends Controller
             return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
         }
 
-        $suggestedStatus = $ojt->suggested_status;
         $requestedStatus = $request->status;
         
-        // Check if this is a manual override
-        $isOverride = $suggestedStatus !== $requestedStatus;
-        
+        // Update the status directly - admin has full control
         $updateData = [
             'ojt_status' => $requestedStatus,
             'updated_at' => now()
         ];
-        
-        // If it's an override, log the reason
-        if ($isOverride && $request->override_reason) {
-            $currentRemarks = $ojt->remarks ? json_decode($ojt->remarks, true) : [];
-            if (!is_array($currentRemarks)) {
-                $currentRemarks = ['previous_remarks' => $ojt->remarks];
-            }
-            
-            $currentRemarks['status_overrides'][] = [
-                'date' => now()->format('Y-m-d H:i:s'),
-                'suggested_status' => $suggestedStatus,
-                'manual_status' => $requestedStatus,
-                'reason' => $request->override_reason,
-                'updated_by' => Auth::user()->name ?? 'System'
-            ];
-            
-            $updateData['remarks'] = json_encode($currentRemarks);
-        }
 
         $updated = DB::table('ojt_infomation')
             ->where('ojt_id', $ojtId)
             ->update($updateData);
 
-        $message = $isOverride 
-            ? "OJT status manually overridden from '{$suggestedStatus}' to '{$requestedStatus}'"
-            : 'OJT status updated successfully!';
+        if (!$updated) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update OJT status'
+            ], 500);
+        }
 
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => $message,
-                'status' => $requestedStatus,
-                'suggested_status' => $suggestedStatus,
-                'is_override' => $isOverride
+                'message' => 'OJT status updated successfully!',
+                'status' => $requestedStatus
             ]);
         }
 
-        return redirect()->route('students.ojt.index')->with('status', $message);
+        return redirect()->route('students.ojt.index')->with('success', 'OJT status updated successfully!');
     }
 
     /**

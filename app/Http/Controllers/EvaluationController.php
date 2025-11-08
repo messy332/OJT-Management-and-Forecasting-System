@@ -103,8 +103,8 @@ class EvaluationController extends Controller
         $evaluation->overall_rating = $evaluation->calculateOverallRating();
         $evaluation->save();
 
-        return redirect()->route('admin.evaluations')
-            ->with('success', 'Evaluation submitted successfully for ' . $studentId);
+        return redirect()->route('admin.student.evaluation.view', $studentId)
+            ->with('success', 'Evaluation submitted successfully!');
     }
 
     /**
