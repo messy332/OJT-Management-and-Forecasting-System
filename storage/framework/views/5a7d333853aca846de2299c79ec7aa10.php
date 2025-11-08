@@ -41,10 +41,7 @@
             letter-spacing: 1px;
         }
         
-        .header .ornament {
-            font-size: 12px;
-            margin: 3px 0;
-        }
+
         
         .name-section {
             border: 1px solid #000;
@@ -176,41 +173,13 @@
 <body>
     <button class="print-button no-print" onclick="window.print()">Print DTR</button>
     
-    <!-- Summary Information (No Print) -->
-    <div class="no-print" style="background: #f8f9fa; padding: 15px; margin-bottom: 20px; border-radius: 5px; border: 1px solid #dee2e6;">
-        <h3 style="margin: 0 0 10px 0; color: #495057;">DTR Summary for <?php echo e($personal->fname); ?> <?php echo e($personal->lname); ?></h3>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; font-size: 12px;">
-            <div><strong>Student ID:</strong> <?php echo e($personal->student_id); ?></div>
-            <div><strong>Total Records:</strong> <?php echo e(count($records)); ?> days</div>
-            <?php if($ojtInfo): ?>
-            <div><strong>Office:</strong> <?php echo e($ojtInfo->assigned_office); ?></div>
-            <div><strong>Supervisor:</strong> <?php echo e($ojtInfo->supervisor_fname); ?></div>
-            <?php endif; ?>
-        </div>
-        <?php if(count($records) > 0): ?>
-        <div style="margin-top: 10px; padding: 10px; background: white; border-radius: 3px;">
-            <strong>Recent Entries Preview:</strong>
-            <?php $__currentLoopData = $records->take(3); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $record): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <div style="margin: 5px 0; font-size: 11px;">
-                <strong><?php echo e(\Carbon\Carbon::parse($record->date)->format('M d, Y')); ?>:</strong>
-                AM: <?php echo e($record->am_time_in ? \Carbon\Carbon::parse($record->am_time_in)->format('g:i A') : '--'); ?> - 
-                <?php echo e($record->am_time_out ? \Carbon\Carbon::parse($record->am_time_out)->format('g:i A') : '--'); ?> |
-                PM: <?php echo e($record->pm_time_in ? \Carbon\Carbon::parse($record->pm_time_in)->format('g:i A') : '--'); ?> - 
-                <?php echo e($record->pm_time_out ? \Carbon\Carbon::parse($record->pm_time_out)->format('g:i A') : '--'); ?>
 
-                (<?php echo e(number_format($record->total_hours ?? 0, 1)); ?> hrs)
-            </div>
-            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </div>
-        <?php endif; ?>
-    </div>
     
     <div class="page">
         <!-- Left DTR Form -->
         <div class="dtr-form">
             <div class="header">
                 <h1>Daily Time Record</h1>
-                <div class="ornament">———◊◊◊———</div>
             </div>
             
             <div class="name-section">
@@ -347,7 +316,6 @@
         <div class="dtr-form">
             <div class="header">
                 <h1>Daily Time Record</h1>
-                <div class="ornament">———◊◊◊———</div>
             </div>
             
             <div class="name-section">
