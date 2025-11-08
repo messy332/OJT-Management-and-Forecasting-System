@@ -119,6 +119,7 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     
     // Evaluations Management - Admin sees ALL evaluations from all supervisors
     Route::get('/admin/evaluations', [AdminController::class, 'allEvaluations'])->name('admin.evaluations');
+    Route::get('/admin/evaluation/view/{studentId}', [\App\Http\Controllers\EvaluationController::class, 'viewEvaluation'])->name('admin.evaluation.view');
     Route::resource('evaluations', \App\Http\Controllers\EvaluationController::class);
     
     // Individual student evaluation routes

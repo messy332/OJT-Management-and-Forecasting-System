@@ -24,12 +24,12 @@ class AdminController extends Controller
     private function canOverrideRole($targetRole)
     {
         $currentUser = auth()->user();
-        
+
         // Super Admin can override everything
         if ($currentUser->role->slug === 'super_admin') {
             return true;
         }
-        
+
         return false;
     }
 
@@ -99,7 +99,7 @@ class AdminController extends Controller
     public function manageUsers(Request $request)
     {
         $query = User::with('role');
-        
+
         // Handle search
         if ($request->filled('search')) {
             $search = $request->get('search');
@@ -111,12 +111,12 @@ class AdminController extends Controller
                   });
             });
         }
-        
+
         // Handle role filter
         if ($request->filled('role')) {
             $query->where('role_id', $request->get('role'));
         }
-        
+
         // Handle status filter
         if ($request->filled('status')) {
             $status = $request->get('status');
@@ -126,10 +126,10 @@ class AdminController extends Controller
                 $query->where('is_active', false);
             }
         }
-        
+
         $users = $query->paginate(15)->appends($request->query());
         $roles = Role::all();
-        
+
         return view('admin.users', compact('users', 'roles'));
     }
 
@@ -171,7 +171,7 @@ class AdminController extends Controller
             ]);
 
             $updateData = $request->only(['name', 'email', 'role_id', 'is_active']);
-            
+
             // Only update password if provided
             if ($request->filled('password')) {
                 $updateData['password'] = Hash::make($request->password);
@@ -180,7 +180,7 @@ class AdminController extends Controller
             $user->update($updateData);
 
             return redirect()->route('admin.users')->with('success', 'User updated successfully!');
-            
+
         } catch (\Exception $e) {
             return redirect()->back()
                 ->withInput()
@@ -252,8 +252,8 @@ class AdminController extends Controller
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
             ->select(
                 'pi.per_id',
-                'pi.fname', 
-                'pi.lname', 
+                'pi.fname',
+                'pi.lname',
                 'pi.student_id',
                 'oi.ojt_status',
                 'oi.supervisor_fname as supervisor_name',
@@ -420,7 +420,7 @@ class AdminController extends Controller
     public function showOffice(Office $office)
     {
         $office->load('supervisor', 'students');
-        
+
         if (request()->expectsJson()) {
             return response()->json([
                 'office' => $office,
@@ -568,7 +568,7 @@ class AdminController extends Controller
         // Apply sorting
         $sortBy = $request->get('sort', 'date');
         $sortOrder = $request->get('order', 'desc');
-        
+
         switch ($sortBy) {
             case 'name':
                 $query->orderBy('pi.lname', $sortOrder)->orderBy('pi.fname', $sortOrder);
@@ -632,7 +632,7 @@ class AdminController extends Controller
     public function verifyAttendance($attendanceId)
     {
         $dtr = DailyTimeRecord::findOrFail($attendanceId);
-        
+
         $dtr->update([
             'supervisor_approved' => true,
             'approved_at' => now(),
@@ -648,7 +648,7 @@ class AdminController extends Controller
     public function editDTR($dtrId)
     {
         $dtr = DailyTimeRecord::with(['personalInformation', 'ojtInformation'])->findOrFail($dtrId);
-        
+
         return view('admin.dtr_edit', compact('dtr'));
     }
 
@@ -667,7 +667,7 @@ class AdminController extends Controller
         ]);
 
         $dtr = DailyTimeRecord::findOrFail($dtrId);
-        
+
         // Prepare update data
         $updateData = [
             'date' => $request->date,
@@ -929,7 +929,7 @@ class AdminController extends Controller
     public function allEvaluations(Request $request)
     {
         // Admin sees ALL students and their evaluations from any supervisor
-        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
+        $query = OjtInfomation::with(['schoolInformation.personalInformation', 'evaluations'])
             ->whereNotNull('supervisor_fname');
 
         // Apply filters
@@ -955,27 +955,47 @@ class AdminController extends Controller
         }
 
         if ($request->filled('status')) {
-            $query->where('ojt_status', $request->status);
+            // Simplified status filtering
+            if ($request->status === 'evaluated') {
+                $query->has('evaluations');
+            } elseif ($request->status === 'not_evaluated') {
+                $query->doesntHave('evaluations');
+            }
         }
 
-        $students = $query->paginate(25)->appends($request->query());
+        $ojtRecords = $query->paginate(25)->appends($request->query());
 
         // Get filter options
         $supervisors = OjtInfomation::select('supervisor_fname')
-            ->distinct()
             ->whereNotNull('supervisor_fname')
+            ->distinct()
             ->orderBy('supervisor_fname')
             ->pluck('supervisor_fname');
 
         $offices = OjtInfomation::select('assigned_office')
-            ->distinct()
             ->whereNotNull('assigned_office')
+            ->distinct()
             ->orderBy('assigned_office')
             ->pluck('assigned_office');
 
-        $statuses = ['Pending', 'Ongoing', 'Completed'];
+        // Define available statuses for filter dropdown
+        $statuses = ['evaluated', 'not_evaluated'];
 
-        return view('admin.evaluations', compact('students', 'supervisors', 'offices', 'statuses'));
+        // Calculate statistics
+        $stats = [
+            'total_students' => OjtInfomation::whereNotNull('supervisor_fname')->count(),
+            'pending_evaluation' => OjtInfomation::whereNotNull('supervisor_fname')->doesntHave('evaluations')->count(),
+            'ongoing' => OjtInfomation::where('ojt_status', 'Ongoing')->count(),
+            'completed' => OjtInfomation::whereNotNull('supervisor_fname')->has('evaluations')->count(),
+        ];
+
+        return view('admin.evaluations', [
+            'students' => $ojtRecords,
+            'supervisors' => $supervisors,
+            'offices' => $offices,
+            'statuses' => $statuses,
+            'stats' => $stats
+        ]);
     }
 
     /**
@@ -1016,13 +1036,13 @@ class AdminController extends Controller
 
         // Recent activities (tasks and evaluations combined)
         $recentActivities = collect();
-        
+
         // Add recent task activities
         foreach($recentTasks->take(5) as $task) {
             $recentActivities->push([
                 'type' => 'task',
                 'title' => $task->title,
-                'student' => $task->ojtInformation && $task->ojtInformation->schoolInformation && $task->ojtInformation->schoolInformation->personalInformation 
+                'student' => $task->ojtInformation && $task->ojtInformation->schoolInformation && $task->ojtInformation->schoolInformation->personalInformation
                     ? $task->ojtInformation->schoolInformation->personalInformation->fname . ' ' . $task->ojtInformation->schoolInformation->personalInformation->lname
                     : 'Unknown Student',
                 'supervisor' => $task->assigned_by,
@@ -1037,7 +1057,7 @@ class AdminController extends Controller
             $recentActivities->push([
                 'type' => 'evaluation',
                 'title' => 'Student Evaluation',
-                'student' => $student->schoolInformation && $student->schoolInformation->personalInformation 
+                'student' => $student->schoolInformation && $student->schoolInformation->personalInformation
                     ? $student->schoolInformation->personalInformation->fname . ' ' . $student->schoolInformation->personalInformation->lname
                     : 'Unknown Student',
                 'supervisor' => $student->supervisor_fname,

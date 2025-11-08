@@ -10,7 +10,7 @@
                     <a href="{{ route('admin.evaluations') }}" class="btn btn-secondary">
                         <i class="fas fa-arrow-left"></i> Back to Evaluations
                     </a>
-                    <a href="{{ route('admin.student.evaluation.create', $student->ojt_id) }}" class="btn btn-primary">
+                    <a href="{{ route('admin.student.evaluation.create', $student->student_id) }}" class="btn btn-primary">
                         <i class="fas fa-plus"></i> Create New Evaluation
                     </a>
                 </div>
@@ -219,7 +219,7 @@
                             <div class="text-center text-muted py-4">
                                 <i class="fas fa-clipboard-list fa-3x mb-3"></i>
                                 <p>No evaluations found for this student.</p>
-                                <a href="{{ route('admin.student.evaluation.create', $student->ojt_id) }}" class="btn btn-primary">
+                                <a href="{{ route('admin.student.evaluation.create', $student->student_id) }}" class="btn btn-primary">
                                     <i class="fas fa-plus"></i> Create First Evaluation
                                 </a>
                             </div>

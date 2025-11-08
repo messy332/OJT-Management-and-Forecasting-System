@@ -242,7 +242,7 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex space-x-2">
-                                        <a href="{{ route('admin.student.evaluation.view', $student->ojt_id) }}" 
+                                        <a href="{{ route('admin.student.evaluation.view', $student->student_id) }}" 
                                            class="text-blue-600 hover:text-blue-900" title="View Evaluation">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -385,6 +385,16 @@ document.addEventListener('click', function(e) {
     if (!button || !button.onclick || button.onclick.toString().indexOf('toggleExportMenu') === -1) {
         menu.classList.add('hidden');
     }
+});
+
+// Debug: Log when evaluation create links are clicked
+document.addEventListener('DOMContentLoaded', function() {
+    const createLinks = document.querySelectorAll('a[title="Create Evaluation"]');
+    createLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            console.log('Create Evaluation clicked for:', this.href);
+        });
+    });
 });
 </script>
 @endsection

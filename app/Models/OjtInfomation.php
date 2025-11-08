@@ -48,6 +48,14 @@ class OjtInfomation extends Model
     }
 
     /**
+     * Get the evaluations for this OJT record
+     */
+    public function evaluations()
+    {
+        return $this->hasMany(Evaluation::class, 'student_id', 'student_id');
+    }
+
+    /**
      * Alias for dailyTimeRecords (for backward compatibility)
      */
     public function attendance()
