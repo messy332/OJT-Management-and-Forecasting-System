@@ -1038,7 +1038,15 @@ class AdminController extends Controller
             'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats'));
+        // Get all students for the Add Attendance dropdown
+        $allStudents = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->select('pi.student_id', 'pi.fname', 'pi.lname', 'pi.student_id as student_number')
+            ->orderBy('pi.lname')
+            ->orderBy('pi.fname')
+            ->get();
+
+        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
     }
 
     /**

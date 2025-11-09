@@ -15,7 +15,16 @@
                             <h2 class="text-2xl font-bold text-gray-900">All OJT Student Attendance</h2>
                             <p class="text-gray-600 mt-1">Comprehensive attendance tracking and management</p>
                         </div>
-                  
+                    </div>
+                    <?php if(isset($allStudents) && $allStudents->count() > 0): ?>
+                    <button onclick="showGeneralAttendanceModal()" 
+                            class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Attendance
+                    </button>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
@@ -304,13 +313,6 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                             </svg>
                                         </a>
-                                        <button onclick="addManualAttendance(<?php echo e($record->student_id); ?>, '<?php echo e($record->date); ?>')" 
-                                                class="text-green-600 hover:text-green-800 transition-colors duration-200"
-                                                title="Add Manual Attendance">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                                            </svg>
-                                        </button>
                                         <a href="<?php echo e(route('admin.dtr.edit', $record->id)); ?>" 
                                            class="text-blue-600 hover:text-blue-800 transition-colors duration-200"
                                            title="Edit Record">
@@ -358,6 +360,106 @@ function updateSort(sortBy) {
     const url = new URL(window.location);
     url.searchParams.set('sort', sortBy);
     window.location.href = url.toString();
+}
+
+function showGeneralAttendanceModal() {
+    // Show modal with student selection
+    const modalHtml = `
+        <div id="generalAttendanceModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+            <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+                <div class="mt-3">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Add Attendance Record</h3>
+                    <form id="generalAttendanceForm">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Student</label>
+                            <select name="student_id" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="">-- Select Student --</option>
+                                <?php $__currentLoopData = $allStudents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $student): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($student->student_id); ?>"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?> (<?php echo e($student->student_number); ?>)</option>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                            <input type="date" name="attendance_date" required
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">AM Time In</label>
+                                <input type="time" name="am_time_in" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">AM Time Out</label>
+                                <input type="time" name="am_time_out" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">PM Time In</label>
+                                <input type="time" name="pm_time_in" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">PM Time Out</label>
+                                <input type="time" name="pm_time_out" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                            <select name="daily_status" required
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Present">Present</option>
+                                <option value="Late">Late</option>
+                                <option value="Absent">Absent</option>
+                                <option value="Excused">Excused</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Remarks (Optional)</label>
+                            <textarea name="remarks" rows="3" 
+                                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                      placeholder="Add any notes or remarks..."></textarea>
+                        </div>
+                        
+                        <div class="flex items-center justify-end space-x-3">
+                            <button type="button" onclick="closeGeneralAttendanceModal()" 
+                                    class="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors">
+                                Cancel
+                            </button>
+                            <button type="submit" 
+                                    class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                                Add Attendance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    
+    document.getElementById('generalAttendanceForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        submitManualAttendance(this);
+    });
+}
+
+function closeGeneralAttendanceModal() {
+    const modal = document.getElementById('generalAttendanceModal');
+    if (modal) {
+        modal.remove();
+    }
 }
 
 function addManualAttendance(studentId, date) {
@@ -457,6 +559,7 @@ function closeManualAttendanceModal() {
     if (modal) {
         modal.remove();
     }
+    closeGeneralAttendanceModal();
 }
 
 function submitManualAttendance(form) {
@@ -473,6 +576,7 @@ function submitManualAttendance(form) {
     .then(data => {
         if (data.success) {
             closeManualAttendanceModal();
+            closeGeneralAttendanceModal();
             location.reload();
         } else {
             alert('Error: ' + (data.message || 'Failed to add attendance'));
