@@ -851,15 +851,11 @@ class StudentsController extends Controller
         // Get attendance statistics
         $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
 
-        // Get recent requests (last 5)
-        $recentRequests = DailyTimeRecord::where('student_id', $student->student_id)
-            ->whereNotNull('remarks')
-            ->where('remarks', 'LIKE', 'REQUEST:%')
-            ->orderBy('date', 'desc')
-            ->limit(5)
-            ->get();
+        // Get recent announcements (last 3)
+        $announcements = \App\Models\Announcement::getForRole('ojt_student')
+            ->take(3);
 
-        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'recentRequests'));
+        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'announcements'));
     }
 
     /**
@@ -884,6 +880,36 @@ class StudentsController extends Controller
             ->paginate(15);
 
         return view('ojt.tasks', compact('student', 'tasks'));
+    }
+
+    /**
+     * Student Evaluation - View personal evaluation (READ ONLY)
+     */
+    public function studentEvaluation()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get OJT information
+        $ojtInfo = OjtInfomation::where('student_id', $student->student_id)->first();
+
+        // Get evaluation if exists
+        $evaluation = null;
+        if ($ojtInfo) {
+            $evaluation = DB::table('evaluations')
+                ->where('student_id', $student->student_id)
+                ->first();
+        }
+
+        return view('ojt.evaluation', compact('student', 'ojtInfo', 'evaluation'));
     }
 
     /**
@@ -1072,7 +1098,7 @@ class StudentsController extends Controller
     /**
      * Student Attendance - View personal attendance history
      */
-    public function studentAttendance()
+    public function studentAttendance(Request $request)
     {
         $user = Auth::user();
         
@@ -1085,18 +1111,123 @@ class StudentsController extends Controller
             return redirect()->route('login')->with('error', 'Student profile not found.');
         }
 
-        // Get attendance records
-        $attendanceRecords = DailyTimeRecord::where('student_id', $student->student_id)
-            ->orderBy('date', 'desc')
-            ->paginate(30);
-
-        // Get attendance statistics
-        $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
-
         // Get OJT information
         $ojtInfo = OjtInfomation::where('student_id', $student->student_id)->first();
 
-        return view('ojt.attendance.index', compact('attendanceRecords', 'attendanceStats', 'student', 'ojtInfo'));
+        // Build query with same structure as admin
+        $query = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->select(
+                'dtr.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id as student_number',
+                'oi.assigned_office',
+                'oi.supervisor_fname',
+                'oi.coordinator_fname',
+                'oi.ojt_status'
+            )
+            ->where('dtr.student_id', $student->student_id);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('dtr.daily_status', $request->status);
+        }
+
+        if ($request->filled('date_from')) {
+            $query->where('dtr.date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('dtr.date', '<=', $request->date_to);
+        }
+
+        // Apply sorting
+        $sortBy = $request->get('sort', 'date');
+        $sortOrder = $request->get('order', 'desc');
+
+        switch ($sortBy) {
+            case 'status':
+                $query->orderBy('dtr.daily_status', $sortOrder);
+                break;
+            case 'hours':
+                $query->orderBy('dtr.total_hours', $sortOrder);
+                break;
+            default:
+                $query->orderBy('dtr.date', $sortOrder);
+        }
+
+        $attendanceRecords = $query->paginate(25)->appends($request->query());
+
+        // Get filter options
+        $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+
+        // Calculate summary statistics
+        $totalRecords = DailyTimeRecord::where('student_id', $student->student_id)->count();
+        $presentCount = DailyTimeRecord::where('student_id', $student->student_id)->where('daily_status', 'Present')->count();
+        $lateCount = DailyTimeRecord::where('student_id', $student->student_id)->where('daily_status', 'Late')->count();
+        $absentCount = DailyTimeRecord::where('student_id', $student->student_id)->where('daily_status', 'Absent')->count();
+        $excusedCount = DailyTimeRecord::where('student_id', $student->student_id)->where('daily_status', 'Excused')->count();
+
+        $stats = [
+            'total' => $totalRecords,
+            'present' => $presentCount,
+            'late' => $lateCount,
+            'absent' => $absentCount,
+            'excused' => $excusedCount,
+            'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
+        ];
+
+        // Legacy compatibility
+        $attendanceStats = [
+            'total_records' => $totalRecords,
+            'present' => $presentCount,
+            'late' => $lateCount,
+            'absent' => $absentCount,
+            'attendance_rate' => $stats['attendance_rate']
+        ];
+
+        return view('ojt.attendance.index', compact('attendanceRecords', 'statuses', 'stats', 'student', 'ojtInfo', 'attendanceStats'));
+    }
+
+    /**
+     * Print DTR for OJT Student
+     */
+    public function studentDtrPrint()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $personal = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$personal) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+        
+        // Get DTR records for the student
+        $records = DB::table('daily_time_records')
+            ->where('student_id', $personal->student_id)
+            ->orderBy('date')
+            ->get();
+
+        // Get OJT information
+        $ojtInfo = DB::table('ojt_infomation')
+            ->where('student_id', $personal->student_id)
+            ->first();
+
+        return view('students.dtr_print', compact('personal', 'records', 'ojtInfo'));
     }
 
     /**

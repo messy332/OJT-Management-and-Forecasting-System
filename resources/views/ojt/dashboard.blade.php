@@ -1,496 +1,326 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-8 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+<div class="py-6 bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Welcome Header -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-6 shadow-lg">
-                            <span class="text-white text-xl font-bold">
-                                {{ substr($student->fname ?? 'S', 0, 1) }}{{ substr($student->lname ?? '', 0, 1) }}
-                            </span>
-                        </div>
-                        <div>
-                            <h1 class="text-3xl font-bold text-gray-900">
-                                Welcome, {{ $student->fname }} {{ $student->lname }}!
-                            </h1>
-                            <p class="text-gray-600 mt-1">Student ID: {{ $student->student_id }}</p>
-                            @if($ojt)
-                                <p class="text-gray-600">{{ $ojt->assigned_office }} • {{ $ojt->ojt_status }}</p>
-                            @endif
-                        </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-sm text-gray-500">{{ now()->format('l, F j, Y') }}</p>
-                        <p class="text-sm text-gray-500">{{ now()->format('g:i A') }}</p>
-                    </div>
+        <div class="mb-6">
+            <div class="flex items-center justify-between flex-wrap gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-1">
+                        Welcome back, {{ $student->fname }} {{ $student->lname }}! 👋
+                    </h1>
+                    <p class="text-gray-500 text-base font-medium">Role: OJT Student</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-500 text-sm font-medium">{{ now()->format('l, F j, Y') }}</p>
+                    <p class="text-gray-900 text-lg font-semibold" id="currentTime">{{ now()->format('g:i A') }}</p>
                 </div>
             </div>
         </div>
 
-        <!-- Task Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-blue-600">Total Tasks</p>
-                        <p class="text-2xl font-bold text-blue-900">{{ $taskStats['total'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-gray-600">Assigned</p>
-                        <p class="text-2xl font-bold text-gray-900">{{ $taskStats['assigned'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-yellow-600">In Progress</p>
-                        <p class="text-2xl font-bold text-yellow-900">{{ $taskStats['in_progress'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-purple-600">Submitted</p>
-                        <p class="text-2xl font-bold text-purple-900">{{ $taskStats['submitted'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-green-600">Completed</p>
-                        <p class="text-2xl font-bold text-green-900">{{ $taskStats['completed'] }}</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        @if($taskStats['overdue'] > 0)
-        <!-- Overdue Alert -->
-        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
-            <div class="flex items-center">
-                <svg class="w-5 h-5 text-red-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.34 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                </svg>
-                <span class="text-red-800 font-medium">You have {{ $taskStats['overdue'] }} overdue task(s) that need immediate attention!</span>
-            </div>
-        </div>
-        @endif
-
-        <!-- Main Content Grid -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Recent Tasks -->
-            <div class="lg:col-span-2">
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-6">
-                            <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                                <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                                </svg>
-                                Recent Tasks
-                            </h3>
-                            <a href="{{ route('ojt.tasks') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
-                                View All Tasks
-                                <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                </svg>
-                            </a>
-                        </div>
-
-                        @if($tasks->count() > 0)
-                            <div class="space-y-4">
-                                @foreach($tasks as $task)
-                                    <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors duration-200">
-                                        <div class="flex items-start justify-between">
-                                            <div class="flex-1">
-                                                <h4 class="text-sm font-medium text-gray-900 mb-1">{{ $task->title }}</h4>
-                                                <p class="text-sm text-gray-600 mb-2">{{ Str::limit($task->description, 100) }}</p>
-                                                <div class="flex items-center space-x-4 text-xs text-gray-500">
-                                                    <div class="flex items-center">
-                                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                                        </svg>
-                                                        Due: {{ $task->deadline->format('M d, Y') }}
-                                                    </div>
-                                                    <div class="flex items-center">
-                                                        <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                                        </svg>
-                                                        Assigned by: {{ $task->assigned_by }}
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div class="flex items-center space-x-2 ml-4">
-                                                <span class="px-2 py-1 text-xs font-semibold rounded-full
-                                                    @if($task->priority == 'High') bg-red-100 text-red-800
-                                                    @elseif($task->priority == 'Medium') bg-yellow-100 text-yellow-800
-                                                    @else bg-green-100 text-green-800 @endif">
-                                                    {{ $task->priority }}
-                                                </span>
-                                                <span class="px-2 py-1 text-xs font-semibold rounded-full
-                                                    @if($task->status == 'Completed') bg-green-100 text-green-800
-                                                    @elseif($task->status == 'Submitted') bg-purple-100 text-purple-800
-                                                    @elseif($task->status == 'In Progress') bg-yellow-100 text-yellow-800
-                                                    @elseif($task->status == 'Overdue') bg-red-100 text-red-800
-                                                    @else bg-blue-100 text-blue-800 @endif">
-                                                    {{ $task->status }}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @else
-                            <div class="text-center py-12 text-gray-500">
-                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                    <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                                    </svg>
-                                </div>
-                                <p class="font-medium">No tasks assigned yet</p>
-                                <p class="text-sm mt-2">Tasks assigned by your supervisor will appear here.</p>
-                            </div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-
-            <!-- Student Info & Quick Actions -->
-            <div class="space-y-6">
-                <!-- OJT Progress -->
-                @if($ojt)
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            OJT Progress
-                        </h3>
-                        <div class="space-y-4">
-                            <div class="flex justify-between items-center">
-                                <span class="text-sm text-gray-600">Completion</span>
-                                @php
-                                    $progress = $ojt->required_ojt_hours > 0 ? ($ojt->hours_rendered / $ojt->required_ojt_hours) * 100 : 0;
-                                @endphp
-                                <span class="text-lg font-semibold text-gray-900">{{ number_format($progress, 1) }}%</span>
-                            </div>
-                            <div class="w-full bg-gray-200 rounded-full h-2">
-                                <div class="bg-blue-600 h-2 rounded-full" style="width: {{ min(100, $progress) }}%"></div>
-                            </div>
-                            <div class="text-sm text-gray-600">
-                                <div class="flex justify-between">
-                                    <span>Completed: {{ $ojt->hours_rendered ?? 0 }} hrs</span>
-                                    <span>Required: {{ $ojt->required_ojt_hours ?? 0 }} hrs</span>
-                                </div>
-                                <div class="mt-1">
-                                    <span>Remaining: {{ max(0, ($ojt->required_ojt_hours ?? 0) - ($ojt->hours_rendered ?? 0)) }} hrs</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                @endif
-
-                <!-- Attendance Management -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
-                            </svg>
-                            Attendance Management
-                        </h3>
-                        <div class="space-y-3">
-                            <a href="{{ route('ojt.attendance.checkin') }}" class="w-full flex items-center p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors duration-200">
-                                <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                                </svg>
-                                <div>
-                                    <p class="font-medium text-green-900">Check In/Out</p>
-                                    <p class="text-sm text-green-600">Record daily attendance</p>
-                                </div>
-                            </a>
-                            <a href="{{ route('ojt.attendance') }}" class="w-full flex items-center p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors duration-200">
-                                <svg class="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z" />
-                                </svg>
-                                <div>
-                                    <p class="font-medium text-blue-900">View Attendance History</p>
-                                    <p class="text-sm text-blue-600">Check your attendance records</p>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Task Management -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h3.75M9 15h3.75M9 18h3.75m3-6h.75a2.25 2.25 0 0 1 2.25 2.25v4.5a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25v-4.5A2.25 2.25 0 0 1 6 12h.75m7.5-9v2.25m0 0h3.75m-3.75 0h-3.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                            </svg>
-                            Task Management
-                        </h3>
-                        <div class="space-y-3">
-                            <a href="{{ route('ojt.tasks') }}" class="w-full flex items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors duration-200">
-                                <svg class="w-5 h-5 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                                </svg>
-                                <div>
-                                    <p class="font-medium text-purple-900">View My Tasks</p>
-                                    <p class="text-sm text-purple-600">Manage assignments & mark as done</p>
-                                </div>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Attendance Summary -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                            </svg>
-                            Attendance Summary
-                        </h3>
-                        <div class="space-y-3">
-                            <div class="flex justify-between items-center">
-                                <span class="text-sm text-gray-600">Total Days</span>
-                                <span class="font-semibold text-gray-900">{{ $attendanceStats['total_records'] ?? 0 }}</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-sm text-gray-600">Present</span>
-                                <span class="font-semibold text-green-600">{{ $attendanceStats['present'] ?? 0 }}</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-sm text-gray-600">Late</span>
-                                <span class="font-semibold text-yellow-600">{{ $attendanceStats['late'] ?? 0 }}</span>
-                            </div>
-                            <div class="flex justify-between items-center">
-                                <span class="text-sm text-gray-600">Absent</span>
-                                <span class="font-semibold text-red-600">{{ $attendanceStats['absent'] ?? 0 }}</span>
-                            </div>
-                            <div class="border-t pt-2">
-                                <div class="flex justify-between items-center">
-                                    <span class="text-sm font-medium text-gray-600">Attendance Rate</span>
-                                    <span class="font-semibold text-gray-900">{{ $attendanceStats['attendance_rate'] ?? 0 }}%</span>
-                                </div>
-                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
-                                    <div class="bg-green-600 h-2 rounded-full" style="width: {{ $attendanceStats['attendance_rate'] ?? 0 }}%"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Communication & Requests -->
-                <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                    <div class="p-6">
-                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
-                            </svg>
-                            Communication & Requests
-                        </h3>
-                        <div class="space-y-3">
-                            <a href="{{ route('ojt.requests') }}" class="w-full flex items-center p-3 bg-yellow-50 rounded-lg hover:bg-yellow-100 transition-colors duration-200">
-                                <svg class="w-5 h-5 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
-                                </svg>
-                                <div>
-                                    <p class="font-medium text-yellow-900">Requests & Messages</p>
-                                    <p class="text-sm text-yellow-600">Submit requests to supervisor</p>
-                                </div>
-                            </a>
-                            <button onclick="openQuickRequestModal()" class="w-full flex items-center p-3 bg-orange-50 rounded-lg hover:bg-orange-100 transition-colors duration-200">
-                                <svg class="w-5 h-5 text-orange-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <div>
-                                    <p class="font-medium text-orange-900">Quick Request</p>
-                                    <p class="text-sm text-orange-600">Submit attendance correction</p>
-                                </div>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <!-- Today's Attendance Status -->
-        <div class="mt-6">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
-                    <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
-                        <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <!-- Hours Completed -->
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-5 border border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-500/30">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        Today's Status
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div class="bg-gray-50 rounded-lg p-4">
-                            <div class="flex items-center justify-between">
-                                <div>
-                                    <p class="text-sm text-gray-600">Current Time</p>
-                                    <p class="text-lg font-semibold text-gray-900" id="currentTime">{{ now()->format('h:i:s A') }}</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="text-sm text-gray-600">Date</p>
-                                    <p class="text-sm text-gray-900">{{ now()->format('M d, Y') }}</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="bg-green-50 rounded-lg p-4">
-                            <div class="flex items-center">
-                                @if($todayAttendance)
-                                    @if($todayAttendance->time_in && !$todayAttendance->time_out)
-                                        <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <div>
-                                            <p class="text-sm text-blue-600">Attendance Status</p>
-                                            <p class="text-lg font-semibold text-blue-900">Checked In</p>
-                                            <p class="text-xs text-blue-600">Since {{ \Carbon\Carbon::parse($todayAttendance->time_in)->format('h:i A') }}</p>
-                                        </div>
-                                    @elseif($todayAttendance->time_in && $todayAttendance->time_out)
-                                        <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <div>
-                                            <p class="text-sm text-green-600">Attendance Status</p>
-                                            <p class="text-lg font-semibold text-green-900">Completed</p>
-                                            <p class="text-xs text-green-600">{{ $todayAttendance->hours_rendered ?? 0 }} hours rendered</p>
-                                        </div>
-                                    @else
-                                        <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <div>
-                                            <p class="text-sm text-yellow-600">Attendance Status</p>
-                                            <p class="text-lg font-semibold text-yellow-900">Pending</p>
-                                            <p class="text-xs text-yellow-600">Ready to check in</p>
-                                        </div>
-                                    @endif
-                                @else
-                                    <svg class="w-8 h-8 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    <div>
-                                        <p class="text-sm text-gray-600">Attendance Status</p>
-                                        <p class="text-lg font-semibold text-gray-900">Ready to Check In</p>
-                                        <p class="text-xs text-gray-600">No record for today</p>
-                                    </div>
-                                @endif
-                            </div>
-                        </div>
-                        <div class="bg-blue-50 rounded-lg p-4">
-                            <a href="{{ route('ojt.attendance.checkin') }}" class="flex items-center h-full">
-                                <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                <div>
-                                    <p class="text-sm text-blue-600">Quick Action</p>
-                                    <p class="text-lg font-semibold text-blue-900">Check In Now</p>
-                                </div>
-                            </a>
-                        </div>
                     </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Hours Completed</p>
+                        <p class="text-2xl font-bold text-gray-900 truncate">{{ $ojt ? $ojt->hours_rendered ?? 0 : 0 }}<span class="text-lg text-gray-400">/{{ $ojt ? $ojt->required_ojt_hours ?? 500 : 500 }}</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tasks Completed -->
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-5 border border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-green-500/30">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Tasks Completed</p>
+                        <p class="text-2xl font-bold text-gray-900 truncate">{{ $taskStats['completed'] }}<span class="text-lg text-gray-400">/{{ $taskStats['total'] }}</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Days Remaining -->
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-5 border border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-amber-500/30">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Days Remaining</p>
+                        @php
+                            $startDate = $ojt && $ojt->start_date ? $ojt->start_date : now();
+                            $endDate = $ojt && $ojt->end_date ? $ojt->end_date : now()->addDays(90);
+                            $daysRemaining = max(0, now()->diffInDays($endDate, false));
+                        @endphp
+                        <p class="text-2xl font-bold text-gray-900">{{ $daysRemaining }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress -->
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition-all duration-300 p-5 border border-gray-100">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/30">
+                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium text-gray-500 uppercase tracking-wide mb-1">Progress</p>
+                        @php
+                            $progress = $ojt && $ojt->required_ojt_hours > 0 ? ($ojt->hours_rendered / $ojt->required_ojt_hours) * 100 : 0;
+                        @endphp
+                        <p class="text-2xl font-bold text-gray-900">{{ number_format($progress, 0) }}%</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+            <!-- My Tasks Status -->
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-gray-100">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-bold text-gray-900">My Tasks Status</h3>
+                    <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center py-4">
+                    <div class="relative" style="width: 240px; height: 240px;">
+                        <canvas id="tasksChart"></canvas>
+                    </div>
+                </div>
+                <div class="flex items-center justify-center mt-4 gap-6">
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span class="text-sm font-medium text-gray-600">Completed</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-3 h-3 bg-orange-500 rounded-full"></div>
+                        <span class="text-sm font-medium text-gray-600">In Progress</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Hours Log -->
+            <div class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow duration-300 p-6 border border-gray-100">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-bold text-gray-900">Weekly Hours Log</h3>
+                    <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                        <svg class="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 8v8m-4-5v5m-4-2v2m-2 4h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="relative" style="height: 280px;">
+                    <canvas id="hoursChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Attendance Management -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    Attendance
+                </h3>
+                <div class="space-y-3">
+                    <a href="{{ route('ojt.attendance') }}" class="w-full flex items-center p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-green-900">Check In/Out</p>
+                            <p class="text-sm text-green-600">Record attendance</p>
+                        </div>
+                    </a>
+                    <a href="{{ route('ojt.attendance.print') }}" class="w-full flex items-center p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-blue-900">Print DTR</p>
+                            <p class="text-sm text-blue-600">Download records</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Task Management -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Tasks
+                </h3>
+                <div class="space-y-3">
+                    <a href="{{ route('ojt.tasks') }}" class="w-full flex items-center p-3 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-purple-900">View My Tasks</p>
+                            <p class="text-sm text-purple-600">Manage assignments</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <!-- System Announcements -->
+            <div class="bg-white rounded-2xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center">
+                    <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path>
+                    </svg>
+                    Announcements
+                </h3>
+                <div class="space-y-3">
+                    <a href="{{ route('announcements.index') }}" class="w-full flex items-center p-3 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors duration-200">
+                        <svg class="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path>
+                        </svg>
+                        <div>
+                            <p class="font-medium text-blue-900">View Announcements</p>
+                            <p class="text-sm text-blue-600">Latest updates & news</p>
+                        </div>
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Quick Request Modal -->
-<div id="quickRequestModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
-    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-        <div class="mt-3">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Quick Request</h3>
-            <form method="POST" action="{{ route('ojt.attendance.request') }}">
-                @csrf
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Request Type</label>
-                    <select name="request_type" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
-                        <option value="attendance_correction">Attendance Correction</option>
-                        <option value="leave_request">Leave Request</option>
-                        <option value="absence_justification">Absence Justification</option>
-                    </select>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
-                    <input type="date" name="date" value="{{ today()->format('Y-m-d') }}" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
-                </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Reason</label>
-                    <textarea name="reason" required rows="3" placeholder="Explain your request..." class="w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="closeQuickRequestModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg">
-                        Cancel
-                    </button>
-                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
-                        Submit Request
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-// Update current time every second
-function updateTime() {
-    const now = new Date();
-    const timeString = now.toLocaleTimeString('en-US', { 
-        hour12: true, 
-        hour: '2-digit', 
-        minute: '2-digit', 
-        second: '2-digit' 
-    });
-    const timeElement = document.getElementById('currentTime');
-    if (timeElement) {
-        timeElement.textContent = timeString;
+    // Update current time every second
+    function updateTime() {
+        const now = new Date();
+        const timeString = now.toLocaleTimeString('en-US', { 
+            hour: 'numeric', 
+            minute: '2-digit',
+            hour12: true 
+        });
+        document.getElementById('currentTime').textContent = timeString;
     }
-}
+    setInterval(updateTime, 1000);
 
-// Update time immediately and then every second
-updateTime();
-setInterval(updateTime, 1000);
+    // Tasks Donut Chart
+    const tasksCtx = document.getElementById('tasksChart').getContext('2d');
+    const completedTasks = {{ $taskStats['completed'] }};
+    const inProgressTasks = {{ $taskStats['in_progress'] + $taskStats['assigned'] + $taskStats['submitted'] }};
+    
+    new Chart(tasksCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'In Progress'],
+            datasets: [{
+                data: [completedTasks, inProgressTasks],
+                backgroundColor: ['#E5E7EB', '#F97316'],
+                borderWidth: 0,
+                cutout: '70%'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    enabled: true
+                }
+            }
+        }
+    });
 
-function openQuickRequestModal() {
-    document.getElementById('quickRequestModal').classList.remove('hidden');
-}
-
-function closeQuickRequestModal() {
-    document.getElementById('quickRequestModal').classList.add('hidden');
-}
+    // Weekly Hours Bar Chart
+    const hoursCtx = document.getElementById('hoursChart').getContext('2d');
+    
+    // Get weekly hours data (last 4 weeks)
+    @php
+        $weeklyHours = [];
+        for ($i = 3; $i >= 0; $i--) {
+            $startOfWeek = now()->subWeeks($i)->startOfWeek();
+            $endOfWeek = now()->subWeeks($i)->endOfWeek();
+            
+            $hours = \App\Models\DailyTimeRecord::where('student_id', $student->student_id)
+                ->whereBetween('date', [$startOfWeek, $endOfWeek])
+                ->sum('total_hours') ?? 0;
+            
+            $weeklyHours[] = round($hours, 1);
+        }
+    @endphp
+    
+    new Chart(hoursCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+            datasets: [{
+                label: 'Hours',
+                data: @json($weeklyHours),
+                backgroundColor: '#3B82F6',
+                borderRadius: 8,
+                barThickness: 60
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 60,
+                    ticks: {
+                        stepSize: 15
+                    },
+                    grid: {
+                        display: true,
+                        color: '#F3F4F6'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    enabled: true,
+                    callbacks: {
+                        label: function(context) {
+                            return context.parsed.y + ' hours';
+                        }
+                    }
+                }
+            }
+        }
+    });
 </script>
 @endsection

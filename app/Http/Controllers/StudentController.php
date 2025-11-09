@@ -88,33 +88,96 @@ class StudentController extends Controller
             return redirect()->route('profile.edit')->with('error', 'Profile not found.');
         }
 
-        $query = DailyTimeRecord::where('student_id', $personalInfo->student_id);
+        // Get OJT information
+        $ojtInfo = DB::table('ojt_infomation')
+            ->where('student_id', $personalInfo->student_id)
+            ->first();
 
-        // Apply date filters
+        // Build query with same structure as admin
+        $query = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->select(
+                'dtr.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id as student_number',
+                'oi.assigned_office',
+                'oi.supervisor_fname',
+                'oi.coordinator_fname',
+                'oi.ojt_status'
+            )
+            ->where('dtr.student_id', $personalInfo->student_id);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('dtr.daily_status', $request->status);
+        }
+
         if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->date_from);
+            $query->where('dtr.date', '>=', $request->date_from);
         }
 
         if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->date_to);
+            $query->where('dtr.date', '<=', $request->date_to);
         }
 
-        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(30);
+        // Apply sorting
+        $sortBy = $request->get('sort', 'date');
+        $sortOrder = $request->get('order', 'desc');
+
+        switch ($sortBy) {
+            case 'status':
+                $query->orderBy('dtr.daily_status', $sortOrder);
+                break;
+            case 'hours':
+                $query->orderBy('dtr.total_hours', $sortOrder);
+                break;
+            default:
+                $query->orderBy('dtr.date', $sortOrder);
+        }
+
+        $attendanceRecords = $query->paginate(25)->appends($request->query());
+
+        // Get filter options
+        $statuses = ['Present', 'Late', 'Absent', 'Excused'];
 
         // Calculate summary statistics
-        $summary = [
-            'total_days' => DailyTimeRecord::where('student_id', $personalInfo->student_id)->count(),
-            'present' => DailyTimeRecord::where('student_id', $personalInfo->student_id)
-                ->where('daily_status', 'Present')->count(),
-            'late' => DailyTimeRecord::where('student_id', $personalInfo->student_id)
-                ->where('daily_status', 'Late')->count(),
-            'absent' => DailyTimeRecord::where('student_id', $personalInfo->student_id)
-                ->where('daily_status', 'Absent')->count(),
-            'excused' => DailyTimeRecord::where('student_id', $personalInfo->student_id)
-                ->where('daily_status', 'Excused')->count(),
+        $totalRecords = DailyTimeRecord::where('student_id', $personalInfo->student_id)->count();
+        $presentCount = DailyTimeRecord::where('student_id', $personalInfo->student_id)->where('daily_status', 'Present')->count();
+        $lateCount = DailyTimeRecord::where('student_id', $personalInfo->student_id)->where('daily_status', 'Late')->count();
+        $absentCount = DailyTimeRecord::where('student_id', $personalInfo->student_id)->where('daily_status', 'Absent')->count();
+        $excusedCount = DailyTimeRecord::where('student_id', $personalInfo->student_id)->where('daily_status', 'Excused')->count();
+
+        $stats = [
+            'total' => $totalRecords,
+            'present' => $presentCount,
+            'late' => $lateCount,
+            'absent' => $absentCount,
+            'excused' => $excusedCount,
+            'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        return view('student.attendance', compact('attendanceRecords', 'summary', 'personalInfo'));
+        // Legacy compatibility
+        $student = $personalInfo;
+        $attendanceStats = [
+            'total_records' => $totalRecords,
+            'present' => $presentCount,
+            'late' => $lateCount,
+            'absent' => $absentCount,
+            'attendance_rate' => $stats['attendance_rate']
+        ];
+
+        return view('ojt.attendance.index', compact('attendanceRecords', 'statuses', 'stats', 'student', 'ojtInfo', 'attendanceStats'));
     }
 
     /**

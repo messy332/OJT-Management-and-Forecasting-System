@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StudentsController;
+use App\Http\Controllers\StudentController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\CoordinatorController;
+use App\Http\Controllers\AnnouncementController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 
@@ -40,20 +42,27 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     
     // OJT Student Attendance Management
     Route::get('/ojt/attendance', [StudentsController::class, 'studentAttendance'])->name('ojt.attendance');
-    Route::get('/ojt/attendance/checkin', [StudentsController::class, 'studentCheckin'])->name('ojt.attendance.checkin');
-    Route::post('/ojt/attendance/checkin', [StudentsController::class, 'storeCheckin'])->name('ojt.attendance.checkin.store');
-    Route::post('/ojt/attendance/checkout', [StudentsController::class, 'storeCheckout'])->name('ojt.attendance.checkout.store');
-    Route::post('/ojt/attendance/request', [StudentsController::class, 'submitAttendanceRequest'])->name('ojt.attendance.request');
+    Route::get('/ojt/attendance/print', [StudentsController::class, 'studentDtrPrint'])->name('ojt.attendance.print');
     
     // OJT Student Task Management
     Route::get('/ojt/tasks', [StudentsController::class, 'studentTasks'])->name('ojt.tasks');
     Route::post('/ojt/tasks/{taskId}/update', [StudentsController::class, 'updateStudentTask'])->name('ojt.tasks.update');
     Route::post('/ojt/tasks/{taskId}/complete', [StudentsController::class, 'completeTask'])->name('ojt.tasks.complete');
     
-    // OJT Student Communication & Requests
-    Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');
-    Route::post('/ojt/requests', [StudentsController::class, 'submitRequest'])->name('ojt.requests.submit');
-    Route::get('/ojt/requests/{requestId}', [StudentsController::class, 'showRequest'])->name('ojt.requests.show');
+    // OJT Student Evaluation (View Only)
+    Route::get('/ojt/evaluation', [StudentsController::class, 'studentEvaluation'])->name('ojt.evaluation');
+    
+    // System Announcements (All authenticated users)
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/{id}', [AnnouncementController::class, 'show'])->name('announcements.show');
+    
+    // Announcement Management (Admin, Coordinator, Supervisor only)
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('/announcements/{id}/edit', [AnnouncementController::class, 'edit'])->name('announcements.edit');
+    Route::put('/announcements/{id}', [AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::post('/announcements/{id}/archive', [AnnouncementController::class, 'archive'])->name('announcements.archive');
+    Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
     
     // Legacy routes (keeping for backward compatibility)
     Route::get('/students/attendance/{perId}', [StudentsController::class, 'attendanceByStudent'])->name('students.attendance.student');

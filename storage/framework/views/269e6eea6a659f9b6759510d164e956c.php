@@ -123,15 +123,6 @@
                         Attendance Completed for Today
                     </div>
                 <?php endif; ?>
-
-                <!-- Manual Request Button -->
-                <button onclick="openManualRequestModal()" 
-                        class="w-full bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium">
-                    <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                    </svg>
-                    Request Manual Entry
-                </button>
             </div>
         </div>
 
@@ -197,12 +188,6 @@
                         </svg>
                         <span>Late check-ins (after 8:00 AM) will be marked as "Late"</span>
                     </div>
-                    <div class="flex items-start">
-                        <svg class="w-4 h-4 text-blue-500 mt-0.5 mr-2 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path>
-                        </svg>
-                        <span>Use "Request Manual Entry" for corrections or missed check-ins</span>
-                    </div>
                 </div>
             </div>
 
@@ -228,35 +213,6 @@
     </div>
 </div>
 
-<!-- Manual Request Modal -->
-<div id="manualRequestModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
-    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-        <div class="mt-3">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Request Manual Attendance Entry</h3>
-            <form method="POST" action="<?php echo e(route('ojt.attendance.request')); ?>">
-                <?php echo csrf_field(); ?>
-                <input type="hidden" name="request_type" value="attendance_correction">
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Date</label>
-                    <input type="date" name="date" value="<?php echo e(today()->format('Y-m-d')); ?>" required class="w-full border border-gray-300 rounded-lg px-3 py-2">
-                </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Reason for Manual Entry</label>
-                    <textarea name="reason" required rows="3" placeholder="Explain why you need manual attendance entry..." class="w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="closeManualRequestModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg">
-                        Cancel
-                    </button>
-                    <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
-                        Submit Request
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
 <script>
 // Update current time every second
 function updateTime() {
@@ -273,14 +229,6 @@ function updateTime() {
 // Update time immediately and then every second
 updateTime();
 setInterval(updateTime, 1000);
-
-function openManualRequestModal() {
-    document.getElementById('manualRequestModal').classList.remove('hidden');
-}
-
-function closeManualRequestModal() {
-    document.getElementById('manualRequestModal').classList.add('hidden');
-}
 </script>
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\ngipa\resources\views/ojt/attendance/checkin.blade.php ENDPATH**/ ?>
