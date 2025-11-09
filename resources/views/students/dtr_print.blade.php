@@ -228,20 +228,29 @@
                             // Calculate undertime for this day
                             $dayUndertimeHours = 0;
                             $dayUndertimeMinutes = 0;
+                            $hasAttendance = false;
+                            $showUndertime = false;
                             
-                            if($record && $record->pm_time_out) {
-                                // Check if PM time-out is before 5:00 PM (17:00)
-                                $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                $requiredEndTime = \Carbon\Carbon::parse($record->date . ' 17:00:00');
+                            // Check if there's any attendance record
+                            if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
+                                $hasAttendance = true;
                                 
-                                // Calculate undertime only if they left before 5:00 PM
-                                if($pmOut->lt($requiredEndTime)) {
-                                    $undertimeMinutes = $requiredEndTime->diffInMinutes($pmOut);
-                                    $dayUndertimeHours = floor($undertimeMinutes / 60);
-                                    $dayUndertimeMinutes = $undertimeMinutes % 60;
+                                // Calculate undertime based on total hours worked vs 8 required hours
+                                $requiredHours = 8;
+                                $actualHours = abs($record->total_hours ?? 0);
+                                
+                                // Calculate undertime if actual hours is less than required
+                                if($actualHours < $requiredHours && $actualHours >= 0) {
+                                    $showUndertime = true;
+                                    $undertimeDecimal = $requiredHours - $actualHours;
+                                    $dayUndertimeHours = floor($undertimeDecimal);
+                                    $dayUndertimeMinutes = round(($undertimeDecimal - $dayUndertimeHours) * 60);
                                     
                                     $totalUndertimeHours += $dayUndertimeHours;
                                     $totalUndertimeMinutes += $dayUndertimeMinutes;
+                                } elseif($actualHours >= $requiredHours) {
+                                    // No undertime if worked 8 hours or more
+                                    $showUndertime = true;
                                 }
                             }
                         @endphp
@@ -269,13 +278,17 @@
                                 @endif
                             </td>
                             <td class="undertime-col">
-                                @if($dayUndertimeHours > 0)
-                                    {{ $dayUndertimeHours }}
+                                @if($showUndertime)
+                                    {{ $dayUndertimeHours }}h
+                                @elseif($hasAttendance)
+                                    -
                                 @endif
                             </td>
                             <td class="undertime-col">
-                                @if($dayUndertimeMinutes > 0)
-                                    {{ $dayUndertimeMinutes }}
+                                @if($showUndertime)
+                                    {{ $dayUndertimeMinutes }}m
+                                @elseif($hasAttendance)
+                                    -
                                 @endif
                             </td>
                         </tr>
@@ -284,8 +297,8 @@
                     <tr class="total-row">
                         <td class="day-col"></td>
                         <td colspan="4" style="text-align: center; font-weight: bold;">Total</td>
-                        <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}</td>
-                        <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}</td>
+                        <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}h</td>
+                        <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}m</td>
                     </tr>
                 </tbody>
             </table>
@@ -352,17 +365,26 @@
                             // Calculate undertime for this day
                             $dayUndertimeHours = 0;
                             $dayUndertimeMinutes = 0;
+                            $hasAttendance = false;
+                            $showUndertime = false;
                             
-                            if($record && $record->pm_time_out) {
-                                // Check if PM time-out is before 5:00 PM (17:00)
-                                $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                $requiredEndTime = \Carbon\Carbon::parse($record->date . ' 17:00:00');
+                            // Check if there's any attendance record
+                            if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
+                                $hasAttendance = true;
                                 
-                                // Calculate undertime only if they left before 5:00 PM
-                                if($pmOut->lt($requiredEndTime)) {
-                                    $undertimeMinutes = $requiredEndTime->diffInMinutes($pmOut);
-                                    $dayUndertimeHours = floor($undertimeMinutes / 60);
-                                    $dayUndertimeMinutes = $undertimeMinutes % 60;
+                                // Calculate undertime based on total hours worked vs 8 required hours
+                                $requiredHours = 8;
+                                $actualHours = abs($record->total_hours ?? 0);
+                                
+                                // Calculate undertime if actual hours is less than required
+                                if($actualHours < $requiredHours && $actualHours >= 0) {
+                                    $showUndertime = true;
+                                    $undertimeDecimal = $requiredHours - $actualHours;
+                                    $dayUndertimeHours = floor($undertimeDecimal);
+                                    $dayUndertimeMinutes = round(($undertimeDecimal - $dayUndertimeHours) * 60);
+                                } elseif($actualHours >= $requiredHours) {
+                                    // No undertime if worked 8 hours or more
+                                    $showUndertime = true;
                                 }
                             }
                         @endphp
@@ -390,13 +412,17 @@
                                 @endif
                             </td>
                             <td class="undertime-col">
-                                @if($dayUndertimeHours > 0)
-                                    {{ $dayUndertimeHours }}
+                                @if($showUndertime)
+                                    {{ $dayUndertimeHours }}h
+                                @elseif($hasAttendance)
+                                    -
                                 @endif
                             </td>
                             <td class="undertime-col">
-                                @if($dayUndertimeMinutes > 0)
-                                    {{ $dayUndertimeMinutes }}
+                                @if($showUndertime)
+                                    {{ $dayUndertimeMinutes }}m
+                                @elseif($hasAttendance)
+                                    -
                                 @endif
                             </td>
                         </tr>
@@ -405,8 +431,8 @@
                     <tr class="total-row">
                         <td class="day-col"></td>
                         <td colspan="4" style="text-align: center; font-weight: bold;">Total</td>
-                        <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}</td>
-                        <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}</td>
+                        <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}h</td>
+                        <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}m</td>
                     </tr>
                 </tbody>
             </table>

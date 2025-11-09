@@ -2039,4 +2039,24 @@ class AdminController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * Delete a DTR record
+     */
+    public function deleteDTR($dtrId)
+    {
+        try {
+            $record = DailyTimeRecord::findOrFail($dtrId);
+            $studentName = $record->personalInformation->fname . ' ' . $record->personalInformation->lname;
+            $date = \Carbon\Carbon::parse($record->date)->format('M d, Y');
+            
+            $record->delete();
+            
+            return redirect()->route('admin.attendance')
+                ->with('success', "Attendance record for {$studentName} on {$date} has been deleted successfully.");
+        } catch (\Exception $e) {
+            return redirect()->route('admin.attendance')
+                ->with('error', 'Error deleting attendance record: ' . $e->getMessage());
+        }
+    }
 }

@@ -187,10 +187,11 @@
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Morning Session</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status AM</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Afternoon Session</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status PM</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Issues</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Status</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
                             </tr>
                         </thead>
@@ -226,13 +227,18 @@
                                                     <span class="text-sm font-semibold text-red-600">--:-- --</span>
                                                 @endif
                                             </div>
-                                            @if($record->am_status == 'Late')
-                                                <div class="mt-1 pt-1 border-t border-yellow-300">
-                                                    <span class="text-xs text-yellow-700 font-medium">⚠ Late</span>
-                                                </div>
-                                            @endif
                                         </div>
                                     </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        @if($record->am_status == 'Present') bg-green-100 text-green-800
+                                        @elseif($record->am_status == 'Late') bg-yellow-100 text-yellow-800
+                                        @elseif($record->am_status == 'Absent') bg-red-100 text-red-800
+                                        @elseif($record->am_status == 'Excused') bg-blue-100 text-blue-800
+                                        @else bg-gray-100 text-gray-800 @endif">
+                                        {{ $record->am_status }}
+                                    </span>
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="p-3 min-w-[180px]">
@@ -259,13 +265,18 @@
                                                     <span class="text-sm font-semibold text-red-600">--:-- --</span>
                                                 @endif
                                             </div>
-                                            @if($record->pm_status == 'Late')
-                                                <div class="mt-1 pt-1 border-t border-gray-300">
-                                                    <span class="text-xs text-gray-700 font-medium">⚠ Late</span>
-                                                </div>
-                                            @endif
                                         </div>
                                     </div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-center">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        @if($record->pm_status == 'Present') bg-green-100 text-green-800
+                                        @elseif($record->pm_status == 'Late') bg-yellow-100 text-yellow-800
+                                        @elseif($record->pm_status == 'Absent') bg-red-100 text-red-800
+                                        @elseif($record->pm_status == 'Excused') bg-blue-100 text-blue-800
+                                        @else bg-gray-100 text-gray-800 @endif">
+                                        {{ $record->pm_status }}
+                                    </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-medium text-gray-900">{{ number_format($record->total_hours ?? 0, 1) }} hrs</div>
@@ -283,25 +294,6 @@
                                         @else bg-gray-100 text-gray-800 @endif">
                                         {{ $record->daily_status }}
                                     </span>
-                                </td>
-                                <td class="px-6 py-4">
-                                    <div class="text-xs space-y-1">
-                                        @php
-                                            $issues = [];
-                                            if(!$record->am_time_in) $issues[] = 'No AM Time In';
-                                            if(!$record->am_time_out) $issues[] = 'No AM Time Out';
-                                            if(!$record->pm_time_in) $issues[] = 'No PM Time In';
-                                            if(!$record->pm_time_out) $issues[] = 'No PM Time Out';
-                                            if($record->total_hours < 8 && $record->daily_status != 'Absent') $issues[] = 'Undertime';
-                                        @endphp
-                                        @if(count($issues) > 0)
-                                            @foreach($issues as $issue)
-                                                <div class="text-red-600">• {{ $issue }}</div>
-                                            @endforeach
-                                        @else
-                                            <span class="text-green-600">No issues</span>
-                                        @endif
-                                    </div>
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="text-sm text-gray-600">{{ $record->remarks ?? '—' }}</div>
