@@ -193,7 +193,11 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
 
     // Supervisor Attendance - Shows attendance for supervisor's students only
     Route::get('/supervisor/attendance', [SupervisorController::class, 'attendanceRecords'])->name('supervisor.attendance');
-    Route::get('/supervisor/attendance/{ojtId}', [SupervisorController::class, 'studentAttendance'])->name('supervisor.attendance.student');
+    Route::post('/supervisor/attendance/manual/store', [SupervisorController::class, 'storeManualAttendance'])->name('supervisor.attendance.manual.store');
+    Route::get('/supervisor/dtr/{dtr}/edit', [SupervisorController::class, 'editDTR'])->name('supervisor.dtr.edit');
+    Route::put('/supervisor/dtr/{dtr}', [SupervisorController::class, 'updateDTR'])->name('supervisor.dtr.update');
+    Route::delete('/supervisor/dtr/{dtr}', [SupervisorController::class, 'deleteDTR'])->name('supervisor.dtr.delete');
+    Route::get('/supervisor/student/{studentId}/attendance', [SupervisorController::class, 'studentAttendance'])->name('supervisor.student.attendance.view');
     Route::get('/supervisor/evaluations', [SupervisorController::class, 'evaluations'])->name('supervisor.evaluations');
     Route::get('/supervisor/evaluations/{ojtId}/create', [SupervisorController::class, 'createEvaluation'])->name('supervisor.evaluations.create');
     Route::post('/supervisor/evaluations/{ojtId}', [SupervisorController::class, 'storeEvaluation'])->name('supervisor.evaluations.store');

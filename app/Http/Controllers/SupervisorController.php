@@ -778,8 +778,164 @@ class SupervisorController extends Controller
             'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        return view('supervisor.attendance.index', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats'));
+        // Get all students under this supervisor for the "Add Attendance" modal
+        $allStudents = DB::table('personal_information as pi')
+            ->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->where('oi.supervisor_fname', $supervisorName)
+            ->select('pi.student_id', 'pi.fname', 'pi.lname', 'pi.student_id as student_number')
+            ->orderBy('pi.lname')
+            ->orderBy('pi.fname')
+            ->get();
+
+        return view('supervisor.attendance.index', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats', 'allStudents'));
     }
 
+    /**
+     * Store Manual Attendance - Supervisor can manually add attendance for their OJT students
+     */
+    public function storeManualAttendance(Request $request)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $request->validate([
+            'student_id' => 'required|exists:personal_information,student_id',
+            'attendance_date' => 'required|date',
+            'daily_status' => 'required|in:Present,Late,Absent,Excused',
+        ]);
+
+        // Verify this student is under this supervisor
+        $student = DB::table('ojt_infomation')
+            ->where('student_id', $request->student_id)
+            ->where('supervisor_fname', $supervisorName)
+            ->first();
+
+        if (!$student) {
+            return response()->json(['success' => false, 'message' => 'You can only add attendance for your assigned students.'], 403);
+        }
+
+        // Check if attendance already exists for this date
+        $existing = DailyTimeRecord::where('student_id', $request->student_id)
+            ->where('date', $request->attendance_date)
+            ->first();
+
+        if ($existing) {
+            return response()->json(['success' => false, 'message' => 'Attendance record already exists for this date.'], 400);
+        }
+
+        // Create attendance record
+        $dtr = new DailyTimeRecord();
+        $dtr->student_id = $request->student_id;
+        $dtr->ojt_id = $student->ojt_id;
+        $dtr->date = $request->attendance_date;
+        $dtr->am_time_in = $request->am_time_in ? $request->attendance_date . ' ' . $request->am_time_in : null;
+        $dtr->am_time_out = $request->am_time_out ? $request->attendance_date . ' ' . $request->am_time_out : null;
+        $dtr->pm_time_in = $request->pm_time_in ? $request->attendance_date . ' ' . $request->pm_time_in : null;
+        $dtr->pm_time_out = $request->pm_time_out ? $request->attendance_date . ' ' . $request->pm_time_out : null;
+        $dtr->daily_status = $request->daily_status;
+        $dtr->remarks = $request->remarks;
+        $dtr->supervisor_approved = true;
+        $dtr->approved_by = $user->id;
+        $dtr->approved_at = now();
+        $dtr->save();
+
+        return response()->json(['success' => true, 'message' => 'Attendance added successfully.']);
+    }
+
+    /**
+     * Edit DTR - Supervisor can edit attendance for their students
+     */
+    public function editDTR($dtrId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+
+        // Verify this student is under this supervisor
+        $student = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id)
+            ->where('supervisor_fname', $supervisorName)
+            ->first();
+
+        if (!$student) {
+            abort(403, 'You can only edit attendance for your assigned students.');
+        }
+
+        // Get student information
+        $studentInfo = DB::table('personal_information as pi')
+            ->join('school_information as si', 'pi.student_id', '=', 'si.student_id')
+            ->where('pi.student_id', $dtr->student_id)
+            ->select('pi.*', 'si.student_number', 'si.course', 'si.year_level')
+            ->first();
+
+        return view('supervisor.dtr_edit', compact('dtr', 'studentInfo'));
+    }
+
+    /**
+     * Update DTR - Supervisor can update attendance for their students
+     */
+    public function updateDTR(Request $request, $dtrId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+
+        // Verify this student is under this supervisor
+        $student = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id)
+            ->where('supervisor_fname', $supervisorName)
+            ->first();
+
+        if (!$student) {
+            return redirect()->back()->with('error', 'You can only edit attendance for your assigned students.');
+        }
+
+        $request->validate([
+            'date' => 'required|date',
+            'am_time_in' => 'nullable|date_format:H:i',
+            'am_time_out' => 'nullable|date_format:H:i',
+            'pm_time_in' => 'nullable|date_format:H:i',
+            'pm_time_out' => 'nullable|date_format:H:i',
+            'daily_status' => 'required|in:Present,Late,Absent,Excused',
+        ]);
+
+        $dtr->date = $request->date;
+        $dtr->am_time_in = $request->am_time_in ? $request->date . ' ' . $request->am_time_in : null;
+        $dtr->am_time_out = $request->am_time_out ? $request->date . ' ' . $request->am_time_out : null;
+        $dtr->pm_time_in = $request->pm_time_in ? $request->date . ' ' . $request->pm_time_in : null;
+        $dtr->pm_time_out = $request->pm_time_out ? $request->date . ' ' . $request->pm_time_out : null;
+        $dtr->daily_status = $request->daily_status;
+        $dtr->remarks = $request->remarks;
+        $dtr->save();
+
+        return redirect()->route('supervisor.attendance')->with('success', 'Attendance updated successfully.');
+    }
+
+    /**
+     * Delete DTR - Supervisor can delete attendance for their students
+     */
+    public function deleteDTR($dtrId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+
+        // Verify this student is under this supervisor
+        $student = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id)
+            ->where('supervisor_fname', $supervisorName)
+            ->first();
+
+        if (!$student) {
+            return redirect()->back()->with('error', 'You can only delete attendance for your assigned students.');
+        }
+
+        $dtr->delete();
+
+        return redirect()->route('supervisor.attendance')->with('success', 'Attendance deleted successfully.');
+    }
 
 }

@@ -80,7 +80,7 @@
                             <x-dropdown-link :href="route('supervisor.dashboard')">
                                 🏠 {{ __('Supervisor Dashboard') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.attendance')">
+                            <x-dropdown-link :href="route('supervisor.attendance')">
                                 📅 {{ __('Attendance Monitoring') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.tasks')">
@@ -137,7 +137,7 @@
                             <x-dropdown-link :href="route('supervisor.dashboard')">
                                 🏠 {{ __('Dashboard') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('admin.attendance')">
+                            <x-dropdown-link :href="route('supervisor.attendance')">
                                 📅 {{ __('Attendance Monitoring') }}
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('supervisor.tasks')">
