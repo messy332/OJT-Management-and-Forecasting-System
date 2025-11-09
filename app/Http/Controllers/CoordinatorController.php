@@ -706,61 +706,121 @@ class CoordinatorController extends Controller
     public function attendanceRecords(Request $request)
     {
         $coordinatorName = Auth::user()->name;
-        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
 
-        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds);
+        // Use the EXACT same query structure as admin, but filter by coordinator
+        $query = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->where('oi.coordinator_fname', $coordinatorName) // ONLY DIFFERENCE: Filter by coordinator
+            ->select(
+                'dtr.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id as student_number',
+                'oi.assigned_office',
+                'oi.supervisor_fname',
+                'oi.coordinator_fname',
+                'oi.ojt_status'
+            );
 
-        // Apply filters
+        // Apply filters (same as admin)
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('ojtInformation.schoolInformation.personalInformation', function($q) use ($search) {
-                $q->where('fname', 'LIKE', "%{$search}%")
-                  ->orWhere('lname', 'LIKE', "%{$search}%")
-                  ->orWhere('student_id', 'LIKE', "%{$search}%");
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
             });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('daily_status', $request->status);
-        }
-
-        if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->date_from);
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->date_to);
         }
 
         if ($request->filled('office')) {
-            $query->whereHas('ojtInformation', function($q) use ($request) {
-                $q->where('assigned_office', $request->office);
-            });
+            $query->where('oi.assigned_office', $request->office);
         }
 
-        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(25);
+        if ($request->filled('status')) {
+            $query->where('dtr.daily_status', $request->status);
+        }
 
-        // Get filter options
-        $offices = $this->getCoordinatorStudentsQuery($coordinatorName)
+        if ($request->filled('date_from')) {
+            $query->where('dtr.date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('dtr.date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('week')) {
+            $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
+            $weekEnd = $weekStart->copy()->endOfWeek();
+            $query->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
+        }
+
+        // Apply sorting (same as admin)
+        $sortBy = $request->get('sort', 'date');
+        $sortOrder = $request->get('order', 'desc');
+
+        switch ($sortBy) {
+            case 'name':
+                $query->orderBy('pi.lname', $sortOrder)->orderBy('pi.fname', $sortOrder);
+                break;
+            case 'office':
+                $query->orderBy('oi.assigned_office', $sortOrder);
+                break;
+            case 'status':
+                $query->orderBy('dtr.daily_status', $sortOrder);
+                break;
+            case 'hours':
+                $query->orderBy('dtr.total_hours', $sortOrder);
+                break;
+            default:
+                $query->orderBy('dtr.date', $sortOrder);
+        }
+
+        $attendanceRecords = $query->paginate(25)->appends($request->query());
+
+        // Get filter options (only for coordinator's students)
+        $offices = DB::table('ojt_infomation')
+            ->select('assigned_office')
+            ->distinct()
+            ->where('coordinator_fname', $coordinatorName)
             ->whereNotNull('assigned_office')
-            ->distinct('assigned_office')
+            ->orderBy('assigned_office')
             ->pluck('assigned_office');
 
         $statuses = ['Present', 'Late', 'Absent', 'Excused'];
 
-        // Attendance statistics
-        $attendanceStats = [
-            'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)->count(),
-            'present' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Present')->count(),
-            'late' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Late')->count(),
-            'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Absent')->count(),
-            'excused' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Excused')->count(),
-        ];
+        // Calculate summary statistics (only for coordinator's students)
+        $totalRecords = $attendanceRecords->total();
+        $presentCount = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->where('oi.coordinator_fname', $coordinatorName)
+            ->where('dtr.daily_status', 'Present')
+            ->count();
+        $lateCount = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->where('oi.coordinator_fname', $coordinatorName)
+            ->where('dtr.daily_status', 'Late')
+            ->count();
+        $absentCount = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->where('oi.coordinator_fname', $coordinatorName)
+            ->where('dtr.daily_status', 'Absent')
+            ->count();
+        $excusedCount = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->where('oi.coordinator_fname', $coordinatorName)
+            ->where('dtr.daily_status', 'Excused')
+            ->count();
 
-        $attendanceStats['attendance_rate'] = $attendanceStats['total_records'] > 0 
-            ? round((($attendanceStats['present'] + $attendanceStats['late']) / $attendanceStats['total_records']) * 100, 1) 
-            : 0;
+        $attendanceStats = [
+            'total_records' => $totalRecords,
+            'present' => $presentCount,
+            'late' => $lateCount,
+            'absent' => $absentCount,
+            'excused' => $excusedCount,
+            'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
+        ];
 
         return view('coordinator.attendance.index', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats'));
     }

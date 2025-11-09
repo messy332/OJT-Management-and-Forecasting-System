@@ -140,7 +140,7 @@
                     </a>
                     
                     <!-- Attendance -->
-                    <a href="{{ route('admin.attendance') }}" class="group flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-all duration-200 hover:scale-105">
+                    <a href="{{ route('supervisor.attendance') }}" class="group flex items-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-all duration-200 hover:scale-105">
                         <div class="flex-shrink-0">
                             <div class="w-10 h-10 bg-green-200 rounded-lg flex items-center justify-center group-hover:bg-green-300 transition-colors duration-200">
                                 <svg class="w-5 h-5 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -260,7 +260,7 @@
                             </svg>
                             Recent Attendance
                         </h3>
-                        <a href="{{ route('admin.attendance') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                        <a href="{{ route('supervisor.attendance') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
                             View All
                             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
