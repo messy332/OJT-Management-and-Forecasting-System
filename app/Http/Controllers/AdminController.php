@@ -48,6 +48,15 @@ class AdminController extends Controller
     }
     /**
      * Super Admin Dashboard - System overview with analytics
+     * SUPER ADMIN FUNCTIONALITY:
+     * 1. Manage all users: create/edit/delete Coordinators, Supervisors, Students
+     * 2. Access all student attendance records
+     * 3. Generate reports/statistics for overall OJT program
+     * 4. Assign Coordinators to specific companies/partners
+     * 5. Access settings, system configuration, help/support
+     * 6. Monitor delays/absences trends
+     * 7. Generate reports per supervisor or coordinator
+     * AUTHORITY: Highest-level management with full system control
      */
     public function dashboard()
     {

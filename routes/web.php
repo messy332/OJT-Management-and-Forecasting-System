@@ -216,8 +216,15 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/dashboard', [CoordinatorController::class, 'dashboard'])->name('coordinator.dashboard');
     Route::get('/coordinator/dashboard/data', [CoordinatorController::class, 'getDashboardData'])->name('coordinator.dashboard.data');
     
-    // 1. Student Management (CRUD)
+    // 1. Student Management (CRUD) - Same interface as admin but restricted data
     Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
+    
+    // Student Records - Same as admin interface but filtered for coordinator
+    Route::get('/coordinator/students/personal', [CoordinatorController::class, 'personalIndex'])->name('coordinator.students.personal.index');
+    Route::get('/coordinator/students/school', [CoordinatorController::class, 'schoolIndex'])->name('coordinator.students.school.index');
+    Route::get('/coordinator/students/ojt', [CoordinatorController::class, 'ojtIndex'])->name('coordinator.students.ojt.index');
+    
+    // Student CRUD operations (reuse admin functionality with coordinator restrictions)
     Route::get('/coordinator/students/create', [CoordinatorController::class, 'createStudent'])->name('coordinator.students.create');
     Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
     Route::get('/coordinator/students/{ojtId}', [CoordinatorController::class, 'showStudent'])->name('coordinator.students.show');
@@ -225,13 +232,13 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.update');
     Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.delete');
     
-    // 2. Task Management (View Only)
+    // 2. Task Management (View Only) - Same interface as admin but restricted data
     Route::get('/coordinator/tasks', [CoordinatorController::class, 'tasks'])->name('coordinator.tasks');
-    Route::get('/coordinator/tasks/{taskId}', [CoordinatorController::class, 'showTask'])->name('coordinator.tasks.show');
+    Route::get('/coordinator/tasks/view/{studentId}', [CoordinatorController::class, 'viewStudentTasks'])->name('coordinator.tasks.view');
     
-    // 3. Evaluations Management (View Only)
+    // 3. Evaluations Management (View Only) - Same interface as admin but restricted data
     Route::get('/coordinator/evaluations', [CoordinatorController::class, 'evaluations'])->name('coordinator.evaluations');
-    Route::get('/coordinator/evaluations/{evaluationId}', [CoordinatorController::class, 'showEvaluation'])->name('coordinator.evaluations.show');
+    Route::get('/coordinator/evaluations/view/{studentId}', [CoordinatorController::class, 'viewStudentEvaluation'])->name('coordinator.evaluations.view');
     
     // 4. Attendance Monitoring (View Only)
     Route::get('/coordinator/attendance', [CoordinatorController::class, 'attendanceRecords'])->name('coordinator.attendance');
@@ -252,6 +259,26 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     
     // Company/Office Management
     Route::get('/coordinator/companies', [CoordinatorController::class, 'companies'])->name('coordinator.companies.index');
+});
+
+// Student Routes (Students access their own data - READ ONLY)
+Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->group(function () {
+    // Student Dashboard and Personal Data (READ ONLY)
+    Route::get('/student/dashboard', [StudentController::class, 'dashboard'])->name('student.dashboard');
+    Route::get('/student/profile', [StudentController::class, 'profile'])->name('student.profile');
+    
+    // Student Attendance (READ ONLY + Self-reporting)
+    Route::get('/student/attendance', [StudentController::class, 'attendance'])->name('student.attendance');
+    Route::post('/student/attendance/request', [StudentController::class, 'submitAttendanceRequest'])->name('student.attendance.request');
+    Route::post('/student/check-in', [StudentController::class, 'checkIn'])->name('student.checkin');
+    Route::post('/student/check-out', [StudentController::class, 'checkOut'])->name('student.checkout');
+    
+    // Student Tasks (READ ONLY + Mark as Done)
+    Route::get('/student/tasks', [StudentController::class, 'tasks'])->name('student.tasks');
+    Route::post('/student/tasks/{taskId}/complete', [StudentController::class, 'markTaskCompleted'])->name('student.tasks.complete');
+    
+    // Student Requests/Communications
+    Route::post('/student/submit-request', [StudentController::class, 'submitRequest'])->name('student.submit.request');
 });
 
 // Student Management Routes (Super Admin & Supervisor only)

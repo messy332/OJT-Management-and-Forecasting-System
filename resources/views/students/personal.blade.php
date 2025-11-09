@@ -25,23 +25,45 @@
     <div class="bg-white rounded-lg shadow-md mb-6">
       <div class="px-6 py-4">
         <nav class="flex space-x-8" aria-label="Student Management Sections">
-          <a href="{{ route('students.personal.index') }}" 
-             class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
-                    {{ request()->routeIs('students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-            </svg>
-            Student Information
-          </a>
-          <a href="{{ route('students.school.index') }}" 
-             class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
-                    {{ request()->routeIs('students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
-            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
-            </svg>
-            School Information
-          </a>
-          <a href="{{ route('students.ojt.index') }}" 
+          @if(request()->routeIs('coordinator.*'))
+            {{-- Coordinator Navigation --}}
+            <a href="{{ route('coordinator.students.personal.index') }}" 
+               class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                      {{ request()->routeIs('coordinator.students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+              Student Information
+            </a>
+            <a href="{{ route('coordinator.students.school.index') }}" 
+               class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                      {{ request()->routeIs('coordinator.students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+              </svg>
+              School Information
+            </a>
+            <a href="{{ route('coordinator.students.ojt.index') }}"
+          @else
+            {{-- Admin Navigation --}}
+            <a href="{{ route('students.personal.index') }}" 
+               class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                      {{ request()->routeIs('students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+              </svg>
+              Student Information
+            </a>
+            <a href="{{ route('students.school.index') }}" 
+               class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                      {{ request()->routeIs('students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+              </svg>
+              School Information
+            </a>
+            <a href="{{ route('students.ojt.index') }}"
+          @endif 
              class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
                     {{ request()->routeIs('students.ojt.*') ? 'bg-purple-100 text-purple-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -178,12 +200,23 @@
                 </a>
               @endif
             </form>
-            <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-              </svg>
-              Add Student
-            </button>
+            @if(request()->routeIs('coordinator.*'))
+              {{-- Coordinator Add Student Button --}}
+              <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Add Student
+              </button>
+            @else
+              {{-- Admin Add Student Button --}}
+              <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                Add Student
+              </button>
+            @endif
           </div>
         </div>
       </div>
@@ -290,7 +323,7 @@
 
       <!-- Modal panel -->
       <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-        <form method="POST" action="{{ route('students.personal.store') }}">
+        <form method="POST" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.store') : route('students.personal.store') }}">
           @csrf
           <!-- Modal Header -->
           <div class="bg-white px-6 py-4 border-b border-gray-200">
@@ -535,9 +568,18 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Name <span class="text-red-500">*</span></label>
-                  <input name="coordinator_fname" type="text" required 
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter coordinator name">
+                  @if(request()->routeIs('coordinator.*'))
+                    {{-- Coordinator automatically sets their own name --}}
+                    <input name="coordinator_fname" type="text" required readonly
+                           value="{{ Auth::user()->name }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                           placeholder="Coordinator name (auto-filled)">
+                  @else
+                    {{-- Admin can set any coordinator name --}}
+                    <input name="coordinator_fname" type="text" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Enter coordinator name">
+                  @endif
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>

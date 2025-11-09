@@ -118,43 +118,163 @@ class CoordinatorController extends Controller
 
     /**
      * Display all students managed by this coordinator
+     * Uses SAME interface as admin but with data restrictions
+     * Only shows students added by coordinator or supervisors under their coordination
      */
     public function students(Request $request)
     {
         $coordinatorName = Auth::user()->name;
         
-        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('coordinator_fname', $coordinatorName);
+        // Redirect to Personal Information view (same as admin interface)
+        return $this->personalIndex($request);
+    }
 
-        // Apply filters
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->whereHas('schoolInformation.personalInformation', function($q) use ($search) {
-                $q->where('fname', 'LIKE', "%{$search}%")
-                  ->orWhere('lname', 'LIKE', "%{$search}%")
-                  ->orWhere('student_id', 'LIKE', "%{$search}%");
-            });
+    /**
+     * Personal Information Index - Same as Admin but restricted data
+     * Only shows students under this coordinator's management
+     */
+    public function personalIndex(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        $q = trim((string) request('q', ''));
+        
+        // Get students under this coordinator (added by coordinator or supervisors under coordination)
+        $people = PersonalInformation::with(['schoolInformation.ojtInfomations'])
+            ->whereHas('schoolInformation.ojtInfomations', function($query) use ($coordinatorName) {
+                $query->where('coordinator_fname', $coordinatorName);
+            })
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('student_id', 'like', "%$q%")
+                      ->orWhere('fname', 'like', "%$q%")
+                      ->orWhere('lname', 'like', "%$q%")
+                      ->orWhere('email', 'like', "%$q%");
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(15)
+            ->appends(['q' => $q]);
+
+        // Calculate statistics for coordinator's students only
+        $totalStudents = PersonalInformation::whereHas('schoolInformation.ojtInfomations', function($query) use ($coordinatorName) {
+            $query->where('coordinator_fname', $coordinatorName);
+        })->count();
+
+        // Calculate statistics to match admin view expectations
+        $completeProfiles = 0;
+        $pendingOJT = 0;
+        $ongoingOJT = 0;
+        $completedOJT = 0;
+
+        // Get all coordinator's students with OJT info
+        $allStudents = PersonalInformation::with(['schoolInformation.ojtInfomations'])
+            ->whereHas('schoolInformation.ojtInfomations', function($query) use ($coordinatorName) {
+                $query->where('coordinator_fname', $coordinatorName);
+            })->get();
+
+        foreach ($allStudents as $student) {
+            // Check if profile is complete
+            if ($student->fname && $student->lname && $student->email && $student->phone && $student->address) {
+                $completeProfiles++;
+            }
+
+            // Count OJT statuses
+            foreach ($student->schoolInformation->ojtInfomations as $ojt) {
+                if ($ojt->coordinator_fname === $coordinatorName) {
+                    switch ($ojt->ojt_status) {
+                        case 'Pending':
+                            $pendingOJT++;
+                            break;
+                        case 'Ongoing':
+                            $ongoingOJT++;
+                            break;
+                        case 'Completed':
+                            $completedOJT++;
+                            break;
+                    }
+                }
+            }
         }
 
-        if ($request->filled('status')) {
-            $query->where('ojt_status', $request->status);
-        }
+        $statistics = [
+            'total' => $allStudents->count(),
+            'completeProfiles' => $completeProfiles,
+            'pendingOJT' => $pendingOJT,
+            'ongoingOJT' => $ongoingOJT,
+            'completedOJT' => $completedOJT
+        ];
 
-        if ($request->filled('office')) {
-            $query->where('assigned_office', $request->office);
-        }
+        // Use the same admin view but with coordinator data
+        return view('students.personal', compact('people', 'statistics'));
+    }
 
-        $students = $query->orderBy('updated_at', 'desc')->paginate(15);
+    /**
+     * School Information Index - Same as Admin but restricted data
+     */
+    public function schoolIndex(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        $q = trim((string) request('q', ''));
+        
+        $schools = SchoolInformation::with(['personalInformation', 'ojtInfomations'])
+            ->whereHas('ojtInfomations', function($query) use ($coordinatorName) {
+                $query->where('coordinator_fname', $coordinatorName);
+            })
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('school_name', 'like', "%$q%")
+                      ->orWhere('course', 'like', "%$q%")
+                      ->orWhere('department', 'like', "%$q%")
+                      ->orWhereHas('personalInformation', function ($p) use ($q) {
+                          $p->where('student_id', 'like', "%$q%")
+                            ->orWhere('fname', 'like', "%$q%")
+                            ->orWhere('lname', 'like', "%$q%");
+                      });
+                });
+            })
+            ->orderByDesc('created_at')
+            ->paginate(15)
+            ->appends(['q' => $q]);
 
-        // Get filter options
-        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
-            ->whereNotNull('assigned_office')
-            ->distinct('assigned_office')
-            ->pluck('assigned_office');
+        $totalStudents = SchoolInformation::whereHas('ojtInfomations', function($query) use ($coordinatorName) {
+            $query->where('coordinator_fname', $coordinatorName);
+        })->count();
 
-        $statuses = ['Pending', 'Ongoing', 'Completed'];
+        // Use the same admin view but with coordinator data
+        return view('students.school', compact('schools', 'totalStudents'));
+    }
 
-        return view('coordinator.students.index', compact('students', 'offices', 'statuses'));
+    /**
+     * OJT Information Index - Same as Admin but restricted data
+     */
+    public function ojtIndex(Request $request)
+    {
+        $coordinatorName = Auth::user()->name;
+        $q = trim((string) request('q', ''));
+        
+        $ojts = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
+            ->where('coordinator_fname', $coordinatorName) // Only coordinator's students
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('assigned_office', 'like', "%$q%")
+                      ->orWhere('ojt_status', 'like', "%$q%")
+                      ->orWhere('skills_specialization', 'like', "%$q%")
+                      ->orWhereHas('schoolInformation.personalInformation', function ($p) use ($q) {
+                          $p->where('student_id', 'like', "%$q%")
+                            ->orWhere('fname', 'like', "%$q%")
+                            ->orWhere('lname', 'like', "%$q%")
+                            ->orWhere('email', 'like', "%$q%");
+                      });
+                });
+            })
+            ->orderByDesc('ojt_start_date')
+            ->paginate(15)
+            ->appends(['q' => $q]);
+
+        $totalStudents = OjtInfomation::where('coordinator_fname', $coordinatorName)->count();
+
+        // Use the same admin view but with coordinator data
+        return view('students.ojt', compact('ojts', 'totalStudents'));
     }
 
     /**
@@ -411,77 +531,78 @@ class CoordinatorController extends Controller
 
     /**
      * View all tasks assigned to coordinator's students
+     * Uses SAME admin layout but with data restrictions (VIEW ONLY)
      */
     public function tasks(Request $request)
     {
         $coordinatorName = Auth::user()->name;
         
-        // Get student IDs under this coordinator
-        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
-        
-        $query = Task::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds);
+        // Get students under this coordinator (same as admin but filtered)
+        $query = PersonalInformation::with(['schoolInformation.ojtInfomations'])
+            ->whereHas('schoolInformation.ojtInfomations', function($q) use ($coordinatorName) {
+                $q->where('coordinator_fname', $coordinatorName);
+            });
 
-        // Apply filters
+        // Apply filters (same as admin)
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('title', 'LIKE', "%{$search}%")
-                  ->orWhere('assigned_by', 'LIKE', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('student_id', 'like', "%{$search}%")
+                  ->orWhere('fname', 'like', "%{$search}%")
+                  ->orWhere('lname', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
+                $q->where('ojt_status', $request->status);
+            });
         }
 
-        if ($request->filled('priority')) {
-            $query->where('priority', $request->priority);
+        if ($request->filled('office')) {
+            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
+                $q->where('assigned_office', $request->office);
+            });
         }
 
-        if ($request->filled('supervisor')) {
-            $query->where('assigned_by', $request->supervisor);
-        }
+        $students = $query->orderBy('created_at', 'desc')->paginate(15);
 
-        $tasks = $query->orderBy('created_at', 'desc')->paginate(20);
+        // Get filter options (coordinator's data only)
+        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->distinct('assigned_office')
+            ->pluck('assigned_office');
 
-        // Get filter options
-        $supervisors = Task::whereIn('student_id', $studentIds)
-            ->distinct('assigned_by')
-            ->pluck('assigned_by');
+        $statuses = ['Pending', 'Ongoing', 'Completed'];
 
-        $statuses = ['Assigned', 'In Progress', 'Submitted', 'Completed'];
-        $priorities = ['Low', 'Medium', 'High'];
-
-        // Task statistics
-        $taskStats = [
-            'total' => Task::whereIn('student_id', $studentIds)->count(),
-            'pending' => Task::whereIn('student_id', $studentIds)->where('status', 'Assigned')->count(),
-            'in_progress' => Task::whereIn('student_id', $studentIds)->where('status', 'In Progress')->count(),
-            'completed' => Task::whereIn('student_id', $studentIds)->where('status', 'Completed')->count(),
-            'overdue' => Task::whereIn('student_id', $studentIds)
-                ->where('deadline', '<', now())
-                ->whereNotIn('status', ['Completed'])
-                ->count(),
-        ];
-
-        return view('coordinator.tasks.index', compact('tasks', 'supervisors', 'statuses', 'priorities', 'taskStats'));
+        // Use the same admin tasks view but with coordinator data
+        return view('admin.tasks', compact('students', 'offices', 'statuses'));
     }
 
     /**
-     * View specific task details
+     * View tasks for a specific student (VIEW ONLY for coordinator)
+     * Uses same admin layout but coordinator cannot add/edit/delete tasks
      */
-    public function showTask($taskId)
+    public function viewStudentTasks($studentId)
     {
         $coordinatorName = Auth::user()->name;
-        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
         
-        $task = Task::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds)
-            ->where('id', $taskId)
+        // Verify student belongs to this coordinator
+        $student = PersonalInformation::where('student_id', $studentId)
+            ->whereHas('schoolInformation.ojtInfomations', function($q) use ($coordinatorName) {
+                $q->where('coordinator_fname', $coordinatorName);
+            })
             ->firstOrFail();
 
-        return view('coordinator.tasks.show', compact('task'));
+        // Get tasks for this student
+        $tasks = Task::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->where('student_id', $studentId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        // Use the same admin view but with coordinator restrictions
+        return view('admin.student_tasks_view', compact('student', 'tasks'));
     }
 
     // ==========================================
@@ -490,99 +611,89 @@ class CoordinatorController extends Controller
 
     /**
      * View all evaluations for coordinator's students
+     * Uses SAME admin layout but with data restrictions (VIEW ONLY)
      */
     public function evaluations(Request $request)
     {
         $coordinatorName = Auth::user()->name;
         
-        // Get student IDs under this coordinator
-        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
-        
-        // For now, we'll use a simple approach to get evaluations
-        // In a full implementation, you'd have a dedicated evaluations table
-        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds)
-            ->whereNotNull('supervisor_fname')
-            ->where('supervisor_fname', '!=', 'Not Assigned');
+        // Get students under this coordinator (same as admin but filtered)
+        $query = PersonalInformation::with(['schoolInformation.ojtInfomations'])
+            ->whereHas('schoolInformation.ojtInfomations', function($q) use ($coordinatorName) {
+                $q->where('coordinator_fname', $coordinatorName);
+            });
 
-        // Apply filters
+        // Apply filters (same as admin)
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->whereHas('schoolInformation.personalInformation', function($q) use ($search) {
-                $q->where('fname', 'LIKE', "%{$search}%")
-                  ->orWhere('lname', 'LIKE', "%{$search}%")
-                  ->orWhere('student_id', 'LIKE', "%{$search}%");
+            $query->where(function ($q) use ($search) {
+                $q->where('student_id', 'like', "%{$search}%")
+                  ->orWhere('fname', 'like', "%{$search}%")
+                  ->orWhere('lname', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
         if ($request->filled('status')) {
-            $query->where('ojt_status', $request->status);
+            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
+                $q->where('ojt_status', $request->status);
+            });
         }
 
         if ($request->filled('supervisor')) {
-            $query->where('supervisor_fname', $request->supervisor);
+            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
+                $q->where('supervisor_fname', $request->supervisor);
+            });
         }
 
         if ($request->filled('office')) {
-            $query->where('assigned_office', $request->office);
+            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
+                $q->where('assigned_office', $request->office);
+            });
         }
 
-        $evaluations = $query->orderBy('updated_at', 'desc')->paginate(20);
+        if ($request->filled('evaluation_status')) {
+            // Filter based on evaluation completion status
+            // This would depend on your evaluation table structure
+        }
 
-        // Get filter options
-        $supervisors = $this->getCoordinatorStudentsQuery($coordinatorName)
+        $students = $query->orderBy('created_at', 'desc')->paginate(15);
+
+        // Get filter options (coordinator's data only)
+        $supervisors = OjtInfomation::where('coordinator_fname', $coordinatorName)
             ->whereNotNull('supervisor_fname')
             ->where('supervisor_fname', '!=', 'Not Assigned')
             ->distinct('supervisor_fname')
             ->pluck('supervisor_fname');
 
-        $offices = $this->getCoordinatorStudentsQuery($coordinatorName)
+        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
             ->whereNotNull('assigned_office')
             ->distinct('assigned_office')
             ->pluck('assigned_office');
 
         $statuses = ['Pending', 'Ongoing', 'Completed'];
 
-        // Evaluation statistics
-        $evaluationStats = [
-            'total_students' => $evaluations->total(),
-            'pending_evaluation' => $this->getCoordinatorStudentsQuery($coordinatorName)
-                ->where('ojt_status', 'Ongoing')
-                ->count(),
-            'completed_evaluation' => $this->getCoordinatorStudentsQuery($coordinatorName)
-                ->where('ojt_status', 'Completed')
-                ->count(),
-            'needs_attention' => $this->getCoordinatorStudentsQuery($coordinatorName)
-                ->where('ojt_status', 'Ongoing')
-                ->where('updated_at', '<', now()->subWeeks(2))
-                ->count(),
-        ];
-
-        return view('coordinator.evaluations.index', compact('evaluations', 'supervisors', 'offices', 'statuses', 'evaluationStats'));
+        // Use the same admin evaluations view but with coordinator data
+        return view('admin.evaluations', compact('students', 'supervisors', 'offices', 'statuses'));
     }
 
     /**
-     * View specific evaluation details
+     * View individual student evaluation (VIEW ONLY for coordinator)
+     * Uses same admin layout but coordinator cannot create/edit/delete evaluations
      */
-    public function showEvaluation($evaluationId)
+    public function viewStudentEvaluation($studentId)
     {
         $coordinatorName = Auth::user()->name;
-        $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
         
-        $evaluation = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds)
-            ->where('ojt_id', $evaluationId)
+        // Verify student belongs to this coordinator
+        $student = PersonalInformation::where('student_id', $studentId)
+            ->whereHas('schoolInformation.ojtInfomations', function($q) use ($coordinatorName) {
+                $q->where('coordinator_fname', $coordinatorName);
+            })
             ->firstOrFail();
 
-        // Get student's tasks and attendance for evaluation context
-        $tasks = Task::where('student_id', $evaluation->student_id)
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
-
-        $attendanceStats = DailyTimeRecord::getAttendanceSummary($evaluation->student_id);
-
-        return view('coordinator.evaluations.show', compact('evaluation', 'tasks', 'attendanceStats'));
+        // Use the same admin view but with coordinator restrictions
+        return view('admin.student_evaluation_view', compact('student'));
     }
 
     // ==========================================
