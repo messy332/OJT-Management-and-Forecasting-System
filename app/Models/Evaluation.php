@@ -15,6 +15,7 @@ class Evaluation extends Model
         'evaluator_id',
         'evaluation_type',
         'evaluation_date',
+        'evaluation_period',
         'attendance_rating',
         'punctuality_rating',
         'work_quality_rating',

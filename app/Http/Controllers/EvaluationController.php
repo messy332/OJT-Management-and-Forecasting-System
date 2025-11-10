@@ -65,14 +65,18 @@ class EvaluationController extends Controller
     public function store(Request $request, $studentId)
     {
         $validated = $request->validate([
+            'evaluation_period' => 'required|string|max:255',
             'technical_skills' => 'required|integer|min:1|max:5',
+            'work_quality' => 'required|integer|min:1|max:5',
             'communication' => 'required|integer|min:1|max:5',
             'teamwork' => 'required|integer|min:1|max:5',
             'punctuality' => 'required|integer|min:1|max:5',
             'initiative' => 'required|integer|min:1|max:5',
             'overall_performance' => 'required|integer|min:1|max:5',
-            'comments' => 'nullable|string',
+            'strengths' => 'nullable|string',
+            'areas_for_improvement' => 'nullable|string',
             'recommendations' => 'nullable|string',
+            'comments' => 'nullable|string',
         ]);
 
         // Get OJT information
@@ -87,14 +91,18 @@ class EvaluationController extends Controller
             'ojt_id' => $ojtInfo->ojt_id,
             'evaluator_id' => Auth::id(),
             'evaluation_date' => now(),
+            'evaluation_period' => $validated['evaluation_period'],
             'technical_skills_rating' => $validated['technical_skills'],
+            'work_quality_rating' => $validated['work_quality'],
             'communication_rating' => $validated['communication'],
             'teamwork_rating' => $validated['teamwork'],
             'punctuality_rating' => $validated['punctuality'],
             'initiative_rating' => $validated['initiative'],
             'professionalism_rating' => $validated['overall_performance'],
-            'comments' => $validated['comments'],
+            'strengths' => $validated['strengths'],
+            'areas_for_improvement' => $validated['areas_for_improvement'],
             'recommendations' => $validated['recommendations'],
+            'comments' => $validated['comments'],
             'status' => 'submitted',
             'submitted_at' => now(),
         ]);
