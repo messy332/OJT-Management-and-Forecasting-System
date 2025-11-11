@@ -81,19 +81,24 @@ def get_current_session():
     now = get_philippine_time()
     current_time = now.time()
     
-    # AM session: 8:00 AM - 12:00 PM
-    am_start = dt_time(8, 0)
+    # AM session: 7:00 AM - 12:00 PM (extended for testing)
+    am_start = dt_time(7, 0)
     am_end = dt_time(12, 0)
     
-    # PM session: 1:00 PM - 5:00 PM
-    pm_start = dt_time(13, 0)
-    pm_end = dt_time(17, 0)
+    # PM session: 12:00 PM - 6:00 PM (extended for testing)
+    pm_start = dt_time(12, 0)
+    pm_end = dt_time(18, 0)
+    
+    print(f"Current time: {current_time.strftime('%I:%M %p')}")
     
     if am_start <= current_time < am_end:
+        print("Session: AM")
         return "AM"
     elif pm_start <= current_time < pm_end:
+        print("Session: PM")
         return "PM"
     else:
+        print("Session: Outside working hours")
         return None  # Outside working hours
 
 # =============================================================================
@@ -294,69 +299,60 @@ class QRApp:
         
         info_frame.columnconfigure(1, weight=1)
         
-        # Today's Attendance Frame
+        # Today's Attendance Frame - Side by Side Layout
         att_frame = ttk.LabelFrame(right, text="Today's Attendance", padding=10)
         att_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         
-        # AM Session
-        am_frame = ttk.LabelFrame(att_frame, text="☀️ Morning Session (AM)", padding=10)
-        am_frame.pack(fill=tk.X, pady=5)
+        # Container for side-by-side sessions
+        sessions_container = ttk.Frame(att_frame)
+        sessions_container.pack(fill=tk.BOTH, expand=True)
+        
+        # AM Session (LEFT)
+        am_frame = ttk.LabelFrame(sessions_container, text="☀️ Morning Session (AM)", padding=10)
+        am_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 5))
         
         self.am_time_in_var = tk.StringVar(value="—")
         self.am_time_out_var = tk.StringVar(value="—")
-        self.am_status_var = tk.StringVar(value="—")
         
-        ttk.Label(am_frame, text="Time In:").grid(row=0, column=0, sticky="w", pady=2)
-        ttk.Label(am_frame, textvariable=self.am_time_in_var, font=("Arial", 11, "bold")).grid(row=0, column=1, sticky="w", pady=2)
+        ttk.Label(am_frame, text="Time In:", font=("Arial", 10)).grid(row=0, column=0, sticky="w", pady=6)
+        ttk.Label(am_frame, textvariable=self.am_time_in_var, font=("Arial", 12, "bold")).grid(row=0, column=1, sticky="w", pady=6, padx=5)
         
-        ttk.Label(am_frame, text="Time Out:").grid(row=1, column=0, sticky="w", pady=2)
-        ttk.Label(am_frame, textvariable=self.am_time_out_var, font=("Arial", 11, "bold")).grid(row=1, column=1, sticky="w", pady=2)
+        ttk.Label(am_frame, text="Time Out:", font=("Arial", 10)).grid(row=1, column=0, sticky="w", pady=6)
+        ttk.Label(am_frame, textvariable=self.am_time_out_var, font=("Arial", 12, "bold")).grid(row=1, column=1, sticky="w", pady=6, padx=5)
         
-        ttk.Label(am_frame, text="Status:").grid(row=2, column=0, sticky="w", pady=2)
-        self.am_status_label = ttk.Label(am_frame, textvariable=self.am_status_var, font=("Arial", 11, "bold"))
-        self.am_status_label.grid(row=2, column=1, sticky="w", pady=2)
-        
-        # PM Session
-        pm_frame = ttk.LabelFrame(att_frame, text="🌙 Afternoon Session (PM)", padding=10)
-        pm_frame.pack(fill=tk.X, pady=5)
+        # PM Session (RIGHT)
+        pm_frame = ttk.LabelFrame(sessions_container, text="🌙 Afternoon Session (PM)", padding=10)
+        pm_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(5, 0))
         
         self.pm_time_in_var = tk.StringVar(value="—")
         self.pm_time_out_var = tk.StringVar(value="—")
-        self.pm_status_var = tk.StringVar(value="—")
         
-        ttk.Label(pm_frame, text="Time In:").grid(row=0, column=0, sticky="w", pady=2)
-        ttk.Label(pm_frame, textvariable=self.pm_time_in_var, font=("Arial", 11, "bold")).grid(row=0, column=1, sticky="w", pady=2)
+        ttk.Label(pm_frame, text="Time In:", font=("Arial", 10)).grid(row=0, column=0, sticky="w", pady=6)
+        ttk.Label(pm_frame, textvariable=self.pm_time_in_var, font=("Arial", 12, "bold")).grid(row=0, column=1, sticky="w", pady=6, padx=5)
         
-        ttk.Label(pm_frame, text="Time Out:").grid(row=1, column=0, sticky="w", pady=2)
-        ttk.Label(pm_frame, textvariable=self.pm_time_out_var, font=("Arial", 11, "bold")).grid(row=1, column=1, sticky="w", pady=2)
+        ttk.Label(pm_frame, text="Time Out:", font=("Arial", 10)).grid(row=1, column=0, sticky="w", pady=6)
+        ttk.Label(pm_frame, textvariable=self.pm_time_out_var, font=("Arial", 12, "bold")).grid(row=1, column=1, sticky="w", pady=6, padx=5)
         
-        ttk.Label(pm_frame, text="Status:").grid(row=2, column=0, sticky="w", pady=2)
-        self.pm_status_label = ttk.Label(pm_frame, textvariable=self.pm_status_var, font=("Arial", 11, "bold"))
-        self.pm_status_label.grid(row=2, column=1, sticky="w", pady=2)
-        
-        # Daily Summary
-        summary_frame = ttk.LabelFrame(att_frame, text="📊 Daily Summary", padding=10)
-        summary_frame.pack(fill=tk.X, pady=5)
-        
-        self.daily_status_var = tk.StringVar(value="—")
-        self.total_hours_var = tk.StringVar(value="0.00 hours")
-        
-        ttk.Label(summary_frame, text="Daily Status:").grid(row=0, column=0, sticky="w", pady=2)
-        self.daily_status_label = ttk.Label(summary_frame, textvariable=self.daily_status_var, font=("Arial", 12, "bold"))
-        self.daily_status_label.grid(row=0, column=1, sticky="w", pady=2)
-        
-        ttk.Label(summary_frame, text="Total Hours:").grid(row=1, column=0, sticky="w", pady=2)
-        ttk.Label(summary_frame, textvariable=self.total_hours_var, font=("Arial", 11)).grid(row=1, column=1, sticky="w", pady=2)
-        
-        # Action Buttons
+        # Action Buttons - More prominent
         btn_frame = ttk.Frame(att_frame)
-        btn_frame.pack(fill=tk.X, pady=10)
+        btn_frame.pack(fill=tk.X, pady=15)
         
-        self.btn_time_in = ttk.Button(btn_frame, text="✅ TIME IN", command=self.time_in, state=tk.DISABLED, width=20)
-        self.btn_time_in.pack(side=tk.LEFT, padx=5)
+        # Center the buttons
+        btn_container = ttk.Frame(btn_frame)
+        btn_container.pack(expand=True)
         
-        self.btn_time_out = ttk.Button(btn_frame, text="🚪 TIME OUT", command=self.time_out, state=tk.DISABLED, width=20)
-        self.btn_time_out.pack(side=tk.LEFT, padx=5)
+        self.btn_time_in = ttk.Button(btn_container, text="✅ TIME IN", command=self.time_in, 
+                                       state=tk.DISABLED, width=25)
+        self.btn_time_in.pack(side=tk.LEFT, padx=10)
+        
+        self.btn_time_out = ttk.Button(btn_container, text="🚪 TIME OUT", command=self.time_out, 
+                                        state=tk.DISABLED, width=25)
+        self.btn_time_out.pack(side=tk.LEFT, padx=10)
+        
+        # Instructions label
+        self.btn_instruction = ttk.Label(att_frame, text="Scan QR code to enable buttons", 
+                                         font=("Arial", 9, "italic"), foreground="gray")
+        self.btn_instruction.pack(pady=5)
         
         # Status bar
         self.var_status = tk.StringVar(value=f"Ready - {DEFAULT_OFFICE}")
@@ -463,8 +459,13 @@ class QRApp:
     def _process_qr(self, qr_data):
         """Process scanned QR code"""
         try:
+            print(f"\n=== QR Code Detected ===")
+            print(f"Raw QR Data: {qr_data}")
+            
             # Extract student ID
             student_id = self._extract_student_id(qr_data)
+            print(f"Extracted Student ID: {student_id}")
+            
             if not student_id:
                 self.var_status.set("⚠️ Invalid QR code")
                 return
@@ -472,12 +473,16 @@ class QRApp:
             # Get student profile
             profile = get_student_profile(student_id)
             if not profile:
+                print(f"Student {student_id} not found in database")
                 self.var_status.set(f"❌ Student {student_id} not found")
                 messagebox.showerror("Not Found", f"Student ID {student_id} not registered.")
                 return
             
+            print(f"Student Profile: {profile}")
+            
             # Validate office
             if profile['assigned_office'].strip().lower() != DEFAULT_OFFICE.strip().lower():
+                print(f"Office mismatch: {profile['assigned_office']} != {DEFAULT_OFFICE}")
                 self.var_status.set(f"❌ Wrong office: {student_id}")
                 messagebox.showerror("Wrong Office", 
                     f"Student: {profile['name']}\n\n"
@@ -485,6 +490,8 @@ class QRApp:
                     f"Current location: {DEFAULT_OFFICE}\n\n"
                     f"Please go to your assigned office.")
                 return
+            
+            print("Office validation passed")
             
             # Display student info
             self.fields["student_id"].set(student_id)
@@ -494,11 +501,16 @@ class QRApp:
             self.fields["assigned_office"].set(profile['assigned_office'])
             
             # Get and display attendance
+            print("Updating attendance display...")
             self._update_attendance_display(student_id)
             
             self.var_status.set(f"✅ {profile['name']} - {student_id}")
+            print("=== QR Processing Complete ===\n")
             
         except Exception as e:
+            print(f"ERROR in _process_qr: {str(e)}")
+            import traceback
+            traceback.print_exc()
             self.var_status.set(f"Error: {str(e)}")
             messagebox.showerror("Error", str(e))
     
@@ -524,59 +536,44 @@ class QRApp:
     def _update_attendance_display(self, student_id):
         """Update attendance display with today's record"""
         record = get_today_attendance(student_id)
+        print(f"Attendance record for {student_id}: {record}")
         
         if not record:
             # No record today
+            print("No attendance record found for today")
             self.am_time_in_var.set("—")
             self.am_time_out_var.set("—")
-            self.am_status_var.set("Absent")
-            self.am_status_label.config(foreground="gray")
             
             self.pm_time_in_var.set("—")
             self.pm_time_out_var.set("—")
-            self.pm_status_var.set("Absent")
-            self.pm_status_label.config(foreground="gray")
-            
-            self.daily_status_var.set("No Record")
-            self.daily_status_label.config(foreground="gray")
-            self.total_hours_var.set("0.00 hours")
             
             # Enable time in button
             session = get_current_session()
+            print(f"Current session: {session}")
             if session:
+                print(f"Enabling TIME IN button for {session} session")
                 self.btn_time_in.config(state=tk.NORMAL)
                 self.btn_time_out.config(state=tk.DISABLED)
+                self.btn_instruction.config(text=f"Ready to record {session} Time In", foreground="green")
             else:
+                print("Outside working hours - buttons disabled")
                 self.btn_time_in.config(state=tk.DISABLED)
                 self.btn_time_out.config(state=tk.DISABLED)
+                self.btn_instruction.config(text="Outside working hours (7AM-12PM, 12PM-6PM)", foreground="orange")
         else:
             # Display AM session
             am_in = record.get('am_time_in')
             am_out = record.get('am_time_out')
-            am_status = record.get('am_status', 'Absent')
             
             self.am_time_in_var.set(format_time(am_in))
             self.am_time_out_var.set(format_time(am_out))
-            self.am_status_var.set(am_status)
-            self.am_status_label.config(foreground=self._get_status_color(am_status))
             
             # Display PM session
             pm_in = record.get('pm_time_in')
             pm_out = record.get('pm_time_out')
-            pm_status = record.get('pm_status', 'Absent')
             
             self.pm_time_in_var.set(format_time(pm_in))
             self.pm_time_out_var.set(format_time(pm_out))
-            self.pm_status_var.set(pm_status)
-            self.pm_status_label.config(foreground=self._get_status_color(pm_status))
-            
-            # Display daily summary
-            daily_status = record.get('daily_status', 'Absent')
-            total_hours = record.get('total_hours', 0)
-            
-            self.daily_status_var.set(daily_status)
-            self.daily_status_label.config(foreground=self._get_status_color(daily_status))
-            self.total_hours_var.set(f"{total_hours:.2f} hours")
             
             # Update buttons based on current session
             session = get_current_session()
@@ -584,25 +581,32 @@ class QRApp:
                 if not am_in:
                     self.btn_time_in.config(state=tk.NORMAL)
                     self.btn_time_out.config(state=tk.DISABLED)
+                    self.btn_instruction.config(text="Click TIME IN to record AM arrival", foreground="green")
                 elif am_in and not am_out:
                     self.btn_time_in.config(state=tk.DISABLED)
                     self.btn_time_out.config(state=tk.NORMAL)
+                    self.btn_instruction.config(text="Click TIME OUT to record AM departure", foreground="blue")
                 else:
                     self.btn_time_in.config(state=tk.DISABLED)
                     self.btn_time_out.config(state=tk.DISABLED)
+                    self.btn_instruction.config(text="AM session completed", foreground="gray")
             elif session == "PM":
                 if not pm_in:
                     self.btn_time_in.config(state=tk.NORMAL)
                     self.btn_time_out.config(state=tk.DISABLED)
+                    self.btn_instruction.config(text="Click TIME IN to record PM arrival", foreground="green")
                 elif pm_in and not pm_out:
                     self.btn_time_in.config(state=tk.DISABLED)
                     self.btn_time_out.config(state=tk.NORMAL)
+                    self.btn_instruction.config(text="Click TIME OUT to record PM departure", foreground="blue")
                 else:
                     self.btn_time_in.config(state=tk.DISABLED)
                     self.btn_time_out.config(state=tk.DISABLED)
+                    self.btn_instruction.config(text="PM session completed", foreground="gray")
             else:
                 self.btn_time_in.config(state=tk.DISABLED)
                 self.btn_time_out.config(state=tk.DISABLED)
+                self.btn_instruction.config(text="Outside working hours (8AM-12PM, 1PM-5PM)", foreground="orange")
     
     def _get_status_color(self, status):
         """Get color for status"""
