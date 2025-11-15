@@ -40,4 +40,9 @@ class PersonalInformation extends Model
     {
         return $this->hasOne(SchoolInformation::class, 'per_id', 'per_id');
     }
+
+    public function ojtInformation()
+    {
+        return $this->hasMany(OjtInfomation::class, 'student_id', 'student_id');
+    }
 }

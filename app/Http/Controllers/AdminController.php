@@ -184,11 +184,14 @@ class AdminController extends Controller
                 'name' => 'required|string|max:255',
                 'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
                 'role_id' => 'required|exists:roles,id',
-                'is_active' => 'required|boolean',
-                'password' => 'nullable|string|min:8|confirmed',
+                'password' => 'nullable|string|min:8',
             ]);
 
-            $updateData = $request->only(['name', 'email', 'role_id', 'is_active']);
+            $updateData = [
+                'name' => $request->name,
+                'email' => $request->email,
+                'role_id' => $request->role_id,
+            ];
             
             // Only update password if provided
             if ($request->filled('password')) {
@@ -895,11 +898,18 @@ class AdminController extends Controller
      */
     public function allTasks(Request $request)
     {
-        // Get ALL students with their latest OJT information (if any)
+        // Get ALL students with their LATEST OJT information using join
+        // Use a subquery to get only the latest OJT record per student
+        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
+            ->select('student_id', DB::raw('MAX(ojt_id) as max_ojt_id'))
+            ->groupBy('student_id');
+
         $query = DB::table('personal_information as pi')
+            ->leftJoinSub($latestOjtSubquery, 'latest_ojt', function($join) {
+                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
+            })
             ->leftJoin('ojt_infomation as oi', function($join) {
-                $join->on('pi.student_id', '=', 'oi.student_id')
-                     ->whereRaw('oi.ojt_start_date = (SELECT MAX(oi2.ojt_start_date) FROM ojt_infomation oi2 WHERE oi2.student_id = pi.student_id)');
+                $join->on('latest_ojt.max_ojt_id', '=', 'oi.ojt_id');
             })
             ->select(
                 'pi.per_id',
@@ -907,9 +917,10 @@ class AdminController extends Controller
                 'pi.lname',
                 'pi.student_id',
                 'pi.email',
-                'oi.ojt_status',
                 'oi.assigned_office',
-                'oi.supervisor_fname'
+                'oi.ojt_status',
+                'oi.supervisor_fname',
+                'oi.ojt_id'
             );
 
         // Apply filters
@@ -919,18 +930,28 @@ class AdminController extends Controller
                 $q->where('pi.fname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.lname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.email', 'LIKE', "%{$search}%");
+                  ->orWhere('pi.email', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
             });
         }
 
-        if ($request->filled('status')) {
-            $status = $request->status;
-            $query->where('oi.ojt_status', $status);
+        if ($request->filled('office')) {
+            $query->where('oi.assigned_office', $request->office);
         }
 
         $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
 
-        return view('admin.tasks', compact('students'));
+        // Get list of offices for filter dropdown
+        $offices = DB::table('ojt_infomation')
+            ->select('assigned_office')
+            ->whereNotNull('assigned_office')
+            ->where('assigned_office', '!=', 'Not Assigned')
+            ->where('assigned_office', '!=', '')
+            ->distinct()
+            ->orderBy('assigned_office')
+            ->pluck('assigned_office');
+
+        return view('admin.tasks', compact('students', 'offices'));
     }
 
     /**
