@@ -175,15 +175,17 @@
         <!-- Attendance Records Table -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center justify-between mb-6">
                     <h3 class="text-lg font-semibold text-gray-900">
                         Attendance Records 
                         <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} total)</span>
                     </h3>
-                    <div class="flex items-center space-x-2 text-sm text-gray-600">
-                        <span>Sort by:</span>
-                        <select onchange="updateSort(this.value)" class="border border-gray-300 rounded px-2 py-1 text-sm">
-                            <option value="date" {{ request('sort') == 'date' ? 'selected' : '' }}>Date</option>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-medium text-gray-600">Sort by:</span>
+                        <select onchange="updateSort(this.value)" 
+                                class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition appearance-none cursor-pointer hover:border-gray-400"
+                                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236B7280%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+                            <option value="date" {{ request('sort') == 'date' || !request('sort') ? 'selected' : '' }}>Date</option>
                             <option value="name" {{ request('sort') == 'name' ? 'selected' : '' }}>Name</option>
                             <option value="office" {{ request('sort') == 'office' ? 'selected' : '' }}>Office</option>
                             <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>

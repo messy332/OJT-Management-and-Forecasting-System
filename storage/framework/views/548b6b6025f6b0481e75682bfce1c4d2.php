@@ -1,8 +1,6 @@
 <?php $__env->startSection('content'); ?>
-<div class="py-6 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Main Container -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+<!-- Main Container -->
+<div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             <!-- Page Header -->
             <div class="bg-blue-600 p-6">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
@@ -177,8 +175,16 @@
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                                         </svg>
                                                     </a>
-                                                    <a href="<?php echo e(route('students.edit', $student->per_id)); ?>" 
-                                                       class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" title="Edit Student">
+                                                    <?php
+                                                        // Check if student has tasks
+                                                        $hasTasks = \App\Models\Task::where('student_id', $student->student_id)->exists();
+                                                        $editRoute = $hasTasks 
+                                                            ? route('students.edit', $student->per_id)
+                                                            : route('admin.tasks.view', $student->student_id);
+                                                    ?>
+                                                    <a href="<?php echo e($editRoute); ?>" 
+                                                       class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors" 
+                                                       title="<?php echo e($hasTasks ? 'Edit Student' : 'View/Add Tasks'); ?>">
                                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                         </svg>
@@ -220,8 +226,6 @@
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
 <!-- Delete All Tasks Confirmation Modal -->
 <div id="deleteModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
