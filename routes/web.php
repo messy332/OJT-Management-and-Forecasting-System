@@ -205,14 +205,15 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.update');
     Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.delete');
     
-    // 2. Task Management (View Only)
-    Route::get('/coordinator/tasks', [CoordinatorController::class, 'tasks'])->name('coordinator.tasks');
-    Route::get('/coordinator/tasks/{studentId}/view', [CoordinatorController::class, 'viewStudentTasks'])->name('coordinator.tasks.view');
-    Route::get('/coordinator/tasks/{taskId}', [CoordinatorController::class, 'showTask'])->name('coordinator.tasks.show');
+    // 2. Task Management (View Only) - Redirects to new structure
+    Route::get('/coordinator/tasks', function() {
+        return redirect()->route('ojt.action.tasks.index');
+    })->name('coordinator.tasks');
     
-    // 3. Evaluations Management (View Only)
-    Route::get('/coordinator/evaluations', [CoordinatorController::class, 'evaluations'])->name('coordinator.evaluations');
-    Route::get('/coordinator/evaluations/{evaluationId}', [CoordinatorController::class, 'showEvaluation'])->name('coordinator.evaluations.show');
+    // 3. Evaluations Management (View Only) - Redirects to new structure
+    Route::get('/coordinator/evaluations', function() {
+        return redirect()->route('ojt.action.evaluations.index');
+    })->name('coordinator.evaluations');
     
     // 4. Attendance Monitoring (View Only)
     Route::get('/coordinator/attendance', [CoordinatorController::class, 'attendanceRecords'])->name('coordinator.attendance');
@@ -231,8 +232,14 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::post('/coordinator/assignments', [CoordinatorController::class, 'assignStudent'])->name('coordinator.assignments.store');
     Route::post('/coordinator/assignments/bulk', [CoordinatorController::class, 'bulkAssign'])->name('coordinator.assignments.bulk');
     
-    // Company/Office Management
+    // Company/Office Management (Full CRUD for Coordinators)
     Route::get('/coordinator/companies', [CoordinatorController::class, 'companies'])->name('coordinator.companies.index');
+    Route::get('/coordinator/companies/create', [CoordinatorController::class, 'createCompany'])->name('coordinator.companies.create');
+    Route::post('/coordinator/companies', [CoordinatorController::class, 'storeCompany'])->name('coordinator.companies.store');
+    Route::get('/coordinator/companies/{id}', [CoordinatorController::class, 'showCompany'])->name('coordinator.companies.show');
+    Route::get('/coordinator/companies/{id}/edit', [CoordinatorController::class, 'editCompany'])->name('coordinator.companies.edit');
+    Route::put('/coordinator/companies/{id}', [CoordinatorController::class, 'updateCompany'])->name('coordinator.companies.update');
+    Route::delete('/coordinator/companies/{id}', [CoordinatorController::class, 'deleteCompany'])->name('coordinator.companies.delete');
 });
 
 // Student Management Routes (Super Admin & Supervisor only)

@@ -202,19 +202,78 @@
                   <td class="px-6 py-4 whitespace-nowrap text-sm">
                     @if($pi)
                       <div class="flex items-center gap-2">
-                        <a href="{{ route('reports.ojt', $pi->per_id) }}" class="text-blue-600 hover:text-blue-800" title="OJT Report" target="_blank">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
+                        @php
+                          // Check if student has tasks
+                          $hasTasks = \App\Models\Task::where('student_id', $pi->student_id)->exists();
+                          $taskRoute = $hasTasks 
+                            ? route('admin.tasks.view', $pi->student_id) 
+                            : route('admin.tasks.add', $pi->student_id);
+                          
+                          // Check if student has evaluation
+                          $hasEvaluation = \App\Models\Evaluation::where('student_id', $pi->student_id)->exists();
+                          $evaluationRoute = $hasEvaluation 
+                            ? route('admin.student.evaluation.view', $pi->student_id) 
+                            : route('admin.student.evaluation.create', $pi->student_id);
+                        @endphp
+                        
+                        <!-- Manage Tasks Button -->
+                        <a href="{{ $taskRoute }}" 
+                           class="text-indigo-600 hover:text-indigo-800 transition-colors" 
+                           title="{{ $hasTasks ? 'View Tasks' : 'Add Task' }}">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
+                          </svg>
+                          <span class="sr-only">{{ $hasTasks ? 'View Tasks' : 'Add Task' }}</span>
+                        </a>
+                        
+                        <!-- Manage Evaluation Button -->
+                        <a href="{{ $evaluationRoute }}" 
+                           class="text-green-600 hover:text-green-800 transition-colors" 
+                           title="{{ $hasEvaluation ? 'View Evaluation' : 'Add Evaluation' }}">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                            <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                          </svg>
+                          <span class="sr-only">{{ $hasEvaluation ? 'View Evaluation' : 'Add Evaluation' }}</span>
+                        </a>
+                        
+                        <!-- OJT Report Button -->
+                        <a href="{{ route('reports.ojt', $pi->per_id) }}" 
+                           class="text-blue-600 hover:text-blue-800 transition-colors" 
+                           title="OJT Report" 
+                           target="_blank">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/>
+                            <path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/>
+                          </svg>
                           <span class="sr-only">Report</span>
                         </a>
-                        <a href="{{ route('students.edit', $pi->per_id) }}?focus=ojt" class="text-yellow-600 hover:text-yellow-800" title="Edit (OJT Section)">
-                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
+                        
+                        <!-- Edit Button -->
+                        <a href="{{ route('students.edit', $pi->per_id) }}?focus=ojt" 
+                           class="text-yellow-600 hover:text-yellow-800 transition-colors" 
+                           title="Edit (OJT Section)">
+                          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/>
+                            <path d="M15 7l-2-2"/>
+                          </svg>
                           <span class="sr-only">Edit</span>
                         </a>
-                        <form action="{{ route('students.destroy', $pi->per_id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this student? This will remove related records.')">
+                        
+                        <!-- Delete Button -->
+                        <form action="{{ route('students.destroy', $pi->per_id) }}" 
+                              method="POST" 
+                              class="inline" 
+                              onsubmit="return confirm('Delete this student? This will remove related records.')">
                           @csrf
                           @method('DELETE')
-                          <button type="submit" class="text-red-600 hover:text-red-800" title="Delete">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
+                          <button type="submit" 
+                                  class="text-red-600 hover:text-red-800 transition-colors" 
+                                  title="Delete">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
+                            </svg>
                             <span class="sr-only">Delete</span>
                           </button>
                         </form>
