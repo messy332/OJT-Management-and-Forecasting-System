@@ -126,7 +126,7 @@
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
             <div class="p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Filter & Search</h3>
-                <form method="GET" action="{{ route('ojt.attendance') }}" class="space-y-4">
+                <form method="GET" action="{{ route('ojt.attendance.list') }}" class="space-y-4">
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                         <!-- Search -->
                         <div>
@@ -180,7 +180,7 @@
                             </svg>
                             Apply Filters
                         </button>
-                        <a href="{{ route('ojt.attendance') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
+                        <a href="{{ route('ojt.attendance.list') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
                             <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
                             </svg>
@@ -194,15 +194,17 @@
         <!-- Attendance Records Table -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center justify-between mb-6">
                     <h3 class="text-lg font-semibold text-gray-900">
                         Attendance Records 
                         <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} total)</span>
                     </h3>
-                    <div class="flex items-center space-x-2 text-sm text-gray-600">
-                        <span>Sort by:</span>
-                        <select onchange="updateSort(this.value)" class="border border-gray-300 rounded px-2 py-1 text-sm">
-                            <option value="date" {{ request('sort') == 'date' ? 'selected' : '' }}>Date</option>
+                    <div class="flex items-center gap-3">
+                        <span class="text-sm font-medium text-gray-600">Sort by:</span>
+                        <select onchange="updateSort(this.value)" 
+                                class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none cursor-pointer hover:border-gray-400"
+                                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236B7280%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+                            <option value="date" {{ request('sort') == 'date' || !request('sort') ? 'selected' : '' }}>Date</option>
                             <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>
                             <option value="hours" {{ request('sort') == 'hours' ? 'selected' : '' }}>Hours</option>
                         </select>
@@ -319,20 +321,12 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
-                                        <button onclick="viewRecord({{ json_encode($record) }})" 
-                                               class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
-                                               title="View Details">
+                                        <a href="{{ route('ojt.attendance') }}" 
+                                           class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
+                                           title="View Detailed Attendance">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
-                                            </svg>
-                                        </button>
-                                        <a href="{{ route('ojt.attendance.print') }}" 
-                                           target="_blank"
-                                           class="text-green-600 hover:text-green-800 transition-colors duration-200"
-                                           title="Print DTR">
-                                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
                                             </svg>
                                         </a>
                                     </div>

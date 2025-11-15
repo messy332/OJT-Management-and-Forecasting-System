@@ -905,11 +905,13 @@ class StudentsController extends Controller
         // Get OJT information
         $ojtInfo = OjtInfomation::where('student_id', $student->student_id)->first();
 
-        // Get evaluation if exists
+        // Get the latest submitted or approved evaluation
         $evaluation = null;
         if ($ojtInfo) {
-            $evaluation = DB::table('evaluations')
+            $evaluation = \App\Models\Evaluation::with('evaluator')
                 ->where('student_id', $student->student_id)
+                ->whereIn('status', ['submitted', 'approved'])
+                ->orderBy('evaluation_date', 'desc')
                 ->first();
         }
 
@@ -1202,6 +1204,104 @@ class StudentsController extends Controller
         ];
 
         return view('ojt.attendance.index', compact('attendanceRecords', 'statuses', 'stats', 'student', 'ojtInfo', 'attendanceStats'));
+    }
+
+    /**
+     * Student Attendance Detail - Weekly view like admin
+     */
+    public function studentAttendanceDetail(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('username', $user->name)
+            ->orWhere('email', $user->email)
+            ->first();
+            
+        if (!$student) {
+            return redirect()->route('login')->with('error', 'Student profile not found.');
+        }
+
+        // Get attendance records for the student
+        $records = DailyTimeRecord::where('student_id', $student->student_id)
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        // Calculate summary statistics
+        $allRecords = DailyTimeRecord::where('student_id', $student->student_id)->get();
+        
+        $summary = [
+            'total_days' => $allRecords->count(),
+            'present_days' => $allRecords->where('daily_status', 'Present')->count(),
+            'late_days' => $allRecords->where('daily_status', 'Late')->count(),
+            'absent_days' => $allRecords->where('daily_status', 'Absent')->count(),
+            'excused_days' => $allRecords->where('daily_status', 'Excused')->count(),
+            'total_hours' => $allRecords->sum('total_hours') ?? 0,
+            'attendance_rate' => $allRecords->count() > 0 
+                ? round(($allRecords->whereIn('daily_status', ['Present', 'Late'])->count() / $allRecords->count()) * 100, 1) 
+                : 0
+        ];
+
+        // Calculate weekly attendance data
+        $weeklyData = DailyTimeRecord::where('student_id', $student->student_id)
+            ->orderBy('date', 'desc')
+            ->get()
+            ->groupBy(function($record) {
+                return \Carbon\Carbon::parse($record->date)->startOfWeek()->format('Y-m-d');
+            })
+            ->map(function($weekRecords, $weekStart) {
+                $present = $weekRecords->where('daily_status', 'Present')->count();
+                $late = $weekRecords->where('daily_status', 'Late')->count();
+                $absent = $weekRecords->where('daily_status', 'Absent')->count();
+                
+                // Count undertime (less than expected hours OR missing afternoon session)
+                $undertime = $weekRecords->filter(function($record) {
+                    $hasAmSession = $record->am_time_in && $record->am_time_out;
+                    $hasPmSession = $record->pm_time_in && $record->pm_time_out;
+                    
+                    return ($record->total_hours < 8 && $record->total_hours > 0) || 
+                           ($hasAmSession && !$hasPmSession);
+                })->count();
+                
+                // Count missed time in
+                $missedTimeIn = $weekRecords->filter(function($record) {
+                    $missingAmIn = !$record->am_time_in;
+                    $missingPmIn = !$record->pm_time_in;
+                    $hasAnyAttendance = $record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out;
+                    
+                    return ($missingAmIn || $missingPmIn) && $hasAnyAttendance;
+                })->count();
+                
+                // Count missed time out
+                $missedTimeOut = $weekRecords->filter(function($record) {
+                    $missingAmOut = $record->am_time_in && !$record->am_time_out;
+                    $missingPmOut = $record->pm_time_in && !$record->pm_time_out;
+                    
+                    return $missingAmOut || $missingPmOut;
+                })->count();
+                
+                $totalHours = $weekRecords->sum('total_hours');
+                
+                return [
+                    'week_start' => $weekStart,
+                    'week_end' => \Carbon\Carbon::parse($weekStart)->endOfWeek()->format('Y-m-d'),
+                    'present' => $present,
+                    'late' => $late,
+                    'absent' => $absent,
+                    'undertime' => $undertime,
+                    'missed_time_in' => $missedTimeIn,
+                    'missed_time_out' => $missedTimeOut,
+                    'total_hours' => round($totalHours, 2),
+                    'total_days' => $weekRecords->count()
+                ];
+            })
+            ->values()
+            ->map(function($week, $index) {
+                $week['week_number'] = $index + 1;
+                return $week;
+            });
+
+        return view('ojt.attendance.detail', compact('student', 'summary', 'weeklyData', 'records'));
     }
 
     /**

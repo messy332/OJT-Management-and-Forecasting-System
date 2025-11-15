@@ -43,7 +43,8 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     Route::get('/ojt/dashboard', [StudentsController::class, 'studentDashboard'])->name('ojt.dashboard');
     
     // OJT Student Attendance Management
-    Route::get('/ojt/attendance', [StudentsController::class, 'studentAttendance'])->name('ojt.attendance');
+    Route::get('/ojt/attendance', [StudentsController::class, 'studentAttendanceDetail'])->name('ojt.attendance');
+    Route::get('/ojt/attendance/list', [StudentsController::class, 'studentAttendance'])->name('ojt.attendance.list');
     Route::get('/ojt/attendance/checkin', [StudentsController::class, 'studentCheckin'])->name('ojt.attendance.checkin');
     Route::post('/ojt/attendance/checkin', [StudentsController::class, 'storeCheckin'])->name('ojt.attendance.checkin.store');
     Route::post('/ojt/attendance/checkout', [StudentsController::class, 'storeCheckout'])->name('ojt.attendance.checkout.store');
@@ -54,6 +55,9 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     Route::get('/ojt/tasks', [StudentsController::class, 'studentTasks'])->name('ojt.tasks');
     Route::post('/ojt/tasks/{taskId}/update', [StudentsController::class, 'updateStudentTask'])->name('ojt.tasks.update');
     Route::post('/ojt/tasks/{taskId}/complete', [StudentsController::class, 'completeTask'])->name('ojt.tasks.complete');
+    
+    // OJT Student Evaluation (View Only)
+    Route::get('/ojt/evaluation', [StudentsController::class, 'studentEvaluation'])->name('ojt.evaluation');
     
     // OJT Student Communication & Requests
     Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');

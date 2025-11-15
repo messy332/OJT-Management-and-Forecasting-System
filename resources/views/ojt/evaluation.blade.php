@@ -31,22 +31,27 @@
         <!-- Evaluation Details -->
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Evaluation Information</h3>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-500">Evaluated By</label>
-                    <p class="text-sm text-gray-900">{{ $evaluation->evaluator_name ?? 'N/A' }}</p>
+                    <p class="text-sm text-gray-900">{{ $evaluation->evaluator ? $evaluation->evaluator->name : 'N/A' }}</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-500">Evaluation Date</label>
                     <p class="text-sm text-gray-900">
-                        {{ $evaluation->evaluation_date ? \Carbon\Carbon::parse($evaluation->evaluation_date)->format('M d, Y') : 'N/A' }}
+                        {{ $evaluation->evaluation_date ? $evaluation->evaluation_date->format('M d, Y') : 'N/A' }}
                     </p>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-500">Evaluation Period</label>
+                    <p class="text-sm text-gray-900">{{ $evaluation->evaluation_period ?? 'N/A' }}</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-500">Overall Rating</label>
                     <p class="text-lg font-bold text-blue-600">
-                        {{ $evaluation->overall_rating ?? 'N/A' }}
+                        {{ $evaluation->overall_rating ?? 'N/A' }} / 5.0
                     </p>
+                    <p class="text-xs text-gray-500">{{ $evaluation->getRatingLabel() }}</p>
                 </div>
             </div>
         </div>
@@ -55,67 +60,131 @@
         <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
             <h3 class="text-lg font-semibold text-gray-900 mb-4">Performance Ratings</h3>
             
-            <div class="space-y-4">
-                @if(isset($evaluation->attendance_rating))
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                @if($evaluation->attendance_rating)
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div>
-                        <p class="font-medium text-gray-900">Attendance & Punctuality</p>
-                        <p class="text-sm text-gray-500">Regular attendance and timeliness</p>
+                        <p class="font-medium text-gray-900">Attendance</p>
+                        <p class="text-sm text-gray-500">Regular attendance</p>
                     </div>
-                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->attendance_rating }}</span>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->attendance_rating }}/5</span>
                 </div>
                 @endif
 
-                @if(isset($evaluation->quality_rating))
+                @if($evaluation->punctuality_rating)
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div>
-                        <p class="font-medium text-gray-900">Quality of Work</p>
+                        <p class="font-medium text-gray-900">Punctuality</p>
+                        <p class="text-sm text-gray-500">Timeliness</p>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->punctuality_rating }}/5</span>
+                </div>
+                @endif
+
+                @if($evaluation->work_quality_rating)
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">Work Quality</p>
                         <p class="text-sm text-gray-500">Accuracy and thoroughness</p>
                     </div>
-                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->quality_rating }}</span>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->work_quality_rating }}/5</span>
                 </div>
                 @endif
 
-                @if(isset($evaluation->initiative_rating))
+                @if($evaluation->productivity_rating)
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div>
-                        <p class="font-medium text-gray-900">Initiative & Creativity</p>
-                        <p class="text-sm text-gray-500">Proactive approach and innovation</p>
+                        <p class="font-medium text-gray-900">Productivity</p>
+                        <p class="text-sm text-gray-500">Efficiency and output</p>
                     </div>
-                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->initiative_rating }}</span>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->productivity_rating }}/5</span>
                 </div>
                 @endif
 
-                @if(isset($evaluation->teamwork_rating))
+                @if($evaluation->initiative_rating)
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div>
-                        <p class="font-medium text-gray-900">Teamwork & Cooperation</p>
+                        <p class="font-medium text-gray-900">Initiative</p>
+                        <p class="text-sm text-gray-500">Proactive approach</p>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->initiative_rating }}/5</span>
+                </div>
+                @endif
+
+                @if($evaluation->teamwork_rating)
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">Teamwork</p>
                         <p class="text-sm text-gray-500">Collaboration with others</p>
                     </div>
-                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->teamwork_rating }}</span>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->teamwork_rating }}/5</span>
                 </div>
                 @endif
 
-                @if(isset($evaluation->communication_rating))
+                @if($evaluation->communication_rating)
                 <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
                     <div>
-                        <p class="font-medium text-gray-900">Communication Skills</p>
-                        <p class="text-sm text-gray-500">Verbal and written communication</p>
+                        <p class="font-medium text-gray-900">Communication</p>
+                        <p class="text-sm text-gray-500">Verbal and written skills</p>
                     </div>
-                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->communication_rating }}</span>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->communication_rating }}/5</span>
+                </div>
+                @endif
+
+                @if($evaluation->professionalism_rating)
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">Professionalism</p>
+                        <p class="text-sm text-gray-500">Professional conduct</p>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->professionalism_rating }}/5</span>
+                </div>
+                @endif
+
+                @if($evaluation->technical_skills_rating)
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">Technical Skills</p>
+                        <p class="text-sm text-gray-500">Job-specific abilities</p>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->technical_skills_rating }}/5</span>
+                </div>
+                @endif
+
+                @if($evaluation->problem_solving_rating)
+                <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    <div>
+                        <p class="font-medium text-gray-900">Problem Solving</p>
+                        <p class="text-sm text-gray-500">Critical thinking</p>
+                    </div>
+                    <span class="text-2xl font-bold text-blue-600">{{ $evaluation->problem_solving_rating }}/5</span>
                 </div>
                 @endif
             </div>
 
-            @if(isset($evaluation->comments) && $evaluation->comments)
-            <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+            @if($evaluation->strengths)
+            <div class="mt-6 p-4 bg-green-50 rounded-lg">
+                <h4 class="font-semibold text-gray-900 mb-2">Strengths</h4>
+                <p class="text-sm text-gray-700">{{ $evaluation->strengths }}</p>
+            </div>
+            @endif
+
+            @if($evaluation->areas_for_improvement)
+            <div class="mt-4 p-4 bg-yellow-50 rounded-lg">
+                <h4 class="font-semibold text-gray-900 mb-2">Areas for Improvement</h4>
+                <p class="text-sm text-gray-700">{{ $evaluation->areas_for_improvement }}</p>
+            </div>
+            @endif
+
+            @if($evaluation->comments)
+            <div class="mt-4 p-4 bg-blue-50 rounded-lg">
                 <h4 class="font-semibold text-gray-900 mb-2">Supervisor's Comments</h4>
                 <p class="text-sm text-gray-700">{{ $evaluation->comments }}</p>
             </div>
             @endif
 
-            @if(isset($evaluation->recommendations) && $evaluation->recommendations)
-            <div class="mt-4 p-4 bg-green-50 rounded-lg">
+            @if($evaluation->recommendations)
+            <div class="mt-4 p-4 bg-purple-50 rounded-lg">
                 <h4 class="font-semibold text-gray-900 mb-2">Recommendations</h4>
                 <p class="text-sm text-gray-700">{{ $evaluation->recommendations }}</p>
             </div>
