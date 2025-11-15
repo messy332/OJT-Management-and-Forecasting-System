@@ -75,14 +75,10 @@ class OjtInfomation extends Model
 
     /**
      * Get the automatic OJT status based on dates and hours
+     * This is only used for suggestions, NOT for displaying the actual status
      */
     public function getAutoOjtStatusAttribute()
     {
-        // If status has been manually overridden, return the current status
-        if ($this->manual_status_override) {
-            return $this->ojt_status;
-        }
-
         $today = now()->toDateString();
         $startDate = $this->ojt_start_date ? $this->ojt_start_date->toDateString() : null;
         $endDate = $this->ojt_end_date ? $this->ojt_end_date->toDateString() : null;
@@ -156,10 +152,24 @@ class OjtInfomation extends Model
 
     protected static function booted()
     {
-        // Only auto-update status for new records or when explicitly requested
+        // Only auto-update status for new records
         static::creating(function (self $model) {
             if (empty($model->ojt_status)) {
                 $model->ojt_status = $model->auto_ojt_status;
+                $model->manual_status_override = false;
+            }
+        });
+
+        // Prevent automatic status changes on update unless explicitly allowed
+        static::updating(function (self $model) {
+            // If ojt_status is being changed, ensure manual_status_override is set
+            if ($model->isDirty('ojt_status') && !$model->isDirty('manual_status_override')) {
+                // Status is being changed, mark as manual override
+                $model->manual_status_override = true;
+                $model->status_last_modified = now();
+                if (auth()->check()) {
+                    $model->status_modified_by = auth()->id();
+                }
             }
         });
     }
