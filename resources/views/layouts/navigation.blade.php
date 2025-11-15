@@ -40,8 +40,13 @@
                     </x-slot>
 
                     <x-slot name="content">
+                        <!-- Account & Settings Section -->
+                        <div class="px-4 py-2 text-xs text-gray-500 uppercase font-semibold">{{ __('Account & Settings') }}</div>
                         <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
+                            👤 {{ __('Profile') }}
+                        </x-dropdown-link>
+                        <x-dropdown-link :href="route('help')">
+                            🆘 {{ __('Help & Support') }}
                         </x-dropdown-link>
 
                         <!-- Role-based Navigation -->
@@ -123,13 +128,6 @@
                                 🧾 {{ __('All Attendance Records') }}
                             </x-dropdown-link>
 
-
-                            
-                            <div class="border-t border-gray-100 my-1"></div>
-                            <x-dropdown-link :href="route('help')">
-                                🆘 {{ __('Help & Support') }}
-                            </x-dropdown-link>
-
                         @elseif(Auth::user()->isSupervisor())
                             <!-- Supervisor Navigation -->
                             <div class="border-t border-gray-100 my-1"></div>
@@ -164,9 +162,6 @@
                             <x-dropdown-link :href="route('students.personal.create')">
                                 ➕ {{ __('Add New Student') }}
                             </x-dropdown-link>
-                            <x-dropdown-link :href="route('help')">
-                                ❓ {{ __('Help & Support') }}
-                            </x-dropdown-link>
 
                         @elseif(Auth::user()->isCoordinator())
                             <!-- Coordinator Navigation -->
@@ -188,10 +183,6 @@
                                 📊 {{ __('Reports') }}
                             </x-dropdown-link>
 
-                            <x-dropdown-link :href="route('help')">
-                                ❓ {{ __('Help & Support') }}
-                            </x-dropdown-link>
-
                         @else
                             <!-- OJT Student Navigation -->
                             <div class="border-t border-gray-100 my-1"></div>
@@ -210,9 +201,6 @@
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('students.ojt.index')">
                                 💼 {{ __('OJT Information') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('help')">
-                                ❓ {{ __('Help & Support') }}
                             </x-dropdown-link>
                         @endif
 

@@ -73,6 +73,23 @@ class AdminController extends Controller
             'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
         ];
 
+        // Task statistics
+        $taskStats = [
+            'total' => DB::table('tasks')->count(),
+            'pending' => DB::table('tasks')->where('status', 'Assigned')->count(),
+            'in_progress' => DB::table('tasks')->where('status', 'In Progress')->count(),
+            'completed' => DB::table('tasks')->where('status', 'Completed')->count(),
+            'overdue' => DB::table('tasks')->where('status', 'Overdue')->count(),
+        ];
+
+        // Evaluation statistics
+        $evaluationStats = [
+            'total_students' => PersonalInformation::count(),
+            'pending' => DB::table('evaluations')->where('status', 'draft')->count(),
+            'ongoing' => DB::table('evaluations')->where('status', 'submitted')->count(),
+            'completed' => DB::table('evaluations')->where('status', 'approved')->count(),
+        ];
+
         // Recent activities
         $recentUsers = User::with('role')->latest()->limit(5)->get();
         $recentOjts = DB::table('ojt_infomation as oi')
@@ -99,7 +116,7 @@ class AdminController extends Controller
                 ->get(),
         ];
 
-        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics'));
+        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));
     }
 
     /**
@@ -136,7 +153,7 @@ class AdminController extends Controller
             }
         }
 
-        $users = $query->paginate(15)->appends($request->query());
+        $users = $query->paginate(10)->appends($request->query());
         $roles = Role::all();
 
         return view('admin.users', compact('users', 'roles'));
@@ -294,7 +311,7 @@ class AdminController extends Controller
             }
         }
 
-        $students = $query->orderBy('pi.created_at', 'desc')->paginate(20)->appends($request->query());
+        $students = $query->orderBy('pi.created_at', 'desc')->paginate(10)->appends($request->query());
 
         // Get counts for the overview cards
         $counts = [
@@ -333,7 +350,7 @@ class AdminController extends Controller
             $query->where('status', $request->status);
         }
 
-        $coordinators = $query->orderBy('created_at', 'desc')->paginate(15);
+        $coordinators = $query->orderBy('created_at', 'desc')->paginate(10);
 
         // Get coordinator statistics
         $coordinatorStats = [];
@@ -406,7 +423,7 @@ class AdminController extends Controller
         $students = OjtInfomation::with(['schoolInformation.personalInformation'])
             ->where('coordinator_fname', $coordinator->name)
             ->orderBy('updated_at', 'desc')
-            ->paginate(20);
+            ->paginate(10);
 
         // Get coordinator statistics
         $stats = [
@@ -537,7 +554,7 @@ class AdminController extends Controller
             $query->where('ojt_status', $request->status);
         }
 
-        $students = $query->orderBy('updated_at', 'desc')->paginate(15);
+        $students = $query->orderBy('updated_at', 'desc')->paginate(10);
 
         return view('admin.coordinators.students', compact('coordinator', 'students'));
     }
@@ -573,7 +590,7 @@ class AdminController extends Controller
             $query->where('daily_status', $request->status);
         }
 
-        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(25);
+        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(10);
 
         // Attendance statistics
         $attendanceStats = [
@@ -615,7 +632,7 @@ class AdminController extends Controller
             }
         }
 
-        $leaveRequests = $query->orderBy('date', 'desc')->paginate(20);
+        $leaveRequests = $query->orderBy('date', 'desc')->paginate(10);
 
         // Statistics
         $leaveStats = [
@@ -788,7 +805,7 @@ class AdminController extends Controller
                 });
             })
             ->orderBy('lname')
-            ->paginate(15)
+            ->paginate(10)
             ->appends(['q' => $q]);
 
         return redirect()->route('students.personal.index');
@@ -802,7 +819,7 @@ class AdminController extends Controller
      */
     public function manageOffices()
     {
-        $offices = Office::with('supervisor')->withCount('students')->paginate(15);
+        $offices = Office::with('supervisor')->withCount('students')->paginate(10);
         $supervisors = User::whereHas('role', function($q) {
             $q->where('slug', 'supervisor');
         })->get();
@@ -1010,7 +1027,7 @@ class AdminController extends Controller
                 $query->orderBy('dtr.date', $sortOrder);
         }
 
-        $attendanceRecords = $query->paginate(25)->appends($request->query());
+        $attendanceRecords = $query->paginate(10)->appends($request->query());
 
         // Get filter options
         $offices = DB::table('ojt_infomation')
@@ -1152,7 +1169,7 @@ class AdminController extends Controller
             ->join('users', 'admin_overrides.admin_id', '=', 'users.id')
             ->select('admin_overrides.*', 'users.name as admin_name')
             ->orderByDesc('admin_overrides.created_at')
-            ->paginate(20);
+            ->paginate(10);
 
         return view('admin.override_history', compact('overrides'));
     }

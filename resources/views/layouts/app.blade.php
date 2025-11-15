@@ -30,12 +30,12 @@
                 <div class="px-2 mt-2">
                   <ul class="space-y-1">
                     <li>
-                      <a href="{{ route('dashboard') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                      {{-- <a href="{{ route('dashboard') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.153-.439 1.591 0L21.75 12M4.5 9.75V19.5A1.5 1.5 0 006 21h3.75v-4.5A1.5 1.5 0 0111.25 15h1.5A1.5 1.5 0 0114.25 16.5V21H18a1.5 1.5 0 001.5-1.5V9.75" />
                         </svg>
                         <span>Home</span>
-                      </a>
+                      </a> --}}
                     </li>
                     @if(Auth::user()->isSuperAdmin())
                     <!-- 🏠 Admin Dashboard -->
@@ -49,12 +49,12 @@
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
                         </svg>
-                        <span>System Dashboard</span>
+                        <span>Dashboard</span>
                       </a>
                     </li>
 
                     <!-- 📋 Tasks & Evaluations Management -->
-                    <li class="pt-2">
+                    {{-- <li class="pt-2">
                       <div class="px-3 text-xs uppercase tracking-wide text-green-100/80 flex items-center gap-1">
                         Tasks & Evaluations
                       </div>
@@ -82,7 +82,7 @@
                         </svg>
                         <span>All Evaluations</span>
                       </a>
-                    </li>
+                    </li> --}}
 
                     <!-- 👥 User & Student Management -->
                     <li class="pt-2">
@@ -307,29 +307,39 @@
                        Account & Settings
                       </div>
                     </li>
-                    <li>
-                      <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
+                    <li x-data="{ open: false }">
+                      <button @click="open = !open" class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                        <div class="flex items-center gap-3">
+                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                          </svg>
+                          <span>Settings</span>
+                        </div>
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 transition-transform" :class="{ 'rotate-180': open }">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
                         </svg>
-                        <span>Profile</span>
-                      </a>
-                    </li>
-
-
-                    <!-- 💬 Support -->
-                    <li class="pt-2">
-                      <div class="px-3 text-xs uppercase tracking-wide text-green-100/80 flex items-center gap-1">
-                       Support
-                      </div>
-                    </li>
-                    <li>
-                      <a href="{{ url('/help') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519a3 3 0 114.242 4.242l-.88.879A1.5 1.5 0 0012.75 14.25v.75m-.75 3h.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Help & Support</span>
-                      </a>
+                      </button>
+                      
+                      <!-- Dropdown Menu -->
+                      <ul x-show="open" x-collapse class="ml-4 mt-1 space-y-1">
+                        <li>
+                          <a href="{{ route('profile.edit') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
+                            </svg>
+                            <span>Profile</span>
+                          </a>
+                        </li>
+                        <li>
+                          <a href="{{ url('/help') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519a3 3 0 114.242 4.242l-.88.879A1.5 1.5 0 0012.75 14.25v.75m-.75 3h.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Help & Support</span>
+                          </a>
+                        </li>
+                      </ul>
                     </li>
                   </ul>
                 </div>
