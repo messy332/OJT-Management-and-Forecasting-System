@@ -108,19 +108,19 @@
                 <table class="min-w-full divide-y divide-gray-200">
                     <thead class="bg-gray-50">
                         <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student ID</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">OJT Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours Progress</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
                             <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
                         <?php $__empty_1 = true; $__currentLoopData = $students; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $student): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                         <tr class="hover:bg-gray-50 transition-colors">
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm font-semibold text-gray-900"><?php echo e($student->student_id); ?></div>
-                            </td>
+                            <!-- Student -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <div class="flex items-center">
                                     <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mr-3">
@@ -129,29 +129,100 @@
 
                                         </span>
                                     </div>
-                                    <div class="text-sm font-medium text-gray-900"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></div>
+                                        <div class="text-xs text-gray-500"><?php echo e($student->student_id); ?></div>
+                                        <div class="text-xs text-blue-600">BSIT</div>
+                                    </div>
                                 </div>
                             </td>
+
+                            <!-- Supervisor -->
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-600"><?php echo e($student->email ?? 'N/A'); ?></div>
+                                <?php if($student->supervisor_fname && $student->supervisor_fname != 'Not Assigned'): ?>
+                                    <div class="text-sm text-gray-900"><?php echo e($student->supervisor_fname); ?></div>
+                                <?php else: ?>
+                                    <span class="text-sm text-gray-400">Not Assigned</span>
+                                <?php endif; ?>
                             </td>
+
+                            <!-- Office -->
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <?php if($student->assigned_office && $student->assigned_office != 'Not Assigned'): ?>
-                                    <div class="flex items-center">
-                                        <svg class="w-4 h-4 text-blue-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                        </svg>
-                                        <span class="text-sm font-medium text-gray-900"><?php echo e($student->assigned_office); ?></span>
-                                    </div>
+                                    <div class="text-sm font-medium text-gray-900"><?php echo e($student->assigned_office); ?></div>
                                 <?php else: ?>
-                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">
-                                        <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
-                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                                        </svg>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
                                         Not Assigned
                                     </span>
                                 <?php endif; ?>
                             </td>
+
+                            <!-- OJT Status -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <?php if($student->ojt_status): ?>
+                                    <?php
+                                        $statusColors = [
+                                            'Ongoing' => 'bg-blue-100 text-blue-700',
+                                            'Completed' => 'bg-green-100 text-green-700',
+                                            'Pending' => 'bg-yellow-100 text-yellow-700',
+                                        ];
+                                        $colorClass = $statusColors[$student->ojt_status] ?? 'bg-gray-100 text-gray-700';
+                                    ?>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium <?php echo e($colorClass); ?>">
+                                        <?php echo e($student->ojt_status); ?>
+
+                                    </span>
+                                <?php else: ?>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600">
+                                        No OJT
+                                    </span>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- Hours Progress -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <?php if($student->ojt_id): ?>
+                                    <?php
+                                        $hoursRendered = $student->hours_rendered ?? 0;
+                                        $requiredHours = $student->required_ojt_hours ?? 480;
+                                        $percentage = $requiredHours > 0 ? round(($hoursRendered / $requiredHours) * 100, 1) : 0;
+                                        
+                                        if ($percentage >= 75) {
+                                            $progressColor = 'bg-green-500';
+                                        } elseif ($percentage >= 50) {
+                                            $progressColor = 'bg-blue-500';
+                                        } elseif ($percentage >= 25) {
+                                            $progressColor = 'bg-yellow-500';
+                                        } else {
+                                            $progressColor = 'bg-red-500';
+                                        }
+                                    ?>
+                                    <div class="w-full">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-xs font-medium text-gray-700"><?php echo e($percentage); ?>%</span>
+                                            <span class="text-xs text-gray-500"><?php echo e($hoursRendered); ?> / <?php echo e($requiredHours); ?> hours</span>
+                                        </div>
+                                        <div class="w-full bg-gray-200 rounded-full h-2">
+                                            <div class="<?php echo e($progressColor); ?> h-2 rounded-full" style="width: <?php echo e(min($percentage, 100)); ?>%"></div>
+                                        </div>
+                                    </div>
+                                <?php else: ?>
+                                    <span class="text-sm text-gray-400">-</span>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- Performance -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <?php if($student->ojt_id): ?>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+                                        In Progress
+                                    </span>
+                                <?php else: ?>
+                                    <span class="text-sm text-gray-400">-</span>
+                                <?php endif; ?>
+                            </td>
+
+                            <!-- Actions -->
                             <td class="px-6 py-4 whitespace-nowrap text-center">
                                 <div class="flex items-center justify-center space-x-2">
                                     <button onclick="viewStudentTasks('<?php echo e($student->student_id); ?>', '<?php echo e($student->fname); ?> <?php echo e($student->lname); ?>')" 
@@ -181,7 +252,7 @@
                         </tr>
                         <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                         <tr>
-                            <td colspan="5" class="px-6 py-12 text-center">
+                            <td colspan="7" class="px-6 py-12 text-center">
                                 <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
                                 </svg>

@@ -181,20 +181,15 @@
                         @forelse($students as $student)
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    @if($student->schoolInformation && $student->schoolInformation->personalInformation)
-                                        <div>
-                                            <div class="text-sm font-medium text-gray-900">
-                                                {{ $student->schoolInformation->personalInformation->fname }}
-                                                {{ $student->schoolInformation->personalInformation->lname }}
-                                            </div>
-                                            <div class="text-sm text-gray-500">{{ $student->student_id }}</div>
-                                            @if($student->schoolInformation->course)
-                                                <div class="text-sm text-blue-600">{{ $student->schoolInformation->course }}</div>
-                                            @endif
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">
+                                            {{ $student->fname }} {{ $student->lname }}
                                         </div>
-                                    @else
-                                        <span class="text-sm text-gray-500">Student information not found</span>
-                                    @endif
+                                        <div class="text-sm text-gray-500">{{ $student->student_id }}</div>
+                                        @if($student->course)
+                                            <div class="text-sm text-blue-600">{{ $student->course }}</div>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-medium text-gray-900">{{ $student->supervisor_fname ?? 'Not Assigned' }}</div>
@@ -212,15 +207,16 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     @php
-                                        $progress = $student->required_ojt_hours > 0 ?
-                                            ($student->hours_rendered / $student->required_ojt_hours) * 100 : 0;
+                                        $hoursRendered = $student->hours_rendered ?? 0;
+                                        $requiredHours = $student->required_ojt_hours ?? 480;
+                                        $progress = $requiredHours > 0 ? ($hoursRendered / $requiredHours) * 100 : 0;
                                     @endphp
                                     <div class="w-full bg-gray-200 rounded-full h-2 mb-1">
                                         <div class="h-2 rounded-full {{ $progress >= 100 ? 'bg-green-600' : ($progress >= 75 ? 'bg-blue-600' : ($progress >= 50 ? 'bg-yellow-600' : 'bg-red-600')) }}"
                                              style="width: {{ min($progress, 100) }}%"></div>
                                     </div>
                                     <div class="text-xs text-gray-600">
-                                        {{ number_format($progress, 1) }}% - {{ $student->hours_rendered ?? 0 }} / {{ $student->required_ojt_hours ?? 480 }} hours
+                                        {{ number_format($progress, 1) }}% - {{ $hoursRendered }} / {{ $requiredHours }} hours
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -252,7 +248,7 @@
                                             
                                             @if($evaluation)
                                                 {{-- View Evaluation --}}
-                                                <a href="{{ route('evaluations.show', $evaluation->id) }}"
+                                                <a href="{{ route('evaluations.show', ['evaluation' => $evaluation->id]) }}"
                                                    class="text-blue-600 hover:text-blue-900 transition-colors" title="View Evaluation">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -280,7 +276,7 @@
                                             
                                             @if($evaluation)
                                                 {{-- Edit Evaluation --}}
-                                                <a href="{{ route('evaluations.edit', $evaluation->id) }}"
+                                                <a href="{{ route('evaluations.edit', ['evaluation' => $evaluation->id]) }}"
                                                    class="text-yellow-600 hover:text-yellow-900 transition-colors" title="Edit Evaluation">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -288,7 +284,7 @@
                                                 </a>
                                                 
                                                 {{-- Delete Evaluation --}}
-                                                <form action="{{ route('evaluations.destroy', $evaluation->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this evaluation?');">
+                                                <form action="{{ route('evaluations.destroy', ['evaluation' => $evaluation->id]) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this evaluation?');">
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="text-red-600 hover:text-red-900 transition-colors" title="Delete Evaluation">

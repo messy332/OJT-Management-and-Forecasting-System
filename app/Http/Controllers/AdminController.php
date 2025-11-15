@@ -894,56 +894,55 @@ class AdminController extends Controller
     }
 
     /**
-     * All Tasks Management - Admin sees ALL tasks from all supervisors
+     * All Tasks Management - Admin sees ALL students (with or without OJT)
      */
     public function allTasks(Request $request)
     {
-        // Get ALL students with their LATEST OJT information using join
-        // Use a subquery to get only the latest OJT record per student
-        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
-            ->select('student_id', DB::raw('MAX(ojt_id) as max_ojt_id'))
-            ->groupBy('student_id');
+        $search = $request->get('search');
+        $office = $request->get('office');
 
-        $query = DB::table('personal_information as pi')
-            ->leftJoinSub($latestOjtSubquery, 'latest_ojt', function($join) {
-                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
-            })
-            ->leftJoin('ojt_infomation as oi', function($join) {
-                $join->on('latest_ojt.max_ojt_id', '=', 'oi.ojt_id');
-            })
-            ->select(
-                'pi.per_id',
-                'pi.fname',
-                'pi.lname',
-                'pi.student_id',
-                'pi.email',
-                'oi.assigned_office',
-                'oi.ojt_status',
-                'oi.supervisor_fname',
-                'oi.ojt_id'
-            );
+        // Use Eloquent with relationships - Admin sees ALL students
+        $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
+            ->select('personal_information.*');
 
-        // Apply filters
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('pi.fname', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.email', 'LIKE', "%{$search}%")
-                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+        // Apply search filter
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('fname', 'LIKE', "%{$search}%")
+                    ->orWhere('lname', 'LIKE', "%{$search}%")
+                    ->orWhere('student_id', 'LIKE', "%{$search}%")
+                    ->orWhere('email', 'LIKE', "%{$search}%");
             });
         }
 
-        if ($request->filled('office')) {
-            $query->where('oi.assigned_office', $request->office);
+        // Apply office filter - filter by OJT assigned office
+        if ($office) {
+            $query->whereHas('schoolInformation.ojtInfomation', function ($q) use ($office) {
+                $q->where('assigned_office', $office);
+            });
         }
 
-        $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
+        $students = $query->orderBy('lname')->orderBy('fname')->paginate(25)->appends($request->query());
+
+        // Transform students to include latest OJT info
+        $students->getCollection()->transform(function ($student) {
+            $latestOjt = null;
+            if ($student->schoolInformation && $student->schoolInformation->ojtInfomation->isNotEmpty()) {
+                $latestOjt = $student->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+            }
+            
+            $student->assigned_office = $latestOjt->assigned_office ?? 'Not Assigned';
+            $student->ojt_status = $latestOjt->ojt_status ?? 'No OJT';
+            $student->supervisor_fname = $latestOjt->supervisor_fname ?? null;
+            $student->ojt_id = $latestOjt->ojt_id ?? null;
+            $student->hours_rendered = $latestOjt->hours_rendered ?? 0;
+            $student->required_ojt_hours = $latestOjt->required_ojt_hours ?? 480;
+            
+            return $student;
+        });
 
         // Get list of offices for filter dropdown
-        $offices = DB::table('ojt_infomation')
-            ->select('assigned_office')
+        $offices = OjtInfomation::select('assigned_office')
             ->whereNotNull('assigned_office')
             ->where('assigned_office', '!=', 'Not Assigned')
             ->where('assigned_office', '!=', '')
@@ -1015,56 +1014,89 @@ class AdminController extends Controller
     }
 
     /**
-     * All Evaluations - Admin sees ALL evaluations from all supervisors
+     * All Evaluations - Admin sees ALL students (with or without OJT)
      */
     public function allEvaluations(Request $request)
     {
-        // Admin sees ALL students and their evaluations from any supervisor
-        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->whereNotNull('supervisor_fname');
+        // Get ALL students with their LATEST OJT information using join
+        // Admin can access ALL students regardless of OJT status
+        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
+            ->select('student_id', DB::raw('MAX(ojt_id) as max_ojt_id'))
+            ->groupBy('student_id');
+
+        $query = DB::table('personal_information as pi')
+            ->leftJoinSub($latestOjtSubquery, 'latest_ojt', function($join) {
+                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
+            })
+            ->leftJoin('ojt_infomation as oi', function($join) {
+                $join->on('latest_ojt.max_ojt_id', '=', 'oi.ojt_id');
+            })
+            ->leftJoin('school_information as si', 'pi.per_id', '=', 'si.per_id')
+            ->select(
+                'pi.per_id',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id',
+                'pi.email',
+                'oi.assigned_office',
+                'oi.ojt_status',
+                'oi.supervisor_fname',
+                'oi.coordinator_fname',
+                'oi.ojt_id',
+                'oi.hours_rendered',
+                'oi.required_ojt_hours',
+                'si.course'
+            );
+            // Removed whereNotNull('oi.ojt_id') - Admin sees ALL students
 
         // Apply filters
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('supervisor_fname', 'LIKE', "%{$search}%")
-                  ->orWhere('assigned_office', 'LIKE', "%{$search}%")
-                  ->orWhereHas('schoolInformation.personalInformation', function($subQ) use ($search) {
-                      $subQ->where('fname', 'LIKE', "%{$search}%")
-                           ->orWhere('lname', 'LIKE', "%{$search}%")
-                           ->orWhere('student_id', 'LIKE', "%{$search}%");
-                  });
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.supervisor_fname', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('supervisor')) {
-            $query->where('supervisor_fname', $request->supervisor);
+            $query->where('oi.supervisor_fname', $request->supervisor);
         }
 
         if ($request->filled('office')) {
-            $query->where('assigned_office', $request->office);
+            $query->where('oi.assigned_office', $request->office);
         }
 
         if ($request->filled('status')) {
-            $query->where('ojt_status', $request->status);
+            if ($request->status === 'No OJT') {
+                $query->whereNull('oi.ojt_id');
+            } else {
+                $query->where('oi.ojt_status', $request->status);
+            }
         }
 
-        $students = $query->paginate(25)->appends($request->query());
+        $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
 
         // Get filter options
-        $supervisors = OjtInfomation::select('supervisor_fname')
+        $supervisors = DB::table('ojt_infomation')
+            ->select('supervisor_fname')
             ->distinct()
             ->whereNotNull('supervisor_fname')
+            ->where('supervisor_fname', '!=', 'Not Assigned')
             ->orderBy('supervisor_fname')
             ->pluck('supervisor_fname');
 
-        $offices = OjtInfomation::select('assigned_office')
+        $offices = DB::table('ojt_infomation')
+            ->select('assigned_office')
             ->distinct()
             ->whereNotNull('assigned_office')
+            ->where('assigned_office', '!=', 'Not Assigned')
             ->orderBy('assigned_office')
             ->pluck('assigned_office');
 
-        $statuses = ['Pending', 'Ongoing', 'Completed'];
+        $statuses = ['Pending', 'Ongoing', 'Completed', 'No OJT'];
 
         return view('admin.evaluations', compact('students', 'supervisors', 'offices', 'statuses'));
     }

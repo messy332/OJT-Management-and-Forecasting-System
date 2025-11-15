@@ -175,22 +175,16 @@
                         <?php $__empty_1 = true; $__currentLoopData = $students; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $student): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <?php if($student->schoolInformation && $student->schoolInformation->personalInformation): ?>
-                                        <div>
-                                            <div class="text-sm font-medium text-gray-900">
-                                                <?php echo e($student->schoolInformation->personalInformation->fname); ?>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">
+                                            <?php echo e($student->fname); ?> <?php echo e($student->lname); ?>
 
-                                                <?php echo e($student->schoolInformation->personalInformation->lname); ?>
-
-                                            </div>
-                                            <div class="text-sm text-gray-500"><?php echo e($student->student_id); ?></div>
-                                            <?php if($student->schoolInformation->course): ?>
-                                                <div class="text-sm text-blue-600"><?php echo e($student->schoolInformation->course); ?></div>
-                                            <?php endif; ?>
                                         </div>
-                                    <?php else: ?>
-                                        <span class="text-sm text-gray-500">Student information not found</span>
-                                    <?php endif; ?>
+                                        <div class="text-sm text-gray-500"><?php echo e($student->student_id); ?></div>
+                                        <?php if($student->course): ?>
+                                            <div class="text-sm text-blue-600"><?php echo e($student->course); ?></div>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-medium text-gray-900"><?php echo e($student->supervisor_fname ?? 'Not Assigned'); ?></div>
@@ -209,15 +203,16 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <?php
-                                        $progress = $student->required_ojt_hours > 0 ?
-                                            ($student->hours_rendered / $student->required_ojt_hours) * 100 : 0;
+                                        $hoursRendered = $student->hours_rendered ?? 0;
+                                        $requiredHours = $student->required_ojt_hours ?? 480;
+                                        $progress = $requiredHours > 0 ? ($hoursRendered / $requiredHours) * 100 : 0;
                                     ?>
                                     <div class="w-full bg-gray-200 rounded-full h-2 mb-1">
                                         <div class="h-2 rounded-full <?php echo e($progress >= 100 ? 'bg-green-600' : ($progress >= 75 ? 'bg-blue-600' : ($progress >= 50 ? 'bg-yellow-600' : 'bg-red-600'))); ?>"
                                              style="width: <?php echo e(min($progress, 100)); ?>%"></div>
                                     </div>
                                     <div class="text-xs text-gray-600">
-                                        <?php echo e(number_format($progress, 1)); ?>% - <?php echo e($student->hours_rendered ?? 0); ?> / <?php echo e($student->required_ojt_hours ?? 480); ?> hours
+                                        <?php echo e(number_format($progress, 1)); ?>% - <?php echo e($hoursRendered); ?> / <?php echo e($requiredHours); ?> hours
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -249,7 +244,7 @@
                                             
                                             <?php if($evaluation): ?>
                                                 
-                                                <a href="<?php echo e(route('evaluations.show', $evaluation->id)); ?>"
+                                                <a href="<?php echo e(route('evaluations.show', ['evaluation' => $evaluation->id])); ?>"
                                                    class="text-blue-600 hover:text-blue-900 transition-colors" title="View Evaluation">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
@@ -277,7 +272,7 @@
                                             
                                             <?php if($evaluation): ?>
                                                 
-                                                <a href="<?php echo e(route('evaluations.edit', $evaluation->id)); ?>"
+                                                <a href="<?php echo e(route('evaluations.edit', ['evaluation' => $evaluation->id])); ?>"
                                                    class="text-yellow-600 hover:text-yellow-900 transition-colors" title="Edit Evaluation">
                                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
@@ -285,7 +280,7 @@
                                                 </a>
                                                 
                                                 
-                                                <form action="<?php echo e(route('evaluations.destroy', $evaluation->id)); ?>" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this evaluation?');">
+                                                <form action="<?php echo e(route('evaluations.destroy', ['evaluation' => $evaluation->id])); ?>" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this evaluation?');">
                                                     <?php echo csrf_field(); ?>
                                                     <?php echo method_field('DELETE'); ?>
                                                     <button type="submit" class="text-red-600 hover:text-red-900 transition-colors" title="Delete Evaluation">
