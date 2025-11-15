@@ -1335,6 +1335,14 @@ class StudentsController extends Controller
     }
 
     /**
+     * Print Attendance (Alias for studentDtrPrint for ojt.attendance.print route)
+     */
+    public function printAttendance()
+    {
+        return $this->studentDtrPrint();
+    }
+
+    /**
      * Student Check-in/Check-out page
      */
     public function studentCheckin()
@@ -1528,7 +1536,7 @@ class StudentsController extends Controller
 
         $task->update([
             'status' => 'Submitted',
-            'submission_text' => $validated['submission_text'],
+            'student_notes' => $validated['submission_text'],
             'submitted_at' => now(),
         ]);
 
@@ -1646,5 +1654,113 @@ class StudentsController extends Controller
             ->firstOrFail();
 
         return view('ojt.requests.show', compact('request', 'student'));
+    }
+
+    /**
+     * Show OJT student profile edit form
+     */
+    public function editOjtProfile()
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$student) {
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
+        }
+        
+        // Get school information
+        $school = $student->schoolInformation;
+        
+        // Get latest OJT information
+        $ojt = null;
+        if ($school) {
+            $ojt = $school->ojtInfomation()->orderByDesc('ojt_start_date')->first();
+        }
+        
+        return view('ojt.profile.edit', compact('student', 'school', 'ojt'));
+    }
+
+    /**
+     * Update OJT student profile
+     */
+    public function updateOjtProfile(Request $request)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$student) {
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
+        }
+        
+        $validated = $request->validate([
+            // Personal Information
+            'fname' => 'required|string|max:64',
+            'lname' => 'required|string|max:64',
+            'age' => 'required|integer|min:16|max:65',
+            'date_of_birth' => 'required|date',
+            'gender' => 'required|string|in:Male,Female,Other',
+            'address' => 'nullable|string|max:64',
+            'contact_number' => 'nullable|string|max:64',
+            'email' => 'nullable|email|max:64',
+            'person_contact' => 'nullable|string|max:64',
+            'person_contact_number' => 'nullable|string|max:25',
+            
+            // School Information
+            'school_name' => 'required|string|max:64',
+            'department' => 'required|string|max:64',
+            'course' => 'required|string|max:64',
+            'year_level' => 'required|string|in:4th Year',
+            'semester' => 'required|string|in:1st Sem,2nd Sem',
+            'section' => 'required|string|max:40',
+            'student_type' => 'required|string|max:40',
+            'academic_year' => 'required|string|max:40',
+            
+            // OJT Information (limited fields students can edit)
+            'skills_specialization' => 'nullable|string|max:40',
+            'coordinator_contact_number' => 'nullable|string|max:25',
+        ]);
+        
+        DB::transaction(function () use ($student, $validated) {
+            // Update Personal Information
+            $student->fname = $validated['fname'];
+            $student->lname = $validated['lname'];
+            $student->age = $validated['age'];
+            $student->date_of_birth = $validated['date_of_birth'];
+            $student->gender = $validated['gender'];
+            $student->address = $validated['address'] ?? null;
+            $student->contact_number = $validated['contact_number'] ?? null;
+            $student->email = $validated['email'] ?? null;
+            $student->person_contact = $validated['person_contact'] ?? null;
+            $student->person_contact_number = $validated['person_contact_number'] ?? null;
+            $student->save();
+            
+            // Update School Information
+            $school = $student->schoolInformation;
+            if ($school) {
+                $school->school_name = $validated['school_name'];
+                $school->department = $validated['department'];
+                $school->course = $validated['course'];
+                $school->year_level = $validated['year_level'];
+                $school->semester = $validated['semester'];
+                $school->section = $validated['section'];
+                $school->student_type = $validated['student_type'];
+                $school->academic_year = $validated['academic_year'];
+                $school->save();
+                
+                // Update OJT Information (limited fields)
+                $ojt = $school->ojtInfomation()->orderByDesc('ojt_start_date')->first();
+                if ($ojt) {
+                    $ojt->skills_specialization = $validated['skills_specialization'] ?? $ojt->skills_specialization;
+                    $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? $ojt->coordinator_contact_number;
+                    $ojt->save();
+                }
+            }
+        });
+        
+        return redirect()->route('ojt.profile.edit')->with('status', 'Profile updated successfully!');
     }
 }

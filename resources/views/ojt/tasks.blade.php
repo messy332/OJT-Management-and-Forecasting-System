@@ -22,7 +22,7 @@
         <div class="flex justify-between items-center">
             <div>
                 <h1 class="text-3xl font-bold text-gray-900">My Tasks</h1>
-                <p class="mt-2 text-gray-600">View and manage your assigned tasks</p>
+                <p class="mt-2 text-gray-600">View your assigned tasks. Your supervisor will mark tasks as completed.</p>
             </div>
         </div>
     </div>
@@ -37,7 +37,7 @@
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Priority</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deadline</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
                     </tr>
                 </thead>
                 <tbody class="bg-white divide-y divide-gray-200">
@@ -72,11 +72,12 @@
                                 @endif
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                @if($task->status != 'Completed' && $task->status != 'Submitted')
-                                    <button onclick="openCompleteModal({{ $task->id }}, '{{ $task->title }}')" 
-                                            class="text-green-600 hover:text-green-900">Mark as Done</button>
+                                @if($task->status == 'Completed')
+                                    <span class="text-green-600 font-semibold">✓ Completed</span>
+                                @elseif($task->status == 'Submitted')
+                                    <span class="text-purple-600 font-semibold">Submitted</span>
                                 @else
-                                    <span class="text-gray-400">Completed</span>
+                                    <span class="text-gray-500">In Progress</span>
                                 @endif
                             </td>
                         </tr>
@@ -99,48 +100,5 @@
     </div>
 </div>
 
-<!-- Complete Task Modal -->
-<div id="completeModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden">
-    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
-        <div class="mt-3">
-            <h3 class="text-lg font-medium text-gray-900 mb-4">Mark Task as Completed</h3>
-            <form id="completeForm" method="POST">
-                @csrf
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Task</label>
-                    <p id="taskTitle" class="text-sm text-gray-900 bg-gray-50 p-2 rounded"></p>
-                </div>
-                <div class="mb-4">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Completion Notes *</label>
-                    <textarea name="submission_text" required rows="4" 
-                              placeholder="Describe what you accomplished and any relevant details..." 
-                              class="w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
-                </div>
-                <div class="flex justify-end space-x-3">
-                    <button type="button" onclick="closeCompleteModal()" 
-                            class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-4 py-2 rounded-lg">
-                        Cancel
-                    </button>
-                    <button type="submit" 
-                            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg">
-                        Mark as Done
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
-<script>
-function openCompleteModal(taskId, taskTitle) {
-    document.getElementById('completeModal').classList.remove('hidden');
-    document.getElementById('taskTitle').textContent = taskTitle;
-    document.getElementById('completeForm').action = `/ojt/tasks/${taskId}/complete`;
-}
-
-function closeCompleteModal() {
-    document.getElementById('completeModal').classList.add('hidden');
-    document.getElementById('completeForm').reset();
-}
-</script>
 @endsection

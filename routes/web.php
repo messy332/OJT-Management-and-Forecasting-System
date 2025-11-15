@@ -31,6 +31,10 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
         return redirect()->route('students.profile')->with('info', 'Please use the form below to change your password.');
     });
     Route::post('/students/password/change', [StudentsController::class, 'changePassword'])->name('students.password.change');
+    
+    // OJT Student Edit Profile
+    Route::get('/ojt/profile/edit', [StudentsController::class, 'editOjtProfile'])->name('ojt.profile.edit');
+    Route::put('/ojt/profile/update', [StudentsController::class, 'updateOjtProfile'])->name('ojt.profile.update');
 });
 
 // Routes that require password change check
