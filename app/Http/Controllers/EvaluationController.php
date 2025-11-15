@@ -79,7 +79,7 @@ class EvaluationController extends Controller
 
         $evaluation = Evaluation::create([
             'student_id' => $validated['student_id'],
-            'ojt_id' => $validated['ojt_id'],
+            'ojt_id' => $validated['ojt_id'] ?? null,
             'evaluator_id' => Auth::id(),
             'evaluation_date' => $validated['evaluation_date'],
             'technical_skills_rating' => $validated['technical_skills_rating'],
@@ -88,8 +88,8 @@ class EvaluationController extends Controller
             'punctuality_rating' => $validated['punctuality_rating'],
             'initiative_rating' => $validated['initiative_rating'],
             'professionalism_rating' => $validated['overall_rating'],
-            'comments' => $validated['comments'],
-            'recommendations' => $validated['recommendations'],
+            'comments' => $validated['comments'] ?? null,
+            'recommendations' => $validated['recommendations'] ?? null,
             'status' => 'submitted',
             'submitted_at' => now(),
         ]);
@@ -117,10 +117,6 @@ class EvaluationController extends Controller
      */
     public function edit(Evaluation $evaluation)
     {
-        if (!$evaluation->isEditable()) {
-            return redirect()->back()->with('error', 'This evaluation cannot be edited');
-        }
-
         $student = $evaluation->personalInformation;
         $ojtInfo = $evaluation->ojtInformation;
 
@@ -132,10 +128,6 @@ class EvaluationController extends Controller
      */
     public function update(Request $request, Evaluation $evaluation)
     {
-        if (!$evaluation->isEditable()) {
-            return redirect()->back()->with('error', 'This evaluation cannot be edited');
-        }
-
         $validated = $request->validate([
             'evaluation_date' => 'required|date',
             'technical_skills_rating' => 'required|integer|min:1|max:5',
@@ -173,10 +165,6 @@ class EvaluationController extends Controller
      */
     public function destroy(Evaluation $evaluation)
     {
-        if (!$evaluation->isEditable()) {
-            return redirect()->back()->with('error', 'This evaluation cannot be deleted');
-        }
-
         $evaluation->delete();
 
         return redirect()->route('evaluations.index')
