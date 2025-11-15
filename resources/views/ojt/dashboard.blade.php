@@ -4,7 +4,7 @@
 <div class="py-8 bg-gray-100 min-h-screen">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <!-- Dashboard Header -->
-        <div class="bg-white shadow-md border-b-4 border-blue-900 mb-6">
+        <div class="bg-white shadow-md border-b-4 border-green-700 mb-6">
             <div class="px-8 py-6">
                 <div class="flex items-center justify-between flex-wrap gap-4">
                     <div>
@@ -14,7 +14,7 @@
                     <div class="text-right border-l-2 border-gray-300 pl-6">
                         <p class="text-sm text-gray-600 uppercase tracking-wide">{{ now()->format('l') }}</p>
                         <p class="text-lg font-bold text-gray-900">{{ now()->format('F j, Y') }}</p>
-                        <p class="text-xl font-semibold text-blue-900" id="currentTime">{{ now()->format('g:i A') }}</p>
+                        <p class="text-xl font-semibold text-green-700" id="currentTime">{{ now()->format('g:i A') }}</p>
                     </div>
                 </div>
             </div>
@@ -23,11 +23,11 @@
         <!-- Key Metrics Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
             <!-- Hours Completed -->
-            <div class="bg-white shadow-md border-l-4 border-blue-900">
+            <div class="bg-white shadow-md border-l-4 border-green-700">
                 <div class="px-6 py-5">
                     <div class="flex items-center justify-between mb-3">
                         <p class="text-xs font-bold text-gray-600 uppercase tracking-wider">Hours Completed</p>
-                        <svg class="w-8 h-8 text-blue-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-8 h-8 text-green-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                     </div>
@@ -90,7 +90,7 @@
         <!-- Charts Section -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
             <!-- My Tasks Status -->
-            <div class="bg-white shadow-md border-t-4 border-blue-900">
+            <div class="bg-white shadow-md border-t-4 border-green-700">
                 <div class="px-6 py-4 border-b-2 border-gray-200">
                     <h3 class="text-lg font-bold text-gray-900 uppercase tracking-wide">Task Status Overview</h3>
                 </div>
@@ -114,7 +114,7 @@
             </div>
 
             <!-- Weekly Hours Log -->
-            <div class="bg-white shadow-md border-t-4 border-blue-900">
+            <div class="bg-white shadow-md border-t-4 border-green-700">
                 <div class="px-6 py-4 border-b-2 border-gray-200">
                     <h3 class="text-lg font-bold text-gray-900 uppercase tracking-wide">Weekly Hours Log</h3>
                 </div>
@@ -146,9 +146,9 @@
                                 </div>
                             </div>
                         </a>
-                        <a href="{{ route('ojt.attendance.print') }}" class="block w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 border-l-4 border-blue-900 transition-colors duration-150">
+                        <a href="{{ route('ojt.attendance.print') }}" class="block w-full px-4 py-3 bg-gray-50 hover:bg-gray-100 border-l-4 border-green-700 transition-colors duration-150">
                             <div class="flex items-center">
-                                <svg class="w-6 h-6 text-blue-900 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg class="w-6 h-6 text-green-700 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                 </svg>
                                 <div>
@@ -288,8 +288,8 @@
             datasets: [{
                 label: 'Hours',
                 data: @json($weeklyHours),
-                backgroundColor: '#1e3a8a',
-                borderColor: '#1e3a8a',
+                backgroundColor: '#15803d',
+                borderColor: '#15803d',
                 borderWidth: 2,
                 borderRadius: 4,
                 barThickness: 50
