@@ -38,6 +38,6 @@ class PersonalInformation extends Model
 
     public function schoolInformation()
     {
-        return $this->hasOne(SchoolInformation::class, 'per_id', 'per_id');
+        return $this->hasMany(SchoolInformation::class, 'per_id', 'per_id');
     }
 }

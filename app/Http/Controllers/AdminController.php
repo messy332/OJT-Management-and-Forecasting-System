@@ -24,12 +24,12 @@ class AdminController extends Controller
     private function canOverrideRole($targetRole)
     {
         $currentUser = auth()->user();
-
+        
         // Super Admin can override everything
         if ($currentUser->role->slug === 'super_admin') {
             return true;
         }
-
+        
         return false;
     }
 
@@ -48,15 +48,6 @@ class AdminController extends Controller
     }
     /**
      * Super Admin Dashboard - System overview with analytics
-     * SUPER ADMIN FUNCTIONALITY:
-     * 1. Manage all users: create/edit/delete Coordinators, Supervisors, Students
-     * 2. Access all student attendance records
-     * 3. Generate reports/statistics for overall OJT program
-     * 4. Assign Coordinators to specific companies/partners
-     * 5. Access settings, system configuration, help/support
-     * 6. Monitor delays/absences trends
-     * 7. Generate reports per supervisor or coordinator
-     * AUTHORITY: Highest-level management with full system control
      */
     public function dashboard()
     {
@@ -71,23 +62,6 @@ class AdminController extends Controller
                 $q->where('slug', 'coordinator');
             })->count(),
             'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
-        ];
-
-        // Task statistics
-        $taskStats = [
-            'total' => DB::table('tasks')->count(),
-            'pending' => DB::table('tasks')->where('status', 'Assigned')->count(),
-            'in_progress' => DB::table('tasks')->where('status', 'In Progress')->count(),
-            'completed' => DB::table('tasks')->where('status', 'Completed')->count(),
-            'overdue' => DB::table('tasks')->where('status', 'Overdue')->count(),
-        ];
-
-        // Evaluation statistics
-        $evaluationStats = [
-            'total_students' => PersonalInformation::count(),
-            'pending' => DB::table('evaluations')->where('status', 'draft')->count(),
-            'ongoing' => DB::table('evaluations')->where('status', 'submitted')->count(),
-            'completed' => DB::table('evaluations')->where('status', 'approved')->count(),
         ];
 
         // Recent activities
@@ -116,7 +90,7 @@ class AdminController extends Controller
                 ->get(),
         ];
 
-        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));
+        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics'));
     }
 
     /**
@@ -125,7 +99,7 @@ class AdminController extends Controller
     public function manageUsers(Request $request)
     {
         $query = User::with('role');
-
+        
         // Handle search
         if ($request->filled('search')) {
             $search = $request->get('search');
@@ -137,12 +111,12 @@ class AdminController extends Controller
                   });
             });
         }
-
+        
         // Handle role filter
         if ($request->filled('role')) {
             $query->where('role_id', $request->get('role'));
         }
-
+        
         // Handle status filter
         if ($request->filled('status')) {
             $status = $request->get('status');
@@ -152,10 +126,10 @@ class AdminController extends Controller
                 $query->where('is_active', false);
             }
         }
-
-        $users = $query->paginate(10)->appends($request->query());
+        
+        $users = $query->paginate(15)->appends($request->query());
         $roles = Role::all();
-
+        
         return view('admin.users', compact('users', 'roles'));
     }
 
@@ -197,7 +171,7 @@ class AdminController extends Controller
             ]);
 
             $updateData = $request->only(['name', 'email', 'role_id', 'is_active']);
-
+            
             // Only update password if provided
             if ($request->filled('password')) {
                 $updateData['password'] = Hash::make($request->password);
@@ -206,7 +180,7 @@ class AdminController extends Controller
             $user->update($updateData);
 
             return redirect()->route('admin.users')->with('success', 'User updated successfully!');
-
+            
         } catch (\Exception $e) {
             return redirect()->back()
                 ->withInput()
@@ -278,8 +252,8 @@ class AdminController extends Controller
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
             ->select(
                 'pi.per_id',
-                'pi.fname',
-                'pi.lname',
+                'pi.fname', 
+                'pi.lname', 
                 'pi.student_id',
                 'oi.ojt_status',
                 'oi.supervisor_fname as supervisor_name',
@@ -311,7 +285,7 @@ class AdminController extends Controller
             }
         }
 
-        $students = $query->orderBy('pi.created_at', 'desc')->paginate(10)->appends($request->query());
+        $students = $query->orderBy('pi.created_at', 'desc')->paginate(20)->appends($request->query());
 
         // Get counts for the overview cards
         $counts = [
@@ -322,421 +296,6 @@ class AdminController extends Controller
         ];
 
         return redirect()->route('students.personal.index');
-    }
-
-    // ==========================================
-    // COORDINATOR MANAGEMENT FROM ADMIN
-    // ==========================================
-
-    /**
-     * Manage Coordinators - Admin can view, create, edit coordinators
-     */
-    public function manageCoordinators(Request $request)
-    {
-        $query = User::with('role')->whereHas('role', function($q) {
-            $q->where('slug', 'coordinator');
-        });
-
-        // Apply filters
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'LIKE', "%{$search}%")
-                  ->orWhere('email', 'LIKE', "%{$search}%");
-            });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        $coordinators = $query->orderBy('created_at', 'desc')->paginate(10);
-
-        // Get coordinator statistics
-        $coordinatorStats = [];
-        foreach ($coordinators as $coordinator) {
-            $studentCount = OjtInfomation::where('coordinator_fname', $coordinator->name)->count();
-            $activeStudents = OjtInfomation::where('coordinator_fname', $coordinator->name)
-                ->where('ojt_status', 'Ongoing')->count();
-            
-            $coordinatorStats[$coordinator->id] = [
-                'total_students' => $studentCount,
-                'active_students' => $activeStudents,
-                'completed_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
-                    ->where('ojt_status', 'Completed')->count(),
-            ];
-        }
-
-        return view('admin.coordinators.index', compact('coordinators', 'coordinatorStats'));
-    }
-
-    /**
-     * Create new coordinator
-     */
-    public function createCoordinator()
-    {
-        return view('admin.coordinators.create');
-    }
-
-    /**
-     * Store new coordinator
-     */
-    public function storeCoordinator(Request $request)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
-            'department' => 'nullable|string|max:255',
-            'contact_number' => 'nullable|string|max:20',
-        ]);
-
-        $coordinatorRole = Role::where('slug', 'coordinator')->first();
-        
-        $coordinator = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'role_id' => $coordinatorRole->id,
-            'department' => $request->department,
-            'contact_number' => $request->contact_number,
-            'status' => 'active',
-            'password_changed' => false, // Force password change on first login
-        ]);
-
-        return redirect()->route('admin.coordinators.index')
-            ->with('success', 'Coordinator created successfully!');
-    }
-
-    /**
-     * View coordinator details and their students
-     */
-    public function showCoordinator($coordinatorId)
-    {
-        $coordinator = User::with('role')->findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        // Get coordinator's students
-        $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('coordinator_fname', $coordinator->name)
-            ->orderBy('updated_at', 'desc')
-            ->paginate(10);
-
-        // Get coordinator statistics
-        $stats = [
-            'total_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)->count(),
-            'active_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
-                ->where('ojt_status', 'Ongoing')->count(),
-            'completed_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
-                ->where('ojt_status', 'Completed')->count(),
-            'pending_students' => OjtInfomation::where('coordinator_fname', $coordinator->name)
-                ->where('ojt_status', 'Pending')->count(),
-        ];
-
-        // Recent activities
-        $recentActivities = OjtInfomation::where('coordinator_fname', $coordinator->name)
-            ->orderBy('updated_at', 'desc')
-            ->limit(10)
-            ->get();
-
-        return view('admin.coordinators.show', compact('coordinator', 'students', 'stats', 'recentActivities'));
-    }
-
-    /**
-     * Edit coordinator
-     */
-    public function editCoordinator($coordinatorId)
-    {
-        $coordinator = User::with('role')->findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        return view('admin.coordinators.edit', compact('coordinator'));
-    }
-
-    /**
-     * Update coordinator
-     */
-    public function updateCoordinator(Request $request, $coordinatorId)
-    {
-        $coordinator = User::findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $coordinatorId,
-            'department' => 'nullable|string|max:255',
-            'contact_number' => 'nullable|string|max:20',
-            'status' => 'required|in:active,inactive',
-        ]);
-
-        $oldName = $coordinator->name;
-        
-        $coordinator->update([
-            'name' => $request->name,
-            'email' => $request->email,
-            'department' => $request->department,
-            'contact_number' => $request->contact_number,
-            'status' => $request->status,
-        ]);
-
-        // Update coordinator name in OJT records if name changed
-        if ($oldName !== $request->name) {
-            OjtInfomation::where('coordinator_fname', $oldName)
-                ->update(['coordinator_fname' => $request->name]);
-        }
-
-        return redirect()->route('admin.coordinators.show', $coordinatorId)
-            ->with('success', 'Coordinator updated successfully!');
-    }
-
-    /**
-     * Assign students to coordinator
-     */
-    public function assignStudentsToCoordinator(Request $request)
-    {
-        $request->validate([
-            'coordinator_id' => 'required|exists:users,id',
-            'student_ids' => 'required|array',
-            'student_ids.*' => 'exists:ojt_infomation,ojt_id',
-        ]);
-
-        $coordinator = User::findOrFail($request->coordinator_id);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            return redirect()->back()->with('error', 'Invalid coordinator selected.');
-        }
-
-        // Update students' coordinator assignment
-        OjtInfomation::whereIn('ojt_id', $request->student_ids)
-            ->update([
-                'coordinator_fname' => $coordinator->name,
-                'updated_at' => now(),
-            ]);
-
-        return redirect()->back()->with('success', 
-            count($request->student_ids) . ' students assigned to coordinator successfully!');
-    }
-
-    /**
-     * View coordinator's student management (Admin override)
-     */
-    public function coordinatorStudents($coordinatorId, Request $request)
-    {
-        $coordinator = User::findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('coordinator_fname', $coordinator->name);
-
-        // Apply filters
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->whereHas('schoolInformation.personalInformation', function($q) use ($search) {
-                $q->where('fname', 'LIKE', "%{$search}%")
-                  ->orWhere('lname', 'LIKE', "%{$search}%")
-                  ->orWhere('student_id', 'LIKE', "%{$search}%");
-            });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('ojt_status', $request->status);
-        }
-
-        $students = $query->orderBy('updated_at', 'desc')->paginate(10);
-
-        return view('admin.coordinators.students', compact('coordinator', 'students'));
-    }
-
-    /**
-     * View coordinator's attendance monitoring (Admin override)
-     */
-    public function coordinatorAttendance($coordinatorId, Request $request)
-    {
-        $coordinator = User::findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        // Get student IDs under this coordinator
-        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)
-            ->pluck('student_id');
-
-        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds);
-
-        // Apply filters
-        if ($request->filled('date_from')) {
-            $query->where('date', '>=', $request->date_from);
-        }
-
-        if ($request->filled('date_to')) {
-            $query->where('date', '<=', $request->date_to);
-        }
-
-        if ($request->filled('status')) {
-            $query->where('daily_status', $request->status);
-        }
-
-        $attendanceRecords = $query->orderBy('date', 'desc')->paginate(10);
-
-        // Attendance statistics
-        $attendanceStats = [
-            'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)->count(),
-            'present' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Present')->count(),
-            'late' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Late')->count(),
-            'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)->where('daily_status', 'Absent')->count(),
-        ];
-
-        return view('admin.coordinators.attendance', compact('coordinator', 'attendanceRecords', 'attendanceStats'));
-    }
-
-    /**
-     * View coordinator's leave requests management (Admin override)
-     */
-    public function coordinatorLeaveRequests($coordinatorId, Request $request)
-    {
-        $coordinator = User::findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        // Get student IDs under this coordinator
-        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)
-            ->pluck('student_id');
-
-        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->whereIn('student_id', $studentIds)
-            ->where('daily_status', 'Excused')
-            ->whereNotNull('remarks');
-
-        // Apply filters
-        if ($request->filled('status')) {
-            if ($request->status === 'pending') {
-                $query->where('supervisor_approved', false);
-            } elseif ($request->status === 'approved') {
-                $query->where('supervisor_approved', true);
-            }
-        }
-
-        $leaveRequests = $query->orderBy('date', 'desc')->paginate(10);
-
-        // Statistics
-        $leaveStats = [
-            'total' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                ->where('daily_status', 'Excused')
-                ->whereNotNull('remarks')
-                ->count(),
-            'pending' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                ->where('daily_status', 'Excused')
-                ->where('supervisor_approved', false)
-                ->count(),
-            'approved' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                ->where('daily_status', 'Excused')
-                ->where('supervisor_approved', true)
-                ->count(),
-        ];
-
-        return view('admin.coordinators.leave-requests', compact('coordinator', 'leaveRequests', 'leaveStats'));
-    }
-
-    /**
-     * Process leave request on behalf of coordinator (Admin override)
-     */
-    public function processCoordinatorLeaveRequest(Request $request, $coordinatorId, $recordId)
-    {
-        $coordinator = User::findOrFail($coordinatorId);
-        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)->pluck('student_id');
-
-        $leaveRequest = DailyTimeRecord::whereIn('student_id', $studentIds)
-            ->where('id', $recordId)
-            ->where('daily_status', 'Excused')
-            ->firstOrFail();
-
-        $request->validate([
-            'action' => 'required|in:approve,reject',
-            'admin_remarks' => 'nullable|string|max:500',
-        ]);
-
-        $approved = $request->action === 'approve';
-        
-        $leaveRequest->update([
-            'supervisor_approved' => $approved,
-            'approved_at' => now(),
-            'approved_by' => auth()->user()->name . ' (Admin Override)',
-            'remarks' => $leaveRequest->remarks . "\n\nAdmin Decision: " . 
-                        ($approved ? 'APPROVED' : 'REJECTED') . 
-                        ($request->admin_remarks ? " - " . $request->admin_remarks : ''),
-        ]);
-
-        $this->addAdminOverride($leaveRequest, 'leave_request_processed');
-
-        $action = $approved ? 'approved' : 'rejected';
-        return redirect()->back()->with('success', "Leave request {$action} successfully (Admin Override)!");
-    }
-
-    /**
-     * Generate coordinator reports (Admin view)
-     */
-    public function coordinatorReports($coordinatorId, Request $request)
-    {
-        $coordinator = User::findOrFail($coordinatorId);
-        
-        if ($coordinator->role->slug !== 'coordinator') {
-            abort(404, 'Coordinator not found.');
-        }
-
-        $studentIds = OjtInfomation::where('coordinator_fname', $coordinator->name)
-            ->pluck('student_id');
-
-        // Date range for reports
-        $startDate = $request->get('start_date', now()->startOfMonth()->format('Y-m-d'));
-        $endDate = $request->get('end_date', now()->endOfMonth()->format('Y-m-d'));
-
-        $reportData = [
-            'coordinator' => $coordinator,
-            'student_status' => OjtInfomation::where('coordinator_fname', $coordinator->name)
-                ->selectRaw('ojt_status, COUNT(*) as count')
-                ->groupBy('ojt_status')
-                ->get(),
-            'office_distribution' => OjtInfomation::where('coordinator_fname', $coordinator->name)
-                ->whereNotNull('assigned_office')
-                ->selectRaw('assigned_office, COUNT(*) as count')
-                ->groupBy('assigned_office')
-                ->get(),
-            'attendance_summary' => [
-                'total_records' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                    ->whereBetween('date', [$startDate, $endDate])
-                    ->count(),
-                'present' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                    ->whereBetween('date', [$startDate, $endDate])
-                    ->where('daily_status', 'Present')
-                    ->count(),
-                'late' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                    ->whereBetween('date', [$startDate, $endDate])
-                    ->where('daily_status', 'Late')
-                    ->count(),
-                'absent' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                    ->whereBetween('date', [$startDate, $endDate])
-                    ->where('daily_status', 'Absent')
-                    ->count(),
-            ],
-        ];
-
-        return view('admin.coordinators.reports', compact('reportData', 'startDate', 'endDate'));
     }
 
     /**
@@ -805,7 +364,7 @@ class AdminController extends Controller
                 });
             })
             ->orderBy('lname')
-            ->paginate(10)
+            ->paginate(15)
             ->appends(['q' => $q]);
 
         return redirect()->route('students.personal.index');
@@ -819,7 +378,7 @@ class AdminController extends Controller
      */
     public function manageOffices()
     {
-        $offices = Office::with('supervisor')->withCount('students')->paginate(10);
+        $offices = Office::with('supervisor')->withCount('students')->paginate(15);
         $supervisors = User::whereHas('role', function($q) {
             $q->where('slug', 'supervisor');
         })->get();
@@ -861,7 +420,7 @@ class AdminController extends Controller
     public function showOffice(Office $office)
     {
         $office->load('supervisor', 'students');
-
+        
         if (request()->expectsJson()) {
             return response()->json([
                 'office' => $office,
@@ -1009,7 +568,7 @@ class AdminController extends Controller
         // Apply sorting
         $sortBy = $request->get('sort', 'date');
         $sortOrder = $request->get('order', 'desc');
-
+        
         switch ($sortBy) {
             case 'name':
                 $query->orderBy('pi.lname', $sortOrder)->orderBy('pi.fname', $sortOrder);
@@ -1027,7 +586,7 @@ class AdminController extends Controller
                 $query->orderBy('dtr.date', $sortOrder);
         }
 
-        $attendanceRecords = $query->paginate(10)->appends($request->query());
+        $attendanceRecords = $query->paginate(25)->appends($request->query());
 
         // Get filter options
         $offices = DB::table('ojt_infomation')
@@ -1055,15 +614,7 @@ class AdminController extends Controller
             'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        // Get all students for the Add Attendance dropdown
-        $allStudents = DB::table('personal_information as pi')
-            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-            ->select('pi.student_id', 'pi.fname', 'pi.lname', 'pi.student_id as student_number')
-            ->orderBy('pi.lname')
-            ->orderBy('pi.fname')
-            ->get();
-
-        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
+        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats'));
     }
 
     /**
@@ -1081,7 +632,7 @@ class AdminController extends Controller
     public function verifyAttendance($attendanceId)
     {
         $dtr = DailyTimeRecord::findOrFail($attendanceId);
-
+        
         $dtr->update([
             'supervisor_approved' => true,
             'approved_at' => now(),
@@ -1097,7 +648,7 @@ class AdminController extends Controller
     public function editDTR($dtrId)
     {
         $dtr = DailyTimeRecord::with(['personalInformation', 'ojtInformation'])->findOrFail($dtrId);
-
+        
         return view('admin.dtr_edit', compact('dtr'));
     }
 
@@ -1116,7 +667,7 @@ class AdminController extends Controller
         ]);
 
         $dtr = DailyTimeRecord::findOrFail($dtrId);
-
+        
         // Prepare update data
         $updateData = [
             'date' => $request->date,
@@ -1169,7 +720,7 @@ class AdminController extends Controller
             ->join('users', 'admin_overrides.admin_id', '=', 'users.id')
             ->select('admin_overrides.*', 'users.name as admin_name')
             ->orderByDesc('admin_overrides.created_at')
-            ->paginate(10);
+            ->paginate(20);
 
         return view('admin.override_history', compact('overrides'));
     }
@@ -1282,6 +833,7 @@ class AdminController extends Controller
             'coordinator_contact_number' => 'Not Assigned',
             'skills_specialization' => 'Not Assigned',
             'ojt_status' => $request->status,
+            'remarks' => 'Approved for OJT by admin',
             'register_at' => now(),
             'school_id' => 1,
             'admin_override' => 0,
@@ -1312,50 +864,63 @@ class AdminController extends Controller
     }
 
     /**
-     * All Tasks Management - Admin sees ALL students for task management
+     * All Tasks Management - Admin sees ALL tasks from all supervisors
      */
     public function allTasks(Request $request)
     {
-        // Get all students with their OJT information
-        $query = DB::table('personal_information as pi')
-            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-            ->select(
-                'pi.per_id',
-                'pi.fname',
-                'pi.lname',
-                'pi.student_id',
-                'pi.email',
-                'oi.ojt_status',
-                'oi.assigned_office'
-            );
+        // Admin sees ALL tasks assigned by any supervisor
+        $query = Task::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->orderBy('deadline', 'asc');
 
-        // Apply search filter
+        // Apply filters
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
-                $q->where('pi.fname', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.email', 'LIKE', "%{$search}%");
+                $q->where('title', 'LIKE', "%{$search}%")
+                  ->orWhere('assigned_by', 'LIKE', "%{$search}%")
+                  ->orWhereHas('ojtInformation.schoolInformation.personalInformation', function($subQ) use ($search) {
+                      $subQ->where('fname', 'LIKE', "%{$search}%")
+                           ->orWhere('lname', 'LIKE', "%{$search}%")
+                           ->orWhere('student_id', 'LIKE', "%{$search}%");
+                  });
             });
         }
 
-        // Apply status filter
         if ($request->filled('status')) {
-            $status = $request->status;
-            if ($status === 'no_ojt') {
-                $query->whereNull('oi.ojt_status');
-            } else {
-                $query->where('oi.ojt_status', $status);
-            }
+            $query->where('status', $request->status);
         }
 
-        $students = $query->orderBy('pi.lname', 'asc')
-            ->orderBy('pi.fname', 'asc')
-            ->paginate(20)
-            ->appends($request->query());
+        if ($request->filled('supervisor')) {
+            $query->where('assigned_by', $request->supervisor);
+        }
 
-        return view('admin.tasks', compact('students'));
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+
+        $tasks = $query->paginate(25)->appends($request->query());
+
+        // Get filter options
+        $supervisors = Task::select('assigned_by')
+            ->distinct()
+            ->whereNotNull('assigned_by')
+            ->orderBy('assigned_by')
+            ->pluck('assigned_by');
+
+        $statuses = ['Assigned', 'In Progress', 'Submitted', 'Completed', 'Overdue'];
+        $priorities = ['Low', 'Medium', 'High'];
+
+        // Calculate summary statistics
+        $stats = [
+            'total' => Task::count(),
+            'assigned' => Task::where('status', 'Assigned')->count(),
+            'in_progress' => Task::where('status', 'In Progress')->count(),
+            'submitted' => Task::where('status', 'Submitted')->count(),
+            'completed' => Task::where('status', 'Completed')->count(),
+            'overdue' => Task::where('deadline', '<', now())->whereNotIn('status', ['Completed'])->count()
+        ];
+
+        return view('admin.tasks', compact('tasks', 'supervisors', 'statuses', 'priorities', 'stats'));
     }
 
     /**
@@ -1364,7 +929,7 @@ class AdminController extends Controller
     public function allEvaluations(Request $request)
     {
         // Admin sees ALL students and their evaluations from any supervisor
-        $query = OjtInfomation::with(['schoolInformation.personalInformation', 'evaluations'])
+        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
             ->whereNotNull('supervisor_fname');
 
         // Apply filters
@@ -1390,47 +955,27 @@ class AdminController extends Controller
         }
 
         if ($request->filled('status')) {
-            // Simplified status filtering
-            if ($request->status === 'evaluated') {
-                $query->has('evaluations');
-            } elseif ($request->status === 'not_evaluated') {
-                $query->doesntHave('evaluations');
-            }
+            $query->where('ojt_status', $request->status);
         }
 
-        $ojtRecords = $query->paginate(25)->appends($request->query());
+        $students = $query->paginate(25)->appends($request->query());
 
         // Get filter options
         $supervisors = OjtInfomation::select('supervisor_fname')
-            ->whereNotNull('supervisor_fname')
             ->distinct()
+            ->whereNotNull('supervisor_fname')
             ->orderBy('supervisor_fname')
             ->pluck('supervisor_fname');
 
         $offices = OjtInfomation::select('assigned_office')
-            ->whereNotNull('assigned_office')
             ->distinct()
+            ->whereNotNull('assigned_office')
             ->orderBy('assigned_office')
             ->pluck('assigned_office');
 
-        // Define available statuses for filter dropdown
-        $statuses = ['evaluated', 'not_evaluated'];
+        $statuses = ['Pending', 'Ongoing', 'Completed'];
 
-        // Calculate statistics
-        $stats = [
-            'total_students' => OjtInfomation::whereNotNull('supervisor_fname')->count(),
-            'pending_evaluation' => OjtInfomation::whereNotNull('supervisor_fname')->doesntHave('evaluations')->count(),
-            'ongoing' => OjtInfomation::where('ojt_status', 'Ongoing')->count(),
-            'completed' => OjtInfomation::whereNotNull('supervisor_fname')->has('evaluations')->count(),
-        ];
-
-        return view('admin.evaluations', [
-            'students' => $ojtRecords,
-            'supervisors' => $supervisors,
-            'offices' => $offices,
-            'statuses' => $statuses,
-            'stats' => $stats
-        ]);
+        return view('admin.evaluations', compact('students', 'supervisors', 'offices', 'statuses'));
     }
 
     /**
@@ -1471,13 +1016,13 @@ class AdminController extends Controller
 
         // Recent activities (tasks and evaluations combined)
         $recentActivities = collect();
-
+        
         // Add recent task activities
         foreach($recentTasks->take(5) as $task) {
             $recentActivities->push([
                 'type' => 'task',
                 'title' => $task->title,
-                'student' => $task->ojtInformation && $task->ojtInformation->schoolInformation && $task->ojtInformation->schoolInformation->personalInformation
+                'student' => $task->ojtInformation && $task->ojtInformation->schoolInformation && $task->ojtInformation->schoolInformation->personalInformation 
                     ? $task->ojtInformation->schoolInformation->personalInformation->fname . ' ' . $task->ojtInformation->schoolInformation->personalInformation->lname
                     : 'Unknown Student',
                 'supervisor' => $task->assigned_by,
@@ -1492,7 +1037,7 @@ class AdminController extends Controller
             $recentActivities->push([
                 'type' => 'evaluation',
                 'title' => 'Student Evaluation',
-                'student' => $student->schoolInformation && $student->schoolInformation->personalInformation
+                'student' => $student->schoolInformation && $student->schoolInformation->personalInformation 
                     ? $student->schoolInformation->personalInformation->fname . ' ' . $student->schoolInformation->personalInformation->lname
                     : 'Unknown Student',
                 'supervisor' => $student->supervisor_fname,
@@ -1511,184 +1056,26 @@ class AdminController extends Controller
     /**
      * View individual student evaluation
      */
-    public function viewStudentEvaluation($studentId)
+    public function viewStudentEvaluation($ojtId)
     {
-        try {
-            \Log::info('ViewStudentEvaluation called', ['student_id' => $studentId]);
-            
-            $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('student_id', $studentId)
-                ->firstOrFail();
+        $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->findOrFail($ojtId);
 
-            \Log::info('Student found', ['student' => $student->student_id]);
+        // Get student's tasks
+        $tasks = \App\Models\Task::where('student_id', $student->student_id)
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-            // Get student's tasks
-            $tasks = \App\Models\Task::where('student_id', $student->student_id)
-                ->orderBy('created_at', 'desc')
-                ->get();
+        // Get student's attendance (if you have attendance model)
+        $attendanceStats = [
+            'total_days' => 0,
+            'present_days' => 0,
+            'late_days' => 0,
+            'absent_days' => 0,
+            'attendance_rate' => 0
+        ];
 
-            \Log::info('Tasks retrieved', ['count' => $tasks->count()]);
-
-            // Get student's evaluations
-            $evaluations = \App\Models\Evaluation::where('student_id', $student->student_id)
-                ->with(['evaluator'])
-                ->orderBy('evaluation_date', 'desc')
-                ->get();
-
-            \Log::info('Evaluations retrieved', ['count' => $evaluations->count()]);
-
-            // Get student's attendance (if you have attendance model)
-            $attendanceStats = [
-                'total_days' => 0,
-                'present_days' => 0,
-                'late_days' => 0,
-                'absent_days' => 0,
-                'attendance_rate' => 0
-            ];
-
-            \Log::info('About to return view');
-
-            return view('admin.student_evaluation_view', compact('student', 'tasks', 'evaluations', 'attendanceStats'));
-        } catch (\Exception $e) {
-            \Log::error('Error in viewStudentEvaluation', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            
-            return redirect()->route('admin.evaluations')
-                ->with('error', 'Error loading student evaluation: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Edit student evaluation
-     */
-    public function editStudentEvaluation($studentId)
-    {
-        try {
-            $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('student_id', $studentId)
-                ->firstOrFail();
-
-            // Get the latest evaluation for this student
-            $evaluation = \App\Models\Evaluation::where('student_id', $studentId)
-                ->latest('evaluation_date')
-                ->first();
-
-            if (!$evaluation) {
-                return redirect()->route('admin.student.evaluation.view', $studentId)
-                    ->with('error', 'No evaluation found for this student. Please create one first.');
-            }
-
-            return view('admin.student_evaluation_edit', compact('student', 'evaluation'));
-        } catch (\Exception $e) {
-            \Log::error('Error in editStudentEvaluation', [
-                'error' => $e->getMessage(),
-                'student_id' => $studentId
-            ]);
-            
-            return redirect()->route('admin.evaluations')
-                ->with('error', 'Error loading evaluation for editing: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Update student evaluation
-     */
-    public function updateStudentEvaluation(Request $request, $studentId)
-    {
-        try {
-            $validated = $request->validate([
-                'evaluation_id' => 'required|exists:evaluations,id',
-                'technical_skills' => 'required|integer|min:1|max:5',
-                'communication' => 'required|integer|min:1|max:5',
-                'teamwork' => 'required|integer|min:1|max:5',
-                'punctuality' => 'required|integer|min:1|max:5',
-                'initiative' => 'required|integer|min:1|max:5',
-                'overall_performance' => 'required|integer|min:1|max:5',
-                'comments' => 'nullable|string',
-                'recommendations' => 'nullable|string',
-            ]);
-
-            $evaluation = \App\Models\Evaluation::findOrFail($validated['evaluation_id']);
-
-            $evaluation->update([
-                'technical_skills_rating' => $validated['technical_skills'],
-                'communication_rating' => $validated['communication'],
-                'teamwork_rating' => $validated['teamwork'],
-                'punctuality_rating' => $validated['punctuality'],
-                'initiative_rating' => $validated['initiative'],
-                'professionalism_rating' => $validated['overall_performance'],
-                'comments' => $validated['comments'],
-                'recommendations' => $validated['recommendations'],
-            ]);
-
-            // Recalculate overall rating
-            $evaluation->overall_rating = $evaluation->calculateOverallRating();
-            $evaluation->save();
-
-            return redirect()->route('admin.student.evaluation.view', $studentId)
-                ->with('success', 'Evaluation updated successfully!');
-        } catch (\Exception $e) {
-            \Log::error('Error in updateStudentEvaluation', [
-                'error' => $e->getMessage(),
-                'student_id' => $studentId
-            ]);
-            
-            return redirect()->back()
-                ->with('error', 'Error updating evaluation: ' . $e->getMessage());
-        }
-    }
-
-    /**
-     * Delete student evaluation
-     */
-    public function deleteStudentEvaluation(Request $request, $studentId)
-    {
-        try {
-            // Get the latest evaluation for this student
-            $evaluation = \App\Models\Evaluation::where('student_id', $studentId)
-                ->latest('evaluation_date')
-                ->first();
-
-            if (!$evaluation) {
-                if ($request->expectsJson()) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'No evaluation found for this student.'
-                    ], 404);
-                }
-                return redirect()->route('admin.evaluations')
-                    ->with('error', 'No evaluation found for this student.');
-            }
-
-            $evaluation->delete();
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Evaluation deleted successfully!'
-                ]);
-            }
-
-            return redirect()->route('admin.evaluations')
-                ->with('success', 'Evaluation deleted successfully!');
-        } catch (\Exception $e) {
-            \Log::error('Error in deleteStudentEvaluation', [
-                'error' => $e->getMessage(),
-                'student_id' => $studentId
-            ]);
-            
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Error deleting evaluation: ' . $e->getMessage()
-                ], 500);
-            }
-            
-            return redirect()->back()
-                ->with('error', 'Error deleting evaluation: ' . $e->getMessage());
-        }
+        return view('admin.student_evaluation_view', compact('student', 'tasks', 'attendanceStats'));
     }
 
     /**
@@ -1757,323 +1144,15 @@ class AdminController extends Controller
     }
 
     /**
-     * View student's attendance - Full DTR and Weekly Summary
+     * View student's attendance
      */
     public function viewStudentAttendance($studentId)
     {
-        // Get student information
-        $student = DB::table('personal_information as pi')
-            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-            ->select(
-                'pi.*',
-                'oi.assigned_office',
-                'oi.supervisor_fname',
-                'oi.ojt_status'
-            )
-            ->where('pi.student_id', $studentId)
-            ->first();
+        // This would get attendance records for the specific student
+        $attendance = collect(); // Placeholder - implement based on your attendance model
 
-        if (!$student) {
-            abort(404, 'Student not found');
-        }
+        $student = \App\Models\PersonalInformation::where('student_id', $studentId)->first();
 
-        $student->student_number = $student->student_id;
-
-        // Get all attendance records for this student
-        $records = DailyTimeRecord::where('student_id', $studentId)
-            ->orderBy('date', 'desc')
-            ->paginate(20);
-
-        // Calculate summary statistics
-        $summary = DailyTimeRecord::getAttendanceSummary($studentId);
-
-        // Calculate weekly data
-        $weeklyData = collect();
-        $allRecords = DailyTimeRecord::where('student_id', $studentId)
-            ->orderBy('date', 'asc')
-            ->get();
-
-        if ($allRecords->count() > 0) {
-            $groupedByWeek = $allRecords->groupBy(function($record) {
-                return \Carbon\Carbon::parse($record->date)->startOfWeek()->format('Y-m-d');
-            });
-
-            $weekNumber = 1;
-            foreach ($groupedByWeek as $weekStart => $weekRecords) {
-                $weekStartDate = \Carbon\Carbon::parse($weekStart);
-                $weekEndDate = $weekStartDate->copy()->endOfWeek();
-
-                $present = $weekRecords->where('daily_status', 'Present')->count();
-                $late = $weekRecords->where('daily_status', 'Late')->count();
-                $absent = $weekRecords->where('daily_status', 'Absent')->count();
-                
-                // Count undertime (less than 8 hours but not absent)
-                $undertime = $weekRecords->filter(function($record) {
-                    return $record->total_hours < 8 && $record->daily_status != 'Absent';
-                })->count();
-
-                // Count missed time in (either AM or PM)
-                $missedTimeIn = $weekRecords->filter(function($record) {
-                    return !$record->am_time_in || !$record->pm_time_in;
-                })->count();
-
-                // Count missed time out (either AM or PM)
-                $missedTimeOut = $weekRecords->filter(function($record) {
-                    return !$record->am_time_out || !$record->pm_time_out;
-                })->count();
-
-                $totalHours = $weekRecords->sum('total_hours');
-
-                $weeklyData->push([
-                    'week_number' => $weekNumber++,
-                    'week_start' => $weekStartDate->format('M d, Y'),
-                    'week_end' => $weekEndDate->format('M d, Y'),
-                    'present' => $present,
-                    'late' => $late,
-                    'absent' => $absent,
-                    'undertime' => $undertime,
-                    'missed_time_in' => $missedTimeIn,
-                    'missed_time_out' => $missedTimeOut,
-                    'total_hours' => $totalHours,
-                ]);
-            }
-        }
-
-        return view('admin.student_attendance_view', compact('student', 'records', 'summary', 'weeklyData'));
-    }
-
-    /**
-     * View tasks for a specific student
-     */
-    public function viewStudentTasksPage($studentId)
-    {
-        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
-        $tasks = Task::where('student_id', $studentId)
-            ->orderBy('created_at', 'desc')
-            ->get();
-
-        return view('admin.student_tasks_view', compact('student', 'tasks'));
-    }
-
-    /**
-     * Show form to add a new task for a student
-     */
-    public function addStudentTask($studentId)
-    {
-        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
-        return view('admin.task_add', compact('student'));
-    }
-
-    /**
-     * Store a new task for a student
-     */
-    public function storeStudentTask(Request $request, $studentId)
-    {
-        $request->validate([
-            'title' => 'required|string|max:200',
-            'description' => 'required|string',
-            'deadline' => 'required|date|after_or_equal:today',
-            'priority' => 'required|in:Low,Medium,High',
-        ]);
-
-        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
-        $ojtInfo = OjtInfomation::where('student_id', $studentId)->first();
-
-        Task::create([
-            'student_id' => $studentId,
-            'ojt_id' => $ojtInfo ? $ojtInfo->ojt_id : null,
-            'assigned_by' => auth()->user()->name,
-            'title' => $request->title,
-            'description' => $request->description,
-            'deadline' => $request->deadline,
-            'priority' => $request->priority,
-            'status' => 'Assigned',
-        ]);
-
-        return redirect()->route('admin.tasks')->with('success', 'Task added successfully!');
-    }
-
-    /**
-     * Show form to edit a task
-     */
-    public function editStudentTask($taskId)
-    {
-        $task = Task::with('personalInformation')->findOrFail($taskId);
-        return view('admin.task_edit', compact('task'));
-    }
-
-    /**
-     * Update a task
-     */
-    public function updateStudentTask(Request $request, $taskId)
-    {
-        $request->validate([
-            'title' => 'required|string|max:200',
-            'description' => 'required|string',
-            'deadline' => 'required|date',
-            'priority' => 'required|in:Low,Medium,High',
-            'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',
-            'supervisor_feedback' => 'nullable|string',
-        ]);
-
-        $task = Task::findOrFail($taskId);
-        $task->update([
-            'title' => $request->title,
-            'description' => $request->description,
-            'deadline' => $request->deadline,
-            'priority' => $request->priority,
-            'status' => $request->status,
-            'supervisor_feedback' => $request->supervisor_feedback,
-        ]);
-
-        return redirect()->route('admin.tasks')->with('success', 'Task updated successfully!');
-    }
-
-    /**
-     * Delete a task
-     */
-    public function deleteStudentTask($taskId)
-    {
-        $task = Task::findOrFail($taskId);
-        $task->delete();
-
-        return redirect()->route('admin.tasks')->with('success', 'Task deleted successfully!');
-    }
-
-    /**
-     * Delete all tasks for a student
-     */
-    public function deleteAllStudentTasks($studentId)
-    {
-        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
-        $deletedCount = Task::where('student_id', $studentId)->delete();
-
-        return redirect()->route('admin.tasks')->with('success', "Successfully deleted {$deletedCount} task(s) for {$student->fname} {$student->lname}!");
-    }
-
-    /**
-     * Store Manual Attendance - Admin can manually add attendance for any OJT student
-     */
-    public function storeManualAttendance(Request $request)
-    {
-        $request->validate([
-            'student_id' => 'required|exists:personal_information,student_id',
-            'attendance_date' => 'required|date',
-            'am_time_in' => 'nullable|date_format:H:i',
-            'am_time_out' => 'nullable|date_format:H:i|after:am_time_in',
-            'pm_time_in' => 'nullable|date_format:H:i',
-            'pm_time_out' => 'nullable|date_format:H:i|after:pm_time_in',
-            'daily_status' => 'required|in:Present,Late,Absent,Excused',
-            'remarks' => 'nullable|string|max:500'
-        ]);
-
-        try {
-            // Get student information
-            $student = DB::table('personal_information')->where('student_id', $request->student_id)->first();
-            if (!$student) {
-                return response()->json(['success' => false, 'message' => 'Student not found'], 404);
-            }
-
-            // Get OJT information for the student
-            $ojtInfo = DB::table('ojt_infomation')->where('student_id', $request->student_id)->first();
-            if (!$ojtInfo) {
-                return response()->json(['success' => false, 'message' => 'No OJT record found for this student'], 404);
-            }
-
-            // Check if attendance record already exists for this date
-            $existingRecord = DB::table('daily_time_records')
-                ->where('student_id', $request->student_id)
-                ->where('date', $request->attendance_date)
-                ->first();
-
-            if ($existingRecord) {
-                return response()->json(['success' => false, 'message' => 'Attendance record already exists for this date'], 422);
-            }
-
-            // Prepare attendance data
-            $attendanceData = [
-                'student_id' => $request->student_id,
-                'ojt_id' => $ojtInfo->ojt_id,
-                'date' => $request->attendance_date,
-                'daily_status' => $request->daily_status,
-                'remarks' => $request->remarks,
-                'supervisor_approved' => true, // Admin entries are auto-approved
-                'approved_at' => now(),
-                'approved_by' => auth()->user()->name,
-                'created_at' => now(),
-                'updated_at' => now()
-            ];
-
-            // Add time fields if provided
-            if ($request->am_time_in) {
-                $attendanceData['am_time_in'] = $request->attendance_date . ' ' . $request->am_time_in . ':00';
-            }
-            if ($request->am_time_out) {
-                $attendanceData['am_time_out'] = $request->attendance_date . ' ' . $request->am_time_out . ':00';
-            }
-            if ($request->pm_time_in) {
-                $attendanceData['pm_time_in'] = $request->attendance_date . ' ' . $request->pm_time_in . ':00';
-            }
-            if ($request->pm_time_out) {
-                $attendanceData['pm_time_out'] = $request->attendance_date . ' ' . $request->pm_time_out . ':00';
-            }
-
-            // Calculate total hours if both AM and PM sessions have complete times
-            $totalHours = 0;
-            if ($request->am_time_in && $request->am_time_out) {
-                $amStart = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->am_time_in);
-                $amEnd = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->am_time_out);
-                $totalHours += $amEnd->diffInHours($amStart, false);
-            }
-            if ($request->pm_time_in && $request->pm_time_out) {
-                $pmStart = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->pm_time_in);
-                $pmEnd = \Carbon\Carbon::parse($request->attendance_date . ' ' . $request->pm_time_out);
-                $totalHours += $pmEnd->diffInHours($pmStart, false);
-            }
-            
-            if ($totalHours > 0) {
-                $attendanceData['total_hours'] = max(0, $totalHours); // Ensure non-negative
-            }
-
-            // Insert the attendance record
-            DB::table('daily_time_records')->insert($attendanceData);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Manual attendance added successfully for ' . $student->fname . ' ' . $student->lname
-            ]);
-
-        } catch (\Exception $e) {
-            \Log::error('Manual Attendance Error', [
-                'error' => $e->getMessage(),
-                'student_id' => $request->student_id,
-                'date' => $request->attendance_date
-            ]);
-
-            return response()->json([
-                'success' => false,
-                'message' => 'Error adding manual attendance: ' . $e->getMessage()
-            ], 500);
-        }
-    }
-
-    /**
-     * Delete a DTR record
-     */
-    public function deleteDTR($dtrId)
-    {
-        try {
-            $record = DailyTimeRecord::findOrFail($dtrId);
-            $studentName = $record->personalInformation->fname . ' ' . $record->personalInformation->lname;
-            $date = \Carbon\Carbon::parse($record->date)->format('M d, Y');
-            
-            $record->delete();
-            
-            return redirect()->route('admin.attendance')
-                ->with('success', "Attendance record for {$studentName} on {$date} has been deleted successfully.");
-        } catch (\Exception $e) {
-            return redirect()->route('admin.attendance')
-                ->with('error', 'Error deleting attendance record: ' . $e->getMessage());
-        }
+        return view('admin.student_attendance_view', compact('attendance', 'student'));
     }
 }

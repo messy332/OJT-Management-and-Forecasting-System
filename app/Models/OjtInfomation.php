@@ -30,9 +30,7 @@ class OjtInfomation extends Model
         'coordinator_contact_number',
         'skills_specialization',
         'ojt_status',
-        'manual_status_override',
-        'status_last_modified',
-        'status_modified_by',
+        'remarks',
         'register_at',
         'school_id',
         'created_at',
@@ -50,14 +48,6 @@ class OjtInfomation extends Model
     }
 
     /**
-     * Get the evaluations for this OJT record
-     */
-    public function evaluations()
-    {
-        return $this->hasMany(Evaluation::class, 'student_id', 'student_id');
-    }
-
-    /**
      * Alias for dailyTimeRecords (for backward compatibility)
      */
     public function attendance()
@@ -69,13 +59,10 @@ class OjtInfomation extends Model
         'ojt_start_date' => 'date',
         'ojt_end_date' => 'date',
         'register_at' => 'datetime',
-        'status_last_modified' => 'datetime',
-        'manual_status_override' => 'boolean',
     ];
 
     /**
      * Get the automatic OJT status based on dates and hours
-     * This is only used for suggestions, NOT for displaying the actual status
      */
     public function getAutoOjtStatusAttribute()
     {
@@ -123,18 +110,6 @@ class OjtInfomation extends Model
     }
 
     /**
-     * Reset manual status override and recalculate automatic status
-     */
-    public function resetStatusToAutomatic()
-    {
-        $this->manual_status_override = false;
-        $this->status_last_modified = now();
-        $this->status_modified_by = auth()->id();
-        $this->ojt_status = $this->getAutoOjtStatusAttribute();
-        return $this->save();
-    }
-
-    /**
      * Get suggested status based on automatic rules
      */
     public function getSuggestedStatusAttribute()
@@ -152,24 +127,10 @@ class OjtInfomation extends Model
 
     protected static function booted()
     {
-        // Only auto-update status for new records
+        // Only auto-update status for new records or when explicitly requested
         static::creating(function (self $model) {
             if (empty($model->ojt_status)) {
                 $model->ojt_status = $model->auto_ojt_status;
-                $model->manual_status_override = false;
-            }
-        });
-
-        // Prevent automatic status changes on update unless explicitly allowed
-        static::updating(function (self $model) {
-            // If ojt_status is being changed, ensure manual_status_override is set
-            if ($model->isDirty('ojt_status') && !$model->isDirty('manual_status_override')) {
-                // Status is being changed, mark as manual override
-                $model->manual_status_override = true;
-                $model->status_last_modified = now();
-                if (auth()->check()) {
-                    $model->status_modified_by = auth()->id();
-                }
             }
         });
     }
