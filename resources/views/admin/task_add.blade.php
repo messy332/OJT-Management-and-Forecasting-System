@@ -23,7 +23,7 @@
             <p class="text-gray-600 mt-2">For: <span class="font-semibold">{{ $student->fname }} {{ $student->lname }}</span> <span class="text-gray-500">({{ $student->student_id }})</span></p>
         </div>
 
-        <form action="{{ route('admin.tasks.store', $student->student_id) }}" method="POST">
+        <form action="{{ route('admin.tasks.store.student', $student->student_id) }}" method="POST">
             @csrf
 
             <!-- Task Title -->

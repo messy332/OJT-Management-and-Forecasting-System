@@ -38,7 +38,7 @@ class SchoolInformation extends Model
         return $this->belongsTo(PersonalInformation::class, 'per_id', 'per_id');
     }
 
-    public function ojtInfomations()
+    public function ojtInfomation()
     {
         return $this->hasMany(OjtInfomation::class, 'school_id', 'school_id');
     }

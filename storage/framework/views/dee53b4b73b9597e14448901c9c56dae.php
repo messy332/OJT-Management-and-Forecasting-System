@@ -534,9 +534,22 @@ unset($__errorArgs, $__bag); ?>
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status</label>
-                <input value="<?php echo e($ojt->ojt_status ?? 'Pending'); ?>" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100" disabled />
-                <p class="text-xs text-gray-500 mt-1">Can be manually changed by authorized personnel</p>
+                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
+                <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                  <option value="Pending" <?php echo e(old('ojt_status', $ojt->ojt_status ?? 'Pending') == 'Pending' ? 'selected' : ''); ?>>Pending</option>
+                  <option value="Ongoing" <?php echo e(old('ojt_status', $ojt->ojt_status ?? '') == 'Ongoing' ? 'selected' : ''); ?>>Ongoing</option>
+                  <option value="Completed" <?php echo e(old('ojt_status', $ojt->ojt_status ?? '') == 'Completed' ? 'selected' : ''); ?>>Completed</option>
+                </select>
+                <?php $__errorArgs = ['ojt_status'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                  <p class="mt-1 text-sm text-red-600"><?php echo e($message); ?></p>
+                <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
               </div>
             </div>
           </div>

@@ -116,6 +116,18 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     
     // Tasks Management - Admin sees ALL tasks from all supervisors
     Route::get('/admin/tasks', [AdminController::class, 'allTasks'])->name('admin.tasks');
+    Route::get('/admin/tasks/create', [AdminController::class, 'createTask'])->name('admin.tasks.create');
+    Route::post('/admin/tasks', [AdminController::class, 'storeTask'])->name('admin.tasks.store');
+    Route::get('/admin/tasks/{studentId}/add', [AdminController::class, 'addTaskForStudent'])->name('admin.tasks.add');
+    Route::post('/admin/tasks/{studentId}/store', [AdminController::class, 'storeTaskForStudent'])->name('admin.tasks.store.student');
+    Route::get('/admin/tasks/{studentId}/view', [AdminController::class, 'viewStudentTasksJson'])->name('admin.tasks.view.json');
+    Route::get('/admin/tasks/{studentId}/view-page', [AdminController::class, 'viewStudentTasksPage'])->name('admin.tasks.view');
+    Route::delete('/admin/tasks/student/{studentId}/delete-all', [AdminController::class, 'deleteAllStudentTasks'])->name('admin.tasks.student.delete.all');
+    Route::get('/admin/tasks/{taskId}', [AdminController::class, 'showTask'])->name('admin.tasks.show');
+    Route::get('/admin/tasks/{taskId}/edit', [AdminController::class, 'editTask'])->name('admin.tasks.edit');
+    Route::put('/admin/tasks/{taskId}', [AdminController::class, 'updateTask'])->name('admin.tasks.update');
+    Route::delete('/admin/tasks/{taskId}', [AdminController::class, 'deleteTask'])->name('admin.tasks.delete');
+    Route::post('/admin/tasks/{taskId}/status', [AdminController::class, 'updateTaskStatus'])->name('admin.tasks.status');
     
     // Evaluations Management - Admin sees ALL evaluations from all supervisors
     Route::get('/admin/evaluations', [AdminController::class, 'allEvaluations'])->name('admin.evaluations');
@@ -192,6 +204,7 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     
     // 2. Task Management (View Only)
     Route::get('/coordinator/tasks', [CoordinatorController::class, 'tasks'])->name('coordinator.tasks');
+    Route::get('/coordinator/tasks/{studentId}/view', [CoordinatorController::class, 'viewStudentTasks'])->name('coordinator.tasks.view');
     Route::get('/coordinator/tasks/{taskId}', [CoordinatorController::class, 'showTask'])->name('coordinator.tasks.show');
     
     // 3. Evaluations Management (View Only)

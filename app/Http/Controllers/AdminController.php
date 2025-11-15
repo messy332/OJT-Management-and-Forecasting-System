@@ -64,6 +64,24 @@ class AdminController extends Controller
             'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
         ];
 
+        // Task statistics
+        $taskStats = [
+            'pending' => Task::where('status', 'Assigned')->count(),
+            'in_progress' => Task::where('status', 'In Progress')->count(),
+            'completed' => Task::where('status', 'Completed')->count(),
+            'overdue' => Task::where('status', 'Assigned')
+                ->where('deadline', '<', now())
+                ->count(),
+        ];
+
+        // Evaluation statistics
+        $evaluationStats = [
+            'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+            'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+            'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
+            'total_students' => PersonalInformation::count(),
+        ];
+
         // Recent activities
         $recentUsers = User::with('role')->latest()->limit(5)->get();
         $recentOjts = DB::table('ojt_infomation as oi')
@@ -90,7 +108,7 @@ class AdminController extends Controller
                 ->get(),
         ];
 
-        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics'));
+        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));
     }
 
     /**
@@ -354,7 +372,7 @@ class AdminController extends Controller
     public function searchStudents(Request $request)
     {
         $q = trim((string) $request->input('q', ''));
-        $students = PersonalInformation::with(['schoolInformation', 'schoolInformation.ojtInfomations'])
+        $students = PersonalInformation::with(['schoolInformation', 'schoolInformation.ojtInfomation'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('student_id', 'like', "%$q%")
@@ -614,7 +632,16 @@ class AdminController extends Controller
             'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats'));
+        // Get all students for manual attendance entry
+        $allStudents = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->select('pi.student_id', 'pi.fname', 'pi.lname', 'pi.student_id as student_number', 'oi.ojt_id')
+            ->whereNotNull('oi.ojt_id')
+            ->orderBy('pi.lname')
+            ->orderBy('pi.fname')
+            ->get();
+
+        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
     }
 
     /**
@@ -867,6 +894,61 @@ class AdminController extends Controller
      * All Tasks Management - Admin sees ALL tasks from all supervisors
      */
     public function allTasks(Request $request)
+    {
+        // Get all students with their latest OJT information
+        // Use a subquery to get the latest OJT record for each student
+        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
+            ->select('oi2.student_id', DB::raw('MAX(oi2.ojt_start_date) as max_date'))
+            ->groupBy('oi2.student_id');
+
+        $query = DB::table('personal_information as pi')
+            ->leftJoinSub($latestOjtSubquery, 'latest_ojt', function($join) {
+                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
+            })
+            ->leftJoin('ojt_infomation as oi', function($join) {
+                $join->on('pi.student_id', '=', 'oi.student_id')
+                     ->on('oi.ojt_start_date', '=', 'latest_ojt.max_date');
+            })
+            ->select(
+                'pi.per_id',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id',
+                'pi.email',
+                'oi.ojt_status',
+                'oi.assigned_office',
+                'oi.supervisor_fname'
+            );
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.email', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $status = $request->status;
+            if ($status === 'no_ojt') {
+                $query->whereNull('oi.ojt_status');
+            } else {
+                $query->where('oi.ojt_status', $status);
+            }
+        }
+
+        $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
+
+        return view('admin.tasks', compact('students'));
+    }
+
+    /**
+     * All Tasks Management - Original implementation (keeping for reference)
+     */
+    public function allTasksOriginal(Request $request)
     {
         // Admin sees ALL tasks assigned by any supervisor
         $query = Task::with(['ojtInformation.schoolInformation.personalInformation'])
@@ -1148,11 +1230,280 @@ class AdminController extends Controller
      */
     public function viewStudentAttendance($studentId)
     {
-        // This would get attendance records for the specific student
-        $attendance = collect(); // Placeholder - implement based on your attendance model
+        // Get student information
+        $student = DB::table('personal_information as pi')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->select(
+                'pi.*',
+                'oi.assigned_office',
+                'oi.ojt_status'
+            )
+            ->where('pi.student_id', $studentId)
+            ->first();
 
-        $student = \App\Models\PersonalInformation::where('student_id', $studentId)->first();
+        if (!$student) {
+            abort(404, 'Student not found');
+        }
 
-        return view('admin.student_attendance_view', compact('attendance', 'student'));
+        // Get attendance records for the student
+        $attendance = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        // Calculate summary statistics
+        $allRecords = DailyTimeRecord::where('student_id', $studentId)->get();
+        
+        $summary = [
+            'total_days' => $allRecords->count(),
+            'present_days' => $allRecords->where('daily_status', 'Present')->count(),
+            'late_days' => $allRecords->where('daily_status', 'Late')->count(),
+            'absent_days' => $allRecords->where('daily_status', 'Absent')->count(),
+            'excused_days' => $allRecords->where('daily_status', 'Excused')->count(),
+            'total_hours' => $allRecords->sum('total_hours') ?? 0,
+            'attendance_rate' => $allRecords->count() > 0 
+                ? round(($allRecords->whereIn('daily_status', ['Present', 'Late'])->count() / $allRecords->count()) * 100, 1) 
+                : 0
+        ];
+
+        return view('admin.student_attendance_view', compact('attendance', 'student', 'summary'));
+    }
+
+    /**
+     * Show task creation form
+     */
+    public function createTask()
+    {
+        // Get all students with OJT records
+        $students = DB::table('ojt_infomation as oi')
+            ->join('school_information as si', 'oi.student_id', '=', 'si.student_id')
+            ->join('personal_information as pi', 'si.per_id', '=', 'pi.per_id')
+            ->select(
+                'oi.ojt_id',
+                'oi.student_id',
+                'pi.fname',
+                'pi.lname',
+                'oi.assigned_office',
+                'oi.ojt_status'
+            )
+            ->where('oi.ojt_status', '!=', 'Completed')
+            ->orderBy('pi.lname')
+            ->orderBy('pi.fname')
+            ->get();
+
+        return view('admin.task_add', compact('students'));
+    }
+
+    /**
+     * Store new task
+     */
+    public function storeTask(Request $request)
+    {
+        $request->validate([
+            'student_id' => 'required|exists:ojt_infomation,student_id',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'deadline' => 'required|date|after:today',
+            'priority' => 'required|in:Low,Medium,High',
+        ]);
+
+        Task::create([
+            'student_id' => $request->student_id,
+            'title' => $request->title,
+            'description' => $request->description,
+            'deadline' => $request->deadline,
+            'priority' => $request->priority,
+            'status' => 'Assigned',
+            'assigned_by' => auth()->user()->name,
+            'assigned_at' => now(),
+        ]);
+
+        return redirect()->route('admin.tasks')->with('success', 'Task created successfully!');
+    }
+
+    /**
+     * Show task details
+     */
+    public function showTask($taskId)
+    {
+        $task = Task::with(['ojtInformation.schoolInformation.personalInformation'])->findOrFail($taskId);
+        
+        return view('admin.task_view', compact('task'));
+    }
+
+    /**
+     * Show task edit form
+     */
+    public function editTask($taskId)
+    {
+        $task = Task::with(['ojtInformation.schoolInformation.personalInformation'])->findOrFail($taskId);
+        
+        // Get all students with OJT records
+        $students = DB::table('ojt_infomation as oi')
+            ->join('school_information as si', 'oi.student_id', '=', 'si.student_id')
+            ->join('personal_information as pi', 'si.per_id', '=', 'pi.per_id')
+            ->select(
+                'oi.ojt_id',
+                'oi.student_id',
+                'pi.fname',
+                'pi.lname',
+                'oi.assigned_office',
+                'oi.ojt_status'
+            )
+            ->where('oi.ojt_status', '!=', 'Completed')
+            ->orderBy('pi.lname')
+            ->orderBy('pi.fname')
+            ->get();
+
+        return view('admin.task_edit', compact('task', 'students'));
+    }
+
+    /**
+     * Update task
+     */
+    public function updateTask(Request $request, $taskId)
+    {
+        $request->validate([
+            'student_id' => 'required|exists:ojt_infomation,student_id',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'deadline' => 'required|date',
+            'priority' => 'required|in:Low,Medium,High',
+            'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',
+        ]);
+
+        $task = Task::findOrFail($taskId);
+        
+        $task->update([
+            'student_id' => $request->student_id,
+            'title' => $request->title,
+            'description' => $request->description,
+            'deadline' => $request->deadline,
+            'priority' => $request->priority,
+            'status' => $request->status,
+        ]);
+
+        return redirect()->route('admin.tasks')->with('success', 'Task updated successfully!');
+    }
+
+    /**
+     * Delete task
+     */
+    public function deleteTask($taskId)
+    {
+        $task = Task::findOrFail($taskId);
+        $taskTitle = $task->title;
+        
+        $task->delete();
+
+        return redirect()->route('admin.tasks')->with('success', "Task '{$taskTitle}' deleted successfully!");
+    }
+
+    /**
+     * Update task status
+     */
+    public function updateTaskStatus(Request $request, $taskId)
+    {
+        $request->validate([
+            'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',
+        ]);
+
+        $task = Task::findOrFail($taskId);
+        
+        $task->update([
+            'status' => $request->status,
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Task status updated successfully!',
+                'status' => $task->status
+            ]);
+        }
+
+        return redirect()->back()->with('success', 'Task status updated successfully!');
+    }
+
+    /**
+     * View student tasks as JSON (for AJAX)
+     */
+    public function viewStudentTasksJson($studentId)
+    {
+        $tasks = Task::where('student_id', $studentId)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function($task) {
+                return [
+                    'id' => $task->id,
+                    'title' => $task->title,
+                    'description' => $task->description,
+                    'deadline' => $task->deadline,
+                    'priority' => $task->priority,
+                    'status' => $task->status,
+                    'assigned_by' => $task->assigned_by,
+                    'created_at' => $task->created_at->format('M d, Y'),
+                ];
+            });
+
+        return response()->json(['tasks' => $tasks]);
+    }
+
+    /**
+     * View student tasks page
+     */
+    public function viewStudentTasksPage($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        $tasks = Task::where('student_id', $studentId)
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+
+        return view('admin.student_tasks_view', compact('student', 'tasks'));
+    }
+
+    /**
+     * Store task for specific student
+     */
+    public function storeTaskForStudent(Request $request, $studentId)
+    {
+        $request->validate([
+            'title' => 'required|string|max:255',
+            'description' => 'required|string',
+            'deadline' => 'required|date|after:today',
+            'priority' => 'required|in:Low,Medium,High',
+        ]);
+
+        Task::create([
+            'student_id' => $studentId,
+            'title' => $request->title,
+            'description' => $request->description,
+            'deadline' => $request->deadline,
+            'priority' => $request->priority,
+            'status' => 'Assigned',
+            'assigned_by' => auth()->user()->name,
+            'assigned_at' => now(),
+        ]);
+
+        return redirect()->route('admin.tasks')->with('success', 'Task created successfully!');
+    }
+
+    /**
+     * Delete all tasks for a student
+     */
+    public function deleteAllStudentTasks($studentId)
+    {
+        $deletedCount = Task::where('student_id', $studentId)->delete();
+
+        return redirect()->route('admin.tasks')->with('success', "Deleted {$deletedCount} task(s) successfully!");
+    }
+
+    /**
+     * Show add task form for specific student
+     */
+    public function addTaskForStudent($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        
+        return view('admin.task_add', compact('student'));
     }
 }

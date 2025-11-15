@@ -47,7 +47,7 @@ class StudentsController extends Controller
     public function personalIndex()
     {
         $q = trim((string) request('q', ''));
-        $people = PersonalInformation::with(['schoolInformation.ojtInfomations'])
+        $people = PersonalInformation::with(['schoolInformation.ojtInfomation'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('student_id', 'like', "%$q%")
@@ -61,7 +61,7 @@ class StudentsController extends Controller
             ->appends(['q' => $q]);
 
         // Calculate real-time statistics for all students (not just current page)
-        $allStudents = PersonalInformation::with(['schoolInformation.ojtInfomations'])->get();
+        $allStudents = PersonalInformation::with(['schoolInformation.ojtInfomation'])->get();
         
         $completeProfiles = 0;
         $pendingOJT = 0;
@@ -76,11 +76,11 @@ class StudentsController extends Controller
             
             if ($hasSchoolInfo) {
                 $school = $student->schoolInformation;
-                if ($school->ojtInfomations->isNotEmpty()) {
+                if ($school->ojtInfomation->isNotEmpty()) {
                     $hasOjtInfo = true;
                     
                     // Count OJT statuses - prioritize latest status per student
-                    $latestOjt = $school->ojtInfomations->sortByDesc('ojt_start_date')->first();
+                    $latestOjt = $school->ojtInfomation->sortByDesc('ojt_start_date')->first();
                     if ($latestOjt && !$studentCounted) {
                         if ($latestOjt->ojt_status === 'Pending') {
                             $pendingOJT++;
@@ -166,14 +166,14 @@ class StudentsController extends Controller
 
     public function storeAttendance(Request $request, $perId)
     {
-        $personal = PersonalInformation::with('schoolInformation.ojtInfomations')->findOrFail($perId);
-        $school = $personal->schoolInformation->first();
+        $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
+        $school = $personal->schoolInformation;
         if (!$school) {
             return back()->withErrors(['school' => 'No school information found for this student.']);
         }
 
         // Find latest OJT record under this student's school
-        $ojt = $school->ojtInfomations->sortByDesc('ojt_start_date')->first();
+        $ojt = $school->ojtInfomation->sortByDesc('ojt_start_date')->first();
         if (!$ojt) {
             return back()->withErrors(['ojt' => 'No OJT record found for this student.']);
         }
@@ -264,7 +264,7 @@ class StudentsController extends Controller
     public function storeOjt(Request $request, $perId)
     {
         $personal = PersonalInformation::with('schoolInformation')->findOrFail($perId);
-        $school = $personal->schoolInformation()->first();
+        $school = $personal->schoolInformation;
 
         if (!$school) {
             return back()->withErrors(['school' => 'No school information found for this student.']);
@@ -430,9 +430,9 @@ class StudentsController extends Controller
 
     public function edit($perId)
     {
-        $personal = PersonalInformation::with('schoolInformation.ojtInfomations')->findOrFail($perId);
-        $school = $personal->schoolInformation->first();
-        $ojt = $school ? $school->ojtInfomations->sortByDesc('ojt_start_date')->first() : null;
+        $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
+        $school = $personal->schoolInformation;
+        $ojt = $school && $school->ojtInfomation ? $school->ojtInfomation->sortByDesc('ojt_start_date')->first() : null;
         return view('students.personal_edit', compact('personal', 'school', 'ojt'));
     }
 
@@ -461,12 +461,13 @@ class StudentsController extends Controller
             'student_type' => 'nullable|string|max:40',
             'academic_year' => 'nullable|string|max:40',
 
-            // OJT (editable except hours_rendered & ojt_status)
+            // OJT (editable except hours_rendered)
             'assigned_office' => 'nullable|string|max:40',
             'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
             'required_ojt_hours' => 'nullable|integer|min:0',
             'ojt_start_date' => 'nullable|date',
             'ojt_end_date' => 'nullable|date',
+            'ojt_status' => 'nullable|string|in:Pending,Ongoing,Completed',
             'supervisor_fname' => 'nullable|string|max:64',
             'coordinator_fname' => 'nullable|string|max:64',
             'coordinator_contact_number' => 'nullable|string|max:25',
@@ -482,28 +483,28 @@ class StudentsController extends Controller
 
         $personal->fname = $validated['fname'];
         $personal->lname = $validated['lname'];
-        $personal->age = $validated['age'] ?? $personal->age;
-        $personal->date_of_birth = $validated['date_of_birth'] ?? $personal->date_of_birth;
-        $personal->gender = $validated['gender'] ?? $personal->gender;
-        $personal->email = $validated['email'] ?? $personal->email;
-        $personal->contact_number = $validated['contact_number'] ?? $personal->contact_number;
-        $personal->address = $validated['address'] ?? $personal->address;
+        $personal->age = array_key_exists('age', $validated) ? $validated['age'] : $personal->age;
+        $personal->date_of_birth = array_key_exists('date_of_birth', $validated) ? $validated['date_of_birth'] : $personal->date_of_birth;
+        $personal->gender = array_key_exists('gender', $validated) ? $validated['gender'] : $personal->gender;
+        $personal->email = array_key_exists('email', $validated) ? $validated['email'] : $personal->email;
+        $personal->contact_number = array_key_exists('contact_number', $validated) ? $validated['contact_number'] : $personal->contact_number;
+        $personal->address = array_key_exists('address', $validated) ? $validated['address'] : $personal->address;
         // Username is not editable from this form
-        $personal->person_contact = $validated['person_contact'] ?? $personal->person_contact;
-        $personal->person_contact_number = $validated['person_contact_number'] ?? $personal->person_contact_number;
+        $personal->person_contact = array_key_exists('person_contact', $validated) ? $validated['person_contact'] : $personal->person_contact;
+        $personal->person_contact_number = array_key_exists('person_contact_number', $validated) ? $validated['person_contact_number'] : $personal->person_contact_number;
         $personal->save();
 
         // Update School (if exists)
         $school = SchoolInformation::where('per_id', $perId)->first();
         if ($school) {
-            $school->school_name = $validated['school_name'] ?? $school->school_name;
-            $school->department = $validated['department'] ?? $school->department;
-            $school->course = $validated['course'] ?? $school->course;
-            $school->year_level = $validated['year_level'] ?? $school->year_level;
-            $school->semester = $validated['semester'] ?? $school->semester;
-            $school->section = $validated['section'] ?? $school->section;
-            $school->student_type = $validated['student_type'] ?? $school->student_type;
-            $school->academic_year = $validated['academic_year'] ?? $school->academic_year;
+            $school->school_name = array_key_exists('school_name', $validated) ? $validated['school_name'] : $school->school_name;
+            $school->department = array_key_exists('department', $validated) ? $validated['department'] : $school->department;
+            $school->course = array_key_exists('course', $validated) ? $validated['course'] : $school->course;
+            $school->year_level = array_key_exists('year_level', $validated) ? $validated['year_level'] : $school->year_level;
+            $school->semester = array_key_exists('semester', $validated) ? $validated['semester'] : $school->semester;
+            $school->section = array_key_exists('section', $validated) ? $validated['section'] : $school->section;
+            $school->student_type = array_key_exists('student_type', $validated) ? $validated['student_type'] : $school->student_type;
+            $school->academic_year = array_key_exists('academic_year', $validated) ? $validated['academic_year'] : $school->academic_year;
             $school->save();
 
             // Update latest OJT (if exists)
@@ -520,25 +521,28 @@ class StudentsController extends Controller
                     $ojt->required_ojt_hours = $validated['required_ojt_hours'];
                 }
                 if (array_key_exists('ojt_start_date', $validated)) {
-                    $ojt->ojt_start_date = $validated['ojt_start_date'] ?? $ojt->ojt_start_date;
+                    $ojt->ojt_start_date = !empty($validated['ojt_start_date']) ? $validated['ojt_start_date'] : $ojt->ojt_start_date;
                 }
                 if (array_key_exists('ojt_end_date', $validated)) {
-                    $ojt->ojt_end_date = $validated['ojt_end_date'] ?? $ojt->ojt_end_date;
+                    $ojt->ojt_end_date = !empty($validated['ojt_end_date']) ? $validated['ojt_end_date'] : $ojt->ojt_end_date;
                 }
                 if (array_key_exists('supervisor_fname', $validated)) {
-                    $ojt->supervisor_fname = $validated['supervisor_fname'] ?? $ojt->supervisor_fname;
+                    $ojt->supervisor_fname = !empty($validated['supervisor_fname']) ? $validated['supervisor_fname'] : $ojt->supervisor_fname;
                 }
                 if (array_key_exists('coordinator_fname', $validated)) {
-                    $ojt->coordinator_fname = $validated['coordinator_fname'] ?? $ojt->coordinator_fname;
+                    $ojt->coordinator_fname = !empty($validated['coordinator_fname']) ? $validated['coordinator_fname'] : $ojt->coordinator_fname;
                 }
                 if (array_key_exists('coordinator_contact_number', $validated)) {
-                    $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? $ojt->coordinator_contact_number;
+                    $ojt->coordinator_contact_number = !empty($validated['coordinator_contact_number']) ? $validated['coordinator_contact_number'] : $ojt->coordinator_contact_number;
                 }
                 if (array_key_exists('skills_specialization', $validated)) {
-                    $ojt->skills_specialization = $validated['skills_specialization'] ?? $ojt->skills_specialization;
+                    $ojt->skills_specialization = !empty($validated['skills_specialization']) ? $validated['skills_specialization'] : $ojt->skills_specialization;
+                }
+                if (array_key_exists('ojt_status', $validated)) {
+                    $ojt->ojt_status = !empty($validated['ojt_status']) ? $validated['ojt_status'] : $ojt->ojt_status;
                 }
                 // Remarks are no longer editable from this form
-                // Do not touch hours_rendered or ojt_status (auto-managed)
+                // Do not touch hours_rendered (auto-managed)
                 $ojt->save();
             }
         }

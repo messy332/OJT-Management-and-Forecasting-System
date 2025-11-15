@@ -323,7 +323,7 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
-                                        <a href="{{ route('admin.student.attendance.view', $record->student_id) }}" 
+                                        <a href="{{ route('admin.student.attendance', $record->student_id) }}" 
                                            class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
                                            title="View Attendance History">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">

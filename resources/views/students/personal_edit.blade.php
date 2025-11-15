@@ -347,9 +347,15 @@
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status</label>
-                <input value="{{ $ojt->ojt_status ?? 'Pending' }}" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100" disabled />
-                <p class="text-xs text-gray-500 mt-1">Can be manually changed by authorized personnel</p>
+                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
+                <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                  <option value="Pending" {{ old('ojt_status', $ojt->ojt_status ?? 'Pending') == 'Pending' ? 'selected' : '' }}>Pending</option>
+                  <option value="Ongoing" {{ old('ojt_status', $ojt->ojt_status ?? '') == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
+                  <option value="Completed" {{ old('ojt_status', $ojt->ojt_status ?? '') == 'Completed' ? 'selected' : '' }}>Completed</option>
+                </select>
+                @error('ojt_status')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
             </div>
           </div>
