@@ -895,19 +895,11 @@ class AdminController extends Controller
      */
     public function allTasks(Request $request)
     {
-        // Get all students with their latest OJT information
-        // Use a subquery to get the latest OJT record for each student
-        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
-            ->select('oi2.student_id', DB::raw('MAX(oi2.ojt_start_date) as max_date'))
-            ->groupBy('oi2.student_id');
-
+        // Get ALL students with their latest OJT information (if any)
         $query = DB::table('personal_information as pi')
-            ->leftJoinSub($latestOjtSubquery, 'latest_ojt', function($join) {
-                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
-            })
             ->leftJoin('ojt_infomation as oi', function($join) {
                 $join->on('pi.student_id', '=', 'oi.student_id')
-                     ->on('oi.ojt_start_date', '=', 'latest_ojt.max_date');
+                     ->whereRaw('oi.ojt_start_date = (SELECT MAX(oi2.ojt_start_date) FROM ojt_infomation oi2 WHERE oi2.student_id = pi.student_id)');
             })
             ->select(
                 'pi.per_id',
@@ -933,11 +925,7 @@ class AdminController extends Controller
 
         if ($request->filled('status')) {
             $status = $request->status;
-            if ($status === 'no_ojt') {
-                $query->whereNull('oi.ojt_status');
-            } else {
-                $query->where('oi.ojt_status', $status);
-            }
+            $query->where('oi.ojt_status', $status);
         }
 
         $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
@@ -1235,6 +1223,7 @@ class AdminController extends Controller
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
             ->select(
                 'pi.*',
+                'pi.student_id as student_number',
                 'oi.assigned_office',
                 'oi.ojt_status'
             )
@@ -1265,7 +1254,55 @@ class AdminController extends Controller
                 : 0
         ];
 
-        return view('admin.student_attendance_view', compact('attendance', 'student', 'summary'));
+        // Calculate weekly attendance data
+        $weeklyData = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'desc')
+            ->get()
+            ->groupBy(function($record) {
+                return \Carbon\Carbon::parse($record->date)->startOfWeek()->format('Y-m-d');
+            })
+            ->map(function($weekRecords, $weekStart) {
+                $present = $weekRecords->where('daily_status', 'Present')->count();
+                $late = $weekRecords->where('daily_status', 'Late')->count();
+                $absent = $weekRecords->where('daily_status', 'Absent')->count();
+                
+                // Count undertime (less than expected hours)
+                $undertime = $weekRecords->filter(function($record) {
+                    return $record->total_hours < 8 && $record->total_hours > 0;
+                })->count();
+                
+                // Count missed time in/out
+                $missedTimeIn = $weekRecords->filter(function($record) {
+                    return !$record->am_time_in && !$record->pm_time_in;
+                })->count();
+                
+                $missedTimeOut = $weekRecords->filter(function($record) {
+                    return !$record->am_time_out && !$record->pm_time_out;
+                })->count();
+                
+                $totalHours = $weekRecords->sum('total_hours');
+                
+                return [
+                    'week_start' => $weekStart,
+                    'week_end' => \Carbon\Carbon::parse($weekStart)->endOfWeek()->format('Y-m-d'),
+                    'present' => $present,
+                    'late' => $late,
+                    'absent' => $absent,
+                    'undertime' => $undertime,
+                    'missed_time_in' => $missedTimeIn,
+                    'missed_time_out' => $missedTimeOut,
+                    'total_hours' => round($totalHours, 2),
+                    'total_days' => $weekRecords->count()
+                ];
+            })
+            ->values()
+            ->map(function($week, $index) {
+                $week['week_number'] = $index + 1;
+                return $week;
+            });
+
+        return view('admin.student_attendance_view', compact('student', 'summary', 'weeklyData'))
+            ->with('records', $attendance);
     }
 
     /**
@@ -1505,5 +1542,88 @@ class AdminController extends Controller
         $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
         
         return view('admin.task_add', compact('student'));
+    }
+
+    /**
+     * Delete DTR record
+     */
+    public function deleteDTR($dtrId)
+    {
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+        $studentName = $dtr->personalInformation 
+            ? $dtr->personalInformation->fname . ' ' . $dtr->personalInformation->lname 
+            : 'Unknown Student';
+        
+        $dtr->delete();
+
+        return redirect()->route('admin.attendance')->with('success', "Attendance record for {$studentName} deleted successfully!");
+    }
+
+    /**
+     * Store manual attendance record
+     */
+    public function storeManualAttendance(Request $request)
+    {
+        $request->validate([
+            'student_id' => 'required|exists:personal_information,student_id',
+            'attendance_date' => 'required|date',
+            'am_time_in' => 'nullable|date_format:H:i',
+            'am_time_out' => 'nullable|date_format:H:i',
+            'pm_time_in' => 'nullable|date_format:H:i',
+            'pm_time_out' => 'nullable|date_format:H:i',
+            'daily_status' => 'required|in:Present,Late,Absent,Excused',
+            'remarks' => 'nullable|string|max:500'
+        ]);
+
+        // Check if attendance already exists for this date
+        $existingAttendance = DailyTimeRecord::where('student_id', $request->student_id)
+            ->whereDate('date', $request->attendance_date)
+            ->first();
+
+        if ($existingAttendance) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Attendance record already exists for this date.'
+                ], 422);
+            }
+            return redirect()->back()->with('error', 'Attendance record already exists for this date.');
+        }
+
+        // Create attendance record
+        $attendanceData = [
+            'student_id' => $request->student_id,
+            'date' => $request->attendance_date,
+            'daily_status' => $request->daily_status,
+            'remarks' => $request->remarks,
+            'supervisor_approved' => true,
+            'approved_by' => auth()->user()->name,
+            'approved_at' => now(),
+        ];
+
+        // Add time fields if provided
+        if ($request->am_time_in) {
+            $attendanceData['am_time_in'] = $request->attendance_date . ' ' . $request->am_time_in . ':00';
+        }
+        if ($request->am_time_out) {
+            $attendanceData['am_time_out'] = $request->attendance_date . ' ' . $request->am_time_out . ':00';
+        }
+        if ($request->pm_time_in) {
+            $attendanceData['pm_time_in'] = $request->attendance_date . ' ' . $request->pm_time_in . ':00';
+        }
+        if ($request->pm_time_out) {
+            $attendanceData['pm_time_out'] = $request->attendance_date . ' ' . $request->pm_time_out . ':00';
+        }
+
+        DailyTimeRecord::create($attendanceData);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Attendance record added successfully!'
+            ]);
+        }
+
+        return redirect()->route('admin.attendance')->with('success', 'Attendance record added successfully!');
     }
 }

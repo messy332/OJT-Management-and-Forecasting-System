@@ -537,41 +537,61 @@ class CoordinatorController extends Controller
     {
         $coordinatorName = Auth::user()->name;
         
-        // Get students under this coordinator (same as admin but filtered)
-        $query = PersonalInformation::with(['schoolInformation.ojtInfomations'])
-            ->whereHas('schoolInformation.ojtInfomations', function($q) use ($coordinatorName) {
-                $q->where('coordinator_fname', $coordinatorName);
-            });
+        // Get all students with their latest OJT information (coordinator's students only)
+        // Use a subquery to get the latest OJT record for each student
+        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
+            ->select('oi2.student_id', DB::raw('MAX(oi2.ojt_start_date) as max_date'))
+            ->where('oi2.coordinator_fname', $coordinatorName)
+            ->groupBy('oi2.student_id');
+
+        $query = DB::table('personal_information as pi')
+            ->joinSub($latestOjtSubquery, 'latest_ojt', function($join) {
+                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
+            })
+            ->join('ojt_infomation as oi', function($join) use ($coordinatorName) {
+                $join->on('pi.student_id', '=', 'oi.student_id')
+                     ->on('oi.ojt_start_date', '=', 'latest_ojt.max_date')
+                     ->where('oi.coordinator_fname', '=', $coordinatorName);
+            })
+            ->select(
+                'pi.per_id',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id',
+                'pi.email',
+                'oi.ojt_status',
+                'oi.assigned_office',
+                'oi.supervisor_fname'
+            )
+            ->whereNotNull('oi.ojt_status');
 
         // Apply filters (same as admin)
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('student_id', 'like', "%{$search}%")
-                  ->orWhere('fname', 'like', "%{$search}%")
-                  ->orWhere('lname', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.email', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('status')) {
-            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
-                $q->where('ojt_status', $request->status);
-            });
+            $status = $request->status;
+            $query->where('oi.ojt_status', $status);
         }
 
         if ($request->filled('office')) {
-            $query->whereHas('schoolInformation.ojtInfomations', function($q) use ($request) {
-                $q->where('assigned_office', $request->office);
-            });
+            $query->where('oi.assigned_office', $request->office);
         }
 
-        $students = $query->orderBy('created_at', 'desc')->paginate(15);
+        $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
 
         // Get filter options (coordinator's data only)
-        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
+        $offices = DB::table('ojt_infomation')
+            ->where('coordinator_fname', $coordinatorName)
             ->whereNotNull('assigned_office')
-            ->distinct('assigned_office')
+            ->distinct()
             ->pluck('assigned_office');
 
         $statuses = ['Pending', 'Ongoing', 'Completed'];
