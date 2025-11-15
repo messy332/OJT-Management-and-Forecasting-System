@@ -35,6 +35,10 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
 // Routes that require password change check
 Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->group(function () {
+    // Announcements (All authenticated users can view)
+    Route::get('/announcements', [\App\Http\Controllers\AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::get('/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'show'])->name('announcements.show');
+    
     // OJT Student self-service routes
     Route::get('/ojt/dashboard', [StudentsController::class, 'studentDashboard'])->name('ojt.dashboard');
     
@@ -44,6 +48,7 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     Route::post('/ojt/attendance/checkin', [StudentsController::class, 'storeCheckin'])->name('ojt.attendance.checkin.store');
     Route::post('/ojt/attendance/checkout', [StudentsController::class, 'storeCheckout'])->name('ojt.attendance.checkout.store');
     Route::post('/ojt/attendance/request', [StudentsController::class, 'submitAttendanceRequest'])->name('ojt.attendance.request');
+    Route::get('/ojt/attendance/print', [StudentsController::class, 'printAttendance'])->name('ojt.attendance.print');
     
     // OJT Student Task Management
     Route::get('/ojt/tasks', [StudentsController::class, 'studentTasks'])->name('ojt.tasks');
@@ -157,7 +162,13 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::post('/admin/override-action', [AdminController::class, 'overrideAction'])->name('admin.override');
     Route::get('/admin/override-history', [AdminController::class, 'overrideHistory'])->name('admin.override.history');
     
-
+    // Announcements Management (Admin can create, edit, delete)
+    Route::get('/admin/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('announcements.create');
+    Route::post('/admin/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::get('/admin/announcements/{id}/edit', [\App\Http\Controllers\AnnouncementController::class, 'edit'])->name('announcements.edit');
+    Route::put('/admin/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'update'])->name('announcements.update');
+    Route::delete('/admin/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
+    Route::post('/admin/announcements/{id}/archive', [\App\Http\Controllers\AnnouncementController::class, 'archive'])->name('announcements.archive');
     
     // Legacy routes
     Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
@@ -188,6 +199,10 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     Route::post('/supervisor/tasks/{taskId}/status', [SupervisorController::class, 'updateTaskStatus'])->name('supervisor.tasks.status');
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
+    
+    // Announcements Management (Supervisors can create and edit their own)
+    Route::get('/supervisor/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('supervisor.announcements.create');
+    Route::post('/supervisor/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('supervisor.announcements.store');
 });
 
 // Coordinator Routes (Super Admin can also access)
@@ -240,6 +255,10 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/companies/{id}/edit', [CoordinatorController::class, 'editCompany'])->name('coordinator.companies.edit');
     Route::put('/coordinator/companies/{id}', [CoordinatorController::class, 'updateCompany'])->name('coordinator.companies.update');
     Route::delete('/coordinator/companies/{id}', [CoordinatorController::class, 'deleteCompany'])->name('coordinator.companies.delete');
+    
+    // Announcements Management (Coordinators can create and edit their own)
+    Route::get('/coordinator/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('coordinator.announcements.create');
+    Route::post('/coordinator/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('coordinator.announcements.store');
 });
 
 // Student Management Routes (Super Admin & Supervisor only)

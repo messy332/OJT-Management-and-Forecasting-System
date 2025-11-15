@@ -235,22 +235,54 @@
                             if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
                                 $hasAttendance = true;
                                 
-                                // Calculate undertime based on total hours worked vs 8 required hours
+                                // Calculate actual hours worked by manually calculating from time records
+                                $actualMinutes = 0;
+                                
+                                // Calculate AM hours if both in and out exist
+                                if($record->am_time_in && $record->am_time_out) {
+                                    try {
+                                        $amIn = \Carbon\Carbon::parse($record->am_time_in);
+                                        $amOut = \Carbon\Carbon::parse($record->am_time_out);
+                                        // Use absolute value to handle any time issues
+                                        $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
+                                    } catch (\Exception $e) {
+                                        // Skip if there's a parsing error
+                                    }
+                                }
+                                
+                                // Calculate PM hours if both in and out exist
+                                if($record->pm_time_in && $record->pm_time_out) {
+                                    try {
+                                        $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
+                                        $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
+                                        // Use absolute value to handle any time issues
+                                        $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
+                                    } catch (\Exception $e) {
+                                        // Skip if there's a parsing error
+                                    }
+                                }
+                                
+                                // Convert to hours
+                                $actualHours = $actualMinutes / 60;
+                                
+                                // Required hours per day
                                 $requiredHours = 8;
-                                $actualHours = abs($record->total_hours ?? 0);
+                                
+                                // Always show undertime column if there's attendance
+                                $showUndertime = true;
                                 
                                 // Calculate undertime if actual hours is less than required
-                                if($actualHours < $requiredHours && $actualHours >= 0) {
-                                    $showUndertime = true;
-                                    $undertimeDecimal = $requiredHours - $actualHours;
-                                    $dayUndertimeHours = floor($undertimeDecimal);
-                                    $dayUndertimeMinutes = round(($undertimeDecimal - $dayUndertimeHours) * 60);
+                                if($actualHours < $requiredHours) {
+                                    $undertimeMinutesTotal = ($requiredHours * 60) - $actualMinutes;
+                                    $dayUndertimeHours = floor($undertimeMinutesTotal / 60);
+                                    $dayUndertimeMinutes = $undertimeMinutesTotal % 60;
                                     
                                     $totalUndertimeHours += $dayUndertimeHours;
                                     $totalUndertimeMinutes += $dayUndertimeMinutes;
-                                } elseif($actualHours >= $requiredHours) {
+                                } else {
                                     // No undertime if worked 8 hours or more
-                                    $showUndertime = true;
+                                    $dayUndertimeHours = 0;
+                                    $dayUndertimeMinutes = 0;
                                 }
                             }
                         @endphp
@@ -372,19 +404,51 @@
                             if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
                                 $hasAttendance = true;
                                 
-                                // Calculate undertime based on total hours worked vs 8 required hours
+                                // Calculate actual hours worked by manually calculating from time records
+                                $actualMinutes = 0;
+                                
+                                // Calculate AM hours if both in and out exist
+                                if($record->am_time_in && $record->am_time_out) {
+                                    try {
+                                        $amIn = \Carbon\Carbon::parse($record->am_time_in);
+                                        $amOut = \Carbon\Carbon::parse($record->am_time_out);
+                                        // Use absolute value to handle any time issues
+                                        $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
+                                    } catch (\Exception $e) {
+                                        // Skip if there's a parsing error
+                                    }
+                                }
+                                
+                                // Calculate PM hours if both in and out exist
+                                if($record->pm_time_in && $record->pm_time_out) {
+                                    try {
+                                        $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
+                                        $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
+                                        // Use absolute value to handle any time issues
+                                        $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
+                                    } catch (\Exception $e) {
+                                        // Skip if there's a parsing error
+                                    }
+                                }
+                                
+                                // Convert to hours
+                                $actualHours = $actualMinutes / 60;
+                                
+                                // Required hours per day
                                 $requiredHours = 8;
-                                $actualHours = abs($record->total_hours ?? 0);
+                                
+                                // Always show undertime column if there's attendance
+                                $showUndertime = true;
                                 
                                 // Calculate undertime if actual hours is less than required
-                                if($actualHours < $requiredHours && $actualHours >= 0) {
-                                    $showUndertime = true;
-                                    $undertimeDecimal = $requiredHours - $actualHours;
-                                    $dayUndertimeHours = floor($undertimeDecimal);
-                                    $dayUndertimeMinutes = round(($undertimeDecimal - $dayUndertimeHours) * 60);
-                                } elseif($actualHours >= $requiredHours) {
+                                if($actualHours < $requiredHours) {
+                                    $undertimeMinutesTotal = ($requiredHours * 60) - $actualMinutes;
+                                    $dayUndertimeHours = floor($undertimeMinutesTotal / 60);
+                                    $dayUndertimeMinutes = $undertimeMinutesTotal % 60;
+                                } else {
                                     // No undertime if worked 8 hours or more
-                                    $showUndertime = true;
+                                    $dayUndertimeHours = 0;
+                                    $dayUndertimeMinutes = 0;
                                 }
                             }
                         @endphp

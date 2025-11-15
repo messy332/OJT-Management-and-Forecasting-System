@@ -1319,18 +1319,34 @@ class AdminController extends Controller
                 $late = $weekRecords->where('daily_status', 'Late')->count();
                 $absent = $weekRecords->where('daily_status', 'Absent')->count();
                 
-                // Count undertime (less than expected hours)
+                // Count undertime (less than expected hours OR missing afternoon session)
                 $undertime = $weekRecords->filter(function($record) {
-                    return $record->total_hours < 8 && $record->total_hours > 0;
+                    // Undertime if: has some hours but less than 8, OR has AM session but no PM session
+                    $hasAmSession = $record->am_time_in && $record->am_time_out;
+                    $hasPmSession = $record->pm_time_in && $record->pm_time_out;
+                    
+                    return ($record->total_hours < 8 && $record->total_hours > 0) || 
+                           ($hasAmSession && !$hasPmSession);
                 })->count();
                 
-                // Count missed time in/out
+                // Count missed time in - when AM time in is missing OR PM time in is missing (but not both absent)
                 $missedTimeIn = $weekRecords->filter(function($record) {
-                    return !$record->am_time_in && !$record->pm_time_in;
+                    // Missed time in if: missing AM time in OR missing PM time in (but has some attendance)
+                    $missingAmIn = !$record->am_time_in;
+                    $missingPmIn = !$record->pm_time_in;
+                    $hasAnyAttendance = $record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out;
+                    
+                    // Count if missing either time in AND has some attendance (not fully absent)
+                    return ($missingAmIn || $missingPmIn) && $hasAnyAttendance;
                 })->count();
                 
+                // Count missed time out - when AM time out is missing OR PM time out is missing (but has time in)
                 $missedTimeOut = $weekRecords->filter(function($record) {
-                    return !$record->am_time_out && !$record->pm_time_out;
+                    // Missed time out if: has time in but missing time out
+                    $missingAmOut = $record->am_time_in && !$record->am_time_out;
+                    $missingPmOut = $record->pm_time_in && !$record->pm_time_out;
+                    
+                    return $missingAmOut || $missingPmOut;
                 })->count();
                 
                 $totalHours = $weekRecords->sum('total_hours');
