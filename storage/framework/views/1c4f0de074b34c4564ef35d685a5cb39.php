@@ -331,6 +331,15 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
+                                        <?php if(!$record->supervisor_approved): ?>
+                                        <button onclick="approveAttendance(<?php echo e($record->id); ?>)" 
+                                                class="text-green-600 hover:text-green-800 transition-colors duration-200"
+                                                title="Approve Attendance">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </button>
+                                        <?php endif; ?>
                                         <a href="<?php echo e(route('admin.student.attendance', $record->student_id)); ?>" 
                                            class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
                                            title="View Attendance History">
@@ -619,6 +628,32 @@ function exportAttendance() {
     // Get current filters
     const params = new URLSearchParams(window.location.search);
     window.open(`<?php echo e(route('admin.attendance.export')); ?>?${params.toString()}`, '_blank');
+}
+
+function approveAttendance(recordId) {
+    if (confirm('Are you sure you want to approve this attendance record?')) {
+        // Create a form and submit it
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/admin/attendance/${recordId}/verify`;
+        
+        // Add CSRF token
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = '_token';
+        csrfInput.value = '<?php echo e(csrf_token()); ?>';
+        form.appendChild(csrfInput);
+        
+        // Add PATCH method
+        const methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        methodInput.value = 'PATCH';
+        form.appendChild(methodInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
 }
 
 function confirmDelete(recordId) {
