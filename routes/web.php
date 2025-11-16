@@ -234,19 +234,24 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     
     // 1. Student Management (CRUD) - Full Access like Admin
     Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
+    Route::get('/coordinator/students/create', [CoordinatorController::class, 'createStudent'])->name('coordinator.students.create');
+    Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
+    Route::get('/coordinator/students/{ojtId}/show', [CoordinatorController::class, 'showStudent'])->name('coordinator.students.show');
+    Route::get('/coordinator/students/{ojtId}/edit', [CoordinatorController::class, 'editStudentByOjt'])->name('coordinator.students.edit');
+    Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudentByOjt'])->name('coordinator.students.update');
+    Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'destroyStudentByOjt'])->name('coordinator.students.destroy');
     
     // Student Management with Tabs (Personal, School, OJT) - Same as Admin
     Route::get('/coordinator/students/personal', [CoordinatorController::class, 'personalIndex'])->name('coordinator.students.personal.index');
     Route::get('/coordinator/students/personal/create', [CoordinatorController::class, 'personalCreate'])->name('coordinator.students.personal.create');
     Route::post('/coordinator/students/personal', [CoordinatorController::class, 'personalStore'])->name('coordinator.students.personal.store');
-    Route::post('/coordinator/students', [CoordinatorController::class, 'personalStore'])->name('coordinator.students.store');
     Route::get('/coordinator/students/school', [CoordinatorController::class, 'schoolIndex'])->name('coordinator.students.school.index');
     Route::get('/coordinator/students/ojt', [CoordinatorController::class, 'ojtIndex'])->name('coordinator.students.ojt.index');
     
-    // Student CRUD Operations
-    Route::get('/coordinator/students/{perId}/edit', [CoordinatorController::class, 'editStudent'])->name('coordinator.students.edit');
-    Route::put('/coordinator/students/{perId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.update');
-    Route::delete('/coordinator/students/{perId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.destroy');
+    // Student CRUD Operations (by personal ID)
+    Route::get('/coordinator/students/personal/{perId}/edit', [CoordinatorController::class, 'editStudent'])->name('coordinator.students.personal.edit');
+    Route::put('/coordinator/students/personal/{perId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.personal.update');
+    Route::delete('/coordinator/students/personal/{perId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.personal.destroy');
     Route::delete('/coordinator/students/school/{schoolId}', [CoordinatorController::class, 'destroySchool'])->name('coordinator.students.school.destroy');
     Route::delete('/coordinator/students/ojt/{ojtId}', [CoordinatorController::class, 'destroyOjt'])->name('coordinator.students.ojt.destroy');
     

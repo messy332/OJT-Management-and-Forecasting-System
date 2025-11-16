@@ -127,8 +127,136 @@ class CoordinatorController extends Controller
     {
         $coordinatorName = Auth::user()->name;
         
-        // Redirect to Personal Information view (same as admin interface)
-        return $this->personalIndex($request);
+        // Get students under this coordinator
+        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('coordinator_fname', $coordinatorName);
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('student_id', 'LIKE', "%{$search}%")
+                  ->orWhereHas('schoolInformation.personalInformation', function($pq) use ($search) {
+                      $pq->where('fname', 'LIKE', "%{$search}%")
+                         ->orWhere('lname', 'LIKE', "%{$search}%");
+                  });
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('ojt_status', $request->status);
+        }
+
+        if ($request->filled('office')) {
+            $query->where('assigned_office', $request->office);
+        }
+
+        $students = $query->orderBy('created_at', 'desc')->paginate(15)->appends($request->query());
+
+        // Get filter options
+        $statuses = ['Pending', 'Ongoing', 'Completed'];
+        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->distinct()
+            ->pluck('assigned_office');
+
+        return view('coordinator.students.index', compact('students', 'statuses', 'offices'));
+    }
+
+    /**
+     * Show form to create a new student
+     */
+    public function createStudent()
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        // Get available offices
+        $offices = Office::orderBy('office_name')->get();
+        
+        return view('coordinator.students.create', compact('offices'));
+    }
+
+    /**
+     * Store a new student
+     */
+    public function storeStudent(Request $request)
+    {
+        // This would typically create personal info, school info, and OJT info
+        // For now, redirect to personal create which has the full form
+        return redirect()->route('coordinator.students.personal.create');
+    }
+
+    /**
+     * Show student details
+     */
+    public function showStudent($ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $ojt = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
+            ->where('ojt_id', $ojtId)
+            ->where('coordinator_fname', $coordinatorName)
+            ->firstOrFail();
+        
+        return view('coordinator.students.show', compact('ojt'));
+    }
+
+    /**
+     * Edit student by OJT ID
+     */
+    public function editStudentByOjt($ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $ojt = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('ojt_id', $ojtId)
+            ->where('coordinator_fname', $coordinatorName)
+            ->firstOrFail();
+        
+        $offices = Office::orderBy('office_name')->get();
+        
+        return view('coordinator.students.edit', compact('ojt', 'offices'));
+    }
+
+    /**
+     * Update student by OJT ID
+     */
+    public function updateStudentByOjt(Request $request, $ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $ojt = OjtInfomation::where('ojt_id', $ojtId)
+            ->where('coordinator_fname', $coordinatorName)
+            ->firstOrFail();
+        
+        $validated = $request->validate([
+            'assigned_office' => 'nullable|string|max:255',
+            'supervisor_fname' => 'nullable|string|max:255',
+            'ojt_status' => 'required|in:Pending,Ongoing,Completed',
+            'required_ojt_hours' => 'nullable|integer|min:0',
+        ]);
+        
+        $ojt->update($validated);
+        
+        return redirect()->route('coordinator.students')
+            ->with('success', 'Student information updated successfully.');
+    }
+
+    /**
+     * Delete student by OJT ID
+     */
+    public function destroyStudentByOjt($ojtId)
+    {
+        $coordinatorName = Auth::user()->name;
+        
+        $ojt = OjtInfomation::where('ojt_id', $ojtId)
+            ->where('coordinator_fname', $coordinatorName)
+            ->firstOrFail();
+        
+        $ojt->delete();
+        
+        return redirect()->route('coordinator.students')
+            ->with('success', 'Student removed successfully.');
     }
 
     /**
