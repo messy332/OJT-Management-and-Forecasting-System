@@ -244,9 +244,9 @@
     </div> --}}
 
     <!-- Footer -->
-    <footer class="py-8 border-t border-gray-300">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p class="text-sm text-gray-600">&copy; {{ date('Y') }} NGIPA - NextGen Internship Progress and Assessment System. All rights reserved.</p>
+    <footer class="bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p class="text-sm text-slate-600">&copy; {{ date('Y') }} NGIPA. All rights reserved.</p>
         </div>
     </footer>
 </body>
