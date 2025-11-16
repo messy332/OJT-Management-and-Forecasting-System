@@ -323,9 +323,9 @@
     </div>
 
     <!-- Footer -->
-    <footer class="bg-green-900 text-green-100 py-8 border-t border-green-800">
+    <footer class="py-8 border-t border-gray-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p class="text-sm">&copy; {{ date('Y') }} NGIPA - NextGen Internship Progress and Assessment System. All rights reserved.</p>
+            <p class="text-sm text-gray-600">&copy; {{ date('Y') }} NGIPA - NextGen Internship Progress and Assessment System. All rights reserved.</p>
         </div>
     </footer>
 </body>

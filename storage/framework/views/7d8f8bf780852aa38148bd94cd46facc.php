@@ -26,66 +26,69 @@
     </nav>
 
     <!-- Hero Section -->
-    <div class="bg-white border-b border-gray-200 py-16">
+    <div class="bg-gradient-to-br from-green-50 via-white to-slate-50 border-b-2 border-gray-200 py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h1 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">Explore NGIPA by Role</h1>
-            <p class="text-xl text-slate-600 max-w-3xl mx-auto">
+            <div class="inline-block mb-4 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
+                <i class="fas fa-rocket mr-2"></i>Interactive Demo
+            </div>
+            <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 mb-6 leading-tight">
+                Explore NGIPA by <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">Role</span>
+            </h1>
+            <p class="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
                 Discover how each role interacts with the system. Click on any role below to see a detailed walkthrough of their features and capabilities.
             </p>
         </div>
     </div>
 
     <!-- Roles Grid -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold text-slate-900 mb-3">Choose Your Role</h2>
+            <p class="text-slate-600">Select a role to explore its unique features and workflow</p>
+        </div>
         <div class="relative">
             <!-- Previous Button -->
-            <button id="prevBtn" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-12 h-12 bg-white border-2 border-slate-300 rounded-full flex items-center justify-center text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
-                <i class="fas fa-chevron-left"></i>
+            <button id="prevBtn" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-all shadow-xl disabled:opacity-30 disabled:cursor-not-allowed hover:scale-110">
+                <i class="fas fa-chevron-left text-lg"></i>
             </button>
 
             <!-- Cards Container -->
             <div class="overflow-hidden">
                 <div id="rolesContainer" class="flex gap-6 transition-transform duration-500 ease-in-out">
                 <?php $__currentLoopData = $roles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $role): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden hover:border-slate-300 hover:shadow-md transition duration-300 flex flex-col w-80 flex-shrink-0">
+                <div class="bg-white rounded-xl border-2 border-gray-200 overflow-hidden hover:border-green-400 hover:shadow-xl transition-all duration-300 flex flex-col w-80 flex-shrink-0 transform hover:-translate-y-1">
                     <!-- Role Header -->
-                    <div class="border-b border-gray-200 p-6 bg-slate-50">
+                    <div class="border-b-2 border-gray-200 p-6 bg-gradient-to-br from-slate-50 to-slate-100">
                         <div class="flex items-center space-x-4">
-                            <div class="w-14 h-14 bg-slate-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                <i class="fas fa-<?php echo e($role['icon']); ?> text-2xl text-slate-700"></i>
+                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
+                                <i class="fas fa-<?php echo e($role['icon']); ?> text-2xl text-white"></i>
                             </div>
                             <div class="flex-1 min-w-0">
-                                <h2 class="text-xl font-semibold text-slate-900"><?php echo e($role['name']); ?></h2>
-                                <p class="text-slate-600 text-sm mt-1"><?php echo e($role['description']); ?></p>
+                                <h2 class="text-xl font-bold text-slate-900"><?php echo e($role['name']); ?></h2>
+                                <p class="text-slate-600 text-sm mt-1 leading-snug"><?php echo e($role['description']); ?></p>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Features List -->
+                    <!-- Card Content -->
                     <div class="p-6 flex-1 flex flex-col">
-                        <h3 class="text-sm font-semibold text-slate-900 uppercase tracking-wide mb-4">Key Features</h3>
-                        <ul class="space-y-2.5 mb-6 flex-1">
-                            <?php $__currentLoopData = $role['features']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $feature): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <li class="flex items-start">
-                                <svg class="w-5 h-5 text-slate-400 mt-0.5 mr-3 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                </svg>
-                                <span class="text-slate-700 text-sm leading-relaxed"><?php echo e($feature); ?></span>
-                            </li>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </ul>
-
                         <!-- Demo Steps Preview -->
-                        <div class="bg-slate-50 rounded-lg p-4 mb-6 border border-slate-100">
-                            <h4 class="text-xs font-semibold text-slate-900 uppercase tracking-wide mb-3">Demo Walkthrough</h4>
-                            <div class="space-y-2.5">
+                        <div class="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-5 mb-6 border border-slate-200 shadow-sm">
+                            <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center">
+                                <svg class="w-4 h-4 mr-2 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                                    <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
+                                </svg>
+                                Demo Walkthrough
+                            </h4>
+                            <div class="space-y-3">
                                 <?php $__currentLoopData = $role['demo_steps']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $index => $step): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <div class="flex items-start text-sm">
-                                    <span class="w-6 h-6 bg-white border border-slate-200 text-slate-600 rounded-full flex items-center justify-center text-xs font-semibold mr-3 flex-shrink-0 mt-0.5">
+                                <div class="flex items-start text-sm group">
+                                    <span class="w-7 h-7 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
                                         <?php echo e($index + 1); ?>
 
                                     </span>
-                                    <span class="text-slate-700 leading-relaxed"><?php echo e($step['title']); ?></span>
+                                    <span class="text-slate-800 leading-relaxed font-medium pt-1"><?php echo e($step['title']); ?></span>
                                 </div>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </div>
@@ -93,7 +96,7 @@
 
                         <!-- View Demo Button -->
                         <a href="<?php echo e(route('demo.role', strtolower(str_replace(' ', '-', explode(' ', $role['name'])[count(explode(' ', $role['name'])) - 1])))); ?>" 
-                           class="block w-full bg-green-600 hover:bg-green-700 text-white text-center py-3 rounded-lg font-medium transition duration-200 text-sm">
+                           class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-center py-3.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
                             <i class="fas fa-play-circle mr-2"></i>View Interactive Demo
                         </a>
                     </div>
@@ -103,17 +106,17 @@
             </div>
 
             <!-- Next Button -->
-            <button id="nextBtn" class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-12 h-12 bg-white border-2 border-slate-300 rounded-full flex items-center justify-center text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed">
-                <i class="fas fa-chevron-right"></i>
+            <button id="nextBtn" class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-all shadow-xl disabled:opacity-30 disabled:cursor-not-allowed hover:scale-110">
+                <i class="fas fa-chevron-right text-lg"></i>
             </button>
         </div>
 
         <!-- Dots Indicator -->
-        <div class="flex justify-center gap-2 mt-8">
-            <button class="dot w-2.5 h-2.5 rounded-full bg-green-600 transition" data-index="0"></button>
-            <button class="dot w-2.5 h-2.5 rounded-full bg-slate-300 transition" data-index="1"></button>
-            <button class="dot w-2.5 h-2.5 rounded-full bg-slate-300 transition" data-index="2"></button>
-            <button class="dot w-2.5 h-2.5 rounded-full bg-slate-300 transition" data-index="3"></button>
+        <div class="flex justify-center gap-3 mt-10">
+            <button class="dot w-3 h-3 rounded-full bg-green-600 transition-all hover:scale-125 shadow-md" data-index="0"></button>
+            <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="1"></button>
+            <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="2"></button>
+            <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="3"></button>
         </div>
     </div>
 
@@ -172,93 +175,12 @@
     </script>
 
     <!-- System Flow Section -->
-    <div class="bg-white border-t border-gray-200 py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-3xl font-semibold text-center text-slate-900 mb-12">How Roles Work Together</h2>
-            
-            <!-- Main Flow -->
-            <div class="flex flex-col items-center gap-8">
-                <!-- Top Row: Student -> Supervisor -> Coordinator -->
-                <div class="flex items-center justify-center gap-4 flex-wrap">
-                    <!-- Student -->
-                    <div class="text-center w-56">
-                        <div class="w-20 h-20 bg-slate-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-user-graduate text-3xl text-slate-700"></i>
-                        </div>
-                        <h3 class="font-semibold text-slate-900 mb-2">OJT Student</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Tracks attendance, completes tasks, receives evaluations</p>
-                    </div>
-
-                    <!-- Arrow -->
-                    <div class="flex items-center justify-center px-4">
-                        <i class="fas fa-arrow-right text-3xl text-slate-300"></i>
-                    </div>
-
-                    <!-- Supervisor -->
-                    <div class="text-center w-56">
-                        <div class="w-20 h-20 bg-slate-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-user-check text-3xl text-slate-700"></i>
-                        </div>
-                        <h3 class="font-semibold text-slate-900 mb-2">Supervisor</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Approves attendance, assigns tasks, evaluates performance</p>
-                    </div>
-
-                    <!-- Arrow -->
-                    <div class="flex items-center justify-center px-4">
-                        <i class="fas fa-arrow-right text-3xl text-slate-300"></i>
-                    </div>
-
-                    <!-- Coordinator -->
-                    <div class="text-center w-56">
-                        <div class="w-20 h-20 bg-slate-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-user-tie text-3xl text-slate-700"></i>
-                        </div>
-                        <h3 class="font-semibold text-slate-900 mb-2">Coordinator</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Manages students, monitors progress, generates reports</p>
-                    </div>
-                </div>
-
-                <!-- Connecting Line -->
-                <div class="w-px h-12 bg-slate-300"></div>
-
-                <!-- Bottom: Super Admin -->
-                <div class="text-center">
-                    <div class="inline-block bg-slate-50 rounded-lg p-8 border border-slate-200 max-w-md">
-                        <div class="w-20 h-20 bg-slate-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-user-shield text-3xl text-slate-700"></i>
-                        </div>
-                        <h3 class="font-semibold text-slate-900 mb-2 text-lg">Super Admin</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Oversees entire system with full access to all features and administrative controls</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- CTA Section -->
-    <div class="bg-green-700 py-16">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 class="text-3xl font-semibold text-white mb-4">Ready to Get Started?</h2>
-            <p class="text-lg text-green-100 mb-8">
-                Join hundreds of institutions already using NGIPA to manage their internship programs.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                <a href="<?php echo e(url('/')); ?>" class="px-8 py-3 bg-white text-green-700 rounded-lg font-medium hover:bg-green-50 transition duration-200">
-                    <i class="fas fa-home mr-2"></i>Back to Home
-                </a>
-                <?php if(auth()->guard()->guest()): ?>
-                <button onclick="window.location.href='<?php echo e(url('/')); ?>#register'" class="px-8 py-3 bg-green-800 hover:bg-green-900 text-white rounded-lg font-medium transition duration-200">
-                    <i class="fas fa-user-plus mr-2"></i>Sign Up Free
-                </button>
-                <?php endif; ?>
-            </div>
-        </div>
-    </div>
+    
 
     <!-- Footer -->
-    <footer class="bg-green-900 text-green-100 py-8 border-t border-green-800">
+    <footer class="py-8 border-t border-gray-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <p class="text-sm">&copy; <?php echo e(date('Y')); ?> NGIPA - NextGen Internship Progress and Assessment System. All rights reserved.</p>
+            <p class="text-sm text-gray-600">&copy; <?php echo e(date('Y')); ?> NGIPA - NextGen Internship Progress and Assessment System. All rights reserved.</p>
         </div>
     </footer>
 </body>
