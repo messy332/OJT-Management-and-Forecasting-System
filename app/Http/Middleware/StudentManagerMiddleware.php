@@ -10,7 +10,7 @@ class StudentManagerMiddleware
 {
     /**
      * Handle an incoming request.
-     * Allow Super Admins and Supervisors to manage students
+     * Allow Super Admins, Supervisors, and Coordinators to manage students
      *
      * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
      */
@@ -22,11 +22,11 @@ class StudentManagerMiddleware
             abort(403, 'Unauthorized access.');
         }
 
-        // Allow Super Admins and Supervisors to manage students
-        if ($user->role->slug === 'super_admin' || $user->role->slug === 'supervisor') {
+        // Allow Super Admins, Supervisors, and Coordinators to manage students
+        if ($user->role->slug === 'super_admin' || $user->role->slug === 'supervisor' || $user->role->slug === 'coordinator') {
             return $next($request);
         }
 
-        abort(403, 'Unauthorized access. Only Super Admins and Supervisors can manage students.');
+        abort(403, 'Unauthorized access. Only Super Admins, Supervisors, and Coordinators can manage students.');
     }
 }

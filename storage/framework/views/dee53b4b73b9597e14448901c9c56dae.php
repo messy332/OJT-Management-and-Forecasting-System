@@ -5,7 +5,7 @@
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-xl font-semibold">Edit Student — <?php echo e($personal->fname); ?> <?php echo e($personal->lname); ?></h2>
-          <a href="<?php echo e(route('students.personal.index')); ?>" class="px-3 py-2 bg-gray-200 text-gray-800 rounded">Back</a>
+          <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="px-3 py-2 bg-gray-200 text-gray-800 rounded">Back</a>
         </div>
 
         <?php if($errors->any()): ?>
@@ -36,7 +36,7 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 </style>
-        <form id="edit-student-form" method="POST" action="<?php echo e(route('students.update', $personal->per_id)); ?>" class="space-y-8">
+        <form id="edit-student-form" method="POST" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.update', $personal->per_id) : route('students.update', $personal->per_id)); ?>" class="space-y-8">
           <?php echo csrf_field(); ?>
           <?php echo method_field('PUT'); ?>
 
@@ -555,7 +555,7 @@ unset($__errorArgs, $__bag); ?>
           </div>
 
           <div class="flex items-center justify-end gap-2 mt-2">
-            <a href="<?php echo e(route('students.personal.index')); ?>" class="px-4 py-2 bg-gray-200 rounded">Cancel</a>
+            <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="px-4 py-2 bg-gray-200 rounded">Cancel</a>
             <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded" onclick="return validateEditForm()">Save Changes</button>
           </div>
         </form>

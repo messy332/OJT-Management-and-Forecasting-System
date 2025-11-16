@@ -239,6 +239,7 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/students/personal', [CoordinatorController::class, 'personalIndex'])->name('coordinator.students.personal.index');
     Route::get('/coordinator/students/personal/create', [CoordinatorController::class, 'personalCreate'])->name('coordinator.students.personal.create');
     Route::post('/coordinator/students/personal', [CoordinatorController::class, 'personalStore'])->name('coordinator.students.personal.store');
+    Route::post('/coordinator/students', [CoordinatorController::class, 'personalStore'])->name('coordinator.students.store');
     Route::get('/coordinator/students/school', [CoordinatorController::class, 'schoolIndex'])->name('coordinator.students.school.index');
     Route::get('/coordinator/students/ojt', [CoordinatorController::class, 'ojtIndex'])->name('coordinator.students.ojt.index');
     
