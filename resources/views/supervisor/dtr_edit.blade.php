@@ -1,4 +1,6 @@
-<?php $__env->startSection('content'); ?>
+@extends('layouts.app')
+
+@section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
         <!-- Header -->
@@ -14,14 +16,12 @@
                         <div>
                             <h2 class="text-2xl font-bold text-gray-900">Edit Attendance Record</h2>
                             <p class="text-gray-600 mt-1">
-                                <?php echo e($dtr->personalInformation ? $dtr->personalInformation->fname . ' ' . $dtr->personalInformation->lname : 'Unknown Student'); ?>
-
-                                - <?php echo e(\Carbon\Carbon::parse($dtr->date)->format('F d, Y')); ?>
-
+                                {{ $studentInfo ? $studentInfo->fname . ' ' . $studentInfo->lname : 'Unknown Student' }}
+                                - {{ \Carbon\Carbon::parse($dtr->date)->format('F d, Y') }}
                             </p>
                         </div>
                     </div>
-                    <a href="<?php echo e(route('admin.attendance')); ?>" 
+                    <a href="{{ route('supervisor.attendance') }}" 
                        class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -35,9 +35,9 @@
         <!-- Edit Form -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
-                <form method="POST" action="<?php echo e(route('admin.dtr.update', $dtr->id)); ?>">
-                    <?php echo csrf_field(); ?>
-                    <?php echo method_field('PUT'); ?>
+                <form method="POST" action="{{ route('supervisor.dtr.update', $dtr->id) }}">
+                    @csrf
+                    @method('PUT')
 
                     <!-- Student Info (Read-only) -->
                     <div class="mb-6 p-4 bg-gray-50 rounded-lg">
@@ -46,13 +46,12 @@
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Student Name</label>
                                 <p class="mt-1 text-sm text-gray-900">
-                                    <?php echo e($dtr->personalInformation ? $dtr->personalInformation->fname . ' ' . $dtr->personalInformation->lname : 'Unknown'); ?>
-
+                                    {{ $studentInfo ? $studentInfo->fname . ' ' . $studentInfo->lname : 'Unknown' }}
                                 </p>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-700">Student ID</label>
-                                <p class="mt-1 text-sm text-gray-900"><?php echo e($dtr->student_id); ?></p>
+                                <p class="mt-1 text-sm text-gray-900">{{ $dtr->student_id }}</p>
                             </div>
                         </div>
                     </div>
@@ -65,19 +64,12 @@
                         <input type="date" 
                                id="date" 
                                name="date" 
-                               value="<?php echo e($dtr->date->format('Y-m-d')); ?>"
+                               value="{{ \Carbon\Carbon::parse($dtr->date)->format('Y-m-d') }}"
                                required
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <?php $__errorArgs = ['date'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                            <p class="mt-1 text-sm text-red-600"><?php echo e($message); ?></p>
-                        <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
+                        @error('date')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Morning Session -->
@@ -94,7 +86,7 @@ unset($__errorArgs, $__bag); ?>
                                 <input type="time" 
                                        id="am_time_in" 
                                        name="am_time_in" 
-                                       value="<?php echo e($dtr->am_time_in ? \Carbon\Carbon::parse($dtr->am_time_in)->format('H:i') : ''); ?>"
+                                       value="{{ $dtr->am_time_in ? \Carbon\Carbon::parse($dtr->am_time_in)->format('H:i') : '' }}"
                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div>
@@ -102,7 +94,7 @@ unset($__errorArgs, $__bag); ?>
                                 <input type="time" 
                                        id="am_time_out" 
                                        name="am_time_out" 
-                                       value="<?php echo e($dtr->am_time_out ? \Carbon\Carbon::parse($dtr->am_time_out)->format('H:i') : ''); ?>"
+                                       value="{{ $dtr->am_time_out ? \Carbon\Carbon::parse($dtr->am_time_out)->format('H:i') : '' }}"
                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
@@ -122,7 +114,7 @@ unset($__errorArgs, $__bag); ?>
                                 <input type="time" 
                                        id="pm_time_in" 
                                        name="pm_time_in" 
-                                       value="<?php echo e($dtr->pm_time_in ? \Carbon\Carbon::parse($dtr->pm_time_in)->format('H:i') : ''); ?>"
+                                       value="{{ $dtr->pm_time_in ? \Carbon\Carbon::parse($dtr->pm_time_in)->format('H:i') : '' }}"
                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div>
@@ -130,10 +122,29 @@ unset($__errorArgs, $__bag); ?>
                                 <input type="time" 
                                        id="pm_time_out" 
                                        name="pm_time_out" 
-                                       value="<?php echo e($dtr->pm_time_out ? \Carbon\Carbon::parse($dtr->pm_time_out)->format('H:i') : ''); ?>"
+                                       value="{{ $dtr->pm_time_out ? \Carbon\Carbon::parse($dtr->pm_time_out)->format('H:i') : '' }}"
                                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Daily Status -->
+                    <div class="mb-6">
+                        <label for="daily_status" class="block text-sm font-medium text-gray-700 mb-2">
+                            Daily Status <span class="text-red-500">*</span>
+                        </label>
+                        <select id="daily_status" 
+                                name="daily_status" 
+                                required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="Present" {{ $dtr->daily_status == 'Present' ? 'selected' : '' }}>Present</option>
+                            <option value="Late" {{ $dtr->daily_status == 'Late' ? 'selected' : '' }}>Late</option>
+                            <option value="Absent" {{ $dtr->daily_status == 'Absent' ? 'selected' : '' }}>Absent</option>
+                            <option value="Excused" {{ $dtr->daily_status == 'Excused' ? 'selected' : '' }}>Excused</option>
+                        </select>
+                        @error('daily_status')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Remarks -->
@@ -143,17 +154,10 @@ unset($__errorArgs, $__bag); ?>
                                   name="remarks" 
                                   rows="4"
                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                                  placeholder="Add any notes or remarks about this attendance record..."><?php echo e(old('remarks', $dtr->remarks)); ?></textarea>
-                        <?php $__errorArgs = ['remarks'];
-$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
-if ($__bag->has($__errorArgs[0])) :
-if (isset($message)) { $__messageOriginal = $message; }
-$message = $__bag->first($__errorArgs[0]); ?>
-                            <p class="mt-1 text-sm text-red-600"><?php echo e($message); ?></p>
-                        <?php unset($message);
-if (isset($__messageOriginal)) { $message = $__messageOriginal; }
-endif;
-unset($__errorArgs, $__bag); ?>
+                                  placeholder="Add any notes or remarks about this attendance record...">{{ old('remarks', $dtr->remarks) }}</textarea>
+                        @error('remarks')
+                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <!-- Current Status Info -->
@@ -162,22 +166,21 @@ unset($__errorArgs, $__bag); ?>
                         <div class="grid grid-cols-3 gap-4 text-sm">
                             <div>
                                 <span class="text-blue-700">Total Hours:</span>
-                                <span class="font-semibold text-blue-900"><?php echo e(number_format($dtr->total_hours ?? 0, 2)); ?> hrs</span>
+                                <span class="font-semibold text-blue-900">{{ number_format($dtr->total_hours ?? 0, 2) }} hrs</span>
                             </div>
                             <div>
                                 <span class="text-blue-700">Daily Status:</span>
                                 <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
-                                    <?php if($dtr->daily_status == 'Present'): ?> bg-green-100 text-green-800
-                                    <?php elseif($dtr->daily_status == 'Late'): ?> bg-yellow-100 text-yellow-800
-                                    <?php elseif($dtr->daily_status == 'Absent'): ?> bg-red-100 text-red-800
-                                    <?php else: ?> bg-gray-100 text-gray-800 <?php endif; ?>">
-                                    <?php echo e($dtr->daily_status); ?>
-
+                                    @if($dtr->daily_status == 'Present') bg-green-100 text-green-800
+                                    @elseif($dtr->daily_status == 'Late') bg-yellow-100 text-yellow-800
+                                    @elseif($dtr->daily_status == 'Absent') bg-red-100 text-red-800
+                                    @else bg-gray-100 text-gray-800 @endif">
+                                    {{ $dtr->daily_status }}
                                 </span>
                             </div>
                             <div>
                                 <span class="text-blue-700">Approved:</span>
-                                <span class="font-semibold text-blue-900"><?php echo e($dtr->supervisor_approved ? 'Yes' : 'No'); ?></span>
+                                <span class="font-semibold text-blue-900">{{ $dtr->supervisor_approved ? 'Yes' : 'No' }}</span>
                             </div>
                         </div>
                         <p class="text-xs text-blue-600 mt-2">
@@ -190,7 +193,7 @@ unset($__errorArgs, $__bag); ?>
 
                     <!-- Action Buttons -->
                     <div class="flex items-center justify-end space-x-3">
-                        <a href="<?php echo e(route('admin.attendance')); ?>" 
+                        <a href="{{ route('supervisor.attendance') }}" 
                            class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
                             Cancel
                         </a>
@@ -207,6 +210,4 @@ unset($__errorArgs, $__bag); ?>
         </div>
     </div>
 </div>
-<?php $__env->stopSection(); ?>
-
-<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\ngipa\resources\views/admin/dtr_edit.blade.php ENDPATH**/ ?>
+@endsection

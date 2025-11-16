@@ -186,18 +186,30 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
 // Supervisor Routes (Super Admin can also access)
 Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check-password-change'])->group(function () {
     Route::get('/supervisor/dashboard', [SupervisorController::class, 'dashboard'])->name('supervisor.dashboard');
+    
+    // Student Management with Tabs (Personal, School, OJT)
     Route::get('/supervisor/students', [SupervisorController::class, 'students'])->name('supervisor.students');
+    Route::get('/supervisor/students/personal', [SupervisorController::class, 'studentsPersonalIndex'])->name('supervisor.students.personal.index');
+    Route::get('/supervisor/students/school', [SupervisorController::class, 'studentsSchoolIndex'])->name('supervisor.students.school.index');
+    Route::get('/supervisor/students/ojt', [SupervisorController::class, 'studentsOjtIndex'])->name('supervisor.students.ojt.index');
     Route::get('/supervisor/students/{ojtId}', [SupervisorController::class, 'showStudent'])->name('supervisor.students.show');
     Route::get('/supervisor/students/{ojtId}/attendance', [SupervisorController::class, 'studentAttendance'])->name('supervisor.students.attendance');
 
-    // Redirect supervisor attendance to admin attendance (better structure)
-    Route::get('/supervisor/attendance', function() {
-        return redirect()->route('admin.attendance');
-    })->name('supervisor.attendance');
+    // Supervisor Attendance Management - Full Access
+    Route::get('/supervisor/attendance', [SupervisorController::class, 'attendanceRecords'])->name('supervisor.attendance');
+    Route::post('/supervisor/attendance/manual/store', [SupervisorController::class, 'storeManualAttendance'])->name('supervisor.attendance.manual.store');
+    Route::patch('/supervisor/attendance/{dtr}/approve', [SupervisorController::class, 'approveAttendance'])->name('supervisor.attendance.approve');
+    Route::get('/supervisor/dtr/{dtr}/edit', [SupervisorController::class, 'editDTR'])->name('supervisor.dtr.edit');
+    Route::put('/supervisor/dtr/{dtr}', [SupervisorController::class, 'updateDTR'])->name('supervisor.dtr.update');
+    Route::delete('/supervisor/dtr/{dtr}', [SupervisorController::class, 'deleteDTR'])->name('supervisor.dtr.delete');
     Route::get('/supervisor/attendance/{ojtId}', [SupervisorController::class, 'studentAttendance'])->name('supervisor.attendance.student');
     Route::get('/supervisor/evaluations', [SupervisorController::class, 'evaluations'])->name('supervisor.evaluations');
+    Route::get('/supervisor/evaluations/{ojtId}', [SupervisorController::class, 'showEvaluation'])->name('supervisor.evaluations.show');
     Route::get('/supervisor/evaluations/{ojtId}/create', [SupervisorController::class, 'createEvaluation'])->name('supervisor.evaluations.create');
     Route::post('/supervisor/evaluations/{ojtId}', [SupervisorController::class, 'storeEvaluation'])->name('supervisor.evaluations.store');
+    Route::get('/supervisor/evaluations/{ojtId}/{evaluationId}/edit', [SupervisorController::class, 'editEvaluation'])->name('supervisor.evaluations.edit');
+    Route::put('/supervisor/evaluations/{ojtId}/{evaluationId}', [SupervisorController::class, 'updateEvaluation'])->name('supervisor.evaluations.update');
+    Route::delete('/supervisor/evaluations/{ojtId}/{evaluationId}', [SupervisorController::class, 'deleteEvaluation'])->name('supervisor.evaluations.delete');
     Route::get('/supervisor/tasks', [SupervisorController::class, 'tasks'])->name('supervisor.tasks');
     Route::get('/supervisor/tasks/create', [SupervisorController::class, 'createTask'])->name('supervisor.tasks.create');
     Route::post('/supervisor/tasks', [SupervisorController::class, 'storeTask'])->name('supervisor.tasks.store');

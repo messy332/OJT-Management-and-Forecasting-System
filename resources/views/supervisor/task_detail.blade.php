@@ -117,22 +117,29 @@
                 </div>
                 @endif
 
-                <!-- Supervisor Feedback -->
+                <!-- Supervisor Feedback & Status Update -->
                 <div class="mb-6">
-                    <h3 class="text-sm font-medium text-gray-700 mb-3">Supervisor Feedback:</h3>
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Supervisor Feedback & Status Update</h3>
                     <form method="POST" action="{{ route('supervisor.tasks.status', $task->id) }}">
                         @csrf
-                        <div class="space-y-4">
-                            <textarea name="supervisor_feedback" 
-                                      rows="4" 
-                                      class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
-                                      placeholder="Provide feedback, comments, or additional instructions...">{{ $task->supervisor_feedback }}</textarea>
+                        <div class="bg-gray-50 rounded-lg p-4 space-y-4">
+                            <!-- Feedback Textarea -->
+                            <div>
+                                <label for="supervisor_feedback" class="block text-sm font-medium text-gray-700 mb-2">Feedback:</label>
+                                <textarea name="supervisor_feedback" 
+                                          id="supervisor_feedback"
+                                          rows="4" 
+                                          class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
+                                          placeholder="Provide feedback, comments, or additional instructions...">{{ $task->supervisor_feedback }}</textarea>
+                            </div>
                             
-                            <div class="flex items-center justify-between">
+                            <!-- Status Update Section -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                                 <div>
                                     <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Update Status:</label>
                                     <select name="status" 
-                                            class="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500">
+                                            id="status"
+                                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white">
                                         <option value="Assigned" {{ $task->status == 'Assigned' ? 'selected' : '' }}>Assigned</option>
                                         <option value="In Progress" {{ $task->status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
                                         <option value="Submitted" {{ $task->status == 'Submitted' ? 'selected' : '' }}>Submitted</option>
@@ -140,13 +147,15 @@
                                         <option value="Overdue" {{ $task->status == 'Overdue' ? 'selected' : '' }}>Overdue</option>
                                     </select>
                                 </div>
-                                <button type="submit" 
-                                        class="inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-all duration-200">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-                                    </svg>
-                                    Update Task
-                                </button>
+                                <div>
+                                    <button type="submit" 
+                                            class="w-full inline-flex items-center justify-center px-6 py-2.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-all duration-200 shadow-sm">
+                                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                                        </svg>
+                                        Update Task
+                                    </button>
+                                </div>
                             </div>
                         </div>
                     </form>

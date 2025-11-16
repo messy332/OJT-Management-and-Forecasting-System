@@ -166,24 +166,28 @@
         <!-- Attendance Records Table -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-900">
-                        Attendance Records 
-                        <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} total)</span>
-                    </h3>
-                    <div class="flex items-center space-x-3">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-900">
+                            Attendance Records 
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">{{ $attendanceRecords->total() }} total records</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                         @if(isset($allStudents) && $allStudents->count() > 0)
                         <button onclick="showGeneralAttendanceModal()" 
-                                class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
+                                class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 shadow-sm">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                             </svg>
                             Add Attendance
                         </button>
                         @endif
-                        <div class="flex items-center space-x-2 text-sm text-gray-600">
-                            <span>Sort by:</span>
-                            <select onchange="updateSort(this.value)" class="border border-gray-300 rounded px-2 py-1 text-sm">
+                        <div class="flex items-center gap-2">
+                            <label for="sortSelect" class="text-sm font-medium text-gray-700 whitespace-nowrap">Sort by:</label>
+                            <select id="sortSelect" 
+                                    onchange="updateSort(this.value)" 
+                                    class="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white shadow-sm min-w-[140px]">
                                 <option value="date" {{ request('sort') == 'date' ? 'selected' : '' }}>Date</option>
                                 <option value="name" {{ request('sort') == 'name' ? 'selected' : '' }}>Name</option>
                                 <option value="office" {{ request('sort') == 'office' ? 'selected' : '' }}>Office</option>
@@ -323,7 +327,17 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
-                                        <a href="{{ route('supervisor.student.attendance.view', $record->student_id) }}" 
+                                        @if(!$record->supervisor_approved)
+                                        <button onclick="approveAttendance({{ $record->id }})" 
+                                                class="text-green-600 hover:text-green-800 transition-colors duration-200"
+                                                title="Approve Attendance">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </button>
+                                        @endif
+                                        @if($record->ojt_id)
+                                        <a href="{{ route('supervisor.attendance.student', $record->ojt_id) }}" 
                                            class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
                                            title="View Attendance History">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -331,6 +345,14 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                             </svg>
                                         </a>
+                                        @else
+                                        <span class="text-gray-400" title="No OJT record">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                            </svg>
+                                        </span>
+                                        @endif
                                         <a href="{{ route('supervisor.dtr.edit', $record->id) }}" 
                                            class="text-blue-600 hover:text-blue-800 transition-colors duration-200"
                                            title="Edit Record">
@@ -520,6 +542,29 @@ function confirmDelete(recordId) {
         methodInput.type = 'hidden';
         methodInput.name = '_method';
         methodInput.value = 'DELETE';
+        form.appendChild(methodInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function approveAttendance(recordId) {
+    if (confirm('Are you sure you want to approve this attendance record?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/supervisor/attendance/${recordId}/approve`;
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = '_token';
+        csrfInput.value = '{{ csrf_token() }}';
+        form.appendChild(csrfInput);
+        
+        const methodInput = document.createElement('input');
+        methodInput.type = 'hidden';
+        methodInput.name = '_method';
+        methodInput.value = 'PATCH';
         form.appendChild(methodInput);
         
         document.body.appendChild(form);

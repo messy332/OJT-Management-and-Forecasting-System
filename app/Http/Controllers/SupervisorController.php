@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\OjtInfomation;
-
+use App\Models\Evaluation;
 use App\Models\PersonalInformation;
 use App\Models\Task;
 use App\Models\DailyTimeRecord;
@@ -81,6 +81,47 @@ class SupervisorController extends Controller
                 ->get();
         }
 
+        // Task statistics (same as admin)
+        if ($user->role->slug === 'super_admin') {
+            $taskStats = [
+                'pending' => Task::where('status', 'Assigned')->count(),
+                'in_progress' => Task::where('status', 'In Progress')->count(),
+                'completed' => Task::where('status', 'Completed')->count(),
+                'overdue' => Task::where('status', 'Assigned')
+                    ->where('deadline', '<', now())
+                    ->count(),
+            ];
+        } else {
+            $supervisorName = $user->name;
+            $taskStats = [
+                'pending' => Task::assignedBy($supervisorName)->where('status', 'Assigned')->count(),
+                'in_progress' => Task::assignedBy($supervisorName)->where('status', 'In Progress')->count(),
+                'completed' => Task::assignedBy($supervisorName)->where('status', 'Completed')->count(),
+                'overdue' => Task::assignedBy($supervisorName)
+                    ->where('status', 'Assigned')
+                    ->where('deadline', '<', now())
+                    ->count(),
+            ];
+        }
+
+        // Evaluation statistics (same as admin)
+        if ($user->role->slug === 'super_admin') {
+            $evaluationStats = [
+                'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+                'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+                'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
+                'total_students' => PersonalInformation::count(),
+            ];
+        } else {
+            $supervisorName = $user->name;
+            $evaluationStats = [
+                'pending' => DB::table('ojt_infomation')->where('supervisor_fname', $supervisorName)->where('ojt_status', 'Pending')->count(),
+                'ongoing' => DB::table('ojt_infomation')->where('supervisor_fname', $supervisorName)->where('ojt_status', 'Ongoing')->count(),
+                'completed' => DB::table('ojt_infomation')->where('supervisor_fname', $supervisorName)->where('ojt_status', 'Completed')->count(),
+                'total_students' => $assignedStudents->count(),
+            ];
+        }
+
         return view('supervisor.dashboard', [
             'metrics' => [
                 'total_assigned' => $totalAssigned,
@@ -91,25 +132,154 @@ class SupervisorController extends Controller
             'assignedStudents' => $assignedStudents,
             'recentAttendance' => $recentAttendance,
             'pendingApprovals' => $pendingApprovals,
+            'taskStats' => $taskStats,
+            'evaluationStats' => $evaluationStats,
         ]);
     }
 
+    /**
+     * Redirect to personal information tab (default view)
+     */
     public function students(Request $request)
     {
+        return redirect()->route('supervisor.students.personal.index');
+    }
+
+    /**
+     * Personal Information Tab - Shows only supervisor's assigned students
+     */
+    public function studentsPersonalIndex(Request $request)
+    {
         $user = Auth::user();
-        $search = $request->get('search');
+        $search = $request->get('q', '');
+
+        // Base query for personal information
+        $query = DB::table('personal_information as pi')
+            ->leftJoin('school_information as si', 'pi.student_id', '=', 'si.student_id')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->select(
+                'pi.*',
+                'si.school_id',
+                'si.course',
+                'si.year_level',
+                'oi.ojt_id',
+                'oi.ojt_status',
+                'oi.assigned_office',
+                'oi.supervisor_fname'
+            );
+
+        // Filter by supervisor (unless super admin)
+        if ($user->role->slug !== 'super_admin') {
+            $supervisorName = $user->name;
+            $query->where('oi.supervisor_fname', $supervisorName);
+        }
+
+        // Apply search filter
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('si.course', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $people = $query->orderBy('pi.lname')->paginate(15)->appends(['q' => $search]);
+
+        // Calculate statistics
+        $statsQuery = DB::table('personal_information as pi')
+            ->leftJoin('school_information as si', 'pi.student_id', '=', 'si.student_id')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id');
+
+        if ($user->role->slug !== 'super_admin') {
+            $statsQuery->where('oi.supervisor_fname', $user->name);
+        }
+
+        $statistics = [
+            'total' => $statsQuery->count(),
+            'complete' => $statsQuery->whereNotNull('si.school_id')->whereNotNull('oi.ojt_id')->count(),
+            'school_only' => $statsQuery->whereNotNull('si.school_id')->whereNull('oi.ojt_id')->count(),
+            'personal_only' => $statsQuery->whereNull('si.school_id')->whereNull('oi.ojt_id')->count(),
+            'ojt_enrolled' => $statsQuery->whereNotNull('oi.ojt_id')->count(),
+        ];
+
+        return view('supervisor.students.personal', compact('people', 'statistics'));
+    }
+
+    /**
+     * School Information Tab - Shows only supervisor's assigned students
+     */
+    public function studentsSchoolIndex(Request $request)
+    {
+        $user = Auth::user();
+        $search = $request->get('q', '');
+
+        $query = DB::table('school_information as si')
+            ->join('personal_information as pi', 'si.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
+            ->select(
+                'si.*',
+                'pi.fname',
+                'pi.lname',
+                'oi.ojt_id',
+                'oi.ojt_status',
+                'oi.assigned_office',
+                'oi.supervisor_fname'
+            );
+
+        // Filter by supervisor (unless super admin)
+        if ($user->role->slug !== 'super_admin') {
+            $supervisorName = $user->name;
+            $query->where('oi.supervisor_fname', $supervisorName);
+        }
+
+        // Apply search filter
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('si.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('si.course', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $schools = $query->orderBy('pi.lname')->paginate(15)->appends(['q' => $search]);
+
+        // Calculate statistics
+        $statsQuery = DB::table('school_information as si')
+            ->join('personal_information as pi', 'si.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id');
+
+        if ($user->role->slug !== 'super_admin') {
+            $statsQuery->where('oi.supervisor_fname', $user->name);
+        }
+
+        $statistics = [
+            'total' => $statsQuery->count(),
+            'with_ojt' => $statsQuery->whereNotNull('oi.ojt_id')->count(),
+            'without_ojt' => $statsQuery->whereNull('oi.ojt_id')->count(),
+        ];
+
+        return view('supervisor.students.school', compact('schools', 'statistics'));
+    }
+
+    /**
+     * OJT Information Tab - Shows only supervisor's assigned students
+     */
+    public function studentsOjtIndex(Request $request)
+    {
+        $user = Auth::user();
+        $search = $request->get('q', '');
 
         $query = OjtInfomation::with(['schoolInformation.personalInformation']);
 
-        if ($user->role->slug === 'super_admin') {
-            // Super Admin sees all students
-        } else {
-            // Regular supervisor sees only their assigned students
+        // Filter by supervisor (unless super admin)
+        if ($user->role->slug !== 'super_admin') {
             $supervisorName = $user->name;
             $query->where('supervisor_fname', $supervisorName);
         }
 
-        // Apply search filter if provided
+        // Apply search filter
         if ($search) {
             $query->where(function($q) use ($search) {
                 $q->whereHas('schoolInformation.personalInformation', function($subQ) use ($search) {
@@ -119,21 +289,29 @@ class SupervisorController extends Controller
                 })
                 ->orWhereHas('schoolInformation', function($subQ) use ($search) {
                     $subQ->where('course', 'LIKE', "%{$search}%");
-                });
+                })
+                ->orWhere('assigned_office', 'LIKE', "%{$search}%")
+                ->orWhere('ojt_status', 'LIKE', "%{$search}%");
             });
         }
 
-        $students = $query->paginate(15);
+        $ojts = $query->orderBy('created_at', 'desc')->paginate(15)->appends(['q' => $search]);
 
-        // Return JSON for AJAX requests
-        if ($request->ajax()) {
-            return response()->json([
-                'html' => view('supervisor.partials.students_table', compact('students'))->render(),
-                'pagination' => $students->links()->render()
-            ]);
+        // Calculate statistics
+        $statsQuery = OjtInfomation::query();
+        
+        if ($user->role->slug !== 'super_admin') {
+            $statsQuery->where('supervisor_fname', $user->name);
         }
 
-        return view('supervisor.students', compact('students'));
+        $statistics = [
+            'total' => $statsQuery->count(),
+            'ongoing' => $statsQuery->where('ojt_status', 'Ongoing')->count(),
+            'completed' => $statsQuery->where('ojt_status', 'Completed')->count(),
+            'pending' => $statsQuery->where('ojt_status', 'Pending')->count(),
+        ];
+
+        return view('supervisor.students.ojt', compact('ojts', 'statistics'));
     }
 
 
@@ -396,7 +574,140 @@ class SupervisorController extends Controller
         return view('supervisor.evaluations', compact('students'));
     }
 
+    public function showEvaluation($ojtId)
+    {
+        $user = Auth::user();
+        
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin can view any student's evaluation
+            $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->findOrFail($ojtId);
+        } else {
+            // Regular supervisor can only view their assigned students' evaluations
+            $supervisorName = $user->name;
+            $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->findOrFail($ojtId);
+        }
 
+        // Get evaluations from the evaluations table
+        $evaluations = Evaluation::where('ojt_id', $ojtId)
+            ->orderBy('evaluation_date', 'desc')
+            ->get();
+
+        return view('supervisor.evaluation_show', compact('student', 'evaluations'));
+    }
+
+    public function editEvaluation($ojtId, $evaluationId)
+    {
+        $user = Auth::user();
+        
+        if ($user->role->slug === 'super_admin') {
+            $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->findOrFail($ojtId);
+        } else {
+            $supervisorName = $user->name;
+            $student = OjtInfomation::with(['schoolInformation.personalInformation'])
+                ->where('supervisor_fname', $supervisorName)
+                ->findOrFail($ojtId);
+        }
+
+        // Get the specific evaluation
+        $evaluation = Evaluation::where('ojt_id', $ojtId)
+            ->where('id', $evaluationId)
+            ->firstOrFail();
+
+        // Supervisors have full access to edit evaluations for their assigned students
+        // No need to check evaluator_id - if they can access the student, they can edit the evaluation
+
+        return view('supervisor.evaluation_edit', compact('student', 'evaluation'));
+    }
+
+    public function updateEvaluation(Request $request, $ojtId, $evaluationId)
+    {
+        $user = Auth::user();
+        
+        if ($user->role->slug === 'super_admin') {
+            $student = OjtInfomation::findOrFail($ojtId);
+        } else {
+            $supervisorName = $user->name;
+            $student = OjtInfomation::where('supervisor_fname', $supervisorName)
+                ->findOrFail($ojtId);
+        }
+
+        $validated = $request->validate([
+            'evaluation_period' => 'required|string|max:100',
+            'evaluation_date' => 'nullable|date',
+            'technical_skills' => 'required|integer|min:1|max:5',
+            'work_quality' => 'required|integer|min:1|max:5',
+            'punctuality' => 'required|integer|min:1|max:5',
+            'communication' => 'required|integer|min:1|max:5',
+            'teamwork' => 'required|integer|min:1|max:5',
+            'initiative' => 'required|integer|min:1|max:5',
+            'overall_rating' => 'required|integer|min:1|max:5',
+            'strengths' => 'nullable|string|max:1000',
+            'areas_for_improvement' => 'nullable|string|max:1000',
+            'recommendations' => 'nullable|string|max:1000',
+            'supervisor_comments' => 'nullable|string|max:1000'
+        ]);
+
+        // Get the evaluation
+        $evaluation = Evaluation::where('ojt_id', $ojtId)
+            ->where('id', $evaluationId)
+            ->firstOrFail();
+
+        // Supervisors have full access to update evaluations for their assigned students
+        // No need to check evaluator_id - if they can access the student, they can update the evaluation
+
+        // Update the evaluation
+        $evaluation->update([
+            'evaluation_period' => $validated['evaluation_period'],
+            'evaluation_date' => $validated['evaluation_date'] ?? $evaluation->evaluation_date,
+            'technical_skills_rating' => $validated['technical_skills'],
+            'work_quality_rating' => $validated['work_quality'],
+            'punctuality_rating' => $validated['punctuality'],
+            'communication_rating' => $validated['communication'],
+            'teamwork_rating' => $validated['teamwork'],
+            'initiative_rating' => $validated['initiative'],
+            'overall_rating' => $validated['overall_rating'],
+            'strengths' => $validated['strengths'],
+            'areas_for_improvement' => $validated['areas_for_improvement'],
+            'recommendations' => $validated['recommendations'],
+            'comments' => $validated['supervisor_comments'],
+        ]);
+
+        return redirect()->route('supervisor.evaluations.show', $ojtId)
+            ->with('success', 'Evaluation updated successfully');
+    }
+
+    public function deleteEvaluation($ojtId, $evaluationId)
+    {
+        $user = Auth::user();
+        
+        if ($user->role->slug === 'super_admin') {
+            $student = OjtInfomation::findOrFail($ojtId);
+        } else {
+            $supervisorName = $user->name;
+            $student = OjtInfomation::where('supervisor_fname', $supervisorName)
+                ->findOrFail($ojtId);
+        }
+
+        // Get the evaluation
+        $evaluation = Evaluation::where('ojt_id', $ojtId)
+            ->where('id', $evaluationId)
+            ->first();
+
+        if (!$evaluation) {
+            return response()->json(['success' => false, 'message' => 'Evaluation not found'], 404);
+        }
+
+        // Supervisors have full access to delete evaluations for their assigned students
+        // No need to check evaluator_id - if they can access the student, they can delete the evaluation
+
+        $evaluation->delete();
+
+        return response()->json(['success' => true]);
+    }
 
     public function reports()
     {
@@ -612,46 +923,45 @@ class SupervisorController extends Controller
 
         $validated = $request->validate([
             'evaluation_period' => 'required|string|max:100',
+            'evaluation_date' => 'nullable|date',
             'technical_skills' => 'required|integer|min:1|max:5',
             'work_quality' => 'required|integer|min:1|max:5',
             'punctuality' => 'required|integer|min:1|max:5',
             'communication' => 'required|integer|min:1|max:5',
             'teamwork' => 'required|integer|min:1|max:5',
             'initiative' => 'required|integer|min:1|max:5',
-            'overall_rating' => 'required|integer|min:1|max:5',
+            'overall_performance' => 'required|integer|min:1|max:5',
             'strengths' => 'nullable|string|max:1000',
             'areas_for_improvement' => 'nullable|string|max:1000',
             'recommendations' => 'nullable|string|max:1000',
-            'supervisor_comments' => 'nullable|string|max:1000'
+            'comments' => 'nullable|string|max:1000'
         ]);
 
-        // Store evaluation in OJT remarks for now (until we create evaluations table)
-        $evaluationData = [
-            'evaluation_date' => now()->format('Y-m-d'),
-            'period' => $validated['evaluation_period'],
-            'ratings' => [
-                'technical_skills' => $validated['technical_skills'],
-                'work_quality' => $validated['work_quality'],
-                'punctuality' => $validated['punctuality'],
-                'communication' => $validated['communication'],
-                'teamwork' => $validated['teamwork'],
-                'initiative' => $validated['initiative'],
-                'overall' => $validated['overall_rating']
-            ],
-            'feedback' => [
-                'strengths' => $validated['strengths'],
-                'improvements' => $validated['areas_for_improvement'],
-                'recommendations' => $validated['recommendations'],
-                'comments' => $validated['supervisor_comments']
-            ]
-        ];
-
-        // TODO: Store evaluation in proper evaluations table instead of remarks
-        // Remarks field has been removed from OJT table
-        // This evaluation data should be stored in a dedicated evaluations table
+        // Create evaluation in the evaluations table
+        Evaluation::create([
+            'student_id' => $student->schoolInformation->personalInformation->student_id,
+            'ojt_id' => $ojtId,
+            'evaluator_id' => $user->id,
+            'evaluation_type' => 'performance',
+            'evaluation_date' => $validated['evaluation_date'] ?? now(),
+            'evaluation_period' => $validated['evaluation_period'],
+            'technical_skills_rating' => $validated['technical_skills'],
+            'work_quality_rating' => $validated['work_quality'],
+            'punctuality_rating' => $validated['punctuality'],
+            'communication_rating' => $validated['communication'],
+            'teamwork_rating' => $validated['initiative'],
+            'initiative_rating' => $validated['initiative'],
+            'overall_rating' => $validated['overall_performance'],
+            'strengths' => $validated['strengths'],
+            'areas_for_improvement' => $validated['areas_for_improvement'],
+            'recommendations' => $validated['recommendations'],
+            'comments' => $validated['comments'],
+            'status' => 'submitted',
+            'submitted_at' => now(),
+        ]);
         
-        return redirect()->route('supervisor.students.show', $ojtId)
-            ->with('success', 'Evaluation submitted successfully');
+        return redirect()->route('supervisor.evaluations')
+            ->with('success', 'Evaluation submitted successfully for ' . $student->schoolInformation->personalInformation->fname . ' ' . $student->schoolInformation->personalInformation->lname);
     }
 
     /**
@@ -673,6 +983,7 @@ class SupervisorController extends Controller
                 'pi.fname',
                 'pi.lname',
                 'pi.student_id as student_number',
+                'oi.ojt_id',
                 'oi.assigned_office',
                 'oi.supervisor_fname',
                 'oi.coordinator_fname',
@@ -936,6 +1247,36 @@ class SupervisorController extends Controller
         $dtr->delete();
 
         return redirect()->route('supervisor.attendance')->with('success', 'Attendance deleted successfully.');
+    }
+
+    /**
+     * Approve/Verify Attendance - Supervisor can approve attendance for their students
+     */
+    public function approveAttendance($dtrId)
+    {
+        $user = Auth::user();
+        $supervisorName = $user->name;
+
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+
+        // Verify this student is under this supervisor
+        $student = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id)
+            ->where('supervisor_fname', $supervisorName)
+            ->first();
+
+        if (!$student) {
+            return redirect()->back()->with('error', 'You can only approve attendance for your assigned students.');
+        }
+
+        // Update approval status
+        $dtr->update([
+            'supervisor_approved' => true,
+            'approved_at' => now(),
+            'approved_by' => $user->name
+        ]);
+
+        return redirect()->route('supervisor.attendance')->with('success', 'Attendance approved successfully.');
     }
 
 }
