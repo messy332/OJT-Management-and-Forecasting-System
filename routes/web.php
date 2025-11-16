@@ -232,24 +232,39 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/dashboard', [CoordinatorController::class, 'dashboard'])->name('coordinator.dashboard');
     Route::get('/coordinator/dashboard/data', [CoordinatorController::class, 'getDashboardData'])->name('coordinator.dashboard.data');
     
-    // 1. Student Management (CRUD)
+    // 1. Student Management (CRUD) - Full Access like Admin
     Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
-    Route::get('/coordinator/students/create', [CoordinatorController::class, 'createStudent'])->name('coordinator.students.create');
-    Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
-    Route::get('/coordinator/students/{ojtId}', [CoordinatorController::class, 'showStudent'])->name('coordinator.students.show');
-    Route::get('/coordinator/students/{ojtId}/edit', [CoordinatorController::class, 'editStudent'])->name('coordinator.students.edit');
-    Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.update');
-    Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.delete');
     
-    // 2. Task Management (View Only) - Redirects to new structure
-    Route::get('/coordinator/tasks', function() {
-        return redirect()->route('ojt.action.tasks.index');
-    })->name('coordinator.tasks');
+    // Student Management with Tabs (Personal, School, OJT) - Same as Admin
+    Route::get('/coordinator/students/personal', [CoordinatorController::class, 'personalIndex'])->name('coordinator.students.personal.index');
+    Route::get('/coordinator/students/personal/create', [CoordinatorController::class, 'personalCreate'])->name('coordinator.students.personal.create');
+    Route::post('/coordinator/students/personal', [CoordinatorController::class, 'personalStore'])->name('coordinator.students.personal.store');
+    Route::get('/coordinator/students/school', [CoordinatorController::class, 'schoolIndex'])->name('coordinator.students.school.index');
+    Route::get('/coordinator/students/ojt', [CoordinatorController::class, 'ojtIndex'])->name('coordinator.students.ojt.index');
     
-    // 3. Evaluations Management (View Only) - Redirects to new structure
-    Route::get('/coordinator/evaluations', function() {
-        return redirect()->route('ojt.action.evaluations.index');
-    })->name('coordinator.evaluations');
+    // Student CRUD Operations
+    Route::get('/coordinator/students/{perId}/edit', [CoordinatorController::class, 'editStudent'])->name('coordinator.students.edit');
+    Route::put('/coordinator/students/{perId}', [CoordinatorController::class, 'updateStudent'])->name('coordinator.students.update');
+    Route::delete('/coordinator/students/{perId}', [CoordinatorController::class, 'deleteStudent'])->name('coordinator.students.destroy');
+    Route::delete('/coordinator/students/school/{schoolId}', [CoordinatorController::class, 'destroySchool'])->name('coordinator.students.school.destroy');
+    Route::delete('/coordinator/students/ojt/{ojtId}', [CoordinatorController::class, 'destroyOjt'])->name('coordinator.students.ojt.destroy');
+    
+    // Add OJT to existing student
+    Route::get('/coordinator/students/{perId}/ojt/create', [CoordinatorController::class, 'createOjt'])->name('coordinator.students.ojt.create');
+    Route::post('/coordinator/students/{perId}/ojt', [CoordinatorController::class, 'storeOjt'])->name('coordinator.students.ojt.store');
+    
+    // OJT Status Management
+    Route::patch('/coordinator/students/ojt/{ojtId}/status', [CoordinatorController::class, 'updateOJTStatus'])->name('coordinator.students.ojt.status.update');
+    Route::get('/coordinator/students/ojt/{ojtId}/suggested-status', [CoordinatorController::class, 'getSuggestedOJTStatus'])->name('coordinator.students.ojt.suggested.status');
+    
+    // 2. Task Management (View Only)
+    Route::get('/coordinator/tasks', [CoordinatorController::class, 'tasks'])->name('coordinator.tasks');
+    Route::get('/coordinator/tasks/{studentId}/view', [CoordinatorController::class, 'viewStudentTasks'])->name('coordinator.tasks.student');
+    
+    // 3. Evaluations Management (View Only)
+    Route::get('/coordinator/evaluations', [CoordinatorController::class, 'evaluations'])->name('coordinator.evaluations');
+    Route::get('/coordinator/evaluations/{evaluationId}/view', [CoordinatorController::class, 'viewStudentEvaluation'])->name('coordinator.evaluations.show');
+    Route::get('/coordinator/evaluations/student/{studentId}', [CoordinatorController::class, 'getStudentEvaluations'])->name('coordinator.evaluations.student');
     
     // 4. Attendance Monitoring (View Only)
     Route::get('/coordinator/attendance', [CoordinatorController::class, 'attendanceRecords'])->name('coordinator.attendance');

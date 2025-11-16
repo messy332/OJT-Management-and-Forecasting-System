@@ -55,6 +55,14 @@ class OjtInfomation extends Model
         return $this->dailyTimeRecords();
     }
 
+    /**
+     * Get all evaluations for this OJT record
+     */
+    public function evaluations()
+    {
+        return $this->hasMany(Evaluation::class, 'ojt_id', 'ojt_id');
+    }
+
     protected $casts = [
         'ojt_start_date' => 'date',
         'ojt_end_date' => 'date',

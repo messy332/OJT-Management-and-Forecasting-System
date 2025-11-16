@@ -107,8 +107,29 @@ class EvaluationController extends Controller
      */
     public function show(Evaluation $evaluation)
     {
+        $user = Auth::user();
         $evaluation->load(['personalInformation', 'ojtInformation', 'evaluator']);
         
+        // Check if user is coordinator and verify access
+        if ($user->role && $user->role->slug === 'coordinator') {
+            $coordinatorName = $user->name;
+            
+            // Verify the student belongs to this coordinator
+            $belongsToCoordinator = OjtInfomation::where('student_id', $evaluation->student_id)
+                ->where('coordinator_fname', $coordinatorName)
+                ->exists();
+                
+            if (!$belongsToCoordinator) {
+                abort(403, 'Unauthorized access to this evaluation.');
+            }
+            
+            // Use coordinator-specific view (VIEW ONLY)
+            $student = $evaluation->personalInformation;
+            $ojtInfo = $evaluation->ojtInformation;
+            return view('coordinator.evaluation_show', compact('evaluation', 'student', 'ojtInfo'));
+        }
+        
+        // For admin and supervisor, use the standard view
         return view('evaluations.show', compact('evaluation'));
     }
 
