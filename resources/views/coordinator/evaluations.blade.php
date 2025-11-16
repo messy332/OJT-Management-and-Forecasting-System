@@ -297,7 +297,7 @@
                                             
                                             @if($evaluations->count() > 0)
                                                 {{-- View Latest Evaluation --}}
-                                                <a href="{{ route('evaluations.show', $evaluations->first()) }}"
+                                                <a href="{{ route('coordinator.evaluations.show', $evaluations->first()->id) }}"
                                                    class="inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500" 
                                                    title="View Latest Evaluation">
                                                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -484,7 +484,7 @@ function generateEvaluationCard(eval) {
                         </div>
                     </div>
                 </div>
-                <a href="/evaluations/${eval.id}" 
+                <a href="/coordinator/evaluations/${eval.id}/view" 
                    class="ml-4 inline-flex items-center px-3 py-1 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
                     View
                 </a>

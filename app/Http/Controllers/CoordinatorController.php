@@ -134,7 +134,7 @@ class CoordinatorController extends Controller
         $coordinatorName = Auth::user()->name;
         
         // Get available offices
-        $offices = Office::orderBy('office_name')->get();
+        $offices = Office::orderBy('name')->get();
         
         return view('coordinator.students.create', compact('offices'));
     }
@@ -176,9 +176,16 @@ class CoordinatorController extends Controller
             ->where('coordinator_fname', $coordinatorName)
             ->firstOrFail();
         
-        $offices = Office::orderBy('office_name')->get();
+        $offices = Office::orderBy('name')->get();
         
-        return view('coordinator.students.edit', compact('ojt', 'offices'));
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+        
+        // Pass as 'student' to match the view
+        $student = $ojt;
+        
+        return view('coordinator.students.edit', compact('student', 'offices', 'supervisors'));
     }
 
     /**
@@ -1732,5 +1739,147 @@ class CoordinatorController extends Controller
                 ? round(($ojt->hours_rendered / $ojt->required_ojt_hours) * 100, 1) 
                 : 0
         ]);
+    }
+
+    // ==========================================
+    // OFFICES MANAGEMENT (FULL CRUD - Same as Admin)
+    // ==========================================
+
+    /**
+     * Display offices management page (Same as Admin)
+     */
+    public function manageOffices()
+    {
+        $offices = Office::with('supervisor')->withCount('students')->paginate(15);
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+
+        return view('coordinator.offices', compact('offices', 'supervisors'));
+    }
+
+    /**
+     * Store a new office (Same as Admin)
+     */
+    public function createOffice(Request $request)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:offices,name',
+            'address' => 'required|string|max:500',
+            'contact_number' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'supervisor_id' => 'nullable|exists:users,id',
+            'status' => 'required|in:active,inactive',
+            'description' => 'nullable|string|max:1000',
+            'capacity' => 'required|integer|min:1|max:100'
+        ]);
+
+        Office::create($request->all());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Office created successfully!'
+            ]);
+        }
+
+        return redirect()->route('coordinator.offices')->with('success', 'Office created successfully!');
+    }
+
+    /**
+     * Show office details (Same as Admin)
+     */
+    public function showOffice(Office $office)
+    {
+        $office->load('supervisor', 'students');
+        
+        if (request()->expectsJson()) {
+            return response()->json([
+                'office' => $office,
+                'students_count' => $office->students->count(),
+                'available_slots' => $office->available_slots
+            ]);
+        }
+
+        return view('coordinator.office_show', compact('office'));
+    }
+
+    /**
+     * Show edit form for office (Same as Admin)
+     */
+    public function editOffice(Office $office)
+    {
+        $supervisors = User::whereHas('role', function($q) {
+            $q->where('slug', 'supervisor');
+        })->get();
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'office' => $office,
+                'supervisors' => $supervisors
+            ]);
+        }
+
+        return view('coordinator.office_edit', compact('office', 'supervisors'));
+    }
+
+    /**
+     * Update office (Same as Admin)
+     */
+    public function updateOffice(Request $request, Office $office)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:offices,name,' . $office->id,
+            'address' => 'required|string|max:500',
+            'contact_number' => 'nullable|string|max:20',
+            'email' => 'nullable|email|max:255',
+            'supervisor_id' => 'nullable|exists:users,id',
+            'status' => 'required|in:active,inactive',
+            'description' => 'nullable|string|max:1000',
+            'capacity' => 'required|integer|min:1|max:100'
+        ]);
+
+        $office->update($request->all());
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Office updated successfully!',
+                'office' => $office->fresh('supervisor')
+            ]);
+        }
+
+        return redirect()->route('coordinator.offices')->with('success', 'Office updated successfully!');
+    }
+
+    /**
+     * Delete office (Same as Admin)
+     */
+    public function deleteOffice(Office $office)
+    {
+        // Check if office has students assigned
+        if ($office->students()->count() > 0) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Cannot delete office with assigned students. Please reassign students first.'
+                ], 422);
+            }
+
+            return redirect()->route('coordinator.offices')
+                ->with('error', 'Cannot delete office with assigned students. Please reassign students first.');
+        }
+
+        $officeName = $office->name;
+        $office->delete();
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => "Office '{$officeName}' deleted successfully!"
+            ]);
+        }
+
+        return redirect()->route('coordinator.offices')->with('success', "Office '{$officeName}' deleted successfully!");
     }
 }

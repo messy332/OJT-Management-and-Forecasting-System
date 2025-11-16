@@ -276,20 +276,28 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/attendance', [CoordinatorController::class, 'attendanceRecords'])->name('coordinator.attendance');
     Route::get('/coordinator/attendance/student/{studentId}', [CoordinatorController::class, 'studentAttendance'])->name('coordinator.attendance.student');
     
-    // 4. Leave/Absence Requests (Approve/Reject)
+    // 5. Office Management (Full Access) - Same as Admin
+    Route::get('/coordinator/offices', [CoordinatorController::class, 'manageOffices'])->name('coordinator.offices');
+    Route::post('/coordinator/offices', [CoordinatorController::class, 'createOffice'])->name('coordinator.offices.create');
+    Route::get('/coordinator/offices/{office}', [CoordinatorController::class, 'showOffice'])->name('coordinator.offices.show');
+    Route::get('/coordinator/offices/{office}/edit', [CoordinatorController::class, 'editOffice'])->name('coordinator.offices.edit');
+    Route::put('/coordinator/offices/{office}', [CoordinatorController::class, 'updateOffice'])->name('coordinator.offices.update');
+    Route::delete('/coordinator/offices/{office}', [CoordinatorController::class, 'deleteOffice'])->name('coordinator.offices.delete');
+    
+    // 6. Leave/Absence Requests (Approve/Reject)
     Route::get('/coordinator/leave-requests', [CoordinatorController::class, 'leaveRequests'])->name('coordinator.leave.index');
     Route::post('/coordinator/leave-requests/{recordId}/process', [CoordinatorController::class, 'processLeaveRequest'])->name('coordinator.leave.process');
     
-    // 5. Reports/Summary
+    // 7. Reports/Summary
     Route::get('/coordinator/reports', [CoordinatorController::class, 'reports'])->name('coordinator.reports.index');
     Route::get('/coordinator/reports/export', [CoordinatorController::class, 'exportReports'])->name('coordinator.reports.export');
     
-    // Assignment Management
+    // 8. Assignment Management
     Route::get('/coordinator/assignments', [CoordinatorController::class, 'assignments'])->name('coordinator.assignments.index');
     Route::post('/coordinator/assignments', [CoordinatorController::class, 'assignStudent'])->name('coordinator.assignments.store');
     Route::post('/coordinator/assignments/bulk', [CoordinatorController::class, 'bulkAssign'])->name('coordinator.assignments.bulk');
     
-    // Company/Office Management (Full CRUD for Coordinators)
+    // 9. Company Management (Full CRUD for Coordinators)
     Route::get('/coordinator/companies', [CoordinatorController::class, 'companies'])->name('coordinator.companies.index');
     Route::get('/coordinator/companies/create', [CoordinatorController::class, 'createCompany'])->name('coordinator.companies.create');
     Route::post('/coordinator/companies', [CoordinatorController::class, 'storeCompany'])->name('coordinator.companies.store');

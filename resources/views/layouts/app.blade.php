@@ -193,6 +193,19 @@
                       </a>
                     </li>
 
+                    <!-- Office Management -->
+                    <li class="pt-2">
+                      <div class="px-3 text-xs uppercase tracking-wide text-green-100/80">Office Management</div>
+                    </li>
+                    <li>
+                      <a href="{{ route('coordinator.offices') }}" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700 {{ request()->routeIs('coordinator.offices*') ? 'bg-green-700' : '' }}">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m2.25-18v18m13.5-18v18m2.25-18v18M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75" />
+                        </svg>
+                        <span>Manage Offices</span>
+                      </a>
+                    </li>
+
                     @elseif(Auth::user()->isSupervisor())
                     <!-- Supervisor Navigation -->
                     <li class="pt-2">
