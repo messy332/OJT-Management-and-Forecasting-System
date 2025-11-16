@@ -6,7 +6,7 @@
         <!-- Main Dashboard Container -->
         <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
             <!-- Dashboard Header -->
-            <div class="bg-blue-600 overflow-hidden shadow-lg sm:rounded-2xl p-6">
+            <div class="bg-green-600 overflow-hidden shadow-lg sm:rounded-2xl p-6">
                 <div class="flex items-center justify-between flex-wrap gap-4">
                     <div class="flex items-center">
                         <div class="w-14 h-14 bg-white bg-opacity-20 rounded-xl flex items-center justify-center mr-4">
@@ -16,11 +16,11 @@
                         </div>
                         <div>
                             <h1 class="text-2xl font-bold text-white mb-1">Supervisor Dashboard</h1>
-                            <p class="text-blue-100 text-sm">Welcome back, {{ Auth::user()->name }}!</p>
+                            <p class="text-green-100 text-sm">Welcome back, {{ Auth::user()->name }}!</p>
                         </div>
                     </div>
                     <div class="text-right">
-                        <p class="text-blue-100 text-sm">{{ now()->format('l, F j, Y') }}</p>
+                        <p class="text-green-100 text-sm">{{ now()->format('l, F j, Y') }}</p>
                         <p class="text-white text-lg font-semibold" id="currentTime">{{ now()->format('g:i A') }}</p>
                     </div>
                 </div>
@@ -39,8 +39,8 @@
                                 <p class="text-3xl font-bold text-gray-900">{{ $metrics['total_assigned'] }}</p>
                                 <p class="text-xs text-gray-500 mt-1">Assigned students</p>
                             </div>
-                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
                                 </svg>
                             </div>
@@ -111,7 +111,7 @@
                             <div class="space-y-3">
                                 <!-- My Students -->
                                 <a href="{{ route('supervisor.students') }}" class="w-full flex items-center p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
-                                    <svg class="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
                                     </svg>
                                     <div>
@@ -158,7 +158,7 @@
                                     </svg>
                                     Assigned Students
                                 </h3>
-                                <a href="{{ route('supervisor.students') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                                <a href="{{ route('supervisor.students') }}" class="text-green-600 hover:text-green-800 text-sm font-medium flex items-center">
                                     View All
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -173,7 +173,7 @@
                                 @foreach($assignedStudents->take(5) as $student)
                                     <div class="flex items-center justify-between p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
                                         <div class="flex items-center">
-                                            <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-3 shadow-sm">
+                                            <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mr-3 shadow-sm">
                                                 <span class="text-white text-sm font-semibold">
                                                     {{ substr($student->schoolInformation->personalInformation->fname ?? 'S', 0, 1) }}{{ substr($student->schoolInformation->personalInformation->lname ?? '', 0, 1) }}
                                                 </span>
@@ -189,7 +189,7 @@
                                         <div class="text-right">
                                             <span class="px-2.5 py-1 text-xs font-semibold rounded-full
                                                 @if($student->ojt_status == 'Completed') bg-green-100 text-green-800
-                                                @elseif($student->ojt_status == 'Ongoing') bg-blue-100 text-blue-800
+                                                @elseif($student->ojt_status == 'Ongoing') bg-green-100 text-green-800
                                                 @else bg-gray-100 text-gray-800 @endif">
                                                 {{ $student->ojt_status }}
                                             </span>
@@ -220,7 +220,7 @@
                                     </svg>
                                     Recent Attendance
                                 </h3>
-                                <a href="{{ route('supervisor.attendance') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                                <a href="{{ route('supervisor.attendance') }}" class="text-green-600 hover:text-green-800 text-sm font-medium flex items-center">
                                     View All
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>

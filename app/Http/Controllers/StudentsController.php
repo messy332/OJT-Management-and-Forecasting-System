@@ -1657,17 +1657,27 @@ class StudentsController extends Controller
     }
 
     /**
-     * Show OJT student profile edit form
+     * Show OJT student profile summary
      */
-    public function editOjtProfile()
+    public function showOjtProfile()
     {
         $user = Auth::user();
         
-        // Get student information
-        $student = PersonalInformation::where('student_id', $user->username)->first();
+        // Get student information based on username or email (same logic as dashboard)
+        $student = PersonalInformation::with(['schoolInformation.ojtInfomation'])
+            ->where(function($query) use ($user) {
+                $query->where('username', $user->name)
+                      ->orWhere('email', $user->email);
+            })
+            ->first();
         
         if (!$student) {
-            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
+            \Log::error('Student profile not found', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'user_email' => $user->email
+            ]);
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found. Please contact your coordinator to set up your profile.');
         }
         
         // Get school information
@@ -1675,8 +1685,75 @@ class StudentsController extends Controller
         
         // Get latest OJT information
         $ojt = null;
-        if ($school) {
-            $ojt = $school->ojtInfomation()->orderByDesc('ojt_start_date')->first();
+        if ($school && $school->ojtInfomation) {
+            $ojt = $school->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        }
+        
+        // Check if profile is incomplete
+        $isIncomplete = empty($student->fname) || empty($student->lname) || empty($student->email);
+        
+        \Log::info('OJT Profile View', [
+            'student_id' => $student->student_id,
+            'has_school' => $school !== null,
+            'has_ojt' => $ojt !== null,
+            'is_incomplete' => $isIncomplete
+        ]);
+        
+        return view('ojt.profile.show', compact('student', 'school', 'ojt'));
+    }
+
+    /**
+     * Show OJT student profile edit form
+     */
+    public function editOjtProfile()
+    {
+        $user = Auth::user();
+        
+        // Get student information based on username or email (same logic as dashboard)
+        $student = PersonalInformation::with(['schoolInformation.ojtInfomation'])
+            ->where(function($query) use ($user) {
+                $query->where('username', $user->name)
+                      ->orWhere('email', $user->email);
+            })
+            ->first();
+        
+        if (!$student) {
+            \Log::error('Student profile not found for edit', [
+                'user_id' => $user->id,
+                'user_name' => $user->name,
+                'user_email' => $user->email
+            ]);
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found. Please contact your coordinator to set up your profile.');
+        }
+        
+        // Get school information
+        $school = $student->schoolInformation;
+        
+        // Create school information if it doesn't exist
+        if (!$school) {
+            $school = new SchoolInformation();
+            $school->school_id = ((int) SchoolInformation::max('school_id') ?? 0) + 1;
+            $school->per_id = $student->per_id;
+            $school->student_id = $student->student_id;
+            $school->school_name = '';
+            $school->department = '';
+            $school->course = '';
+            $school->year_level = '4th Year';
+            $school->semester = '1st Sem';
+            $school->section = '';
+            $school->student_type = 'Regular';
+            $school->academic_year = '';
+            $school->save();
+            
+            // Refresh the relationship
+            $student->load('schoolInformation');
+            $school = $student->schoolInformation;
+        }
+        
+        // Get latest OJT information
+        $ojt = null;
+        if ($school && $school->ojtInfomation) {
+            $ojt = $school->ojtInfomation->sortByDesc('ojt_start_date')->first();
         }
         
         return view('ojt.profile.edit', compact('student', 'school', 'ojt'));
@@ -1689,11 +1766,15 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         
-        // Get student information
-        $student = PersonalInformation::where('student_id', $user->username)->first();
+        // Get student information based on username or email (same logic as dashboard)
+        $student = PersonalInformation::where(function($query) use ($user) {
+                $query->where('username', $user->name)
+                      ->orWhere('email', $user->email);
+            })
+            ->first();
         
         if (!$student) {
-            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found. Please contact your coordinator.');
         }
         
         $validated = $request->validate([
@@ -1713,14 +1794,14 @@ class StudentsController extends Controller
             'school_name' => 'required|string|max:64',
             'department' => 'required|string|max:64',
             'course' => 'required|string|max:64',
-            'year_level' => 'required|string|in:4th Year',
+            'year_level' => 'required|string|in:1st Year,2nd Year,3rd Year,4th Year',
             'semester' => 'required|string|in:1st Sem,2nd Sem',
             'section' => 'required|string|max:40',
-            'student_type' => 'required|string|max:40',
+            'student_type' => 'required|string|in:Regular,Irregular',
             'academic_year' => 'required|string|max:40',
             
             // OJT Information (limited fields students can edit)
-            'skills_specialization' => 'nullable|string|max:40',
+            'skills_specialization' => 'nullable|string|max:255',
             'coordinator_contact_number' => 'nullable|string|max:25',
         ]);
         
@@ -1738,29 +1819,38 @@ class StudentsController extends Controller
             $student->person_contact_number = $validated['person_contact_number'] ?? null;
             $student->save();
             
-            // Update School Information
+            // Update or Create School Information
             $school = $student->schoolInformation;
-            if ($school) {
-                $school->school_name = $validated['school_name'];
-                $school->department = $validated['department'];
-                $school->course = $validated['course'];
-                $school->year_level = $validated['year_level'];
-                $school->semester = $validated['semester'];
-                $school->section = $validated['section'];
-                $school->student_type = $validated['student_type'];
-                $school->academic_year = $validated['academic_year'];
-                $school->save();
-                
-                // Update OJT Information (limited fields)
-                $ojt = $school->ojtInfomation()->orderByDesc('ojt_start_date')->first();
-                if ($ojt) {
-                    $ojt->skills_specialization = $validated['skills_specialization'] ?? $ojt->skills_specialization;
-                    $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? $ojt->coordinator_contact_number;
-                    $ojt->save();
+            if (!$school) {
+                $school = new SchoolInformation();
+                $school->school_id = ((int) SchoolInformation::max('school_id') ?? 0) + 1;
+                $school->per_id = $student->per_id;
+                $school->student_id = $student->student_id;
+            }
+            
+            $school->school_name = $validated['school_name'];
+            $school->department = $validated['department'];
+            $school->course = $validated['course'];
+            $school->year_level = $validated['year_level'];
+            $school->semester = $validated['semester'];
+            $school->section = $validated['section'];
+            $school->student_type = $validated['student_type'];
+            $school->academic_year = $validated['academic_year'];
+            $school->save();
+            
+            // Update OJT Information (limited fields) if it exists
+            $ojt = $school->ojtInfomation()->orderByDesc('ojt_start_date')->first();
+            if ($ojt) {
+                if (isset($validated['skills_specialization'])) {
+                    $ojt->skills_specialization = $validated['skills_specialization'];
                 }
+                if (isset($validated['coordinator_contact_number'])) {
+                    $ojt->coordinator_contact_number = $validated['coordinator_contact_number'];
+                }
+                $ojt->save();
             }
         });
         
-        return redirect()->route('ojt.profile.edit')->with('status', 'Profile updated successfully!');
+        return redirect()->route('ojt.profile.show')->with('success', 'Profile updated successfully!');
     }
 }

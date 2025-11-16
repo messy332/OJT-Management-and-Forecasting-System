@@ -32,7 +32,8 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     });
     Route::post('/students/password/change', [StudentsController::class, 'changePassword'])->name('students.password.change');
     
-    // OJT Student Edit Profile
+    // OJT Student Profile
+    Route::get('/ojt/profile', [StudentsController::class, 'showOjtProfile'])->name('ojt.profile.show');
     Route::get('/ojt/profile/edit', [StudentsController::class, 'editOjtProfile'])->name('ojt.profile.edit');
     Route::put('/ojt/profile/update', [StudentsController::class, 'updateOjtProfile'])->name('ojt.profile.update');
 });
