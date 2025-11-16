@@ -119,48 +119,11 @@ class CoordinatorController extends Controller
     // ==========================================
 
     /**
-     * Display all students managed by this coordinator
-     * Uses SAME interface as admin but with data restrictions
-     * Only shows students added by coordinator or supervisors under their coordination
+     * Redirect to student personal information page
      */
     public function students(Request $request)
     {
-        $coordinatorName = Auth::user()->name;
-        
-        // Get students under this coordinator
-        $query = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->where('coordinator_fname', $coordinatorName);
-
-        // Apply filters
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('student_id', 'LIKE', "%{$search}%")
-                  ->orWhereHas('schoolInformation.personalInformation', function($pq) use ($search) {
-                      $pq->where('fname', 'LIKE', "%{$search}%")
-                         ->orWhere('lname', 'LIKE', "%{$search}%");
-                  });
-            });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('ojt_status', $request->status);
-        }
-
-        if ($request->filled('office')) {
-            $query->where('assigned_office', $request->office);
-        }
-
-        $students = $query->orderBy('created_at', 'desc')->paginate(15)->appends($request->query());
-
-        // Get filter options
-        $statuses = ['Pending', 'Ongoing', 'Completed'];
-        $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
-            ->whereNotNull('assigned_office')
-            ->distinct()
-            ->pluck('assigned_office');
-
-        return view('coordinator.students.index', compact('students', 'statuses', 'offices'));
+        return redirect()->route('coordinator.students.personal.index');
     }
 
     /**
