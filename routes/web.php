@@ -6,10 +6,15 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\CoordinatorController;
+use App\Http\Controllers\DemoController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', [WelcomeController::class, 'index']);
+
+// Demo Routes (Public Access)
+Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
+Route::get('/demo/{role}', [DemoController::class, 'roleDemo'])->name('demo.role');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
