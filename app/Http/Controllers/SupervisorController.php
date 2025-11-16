@@ -155,23 +155,37 @@ class SupervisorController extends Controller
 
         // Base query for personal information
         $query = DB::table('personal_information as pi')
-            ->leftJoin('school_information as si', 'pi.student_id', '=', 'si.student_id')
-            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-            ->select(
-                'pi.*',
-                'si.school_id',
-                'si.course',
-                'si.year_level',
-                'oi.ojt_id',
-                'oi.ojt_status',
-                'oi.assigned_office',
-                'oi.supervisor_fname'
-            );
+            ->leftJoin('school_information as si', 'pi.student_id', '=', 'si.student_id');
 
         // Filter by supervisor (unless super admin)
         if ($user->role->slug !== 'super_admin') {
+            // For supervisors, only show students assigned to them (INNER JOIN with ojt_infomation)
             $supervisorName = $user->name;
-            $query->where('oi.supervisor_fname', $supervisorName);
+            $query->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+                ->where('oi.supervisor_fname', $supervisorName)
+                ->select(
+                    'pi.*',
+                    'si.school_id',
+                    'si.course',
+                    'si.year_level',
+                    'oi.ojt_id',
+                    'oi.ojt_status',
+                    'oi.assigned_office',
+                    'oi.supervisor_fname'
+                );
+        } else {
+            // For super admin, show all students (LEFT JOIN to include students without OJT)
+            $query->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+                ->select(
+                    'pi.*',
+                    'si.school_id',
+                    'si.course',
+                    'si.year_level',
+                    'oi.ojt_id',
+                    'oi.ojt_status',
+                    'oi.assigned_office',
+                    'oi.supervisor_fname'
+                );
         }
 
         // Apply search filter
@@ -188,20 +202,32 @@ class SupervisorController extends Controller
 
         // Calculate statistics
         $statsQuery = DB::table('personal_information as pi')
-            ->leftJoin('school_information as si', 'pi.student_id', '=', 'si.student_id')
-            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id');
+            ->leftJoin('school_information as si', 'pi.student_id', '=', 'si.student_id');
 
         if ($user->role->slug !== 'super_admin') {
-            $statsQuery->where('oi.supervisor_fname', $user->name);
+            // For supervisors, only count students assigned to them
+            $statsQuery->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+                ->where('oi.supervisor_fname', $user->name);
+            
+            $statistics = [
+                'total' => $statsQuery->count(),
+                'complete' => (clone $statsQuery)->whereNotNull('si.school_id')->count(),
+                'school_only' => (clone $statsQuery)->whereNotNull('si.school_id')->count(),
+                'personal_only' => 0, // Supervisors only see students with OJT records
+                'ojt_enrolled' => (clone $statsQuery)->count(), // All their students have OJT
+            ];
+        } else {
+            // For super admin, show all statistics
+            $statsQuery->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id');
+            
+            $statistics = [
+                'total' => $statsQuery->count(),
+                'complete' => (clone $statsQuery)->whereNotNull('si.school_id')->whereNotNull('oi.ojt_id')->count(),
+                'school_only' => (clone $statsQuery)->whereNotNull('si.school_id')->whereNull('oi.ojt_id')->count(),
+                'personal_only' => (clone $statsQuery)->whereNull('si.school_id')->whereNull('oi.ojt_id')->count(),
+                'ojt_enrolled' => (clone $statsQuery)->whereNotNull('oi.ojt_id')->count(),
+            ];
         }
-
-        $statistics = [
-            'total' => $statsQuery->count(),
-            'complete' => $statsQuery->whereNotNull('si.school_id')->whereNotNull('oi.ojt_id')->count(),
-            'school_only' => $statsQuery->whereNotNull('si.school_id')->whereNull('oi.ojt_id')->count(),
-            'personal_only' => $statsQuery->whereNull('si.school_id')->whereNull('oi.ojt_id')->count(),
-            'ojt_enrolled' => $statsQuery->whereNotNull('oi.ojt_id')->count(),
-        ];
 
         return view('supervisor.students.personal', compact('people', 'statistics'));
     }
@@ -215,22 +241,37 @@ class SupervisorController extends Controller
         $search = $request->get('q', '');
 
         $query = DB::table('school_information as si')
-            ->join('personal_information as pi', 'si.student_id', '=', 'pi.student_id')
-            ->leftJoin('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
-            ->select(
-                'si.*',
-                'pi.fname',
-                'pi.lname',
-                'oi.ojt_id',
-                'oi.ojt_status',
-                'oi.assigned_office',
-                'oi.supervisor_fname'
-            );
+            ->join('personal_information as pi', 'si.student_id', '=', 'pi.student_id');
 
         // Filter by supervisor (unless super admin)
         if ($user->role->slug !== 'super_admin') {
+            // For supervisors, only show students assigned to them (INNER JOIN with ojt_infomation)
             $supervisorName = $user->name;
-            $query->where('oi.supervisor_fname', $supervisorName);
+            $query->join('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
+                ->where('oi.supervisor_fname', $supervisorName)
+                ->select(
+                    'si.*',
+                    'pi.fname',
+                    'pi.lname',
+                    'pi.per_id',
+                    'oi.ojt_id',
+                    'oi.ojt_status',
+                    'oi.assigned_office',
+                    'oi.supervisor_fname'
+                );
+        } else {
+            // For super admin, show all students (LEFT JOIN to include students without OJT)
+            $query->leftJoin('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
+                ->select(
+                    'si.*',
+                    'pi.fname',
+                    'pi.lname',
+                    'pi.per_id',
+                    'oi.ojt_id',
+                    'oi.ojt_status',
+                    'oi.assigned_office',
+                    'oi.supervisor_fname'
+                );
         }
 
         // Apply search filter
@@ -247,18 +288,28 @@ class SupervisorController extends Controller
 
         // Calculate statistics
         $statsQuery = DB::table('school_information as si')
-            ->join('personal_information as pi', 'si.student_id', '=', 'pi.student_id')
-            ->leftJoin('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id');
+            ->join('personal_information as pi', 'si.student_id', '=', 'pi.student_id');
 
         if ($user->role->slug !== 'super_admin') {
-            $statsQuery->where('oi.supervisor_fname', $user->name);
+            // For supervisors, only count students assigned to them
+            $statsQuery->join('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
+                ->where('oi.supervisor_fname', $user->name);
+            
+            $statistics = [
+                'total' => $statsQuery->count(),
+                'with_ojt' => (clone $statsQuery)->count(), // All their students have OJT
+                'without_ojt' => 0, // Supervisors only see students with OJT records
+            ];
+        } else {
+            // For super admin, show all statistics
+            $statsQuery->leftJoin('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id');
+            
+            $statistics = [
+                'total' => $statsQuery->count(),
+                'with_ojt' => (clone $statsQuery)->whereNotNull('oi.ojt_id')->count(),
+                'without_ojt' => (clone $statsQuery)->whereNull('oi.ojt_id')->count(),
+            ];
         }
-
-        $statistics = [
-            'total' => $statsQuery->count(),
-            'with_ojt' => $statsQuery->whereNotNull('oi.ojt_id')->count(),
-            'without_ojt' => $statsQuery->whereNull('oi.ojt_id')->count(),
-        ];
 
         return view('supervisor.students.school', compact('schools', 'statistics'));
     }
@@ -636,20 +687,27 @@ class SupervisorController extends Controller
         }
 
         $validated = $request->validate([
-            'evaluation_period' => 'required|string|max:100',
             'evaluation_date' => 'nullable|date',
             'technical_skills' => 'required|integer|min:1|max:5',
-            'work_quality' => 'required|integer|min:1|max:5',
+            'work_quality' => 'nullable|integer|min:1|max:5',
             'punctuality' => 'required|integer|min:1|max:5',
             'communication' => 'required|integer|min:1|max:5',
             'teamwork' => 'required|integer|min:1|max:5',
             'initiative' => 'required|integer|min:1|max:5',
-            'overall_rating' => 'required|integer|min:1|max:5',
             'strengths' => 'nullable|string|max:1000',
             'areas_for_improvement' => 'nullable|string|max:1000',
             'recommendations' => 'nullable|string|max:1000',
             'supervisor_comments' => 'nullable|string|max:1000'
         ]);
+
+        // Calculate overall rating as average of the 5 ratings
+        $overallRating = round((
+            $validated['technical_skills'] +
+            $validated['communication'] +
+            $validated['teamwork'] +
+            $validated['punctuality'] +
+            $validated['initiative']
+        ) / 5, 1);
 
         // Get the evaluation
         $evaluation = Evaluation::where('ojt_id', $ojtId)
@@ -660,21 +718,26 @@ class SupervisorController extends Controller
         // No need to check evaluator_id - if they can access the student, they can update the evaluation
 
         // Update the evaluation
-        $evaluation->update([
-            'evaluation_period' => $validated['evaluation_period'],
+        $updateData = [
             'evaluation_date' => $validated['evaluation_date'] ?? $evaluation->evaluation_date,
             'technical_skills_rating' => $validated['technical_skills'],
-            'work_quality_rating' => $validated['work_quality'],
             'punctuality_rating' => $validated['punctuality'],
             'communication_rating' => $validated['communication'],
             'teamwork_rating' => $validated['teamwork'],
             'initiative_rating' => $validated['initiative'],
-            'overall_rating' => $validated['overall_rating'],
+            'overall_rating' => $overallRating,
             'strengths' => $validated['strengths'],
             'areas_for_improvement' => $validated['areas_for_improvement'],
             'recommendations' => $validated['recommendations'],
             'comments' => $validated['supervisor_comments'],
-        ]);
+        ];
+
+        // Only update work_quality if provided
+        if (isset($validated['work_quality'])) {
+            $updateData['work_quality_rating'] = $validated['work_quality'];
+        }
+
+        $evaluation->update($updateData);
 
         return redirect()->route('supervisor.evaluations.show', $ojtId)
             ->with('success', 'Evaluation updated successfully');
@@ -805,16 +868,93 @@ class SupervisorController extends Controller
                 ->findOrFail($ojtId);
         }
 
-        // Get week parameter (default to current week)
-        $week = $request->get('week', 1);
-        
-        // Get DTR records grouped by weeks
-        $weeklyAttendance = $this->getWeeklyAttendance($student->schoolInformation->personalInformation->student_id, $week);
-        
-        // Calculate attendance statistics
-        $stats = $this->calculateAttendanceStats($student);
+        $studentId = $student->schoolInformation->personalInformation->student_id;
 
-        return view('supervisor.student_attendance', compact('student', 'weeklyAttendance', 'stats', 'week'));
+        // Get attendance records for the student
+        $attendance = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'desc')
+            ->paginate(20);
+
+        // Calculate summary statistics
+        $allRecords = DailyTimeRecord::where('student_id', $studentId)->get();
+        
+        $summary = [
+            'total_days' => $allRecords->count(),
+            'present_days' => $allRecords->where('daily_status', 'Present')->count(),
+            'late_days' => $allRecords->where('daily_status', 'Late')->count(),
+            'absent_days' => $allRecords->where('daily_status', 'Absent')->count(),
+            'excused_days' => $allRecords->where('daily_status', 'Excused')->count(),
+            'total_hours' => $allRecords->sum('total_hours') ?? 0,
+            'attendance_rate' => $allRecords->count() > 0 
+                ? round(($allRecords->whereIn('daily_status', ['Present', 'Late'])->count() / $allRecords->count()) * 100, 1) 
+                : 0
+        ];
+
+        // Calculate weekly attendance data
+        $weeklyData = DailyTimeRecord::where('student_id', $studentId)
+            ->orderBy('date', 'desc')
+            ->get()
+            ->groupBy(function($record) {
+                return \Carbon\Carbon::parse($record->date)->startOfWeek()->format('Y-m-d');
+            })
+            ->map(function($weekRecords, $weekStart) {
+                $present = $weekRecords->where('daily_status', 'Present')->count();
+                $late = $weekRecords->where('daily_status', 'Late')->count();
+                $absent = $weekRecords->where('daily_status', 'Absent')->count();
+                
+                // Count undertime (less than expected hours OR missing afternoon session)
+                $undertime = $weekRecords->filter(function($record) {
+                    // Undertime if: has some hours but less than 8, OR has AM session but no PM session
+                    $hasAmSession = $record->am_time_in && $record->am_time_out;
+                    $hasPmSession = $record->pm_time_in && $record->pm_time_out;
+                    
+                    return ($record->total_hours < 8 && $record->total_hours > 0) || 
+                           ($hasAmSession && !$hasPmSession);
+                })->count();
+                
+                // Count missed time in - when AM time in is missing OR PM time in is missing (but not both absent)
+                $missedTimeIn = $weekRecords->filter(function($record) {
+                    // Missed time in if: missing AM time in OR missing PM time in (but has some attendance)
+                    $missingAmIn = !$record->am_time_in;
+                    $missingPmIn = !$record->pm_time_in;
+                    $hasAnyAttendance = $record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out;
+                    
+                    // Count if missing either time in AND has some attendance (not fully absent)
+                    return ($missingAmIn || $missingPmIn) && $hasAnyAttendance;
+                })->count();
+                
+                // Count missed time out - when AM time out is missing OR PM time out is missing (but has time in)
+                $missedTimeOut = $weekRecords->filter(function($record) {
+                    // Missed time out if: has time in but missing time out
+                    $missingAmOut = $record->am_time_in && !$record->am_time_out;
+                    $missingPmOut = $record->pm_time_in && !$record->pm_time_out;
+                    
+                    return $missingAmOut || $missingPmOut;
+                })->count();
+                
+                $totalHours = $weekRecords->sum('total_hours');
+                
+                return [
+                    'week_start' => $weekStart,
+                    'week_end' => \Carbon\Carbon::parse($weekStart)->endOfWeek()->format('Y-m-d'),
+                    'present' => $present,
+                    'late' => $late,
+                    'absent' => $absent,
+                    'undertime' => $undertime,
+                    'missed_time_in' => $missedTimeIn,
+                    'missed_time_out' => $missedTimeOut,
+                    'total_hours' => round($totalHours, 2),
+                    'total_days' => $weekRecords->count()
+                ];
+            })
+            ->values()
+            ->map(function($week, $index) {
+                $week['week_number'] = $index + 1;
+                return $week;
+            });
+
+        return view('supervisor.student_attendance', compact('student', 'summary', 'weeklyData'))
+            ->with('records', $attendance);
     }
 
     /**
@@ -902,6 +1042,15 @@ class SupervisorController extends Controller
                 ->findOrFail($ojtId);
         }
 
+        // Check if evaluation already exists for this student
+        $existingEvaluation = Evaluation::where('ojt_id', $ojtId)->first();
+        
+        if ($existingEvaluation) {
+            // Redirect to edit the existing evaluation instead
+            return redirect()->route('supervisor.evaluations.edit', ['ojtId' => $ojtId, 'evaluationId' => $existingEvaluation->id])
+                ->with('info', 'An evaluation already exists for this student. You can edit it here.');
+        }
+
         return view('supervisor.evaluation_create', compact('student'));
     }
 
@@ -921,8 +1070,15 @@ class SupervisorController extends Controller
                 ->findOrFail($ojtId);
         }
 
+        // Check if evaluation already exists for this student
+        $existingEvaluation = Evaluation::where('ojt_id', $ojtId)->first();
+        
+        if ($existingEvaluation) {
+            return redirect()->route('supervisor.evaluations.edit', ['ojtId' => $ojtId, 'evaluationId' => $existingEvaluation->id])
+                ->with('error', 'An evaluation already exists for this student. Please edit the existing evaluation instead.');
+        }
+
         $validated = $request->validate([
-            'evaluation_period' => 'required|string|max:100',
             'evaluation_date' => 'nullable|date',
             'technical_skills' => 'required|integer|min:1|max:5',
             'work_quality' => 'required|integer|min:1|max:5',
@@ -930,12 +1086,20 @@ class SupervisorController extends Controller
             'communication' => 'required|integer|min:1|max:5',
             'teamwork' => 'required|integer|min:1|max:5',
             'initiative' => 'required|integer|min:1|max:5',
-            'overall_performance' => 'required|integer|min:1|max:5',
             'strengths' => 'nullable|string|max:1000',
             'areas_for_improvement' => 'nullable|string|max:1000',
             'recommendations' => 'nullable|string|max:1000',
             'comments' => 'nullable|string|max:1000'
         ]);
+
+        // Calculate overall rating as average of the 5 ratings
+        $overallRating = round((
+            $validated['technical_skills'] +
+            $validated['communication'] +
+            $validated['teamwork'] +
+            $validated['punctuality'] +
+            $validated['initiative']
+        ) / 5, 1);
 
         // Create evaluation in the evaluations table
         Evaluation::create([
@@ -944,14 +1108,14 @@ class SupervisorController extends Controller
             'evaluator_id' => $user->id,
             'evaluation_type' => 'performance',
             'evaluation_date' => $validated['evaluation_date'] ?? now(),
-            'evaluation_period' => $validated['evaluation_period'],
+            'evaluation_period' => now()->format('F Y'),
             'technical_skills_rating' => $validated['technical_skills'],
             'work_quality_rating' => $validated['work_quality'],
             'punctuality_rating' => $validated['punctuality'],
             'communication_rating' => $validated['communication'],
-            'teamwork_rating' => $validated['initiative'],
+            'teamwork_rating' => $validated['teamwork'],
             'initiative_rating' => $validated['initiative'],
-            'overall_rating' => $validated['overall_performance'],
+            'overall_rating' => $overallRating,
             'strengths' => $validated['strengths'],
             'areas_for_improvement' => $validated['areas_for_improvement'],
             'recommendations' => $validated['recommendations'],
@@ -971,13 +1135,11 @@ class SupervisorController extends Controller
     public function attendanceRecords(Request $request)
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
-        // Use the EXACT same query structure as admin, but filter by supervisor
+        // Build base query
         $query = DB::table('daily_time_records as dtr')
             ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
             ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.supervisor_fname', $supervisorName) // ONLY DIFFERENCE: Filter by supervisor
             ->select(
                 'dtr.*',
                 'pi.fname',
@@ -989,6 +1151,12 @@ class SupervisorController extends Controller
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
+
+        // Filter by supervisor (unless super admin)
+        if ($user->role->slug !== 'super_admin') {
+            $supervisorName = $user->name;
+            $query->where('oi.supervisor_fname', $supervisorName);
+        }
 
         // Apply filters (same as admin)
         if ($request->filled('search')) {
@@ -1046,39 +1214,34 @@ class SupervisorController extends Controller
 
         $attendanceRecords = $query->paginate(25)->appends($request->query());
 
-        // Get filter options (only for supervisor's students)
-        $offices = DB::table('ojt_infomation')
+        // Get filter options
+        $officesQuery = DB::table('ojt_infomation')
             ->select('assigned_office')
             ->distinct()
-            ->where('supervisor_fname', $supervisorName)
-            ->whereNotNull('assigned_office')
-            ->orderBy('assigned_office')
-            ->pluck('assigned_office');
+            ->whereNotNull('assigned_office');
+        
+        if ($user->role->slug !== 'super_admin') {
+            $officesQuery->where('supervisor_fname', $user->name);
+        }
+        
+        $offices = $officesQuery->orderBy('assigned_office')->pluck('assigned_office');
 
         $statuses = ['Present', 'Late', 'Absent', 'Excused'];
 
-        // Calculate summary statistics (only for supervisor's students)
+        // Calculate summary statistics
         $totalRecords = $attendanceRecords->total();
-        $presentCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.supervisor_fname', $supervisorName)
-            ->where('dtr.daily_status', 'Present')
-            ->count();
-        $lateCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.supervisor_fname', $supervisorName)
-            ->where('dtr.daily_status', 'Late')
-            ->count();
-        $absentCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.supervisor_fname', $supervisorName)
-            ->where('dtr.daily_status', 'Absent')
-            ->count();
-        $excusedCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.supervisor_fname', $supervisorName)
-            ->where('dtr.daily_status', 'Excused')
-            ->count();
+        
+        $statsQuery = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id');
+        
+        if ($user->role->slug !== 'super_admin') {
+            $statsQuery->where('oi.supervisor_fname', $user->name);
+        }
+        
+        $presentCount = (clone $statsQuery)->where('dtr.daily_status', 'Present')->count();
+        $lateCount = (clone $statsQuery)->where('dtr.daily_status', 'Late')->count();
+        $absentCount = (clone $statsQuery)->where('dtr.daily_status', 'Absent')->count();
+        $excusedCount = (clone $statsQuery)->where('dtr.daily_status', 'Excused')->count();
 
         $attendanceStats = [
             'total_records' => $totalRecords,
@@ -1089,10 +1252,15 @@ class SupervisorController extends Controller
             'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        // Get all students under this supervisor for the "Add Attendance" modal
-        $allStudents = DB::table('personal_information as pi')
-            ->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-            ->where('oi.supervisor_fname', $supervisorName)
+        // Get all students for the "Add Attendance" modal
+        $studentsQuery = DB::table('personal_information as pi')
+            ->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id');
+        
+        if ($user->role->slug !== 'super_admin') {
+            $studentsQuery->where('oi.supervisor_fname', $user->name);
+        }
+        
+        $allStudents = $studentsQuery
             ->select('pi.student_id', 'pi.fname', 'pi.lname', 'pi.student_id as student_number')
             ->orderBy('pi.lname')
             ->orderBy('pi.fname')
@@ -1107,7 +1275,6 @@ class SupervisorController extends Controller
     public function storeManualAttendance(Request $request)
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
         $request->validate([
             'student_id' => 'required|exists:personal_information,student_id',
@@ -1115,11 +1282,15 @@ class SupervisorController extends Controller
             'daily_status' => 'required|in:Present,Late,Absent,Excused',
         ]);
 
-        // Verify this student is under this supervisor
-        $student = DB::table('ojt_infomation')
-            ->where('student_id', $request->student_id)
-            ->where('supervisor_fname', $supervisorName)
-            ->first();
+        // Verify this student is under this supervisor (unless super admin)
+        $studentQuery = DB::table('ojt_infomation')
+            ->where('student_id', $request->student_id);
+        
+        if ($user->role->slug !== 'super_admin') {
+            $studentQuery->where('supervisor_fname', $user->name);
+        }
+        
+        $student = $studentQuery->first();
 
         if (!$student) {
             return response()->json(['success' => false, 'message' => 'You can only add attendance for your assigned students.'], 403);
@@ -1159,15 +1330,18 @@ class SupervisorController extends Controller
     public function editDTR($dtrId)
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
         $dtr = DailyTimeRecord::findOrFail($dtrId);
 
-        // Verify this student is under this supervisor
-        $student = DB::table('ojt_infomation')
-            ->where('student_id', $dtr->student_id)
-            ->where('supervisor_fname', $supervisorName)
-            ->first();
+        // Verify this student is under this supervisor (unless super admin)
+        $studentQuery = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id);
+        
+        if ($user->role->slug !== 'super_admin') {
+            $studentQuery->where('supervisor_fname', $user->name);
+        }
+        
+        $student = $studentQuery->first();
 
         if (!$student) {
             abort(403, 'You can only edit attendance for your assigned students.');
@@ -1177,7 +1351,7 @@ class SupervisorController extends Controller
         $studentInfo = DB::table('personal_information as pi')
             ->join('school_information as si', 'pi.student_id', '=', 'si.student_id')
             ->where('pi.student_id', $dtr->student_id)
-            ->select('pi.*', 'si.student_number', 'si.course', 'si.year_level')
+            ->select('pi.*', 'si.student_id', 'si.course', 'si.year_level')
             ->first();
 
         return view('supervisor.dtr_edit', compact('dtr', 'studentInfo'));
@@ -1189,15 +1363,18 @@ class SupervisorController extends Controller
     public function updateDTR(Request $request, $dtrId)
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
         $dtr = DailyTimeRecord::findOrFail($dtrId);
 
-        // Verify this student is under this supervisor
-        $student = DB::table('ojt_infomation')
-            ->where('student_id', $dtr->student_id)
-            ->where('supervisor_fname', $supervisorName)
-            ->first();
+        // Verify this student is under this supervisor (unless super admin)
+        $studentQuery = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id);
+        
+        if ($user->role->slug !== 'super_admin') {
+            $studentQuery->where('supervisor_fname', $user->name);
+        }
+        
+        $student = $studentQuery->first();
 
         if (!$student) {
             return redirect()->back()->with('error', 'You can only edit attendance for your assigned students.');
@@ -1230,15 +1407,18 @@ class SupervisorController extends Controller
     public function deleteDTR($dtrId)
     {
         $user = Auth::user();
-        $supervisorName = $user->name;
 
         $dtr = DailyTimeRecord::findOrFail($dtrId);
 
-        // Verify this student is under this supervisor
-        $student = DB::table('ojt_infomation')
-            ->where('student_id', $dtr->student_id)
-            ->where('supervisor_fname', $supervisorName)
-            ->first();
+        // Verify this student is under this supervisor (unless super admin)
+        $studentQuery = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id);
+        
+        if ($user->role->slug !== 'super_admin') {
+            $studentQuery->where('supervisor_fname', $user->name);
+        }
+        
+        $student = $studentQuery->first();
 
         if (!$student) {
             return redirect()->back()->with('error', 'You can only delete attendance for your assigned students.');
