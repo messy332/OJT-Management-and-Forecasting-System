@@ -1904,175 +1904,230 @@ class StudentsController extends Controller
     }
 
     /**
-     * Helper method to create student user account
+     * OJT Student Feedback - View and manage own feedback
      */
-    private function createStudentUserAccount($personalInfo)
+    public function ojtStudentFeedback(Request $request)
     {
-        // Generate username from student ID
-        $username = $personalInfo->student_id;
+        $user = Auth::user();
         
-        // Generate default password (student ID without dash)
-        $defaultPassword = str_replace('-', '', $personalInfo->student_id);
+        // Get student's personal information
+        $personal = PersonalInformation::where('student_id', $user->username)->first();
         
-        // Update personal information with credentials
-        $personalInfo->username = $username;
-        $personalInfo->password = bcrypt($defaultPassword);
-        $personalInfo->save();
-        
-        // Create user account if users table exists
-        try {
-            $studentRole = Role::where('slug', 'student')->first();
-            
-            if ($studentRole) {
-                User::create([
-                    'name' => $personalInfo->fname . ' ' . $personalInfo->lname,
-                    'email' => $personalInfo->email ?? $username . '@student.local',
-                    'password' => bcrypt($defaultPassword),
-                    'role_id' => $studentRole->id,
-                    'email_verified_at' => now(),
-                ]);
-            }
-        } catch (\Exception $e) {
-            \Log::warning('Could not create user account for student: ' . $e->getMessage());
+        if (!$personal) {
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
         }
-    }
 
-    /**
-     * DTR Index - View student's daily time records
-     */
-    public function dtrIndex($perId)
-    {
-        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
-        
-        // Get latest OJT record
-        $latestOjt = null;
+        // Get student's OJT information
+        $ojt = null;
         if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
-            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+            $ojt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
         }
-        
-        // Get DTR records
-        $dtrRecords = collect();
-        if ($latestOjt) {
-            $dtrRecords = DailyTimeRecord::where('student_id', $personal->student_id)
-                ->orderBy('date', 'desc')
-                ->paginate(30);
-        }
-        
-        return view('students.dtr_index', compact('personal', 'latestOjt', 'dtrRecords'));
-    }
 
-    /**
-     * DTR Record - Record time in/out
-     */
-    public function dtrRecord(Request $request, $perId)
-    {
-        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
-        
-        $validated = $request->validate([
-            'date' => 'required|date',
-            'session' => 'required|in:AM,PM',
-            'action' => 'required|in:time_in,time_out',
-            'time' => 'required|date_format:H:i',
-        ]);
-        
-        // Get latest OJT record
-        $latestOjt = null;
-        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
-            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
-        }
-        
-        if (!$latestOjt) {
-            return back()->withErrors(['error' => 'No OJT record found for this student.']);
-        }
-        
-        // Record to DTR
-        $this->recordToDTR($personal->student_id, $latestOjt->ojt_id, $validated['date'], $validated['session'], $validated['action'], $validated['time']);
-        
-        return redirect()->route('students.dtr.index', $perId)
-            ->with('success', 'Time recorded successfully!');
-    }
+        // Build query for student's own feedback
+        $query = DB::table('ojt_feedback as of')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'o.office_name',
+                'u.name as reviewer_name'
+            )
+            ->where('of.student_id', $personal->student_id);
 
-    /**
-     * DTR Manual - Manually add/edit DTR record
-     */
-    public function dtrManual(Request $request, $perId)
-    {
-        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
-        
-        $validated = $request->validate([
-            'date' => 'required|date',
-            'am_time_in' => 'nullable|date_format:H:i',
-            'am_time_out' => 'nullable|date_format:H:i',
-            'pm_time_in' => 'nullable|date_format:H:i',
-            'pm_time_out' => 'nullable|date_format:H:i',
-            'remarks' => 'nullable|string|max:500',
-        ]);
-        
-        // Get latest OJT record
-        $latestOjt = null;
-        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
-            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('of.feedback', 'like', "%$search%")
+                  ->orWhere('o.office_name', 'like', "%$search%");
+            });
         }
-        
-        if (!$latestOjt) {
-            return back()->withErrors(['error' => 'No OJT record found for this student.']);
+
+        if ($request->filled('status')) {
+            $query->where('of.status', $request->status);
         }
-        
-        // Create or update DTR record
-        $dtrData = [
-            'student_id' => $personal->student_id,
-            'ojt_id' => $latestOjt->ojt_id,
-            'date' => $validated['date'],
-            'remarks' => $validated['remarks'] ?? null,
+
+        if ($request->filled('rating')) {
+            $query->where('of.rating', $request->rating);
+        }
+
+        if ($request->filled('type')) {
+            $query->where('of.feedback_type', $request->type);
+        }
+
+        $feedbacks = $query->orderByDesc('of.created_at')->paginate(10);
+
+        // Calculate statistics for student's feedback
+        $stats = [
+            'total' => DB::table('ojt_feedback')->where('student_id', $personal->student_id)->count(),
+            'pending' => DB::table('ojt_feedback')->where('student_id', $personal->student_id)->where('status', 'pending')->count(),
+            'reviewed' => DB::table('ojt_feedback')->where('student_id', $personal->student_id)->where('status', 'reviewed')->count(),
+            'resolved' => DB::table('ojt_feedback')->where('student_id', $personal->student_id)->where('status', 'resolved')->count(),
+            'avg_rating' => DB::table('ojt_feedback')->where('student_id', $personal->student_id)->whereNotNull('rating')->avg('rating')
         ];
-        
-        // Add time fields if provided
-        if ($validated['am_time_in']) {
-            $dtrData['am_time_in'] = $validated['date'] . ' ' . $validated['am_time_in'] . ':00';
+
+        if ($stats['avg_rating']) {
+            $stats['avg_rating'] = number_format($stats['avg_rating'], 1);
         }
-        if ($validated['am_time_out']) {
-            $dtrData['am_time_out'] = $validated['date'] . ' ' . $validated['am_time_out'] . ':00';
-        }
-        if ($validated['pm_time_in']) {
-            $dtrData['pm_time_in'] = $validated['date'] . ' ' . $validated['pm_time_in'] . ':00';
-        }
-        if ($validated['pm_time_out']) {
-            $dtrData['pm_time_out'] = $validated['date'] . ' ' . $validated['pm_time_out'] . ':00';
-        }
-        
-        DailyTimeRecord::updateOrCreate(
-            [
-                'student_id' => $personal->student_id,
-                'date' => $validated['date']
-            ],
-            $dtrData
-        );
-        
-        return redirect()->route('students.dtr.index', $perId)
-            ->with('success', 'DTR record saved successfully!');
+
+        // Get offices for dropdown
+        $offices = DB::table('offices')->orderBy('office_name')->get();
+
+        return view('ojt.feedback', compact('feedbacks', 'stats', 'offices', 'personal', 'ojt'));
     }
 
     /**
-     * DTR Print - Generate printable DTR
+     * Store new feedback from OJT student
      */
-    public function dtrPrint($perId)
+    public function storeOjtFeedback(Request $request)
     {
-        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
+        $user = Auth::user();
         
-        // Get latest OJT record
-        $latestOjt = null;
-        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
-            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        // Get student's personal information
+        $personal = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$personal) {
+            return back()->with('error', 'Student profile not found.');
         }
+
+        $request->validate([
+            'office_id' => 'nullable|exists:offices,id',
+            'feedback' => 'required|string|max:1000',
+            'rating' => 'nullable|integer|min:1|max:5',
+            'feedback_type' => 'required|in:company,supervisor,experience,general'
+        ]);
+
+        DB::table('ojt_feedback')->insert([
+            'student_id' => $personal->student_id,
+            'office_id' => $request->office_id,
+            'feedback' => $request->feedback,
+            'rating' => $request->rating,
+            'feedback_type' => $request->feedback_type,
+            'status' => 'pending',
+            'created_at' => now(),
+            'updated_at' => now()
+        ]);
+
+        return redirect()->route('ojt.feedback')->with('success', 'Feedback submitted successfully!');
+    }
+
+    /**
+     * View single feedback detail for OJT student
+     */
+    public function viewOjtFeedback($id)
+    {
+        $user = Auth::user();
         
-        // Get DTR records
-        $dtrRecords = collect();
-        if ($latestOjt) {
-            $dtrRecords = DailyTimeRecord::where('student_id', $personal->student_id)
-                ->orderBy('date', 'asc')
-                ->get();
+        // Get student's personal information
+        $personal = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$personal) {
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
         }
+
+        $feedback = DB::table('ojt_feedback as of')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'o.office_name',
+                'o.office_address',
+                'u.name as reviewer_name'
+            )
+            ->where('of.id', $id)
+            ->where('of.student_id', $personal->student_id) // Ensure student can only view their own feedback
+            ->first();
+
+        if (!$feedback) {
+            return redirect()->route('ojt.feedback')->with('error', 'Feedback not found or access denied.');
+        }
+
+        // Get offices for dropdown
+        $offices = DB::table('offices')->orderBy('office_name')->get();
+
+        return view('ojt.feedback_view', compact('feedback', 'offices', 'personal'));
+    }
+
+    /**
+     * Update feedback (OJT student can only edit pending feedback)
+     */
+    public function updateOjtFeedback(Request $request, $id)
+    {
+        $user = Auth::user();
         
-        return view('students.dtr_print', compact('personal', 'latestOjt', 'dtrRecords'));
+        // Get student's personal information
+        $personal = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$personal) {
+            return back()->with('error', 'Student profile not found.');
+        }
+
+        // Check if feedback exists and belongs to student
+        $feedback = DB::table('ojt_feedback')
+            ->where('id', $id)
+            ->where('student_id', $personal->student_id)
+            ->first();
+
+        if (!$feedback) {
+            return back()->with('error', 'Feedback not found or access denied.');
+        }
+
+        // Students can only edit pending feedback
+        if ($feedback->status !== 'pending') {
+            return back()->with('error', 'You can only edit pending feedback.');
+        }
+
+        $request->validate([
+            'office_id' => 'nullable|exists:offices,id',
+            'feedback' => 'required|string|max:1000',
+            'rating' => 'nullable|integer|min:1|max:5',
+            'feedback_type' => 'required|in:company,supervisor,experience,general'
+        ]);
+
+        DB::table('ojt_feedback')
+            ->where('id', $id)
+            ->update([
+                'office_id' => $request->office_id,
+                'feedback' => $request->feedback,
+                'rating' => $request->rating,
+                'feedback_type' => $request->feedback_type,
+                'updated_at' => now()
+            ]);
+
+        return redirect()->route('ojt.feedback')->with('success', 'Feedback updated successfully!');
+    }
+
+    /**
+     * Delete feedback (OJT student can only delete pending feedback)
+     */
+    public function deleteOjtFeedback($id)
+    {
+        $user = Auth::user();
+        
+        // Get student's personal information
+        $personal = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$personal) {
+            return back()->with('error', 'Student profile not found.');
+        }
+
+        // Check if feedback exists and belongs to student
+        $feedback = DB::table('ojt_feedback')
+            ->where('id', $id)
+            ->where('student_id', $personal->student_id)
+            ->first();
+
+        if (!$feedback) {
+            return back()->with('error', 'Feedback not found or access denied.');
+        }
+
+        // Students can only delete pending feedback
+        if ($feedback->status !== 'pending') {
+            return back()->with('error', 'You can only delete pending feedback.');
+        }
+
+        DB::table('ojt_feedback')->where('id', $id)->delete();
+
+        return redirect()->route('ojt.feedback')->with('success', 'Feedback deleted successfully!');
     }
 }

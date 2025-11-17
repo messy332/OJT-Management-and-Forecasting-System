@@ -69,6 +69,13 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     // OJT Student Evaluation (View Only)
     Route::get('/ojt/evaluation', [StudentsController::class, 'studentEvaluation'])->name('ojt.evaluation');
     
+    // OJT Student Feedback Management
+    Route::get('/ojt/feedback', [StudentsController::class, 'ojtStudentFeedback'])->name('ojt.feedback');
+    Route::post('/ojt/feedback', [StudentsController::class, 'storeOjtFeedback'])->name('ojt.feedback.store');
+    Route::get('/ojt/feedback/{id}', [StudentsController::class, 'viewOjtFeedback'])->name('ojt.feedback.view');
+    Route::put('/ojt/feedback/{id}', [StudentsController::class, 'updateOjtFeedback'])->name('ojt.feedback.update');
+    Route::delete('/ojt/feedback/{id}', [StudentsController::class, 'deleteOjtFeedback'])->name('ojt.feedback.delete');
+    
     // OJT Student Communication & Requests
     Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');
     Route::post('/ojt/requests', [StudentsController::class, 'submitRequest'])->name('ojt.requests.submit');
