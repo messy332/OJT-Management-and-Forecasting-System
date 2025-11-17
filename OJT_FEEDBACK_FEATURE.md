@@ -96,15 +96,21 @@ Added a new "OJT Feedback" feature to the Super Admin navigation that allows adm
 ✅ Migration successfully run - `ojt_feedback` table created
 
 ## Files Modified
-1. `app/Http/Controllers/AdminController.php` - Added 4 new methods
-2. `routes/web.php` - Added 4 new routes
-3. `resources/views/layouts/app.blade.php` - Added navigation link
+1. `app/Http/Controllers/AdminController.php` - Added 5 methods (list, store, view, update, delete)
+2. `app/Http/Controllers/SupervisorController.php` - Added 2 methods (list view-only, view detail)
+3. `app/Http/Controllers/CoordinatorController.php` - Added 2 methods (list view-only, view detail)
+4. `routes/web.php` - Added routes for all three roles
+5. `resources/views/layouts/app.blade.php` - Added navigation links for all three roles
 
 ## Files Created
 1. `app/Models/OjtFeedback.php`
 2. `database/migrations/2025_11_18_000000_create_ojt_feedback_table.php`
-3. `resources/views/admin/ojt_feedback.blade.php`
-4. `resources/views/admin/feedback_view.blade.php`
+3. `resources/views/admin/ojt_feedback.blade.php` - Full CRUD access
+4. `resources/views/admin/feedback_view.blade.php` - Full edit access
+5. `resources/views/supervisor/ojt_feedback.blade.php` - View only
+6. `resources/views/supervisor/feedback_view.blade.php` - View only
+7. `resources/views/coordinator/ojt_feedback.blade.php` - View only
+8. `resources/views/coordinator/feedback_view.blade.php` - View only
 
 ## How to Use
 
@@ -142,3 +148,71 @@ Added a new "OJT Feedback" feature to the Super Admin navigation that allows adm
 - Consider adding a feedback submission form for students in a future update
 - All feedback is visible only to Super Admin users
 - Feedback is linked to both students and offices for comprehensive tracking
+
+
+## Role-Based Access
+
+### Super Admin (Full Access)
+- ✅ View all feedback from all students
+- ✅ Add new feedback manually
+- ✅ Edit feedback (content, rating, type, status)
+- ✅ Delete feedback
+- ✅ Add admin responses
+- ✅ Update feedback status
+- **Route**: `/admin/ojt/feedback`
+
+### Coordinator (View Only)
+- ✅ View all feedback from all students
+- ✅ View feedback details
+- ✅ See admin responses
+- ✅ Filter by office, status, rating, type
+- ❌ Cannot add, edit, or delete feedback
+- ❌ Cannot add admin responses
+- **Route**: `/coordinator/ojt/feedback`
+
+### Supervisor (View Only - Limited)
+- ✅ View feedback only from students in their office
+- ✅ View feedback details
+- ✅ See admin responses
+- ✅ Filter by status, rating, type
+- ❌ Cannot add, edit, or delete feedback
+- ❌ Cannot add admin responses
+- ❌ Cannot see feedback from other offices
+- **Route**: `/supervisor/ojt/feedback`
+
+## Navigation Structure
+
+### Super Admin Navigation
+- Reports & Monitoring
+  - Attendance Records
+  - **OJT Feedback** ← New
+
+### Coordinator Navigation
+- Monitoring
+  - Attendance Records
+  - **OJT Feedback** ← New
+
+### Supervisor Navigation
+- (After Student Evaluations)
+  - **OJT Feedback** ← New
+
+## Access Control Summary
+
+| Feature | Super Admin | Coordinator | Supervisor |
+|---------|-------------|-------------|------------|
+| View All Feedback | ✅ | ✅ | ❌ (Office only) |
+| View Feedback Details | ✅ | ✅ | ✅ |
+| Add Feedback | ✅ | ❌ | ❌ |
+| Edit Feedback | ✅ | ❌ | ❌ |
+| Delete Feedback | ✅ | ❌ | ❌ |
+| Add Admin Response | ✅ | ❌ | ❌ |
+| Update Status | ✅ | ❌ | ❌ |
+| Filter by Office | ✅ | ✅ | N/A (Auto-filtered) |
+| Statistics Dashboard | ✅ | ✅ | ✅ |
+
+## Implementation Complete ✅
+
+All three roles now have access to OJT Feedback with appropriate permissions:
+- **Super Admin**: Full CRUD + Admin Response
+- **Coordinator**: View Only (All feedback)
+- **Supervisor**: View Only (Office-specific feedback)

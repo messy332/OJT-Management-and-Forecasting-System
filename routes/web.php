@@ -233,6 +233,10 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
     
+    // OJT Feedback (View Only)
+    Route::get('/supervisor/ojt/feedback', [SupervisorController::class, 'ojtFeedback'])->name('supervisor.ojt.feedback');
+    Route::get('/supervisor/ojt/feedback/{id}', [SupervisorController::class, 'viewFeedback'])->name('supervisor.ojt.feedback.view');
+    
     // Announcements Management (Supervisors can create and edit their own)
     Route::get('/supervisor/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('supervisor.announcements.create');
     Route::post('/supervisor/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('supervisor.announcements.store');
@@ -314,6 +318,10 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/companies/{id}/edit', [CoordinatorController::class, 'editCompany'])->name('coordinator.companies.edit');
     Route::put('/coordinator/companies/{id}', [CoordinatorController::class, 'updateCompany'])->name('coordinator.companies.update');
     Route::delete('/coordinator/companies/{id}', [CoordinatorController::class, 'deleteCompany'])->name('coordinator.companies.delete');
+    
+    // OJT Feedback (View Only)
+    Route::get('/coordinator/ojt/feedback', [CoordinatorController::class, 'ojtFeedback'])->name('coordinator.ojt.feedback');
+    Route::get('/coordinator/ojt/feedback/{id}', [CoordinatorController::class, 'viewFeedback'])->name('coordinator.ojt.feedback.view');
     
     // Announcements Management (Coordinators can create and edit their own)
     Route::get('/coordinator/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('coordinator.announcements.create');

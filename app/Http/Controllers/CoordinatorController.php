@@ -1938,4 +1938,99 @@ class CoordinatorController extends Controller
 
         return redirect()->route('coordinator.offices')->with('success', "Office '{$officeName}' deleted successfully!");
     }
+
+    /**
+     * OJT Feedback - View Only (Coordinator sees all feedback)
+     */
+    public function ojtFeedback(Request $request)
+    {
+        $query = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id as student_number',
+                'o.name as office_name',
+                'u.name as reviewer_name'
+            );
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('o.name', 'LIKE', "%{$search}%")
+                  ->orWhere('of.feedback', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('of.status', $request->status);
+        }
+
+        if ($request->filled('office')) {
+            $query->where('of.office_id', $request->office);
+        }
+
+        if ($request->filled('rating')) {
+            $query->where('of.rating', $request->rating);
+        }
+
+        if ($request->filled('type')) {
+            $query->where('of.feedback_type', $request->type);
+        }
+
+        $feedbacks = $query->orderBy('of.created_at', 'desc')->paginate(20)->appends($request->query());
+
+        // Get filter options
+        $offices = Office::orderBy('name')->get();
+        
+        // Statistics
+        $stats = [
+            'total' => DB::table('ojt_feedback')->count(),
+            'pending' => DB::table('ojt_feedback')->where('status', 'pending')->count(),
+            'reviewed' => DB::table('ojt_feedback')->where('status', 'reviewed')->count(),
+            'resolved' => DB::table('ojt_feedback')->where('status', 'resolved')->count(),
+            'avg_rating' => round(DB::table('ojt_feedback')->whereNotNull('rating')->avg('rating'), 1)
+        ];
+
+        return view('coordinator.ojt_feedback', compact('feedbacks', 'offices', 'stats'));
+    }
+
+    /**
+     * View single feedback detail (View Only)
+     */
+    public function viewFeedback($id)
+    {
+        $feedback = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.email',
+                'pi.student_id as student_number',
+                'o.name as office_name',
+                'o.address as office_address',
+                'oi.supervisor_fname',
+                'oi.ojt_status',
+                'u.name as reviewer_name'
+            )
+            ->where('of.id', $id)
+            ->first();
+
+        if (!$feedback) {
+            abort(404, 'Feedback not found');
+        }
+
+        return view('coordinator.feedback_view', compact('feedback'));
+    }
 }

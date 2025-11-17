@@ -1459,4 +1459,107 @@ class SupervisorController extends Controller
         return redirect()->route('supervisor.attendance')->with('success', 'Attendance approved successfully.');
     }
 
+    /**
+     * OJT Feedback - View Only (Supervisor sees feedback for their students)
+     */
+    public function ojtFeedback(Request $request)
+    {
+        $supervisorId = auth()->id();
+        
+        // Get supervisor's office
+        $supervisorOffice = DB::table('offices')->where('supervisor_id', $supervisorId)->first();
+        
+        $query = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id as student_number',
+                'o.name as office_name',
+                'u.name as reviewer_name'
+            );
+
+        // Filter to show only feedback from students in supervisor's office
+        if ($supervisorOffice) {
+            $query->where('of.office_id', $supervisorOffice->id);
+        } else {
+            // If supervisor has no office, show no feedback
+            $query->whereRaw('1 = 0');
+        }
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('of.feedback', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('of.status', $request->status);
+        }
+
+        if ($request->filled('rating')) {
+            $query->where('of.rating', $request->rating);
+        }
+
+        if ($request->filled('type')) {
+            $query->where('of.feedback_type', $request->type);
+        }
+
+        $feedbacks = $query->orderBy('of.created_at', 'desc')->paginate(20)->appends($request->query());
+
+        // Statistics
+        $stats = [
+            'total' => DB::table('ojt_feedback')->where('office_id', $supervisorOffice->id ?? 0)->count(),
+            'pending' => DB::table('ojt_feedback')->where('office_id', $supervisorOffice->id ?? 0)->where('status', 'pending')->count(),
+            'reviewed' => DB::table('ojt_feedback')->where('office_id', $supervisorOffice->id ?? 0)->where('status', 'reviewed')->count(),
+            'resolved' => DB::table('ojt_feedback')->where('office_id', $supervisorOffice->id ?? 0)->where('status', 'resolved')->count(),
+            'avg_rating' => round(DB::table('ojt_feedback')->where('office_id', $supervisorOffice->id ?? 0)->whereNotNull('rating')->avg('rating'), 1)
+        ];
+
+        return view('supervisor.ojt_feedback', compact('feedbacks', 'stats'));
+    }
+
+    /**
+     * View single feedback detail (View Only)
+     */
+    public function viewFeedback($id)
+    {
+        $supervisorId = auth()->id();
+        $supervisorOffice = DB::table('offices')->where('supervisor_id', $supervisorId)->first();
+        
+        $feedback = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.email',
+                'pi.student_id as student_number',
+                'o.name as office_name',
+                'o.address as office_address',
+                'oi.supervisor_fname',
+                'oi.ojt_status',
+                'u.name as reviewer_name'
+            )
+            ->where('of.id', $id)
+            ->where('of.office_id', $supervisorOffice->id ?? 0)
+            ->first();
+
+        if (!$feedback) {
+            abort(404, 'Feedback not found or access denied');
+        }
+
+        return view('supervisor.feedback_view', compact('feedback'));
+    }
 }
