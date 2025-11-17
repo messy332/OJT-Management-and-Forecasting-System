@@ -135,6 +135,13 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::put('/admin/dtr/{dtr}', [AdminController::class, 'updateDTR'])->name('admin.dtr.update');
     Route::delete('/admin/dtr/{dtr}', [AdminController::class, 'deleteDTR'])->name('admin.dtr.delete');
     
+    // OJT Feedback Management
+    Route::get('/admin/ojt/feedback', [AdminController::class, 'ojtFeedback'])->name('admin.ojt.feedback');
+    Route::post('/admin/ojt/feedback', [AdminController::class, 'storeFeedback'])->name('admin.ojt.feedback.store');
+    Route::get('/admin/ojt/feedback/{id}', [AdminController::class, 'viewFeedback'])->name('admin.ojt.feedback.view');
+    Route::put('/admin/ojt/feedback/{id}', [AdminController::class, 'updateFeedback'])->name('admin.ojt.feedback.update');
+    Route::delete('/admin/ojt/feedback/{id}', [AdminController::class, 'deleteFeedback'])->name('admin.ojt.feedback.delete');
+    
     // Tasks Management - Admin sees ALL tasks from all supervisors
     Route::get('/admin/tasks', [AdminController::class, 'allTasks'])->name('admin.tasks');
     Route::get('/admin/tasks/create', [AdminController::class, 'createTask'])->name('admin.tasks.create');
@@ -239,17 +246,14 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     
     // 1. Student Management (CRUD) - Full Access like Admin
     Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
-    Route::get('/coordinator/students/create', [CoordinatorController::class, 'createStudent'])->name('coordinator.students.create');
     Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
     Route::get('/coordinator/students/{ojtId}/show', [CoordinatorController::class, 'showStudent'])->name('coordinator.students.show');
     Route::get('/coordinator/students/{ojtId}/edit', [CoordinatorController::class, 'editStudentByOjt'])->name('coordinator.students.edit');
     Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudentByOjt'])->name('coordinator.students.update');
     Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'destroyStudentByOjt'])->name('coordinator.students.destroy');
     
-    // Student Management with Tabs (Personal, School, OJT) - Same as Admin
+    // Student Management with Tabs (Personal, School, OJT) - View Only
     Route::get('/coordinator/students/personal', [CoordinatorController::class, 'personalIndex'])->name('coordinator.students.personal.index');
-    Route::get('/coordinator/students/personal/create', [CoordinatorController::class, 'personalCreate'])->name('coordinator.students.personal.create');
-    Route::post('/coordinator/students/personal', [CoordinatorController::class, 'personalStore'])->name('coordinator.students.personal.store');
     Route::get('/coordinator/students/school', [CoordinatorController::class, 'schoolIndex'])->name('coordinator.students.school.index');
     Route::get('/coordinator/students/ojt', [CoordinatorController::class, 'ojtIndex'])->name('coordinator.students.ojt.index');
     
@@ -331,6 +335,9 @@ Route::middleware(['auth', 'student-manager', 'prevent-back-history', 'check-pas
     Route::get('/students/{perId}/ojt/create', [StudentsController::class, 'createOjt'])->name('students.ojt.create');
     Route::post('/students/{perId}/ojt', [StudentsController::class, 'storeOjt'])->name('students.ojt.store');
 
+    // Students: View personal info (read-only for all roles)
+    Route::get('/students/{perId}/view', [StudentsController::class, 'view'])->name('students.view');
+    
     // Students: Edit personal info
     Route::get('/students/{perId}/edit', [StudentsController::class, 'edit'])->name('students.edit');
     Route::put('/students/{perId}', [StudentsController::class, 'update'])->name('students.update');

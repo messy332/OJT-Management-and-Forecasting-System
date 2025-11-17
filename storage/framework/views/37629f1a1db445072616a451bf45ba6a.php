@@ -551,9 +551,9 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Required OJT Hours <span class="text-red-500">*</span></label>
-                  <input name="required_ojt_hours" type="number" required min="0"
+                  <input name="required_ojt_hours" type="number" required min="0" value="486"
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="e.g., 200">
+                         placeholder="486 hours (standard)">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>

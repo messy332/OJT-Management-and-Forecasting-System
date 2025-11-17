@@ -38,18 +38,23 @@ class CoordinatorController extends Controller
         
         $metrics = [
             'total_students' => $studentsQuery->count(),
-            'active_students' => $studentsQuery->where('ojt_status', 'Ongoing')->count(),
+            'ongoing_students' => $studentsQuery->where('ojt_status', 'Ongoing')->count(),
             'pending_students' => $studentsQuery->where('ojt_status', 'Pending')->count(),
             'completed_students' => $studentsQuery->where('ojt_status', 'Completed')->count(),
             'active_supervisors' => $studentsQuery->whereNotNull('supervisor_fname')
                 ->distinct('supervisor_fname')->count(),
-            'partner_companies' => $studentsQuery->whereNotNull('assigned_office')
-                ->distinct('assigned_office')->count(),
+            'partner_companies' => Office::where('status', 'active')->count(),
         ];
 
-        // Recent activities
+        // Recent activities - Students recently assigned/distributed
         $recentStudents = $studentsQuery->with(['schoolInformation.personalInformation'])
-            ->orderBy('updated_at', 'desc')->limit(5)->get();
+            ->where(function($query) {
+                $query->whereNotNull('assigned_office')
+                      ->orWhereNotNull('supervisor_fname');
+            })
+            ->orderBy('updated_at', 'desc')
+            ->limit(10)
+            ->get();
 
         // Pending leave requests (we'll create this table later)
         $pendingLeaveRequests = 0; // Placeholder
@@ -57,11 +62,23 @@ class CoordinatorController extends Controller
         // Recent attendance summary
         $attendanceSummary = $this->getAttendanceSummary($coordinatorName);
 
+        // Get skills statistics for bar graph
+        $skillsData = $this->getSkillsStatistics($coordinatorName);
+
+        // Get office distribution data
+        $officeData = $this->getOfficeDistribution($coordinatorName);
+
+        // Get OJT status distribution data
+        $statusData = $this->getStatusDistribution($coordinatorName);
+
         return view('coordinator.dashboard', compact(
             'metrics', 
             'recentStudents', 
             'pendingLeaveRequests',
-            'attendanceSummary'
+            'attendanceSummary',
+            'skillsData',
+            'officeData',
+            'statusData'
         ));
     }
 
@@ -114,6 +131,116 @@ class CoordinatorController extends Controller
         return $totalRecords > 0 ? round(($presentRecords / $totalRecords) * 100, 1) : 0;
     }
 
+    /**
+     * Get skills statistics from student profiles
+     */
+    private function getSkillsStatistics($coordinatorName)
+    {
+        // Get all OJT records for coordinator's students with skills
+        $ojtRecords = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('skills_specialization')
+            ->where('skills_specialization', '!=', '')
+            ->get();
+        
+        if ($ojtRecords->isEmpty()) {
+            return [];
+        }
+        
+        // Count frequency of each skill
+        $skillCounts = [];
+        $totalStudents = $ojtRecords->count();
+        
+        foreach ($ojtRecords as $ojt) {
+            // Split skills by common delimiters (comma, semicolon, pipe, newline)
+            $skills = preg_split('/[,;\|\n]+/', $ojt->skills_specialization);
+            
+            foreach ($skills as $skill) {
+                $skill = trim($skill);
+                if (!empty($skill)) {
+                    // Normalize skill name (capitalize first letter of each word)
+                    $skill = ucwords(strtolower($skill));
+                    
+                    if (!isset($skillCounts[$skill])) {
+                        $skillCounts[$skill] = 0;
+                    }
+                    $skillCounts[$skill]++;
+                }
+            }
+        }
+        
+        // Sort by count (highest first)
+        arsort($skillCounts);
+        
+        // Take top 10 skills
+        $topSkills = array_slice($skillCounts, 0, 10, true);
+        
+        return [
+            'skills' => $topSkills,
+            'total_students' => $totalStudents
+        ];
+    }
+
+    /**
+     * Get office distribution data
+     */
+    private function getOfficeDistribution($coordinatorName)
+    {
+        $officeData = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->where('assigned_office', '!=', '')
+            ->select('assigned_office', DB::raw('count(*) as student_count'))
+            ->groupBy('assigned_office')
+            ->orderByDesc('student_count')
+            ->get();
+        
+        if ($officeData->isEmpty()) {
+            return [];
+        }
+        
+        $offices = [];
+        $counts = [];
+        
+        foreach ($officeData as $office) {
+            $offices[] = $office->assigned_office;
+            $counts[] = $office->student_count;
+        }
+        
+        return [
+            'offices' => $offices,
+            'counts' => $counts,
+            'total' => array_sum($counts)
+        ];
+    }
+
+    /**
+     * Get OJT status distribution data
+     */
+    private function getStatusDistribution($coordinatorName)
+    {
+        $statusData = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->select('ojt_status', DB::raw('count(*) as student_count'))
+            ->groupBy('ojt_status')
+            ->get();
+        
+        if ($statusData->isEmpty()) {
+            return [];
+        }
+        
+        $statuses = [];
+        $counts = [];
+        
+        foreach ($statusData as $status) {
+            $statuses[] = $status->ojt_status;
+            $counts[] = $status->student_count;
+        }
+        
+        return [
+            'statuses' => $statuses,
+            'counts' => $counts,
+            'total' => array_sum($counts)
+        ];
+    }
+
     // ==========================================
     // 1. STUDENT MANAGEMENT (CRUD)
     // ==========================================
@@ -131,12 +258,7 @@ class CoordinatorController extends Controller
      */
     public function createStudent()
     {
-        $coordinatorName = Auth::user()->name;
-        
-        // Get available offices
-        $offices = Office::orderBy('name')->get();
-        
-        return view('coordinator.students.create', compact('offices'));
+        return view('coordinator.students.create');
     }
 
     /**
@@ -144,9 +266,96 @@ class CoordinatorController extends Controller
      */
     public function storeStudent(Request $request)
     {
-        // This would typically create personal info, school info, and OJT info
-        // For now, redirect to personal create which has the full form
-        return redirect()->route('coordinator.students.personal.create');
+        $coordinatorName = Auth::user()->name;
+        
+        // Validate the request
+        $validated = $request->validate([
+            // Personal Information
+            'student_id' => 'required|string|unique:personal_information,student_id',
+            'fname' => 'required|string|max:255',
+            'lname' => 'required|string|max:255',
+            'date_of_birth' => 'required|date',
+            'age' => 'required|integer|min:16|max:65',
+            'gender' => 'required|in:Male,Female,Other',
+            'address' => 'required|string',
+            'contact_number' => 'required|string',
+            'email' => 'nullable|email',
+            'person_contact' => 'nullable|string',
+            'person_contact_number' => 'nullable|string',
+            
+            // School Information
+            'school_name' => 'required|string|max:255',
+            'department' => 'required|string|max:255',
+            'course' => 'required|string|max:255',
+            'year_level' => 'required|string',
+            
+            // OJT Information
+            'assigned_office' => 'nullable|string|max:255',
+            'supervisor_fname' => 'required|string|max:255',
+            'ojt_status' => 'required|in:Pending,Ongoing,Completed',
+            'required_ojt_hours' => 'nullable|integer|min:0',
+            'skills_specialization' => 'nullable|string',
+        ]);
+        
+        try {
+            DB::beginTransaction();
+            
+            // Generate IDs for the records
+            $nextPerId = (int) (PersonalInformation::max('per_id') ?? 0) + 1;
+            $nextSchoolId = (int) (SchoolInformation::max('school_id') ?? 0) + 1;
+            $nextOjtId = (int) (OjtInfomation::max('ojt_id') ?? 0) + 1;
+            
+            // Create Personal Information
+            $personal = PersonalInformation::create([
+                'per_id' => $nextPerId,
+                'student_id' => $validated['student_id'],
+                'fname' => $validated['fname'],
+                'lname' => $validated['lname'],
+                'date_of_birth' => $validated['date_of_birth'],
+                'age' => $validated['age'],
+                'gender' => $validated['gender'],
+                'address' => $validated['address'],
+                'contact_number' => $validated['contact_number'],
+                'email' => $validated['email'] ?? null,
+                'person_contact' => $validated['person_contact'] ?? null,
+                'person_contact_number' => $validated['person_contact_number'] ?? null,
+            ]);
+            
+            // Create School Information
+            $school = SchoolInformation::create([
+                'school_id' => $nextSchoolId,
+                'student_id' => $validated['student_id'],
+                'per_id' => $nextPerId,
+                'school_name' => $validated['school_name'],
+                'department' => $validated['department'],
+                'course' => $validated['course'],
+                'year_level' => $validated['year_level'],
+            ]);
+            
+            // Create OJT Information
+            // Ensure both coordinator and supervisor are set for proper visibility
+            $ojt = OjtInfomation::create([
+                'ojt_id' => $nextOjtId,
+                'student_id' => $validated['student_id'],
+                'school_id' => $nextSchoolId,
+                'coordinator_fname' => $coordinatorName,
+                'assigned_office' => $validated['assigned_office'] ?? null,
+                'supervisor_fname' => $validated['supervisor_fname'], // Required field
+                'ojt_status' => $validated['ojt_status'],
+                'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
+                'skills_specialization' => $validated['skills_specialization'] ?? null,
+                'ojt_start_date' => now(),
+            ]);
+            
+            DB::commit();
+            
+            return redirect()->route('coordinator.students.personal.index')
+                ->with('status', 'Student added successfully!');
+                
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withInput()->withErrors(['error' => 'Failed to create student: ' . $e->getMessage()]);
+        }
     }
 
     /**
@@ -1310,160 +1519,7 @@ class CoordinatorController extends Controller
     // FULL CRUD ACCESS - Same as Admin
     // ==========================================
 
-    /**
-     * Show form to create new student (Full form like admin)
-     */
-    public function personalCreate()
-    {
-        return view('students.personal_create');
-    }
 
-    /**
-     * Store new student with full information (Same as admin)
-     */
-    public function personalStore(Request $request)
-    {
-        $validated = $request->validate([
-            // personal_information
-            'student_id' => ['required','string','max:64','regex:/^\d{4}-\d{4}$/','unique:personal_information,student_id'],
-            'fname' => 'required|string|max:64',
-            'lname' => 'required|string|max:64',
-            'age' => 'required|integer|min:16|max:65',
-            'date_of_birth' => 'required|date',
-            'gender' => ['required','string', \Illuminate\Validation\Rule::in(['Male','Female','Other'])],
-            'address' => 'nullable|string|max:64',
-            'contact_number' => 'nullable|string|max:64',
-            'email' => 'nullable|email|max:64',
-            'person_contact' => 'nullable|string|max:64',
-            'person_contact_number' => 'nullable|string|max:25',
-
-            // school_information
-            'school_name' => 'required|string|max:64',
-            'department' => 'required|string|max:64',
-            'course' => 'required|string|max:64',
-            'year_level' => ['required','string', \Illuminate\Validation\Rule::in(['4th Year'])],
-            'semester' => ['required','string', \Illuminate\Validation\Rule::in(['1st Sem','2nd Sem'])],
-            'section' => 'required|string|max:40',
-            'student_type' => 'required|string|max:40',
-            'academic_year' => 'required|string|max:40',
-
-            // ojt_infomation
-            'assigned_office' => 'required|string|max:40',
-            'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
-            'skills_specialization' => 'required|string|max:40',
-            'required_ojt_hours' => 'required|integer|min:0',
-            'hours_rendered' => 'required|integer|min:0',
-            'ojt_start_date' => 'required|date',
-            'ojt_end_date' => 'required|date|after_or_equal:ojt_start_date',
-            'supervisor_fname' => 'required|string|max:64',
-            'coordinator_fname' => 'required|string|max:64',
-            'coordinator_contact_number' => 'nullable|string|max:25',
-            'ojt_status' => ['required','string', \Illuminate\Validation\Rule::in(['Ongoing','Completed','Pending'])],
-        ]);
-
-        DB::beginTransaction();
-        try {
-            $coordinatorName = Auth::user()->name;
-            
-            // Set coordinator name to current user
-            $validated['coordinator_fname'] = $coordinatorName;
-            
-            // personal_information
-            $nextPerId = (int) (PersonalInformation::max('per_id') ?? 0) + 1;
-            $pi = new PersonalInformation();
-            $pi->per_id = $nextPerId;
-            $pi->student_id = $validated['student_id'];
-            $pi->fname = $validated['fname'];
-            $pi->lname = $validated['lname'];
-            $pi->age = $validated['age'];
-            $pi->date_of_birth = $validated['date_of_birth'];
-            $pi->gender = $validated['gender'];
-            $pi->address = $validated['address'] ?? null;
-            $pi->contact_number = $validated['contact_number'] ?? null;
-            $pi->email = $validated['email'] ?? null;
-            $pi->username = '';
-            $pi->password = '';
-            $pi->person_contact = $validated['person_contact'] ?? null;
-            $pi->person_contact_number = $validated['person_contact_number'] ?? null;
-            $pi->save();
-
-            // school_information
-            $nextSchoolId = (int) (SchoolInformation::max('school_id') ?? 0) + 1;
-            $si = new SchoolInformation();
-            $si->school_id = $nextSchoolId;
-            $si->student_id = $pi->student_id;
-            $si->school_name = $validated['school_name'];
-            $si->department = $validated['department'];
-            $si->course = $validated['course'];
-            $si->year_level = $validated['year_level'];
-            $si->semester = $validated['semester'];
-            $si->section = $validated['section'];
-            $si->student_type = $validated['student_type'];
-            $si->academic_year = $validated['academic_year'];
-            $si->per_id = $nextPerId;
-            $si->save();
-
-            // ojt_infomation
-            $nextOjtId = (int) (OjtInfomation::max('ojt_id') ?? 0) + 1;
-            $oi = new OjtInfomation();
-            $oi->ojt_id = $nextOjtId;
-            $oi->student_id = $pi->student_id;
-            $oi->assigned_office = ($validated['assigned_office'] === 'Other')
-                ? ($validated['assigned_office_other'] ?? 'Other')
-                : $validated['assigned_office'];
-            $oi->required_ojt_hours = $validated['required_ojt_hours'];
-            $oi->hours_rendered = $validated['hours_rendered'];
-            $oi->ojt_start_date = $validated['ojt_start_date'];
-            $oi->ojt_end_date = $validated['ojt_end_date'];
-            $oi->supervisor_fname = $validated['supervisor_fname'];
-            $oi->coordinator_fname = $coordinatorName; // Force coordinator name
-            $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
-            $oi->skills_specialization = $validated['skills_specialization'];
-            $oi->ojt_status = $validated['ojt_status'];
-            $oi->remarks = null;
-            $oi->register_at = now();
-            $oi->school_id = $nextSchoolId;
-            $oi->save();
-
-            // Create user account
-            $this->createStudentUserAccount($pi);
-
-            DB::commit();
-            return redirect()->route('coordinator.students.personal.index')->with('status', 'Student added successfully.');
-        } catch (\Exception $e) {
-            DB::rollback();
-            return back()->withErrors(['error' => 'Error creating student: ' . $e->getMessage()])->withInput();
-        }
-    }
-
-    /**
-     * Create student user account
-     */
-    private function createStudentUserAccount($personalInfo)
-    {
-        // Generate username from student_id (e.g., 2024-0001 -> 20240001)
-        $username = str_replace('-', '', $personalInfo->student_id);
-        
-        // Default password is the student_id
-        $defaultPassword = $personalInfo->student_id;
-        
-        // Update personal information with credentials
-        $personalInfo->username = $username;
-        $personalInfo->password = Hash::make($defaultPassword);
-        $personalInfo->save();
-        
-        // Create user account in users table
-        $studentRole = Role::where('slug', 'student')->first();
-        if ($studentRole) {
-            User::create([
-                'name' => $personalInfo->fname . ' ' . $personalInfo->lname,
-                'email' => $personalInfo->email ?? $username . '@student.local',
-                'password' => Hash::make($defaultPassword),
-                'role_id' => $studentRole->id,
-                'email_verified_at' => now(),
-            ]);
-        }
-    }
 
     /**
      * Edit student (Full edit like admin)

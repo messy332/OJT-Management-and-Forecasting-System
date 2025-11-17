@@ -72,7 +72,7 @@ class StudentsDataSeeder extends Seeder
             $assignedOffice = $faker->randomElement([
                 'MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'
             ]);
-            $requiredHours = $faker->randomElement([240, 360, 480]);
+            $requiredHours = 486; // Standard required hours for all students
 
             // Insert OJT first with placeholder hours; we'll update after generating attendance
             DB::table('ojt_infomation')->insert([

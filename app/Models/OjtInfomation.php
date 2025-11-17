@@ -30,7 +30,6 @@ class OjtInfomation extends Model
         'coordinator_contact_number',
         'skills_specialization',
         'ojt_status',
-        'remarks',
         'register_at',
         'school_id',
         'created_at',

@@ -308,8 +308,8 @@ class CEITSystemSeeder extends Seeder
                 $ojt = OjtInfomation::create([
                     'ojt_id' => $nextOjtId,
                     'assigned_office' => $data['office'],
-                    'required_ojt_hours' => 240,
-                    'hours_rendered' => rand(40, 120),
+                    'required_ojt_hours' => 486,
+                    'hours_rendered' => rand(100, 300),
                     'ojt_start_date' => Carbon::now()->subWeeks(4)->format('Y-m-d'),
                     'ojt_end_date' => Carbon::now()->addWeeks(8)->format('Y-m-d'),
                     'supervisor_fname' => $supervisorInfo['full_name'],

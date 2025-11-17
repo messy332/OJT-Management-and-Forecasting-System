@@ -117,8 +117,9 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">Required OJT Hours *</label>
-                        <input type="number" name="required_ojt_hours" value="{{ old('required_ojt_hours', $student->required_ojt_hours) }}" required min="1"
-                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        <input type="number" name="required_ojt_hours" value="{{ old('required_ojt_hours', $student->required_ojt_hours ?? 486) }}" required min="1"
+                               class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                               placeholder="486 hours (standard)">
                         @error('required_ojt_hours')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror

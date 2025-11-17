@@ -855,7 +855,7 @@ class AdminController extends Controller
             'ojt_id' => $newOjtId,
             'student_id' => $student->student_id,
             'assigned_office' => 'Not Assigned',
-            'required_ojt_hours' => 480,
+            'required_ojt_hours' => 486,
             'hours_rendered' => 0,
             'ojt_start_date' => now()->format('Y-m-d'), // Set to today as placeholder
             'ojt_end_date' => now()->addMonths(3)->format('Y-m-d'), // 3 months from now as placeholder
@@ -864,7 +864,6 @@ class AdminController extends Controller
             'coordinator_contact_number' => 'Not Assigned',
             'skills_specialization' => 'Not Assigned',
             'ojt_status' => $request->status,
-            'remarks' => 'Approved for OJT by admin',
             'register_at' => now(),
             'school_id' => 1,
             'admin_override' => 0,
@@ -1695,5 +1694,199 @@ class AdminController extends Controller
         }
 
         return redirect()->route('admin.attendance')->with('success', 'Attendance record added successfully!');
+    }
+
+    /**
+     * OJT Feedback Management - View feedback from students about companies
+     */
+    public function ojtFeedback(Request $request)
+    {
+        $query = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id as student_number',
+                'o.name as office_name',
+                'u.name as reviewer_name'
+            );
+
+        // Apply filters
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('o.name', 'LIKE', "%{$search}%")
+                  ->orWhere('of.feedback', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('status')) {
+            $query->where('of.status', $request->status);
+        }
+
+        if ($request->filled('office')) {
+            $query->where('of.office_id', $request->office);
+        }
+
+        if ($request->filled('rating')) {
+            $query->where('of.rating', $request->rating);
+        }
+
+        if ($request->filled('type')) {
+            $query->where('of.feedback_type', $request->type);
+        }
+
+        $feedbacks = $query->orderBy('of.created_at', 'desc')->paginate(20)->appends($request->query());
+
+        // Get filter options
+        $offices = Office::orderBy('name')->get();
+        
+        // Statistics
+        $stats = [
+            'total' => DB::table('ojt_feedback')->count(),
+            'pending' => DB::table('ojt_feedback')->where('status', 'pending')->count(),
+            'reviewed' => DB::table('ojt_feedback')->where('status', 'reviewed')->count(),
+            'resolved' => DB::table('ojt_feedback')->where('status', 'resolved')->count(),
+            'avg_rating' => round(DB::table('ojt_feedback')->whereNotNull('rating')->avg('rating'), 1)
+        ];
+
+        return view('admin.ojt_feedback', compact('feedbacks', 'offices', 'stats'));
+    }
+
+    /**
+     * Store new feedback
+     */
+    public function storeFeedback(Request $request)
+    {
+        $request->validate([
+            'student_id' => 'required|exists:personal_information,student_id',
+            'office_id' => 'nullable|exists:offices,id',
+            'feedback' => 'required|string|max:2000',
+            'rating' => 'nullable|integer|min:1|max:5',
+            'feedback_type' => 'required|in:company,supervisor,experience,general',
+            'status' => 'required|in:pending,reviewed,resolved'
+        ]);
+
+        DB::table('ojt_feedback')->insert([
+            'student_id' => $request->student_id,
+            'office_id' => $request->office_id,
+            'feedback' => $request->feedback,
+            'rating' => $request->rating,
+            'feedback_type' => $request->feedback_type,
+            'status' => $request->status,
+            'created_at' => now(),
+            'updated_at' => now()
+        ]);
+
+        return redirect()->route('admin.ojt.feedback')->with('success', 'Feedback added successfully!');
+    }
+
+    /**
+     * View single feedback detail
+     */
+    public function viewFeedback($id)
+    {
+        $feedback = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
+            ->select(
+                'of.*',
+                'pi.fname',
+                'pi.lname',
+                'pi.email',
+                'pi.student_id as student_number',
+                'o.name as office_name',
+                'o.address as office_address',
+                'oi.supervisor_fname',
+                'oi.ojt_status',
+                'u.name as reviewer_name'
+            )
+            ->where('of.id', $id)
+            ->first();
+
+        if (!$feedback) {
+            abort(404, 'Feedback not found');
+        }
+
+        return view('admin.feedback_view', compact('feedback'));
+    }
+
+    /**
+     * Update feedback status and add admin response
+     */
+    public function updateFeedback(Request $request, $id)
+    {
+        // Check if this is from the detail page (has admin_response) or list page (quick edit)
+        if ($request->has('admin_response')) {
+            // From detail page
+            $request->validate([
+                'status' => 'required|in:pending,reviewed,resolved',
+                'admin_response' => 'nullable|string|max:1000'
+            ]);
+
+            DB::table('ojt_feedback')
+                ->where('id', $id)
+                ->update([
+                    'status' => $request->status,
+                    'admin_response' => $request->admin_response,
+                    'reviewed_at' => now(),
+                    'reviewed_by' => auth()->id(),
+                    'updated_at' => now()
+                ]);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Feedback updated successfully!'
+                ]);
+            }
+
+            return redirect()->route('admin.ojt.feedback')->with('success', 'Feedback updated successfully!');
+        } else {
+            // From list page (quick edit)
+            $request->validate([
+                'feedback' => 'required|string|max:2000',
+                'rating' => 'nullable|integer|min:1|max:5',
+                'feedback_type' => 'required|in:company,supervisor,experience,general',
+                'status' => 'required|in:pending,reviewed,resolved'
+            ]);
+
+            DB::table('ojt_feedback')
+                ->where('id', $id)
+                ->update([
+                    'feedback' => $request->feedback,
+                    'rating' => $request->rating,
+                    'feedback_type' => $request->feedback_type,
+                    'status' => $request->status,
+                    'updated_at' => now()
+                ]);
+
+            return redirect()->route('admin.ojt.feedback')->with('success', 'Feedback updated successfully!');
+        }
+    }
+
+    /**
+     * Delete feedback
+     */
+    public function deleteFeedback($id)
+    {
+        DB::table('ojt_feedback')->where('id', $id)->delete();
+
+        if (request()->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Feedback deleted successfully!'
+            ]);
+        }
+
+        return redirect()->route('admin.ojt.feedback')->with('success', 'Feedback deleted successfully!');
     }
 }

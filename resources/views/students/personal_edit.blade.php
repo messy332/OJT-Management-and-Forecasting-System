@@ -276,9 +276,9 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
-                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours', $ojt->required_ojt_hours ?? '') }}" class="w-full border rounded px-3 py-2" 
+                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours', $ojt->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2" 
                        title="Required hours must be between 1-2000" 
-                       placeholder="Enter required hours" />
+                       placeholder="486 hours (standard)" />
                 @error('required_ojt_hours')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

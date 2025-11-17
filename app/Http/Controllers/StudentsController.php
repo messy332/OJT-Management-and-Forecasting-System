@@ -400,7 +400,6 @@ class StudentsController extends Controller
             $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
             $oi->skills_specialization = $validated['skills_specialization'];
             $oi->ojt_status = $validated['ojt_status'];
-            $oi->remarks = null; // Remarks removed from form
             $oi->register_at = now();
             $oi->school_id = $nextSchoolId;
             $oi->save();
@@ -1852,5 +1851,228 @@ class StudentsController extends Controller
         });
         
         return redirect()->route('ojt.profile.show')->with('success', 'Profile updated successfully!');
+    }
+
+    /**
+     * View student personal information (read-only)
+     * Accessible by all roles (superadmin, supervisor, coordinator)
+     */
+    public function view($perId)
+    {
+        $user = Auth::user();
+        $person = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
+        
+        // Check access permissions based on role
+        if ($user->role->slug === 'supervisor') {
+            // Supervisor can only view their assigned students
+            $supervisorName = $user->name;
+            $hasAccess = false;
+            
+            if ($person->schoolInformation && $person->schoolInformation->ojtInfomation) {
+                foreach ($person->schoolInformation->ojtInfomation as $ojt) {
+                    if ($ojt->supervisor_fname === $supervisorName) {
+                        $hasAccess = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (!$hasAccess) {
+                abort(403, 'You do not have permission to view this student.');
+            }
+        } elseif ($user->role->slug === 'coordinator') {
+            // Coordinator can only view their assigned students
+            $coordinatorName = $user->name;
+            $hasAccess = false;
+            
+            if ($person->schoolInformation && $person->schoolInformation->ojtInfomation) {
+                foreach ($person->schoolInformation->ojtInfomation as $ojt) {
+                    if ($ojt->coordinator_fname === $coordinatorName) {
+                        $hasAccess = true;
+                        break;
+                    }
+                }
+            }
+            
+            if (!$hasAccess) {
+                abort(403, 'You do not have permission to view this student.');
+            }
+        }
+        // Super admin has access to all students
+        
+        return view('students.personal_view', compact('person'));
+    }
+
+    /**
+     * Helper method to create student user account
+     */
+    private function createStudentUserAccount($personalInfo)
+    {
+        // Generate username from student ID
+        $username = $personalInfo->student_id;
+        
+        // Generate default password (student ID without dash)
+        $defaultPassword = str_replace('-', '', $personalInfo->student_id);
+        
+        // Update personal information with credentials
+        $personalInfo->username = $username;
+        $personalInfo->password = bcrypt($defaultPassword);
+        $personalInfo->save();
+        
+        // Create user account if users table exists
+        try {
+            $studentRole = Role::where('slug', 'student')->first();
+            
+            if ($studentRole) {
+                User::create([
+                    'name' => $personalInfo->fname . ' ' . $personalInfo->lname,
+                    'email' => $personalInfo->email ?? $username . '@student.local',
+                    'password' => bcrypt($defaultPassword),
+                    'role_id' => $studentRole->id,
+                    'email_verified_at' => now(),
+                ]);
+            }
+        } catch (\Exception $e) {
+            \Log::warning('Could not create user account for student: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * DTR Index - View student's daily time records
+     */
+    public function dtrIndex($perId)
+    {
+        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
+        
+        // Get latest OJT record
+        $latestOjt = null;
+        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
+            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        }
+        
+        // Get DTR records
+        $dtrRecords = collect();
+        if ($latestOjt) {
+            $dtrRecords = DailyTimeRecord::where('student_id', $personal->student_id)
+                ->orderBy('date', 'desc')
+                ->paginate(30);
+        }
+        
+        return view('students.dtr_index', compact('personal', 'latestOjt', 'dtrRecords'));
+    }
+
+    /**
+     * DTR Record - Record time in/out
+     */
+    public function dtrRecord(Request $request, $perId)
+    {
+        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
+        
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'session' => 'required|in:AM,PM',
+            'action' => 'required|in:time_in,time_out',
+            'time' => 'required|date_format:H:i',
+        ]);
+        
+        // Get latest OJT record
+        $latestOjt = null;
+        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
+            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        }
+        
+        if (!$latestOjt) {
+            return back()->withErrors(['error' => 'No OJT record found for this student.']);
+        }
+        
+        // Record to DTR
+        $this->recordToDTR($personal->student_id, $latestOjt->ojt_id, $validated['date'], $validated['session'], $validated['action'], $validated['time']);
+        
+        return redirect()->route('students.dtr.index', $perId)
+            ->with('success', 'Time recorded successfully!');
+    }
+
+    /**
+     * DTR Manual - Manually add/edit DTR record
+     */
+    public function dtrManual(Request $request, $perId)
+    {
+        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
+        
+        $validated = $request->validate([
+            'date' => 'required|date',
+            'am_time_in' => 'nullable|date_format:H:i',
+            'am_time_out' => 'nullable|date_format:H:i',
+            'pm_time_in' => 'nullable|date_format:H:i',
+            'pm_time_out' => 'nullable|date_format:H:i',
+            'remarks' => 'nullable|string|max:500',
+        ]);
+        
+        // Get latest OJT record
+        $latestOjt = null;
+        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
+            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        }
+        
+        if (!$latestOjt) {
+            return back()->withErrors(['error' => 'No OJT record found for this student.']);
+        }
+        
+        // Create or update DTR record
+        $dtrData = [
+            'student_id' => $personal->student_id,
+            'ojt_id' => $latestOjt->ojt_id,
+            'date' => $validated['date'],
+            'remarks' => $validated['remarks'] ?? null,
+        ];
+        
+        // Add time fields if provided
+        if ($validated['am_time_in']) {
+            $dtrData['am_time_in'] = $validated['date'] . ' ' . $validated['am_time_in'] . ':00';
+        }
+        if ($validated['am_time_out']) {
+            $dtrData['am_time_out'] = $validated['date'] . ' ' . $validated['am_time_out'] . ':00';
+        }
+        if ($validated['pm_time_in']) {
+            $dtrData['pm_time_in'] = $validated['date'] . ' ' . $validated['pm_time_in'] . ':00';
+        }
+        if ($validated['pm_time_out']) {
+            $dtrData['pm_time_out'] = $validated['date'] . ' ' . $validated['pm_time_out'] . ':00';
+        }
+        
+        DailyTimeRecord::updateOrCreate(
+            [
+                'student_id' => $personal->student_id,
+                'date' => $validated['date']
+            ],
+            $dtrData
+        );
+        
+        return redirect()->route('students.dtr.index', $perId)
+            ->with('success', 'DTR record saved successfully!');
+    }
+
+    /**
+     * DTR Print - Generate printable DTR
+     */
+    public function dtrPrint($perId)
+    {
+        $personal = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
+        
+        // Get latest OJT record
+        $latestOjt = null;
+        if ($personal->schoolInformation && $personal->schoolInformation->ojtInfomation) {
+            $latestOjt = $personal->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+        }
+        
+        // Get DTR records
+        $dtrRecords = collect();
+        if ($latestOjt) {
+            $dtrRecords = DailyTimeRecord::where('student_id', $personal->student_id)
+                ->orderBy('date', 'asc')
+                ->get();
+        }
+        
+        return view('students.dtr_print', compact('personal', 'latestOjt', 'dtrRecords'));
     }
 }
