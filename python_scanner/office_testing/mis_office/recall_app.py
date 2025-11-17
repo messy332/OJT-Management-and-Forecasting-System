@@ -39,7 +39,7 @@ def load_office_configuration():
             default_config = {
                 "office": "MIS Office",
                 "laptop_id": "LAPTOP-MIS-001",
-                "web_registration_url": "http://127.0.0.1/ngipa"
+                "web_registration_url": "http://127.0.0.1:8000/register"
             }
             with open(config_file, 'w') as f:
                 json.dump(default_config, f, indent=2)
@@ -247,12 +247,6 @@ class QRApp:
         left = ttk.Frame(container)
         left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0,10))
         
-        # Office label
-        office_frame = ttk.Frame(left)
-        office_frame.pack(fill=tk.X, pady=(0,10))
-        ttk.Label(office_frame, text=f"📍 Location: {DEFAULT_OFFICE}", 
-                 font=("Arial", 14, "bold"), foreground="blue").pack()
-        
         # Video display
         self.video_label = ttk.Label(left)
         self.video_label.pack(fill=tk.BOTH, expand=True)
@@ -267,15 +261,12 @@ class QRApp:
         self.btn_stop = ttk.Button(controls, text="⏸ Stop Camera", command=self.stop_camera, state=tk.DISABLED)
         self.btn_stop.pack(side=tk.LEFT, padx=4)
         
-        # Right side - Student Info
+        # Right side - Attendance Only
         right = ttk.Frame(container, width=600)
         right.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True)
         right.pack_propagate(False)
         
-        # Student Information Frame
-        info_frame = ttk.LabelFrame(right, text="Student Information", padding=10)
-        info_frame.pack(fill=tk.X, padx=5, pady=5)
-        
+        # Keep fields for internal use but don't display them
         self.fields = {
             "student_id": tk.StringVar(),
             "name": tk.StringVar(),
@@ -284,75 +275,60 @@ class QRApp:
             "assigned_office": tk.StringVar(),
         }
         
-        row = 0
-        for label, var_name in [
-            ("Student ID:", "student_id"),
-            ("Name:", "name"),
-            ("Course:", "course"),
-            ("Year Level:", "year_level"),
-            ("Assigned Office:", "assigned_office"),
-        ]:
-            ttk.Label(info_frame, text=label, font=("Arial", 10)).grid(row=row, column=0, sticky="w", pady=4)
-            ttk.Entry(info_frame, textvariable=self.fields[var_name], width=40, 
-                     state="readonly", font=("Arial", 10)).grid(row=row, column=1, sticky="ew", pady=4, padx=5)
-            row += 1
-        
-        info_frame.columnconfigure(1, weight=1)
-        
-        # Today's Attendance Frame - Side by Side Layout
-        att_frame = ttk.LabelFrame(right, text="Today's Attendance", padding=10)
-        att_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        # Today's Attendance Frame - Compact Layout
+        att_frame = ttk.LabelFrame(right, text="Today's Attendance", padding=8)
+        att_frame.pack(fill=tk.X, padx=5, pady=5)
         
         # Container for side-by-side sessions
         sessions_container = ttk.Frame(att_frame)
-        sessions_container.pack(fill=tk.BOTH, expand=True)
+        sessions_container.pack(fill=tk.X, pady=(0, 8))
         
         # AM Session (LEFT)
-        am_frame = ttk.LabelFrame(sessions_container, text="☀️ Morning Session (AM)", padding=10)
-        am_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 5))
+        am_frame = ttk.LabelFrame(sessions_container, text="☀️ Morning Session (AM)", padding=6)
+        am_frame.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 4))
         
         self.am_time_in_var = tk.StringVar(value="—")
         self.am_time_out_var = tk.StringVar(value="—")
         
-        ttk.Label(am_frame, text="Time In:", font=("Arial", 10)).grid(row=0, column=0, sticky="w", pady=6)
-        ttk.Label(am_frame, textvariable=self.am_time_in_var, font=("Arial", 12, "bold")).grid(row=0, column=1, sticky="w", pady=6, padx=5)
+        ttk.Label(am_frame, text="Time In:", font=("Arial", 9)).grid(row=0, column=0, sticky="w", pady=3)
+        ttk.Label(am_frame, textvariable=self.am_time_in_var, font=("Arial", 11, "bold")).grid(row=0, column=1, sticky="w", pady=3, padx=5)
         
-        ttk.Label(am_frame, text="Time Out:", font=("Arial", 10)).grid(row=1, column=0, sticky="w", pady=6)
-        ttk.Label(am_frame, textvariable=self.am_time_out_var, font=("Arial", 12, "bold")).grid(row=1, column=1, sticky="w", pady=6, padx=5)
+        ttk.Label(am_frame, text="Time Out:", font=("Arial", 9)).grid(row=1, column=0, sticky="w", pady=3)
+        ttk.Label(am_frame, textvariable=self.am_time_out_var, font=("Arial", 11, "bold")).grid(row=1, column=1, sticky="w", pady=3, padx=5)
         
         # PM Session (RIGHT)
-        pm_frame = ttk.LabelFrame(sessions_container, text="🌙 Afternoon Session (PM)", padding=10)
-        pm_frame.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(5, 0))
+        pm_frame = ttk.LabelFrame(sessions_container, text="🌙 Afternoon Session (PM)", padding=6)
+        pm_frame.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=(4, 0))
         
         self.pm_time_in_var = tk.StringVar(value="—")
         self.pm_time_out_var = tk.StringVar(value="—")
         
-        ttk.Label(pm_frame, text="Time In:", font=("Arial", 10)).grid(row=0, column=0, sticky="w", pady=6)
-        ttk.Label(pm_frame, textvariable=self.pm_time_in_var, font=("Arial", 12, "bold")).grid(row=0, column=1, sticky="w", pady=6, padx=5)
+        ttk.Label(pm_frame, text="Time In:", font=("Arial", 9)).grid(row=0, column=0, sticky="w", pady=3)
+        ttk.Label(pm_frame, textvariable=self.pm_time_in_var, font=("Arial", 11, "bold")).grid(row=0, column=1, sticky="w", pady=3, padx=5)
         
-        ttk.Label(pm_frame, text="Time Out:", font=("Arial", 10)).grid(row=1, column=0, sticky="w", pady=6)
-        ttk.Label(pm_frame, textvariable=self.pm_time_out_var, font=("Arial", 12, "bold")).grid(row=1, column=1, sticky="w", pady=6, padx=5)
+        ttk.Label(pm_frame, text="Time Out:", font=("Arial", 9)).grid(row=1, column=0, sticky="w", pady=3)
+        ttk.Label(pm_frame, textvariable=self.pm_time_out_var, font=("Arial", 11, "bold")).grid(row=1, column=1, sticky="w", pady=3, padx=5)
         
-        # Action Buttons - More prominent
+        # Action Buttons - Compact
         btn_frame = ttk.Frame(att_frame)
-        btn_frame.pack(fill=tk.X, pady=15)
+        btn_frame.pack(fill=tk.X, pady=(0, 5))
         
         # Center the buttons
         btn_container = ttk.Frame(btn_frame)
         btn_container.pack(expand=True)
         
         self.btn_time_in = ttk.Button(btn_container, text="✅ TIME IN", command=self.time_in, 
-                                       state=tk.DISABLED, width=25)
-        self.btn_time_in.pack(side=tk.LEFT, padx=10)
+                                       state=tk.DISABLED, width=22)
+        self.btn_time_in.pack(side=tk.LEFT, padx=8)
         
         self.btn_time_out = ttk.Button(btn_container, text="🚪 TIME OUT", command=self.time_out, 
-                                        state=tk.DISABLED, width=25)
-        self.btn_time_out.pack(side=tk.LEFT, padx=10)
+                                        state=tk.DISABLED, width=22)
+        self.btn_time_out.pack(side=tk.LEFT, padx=8)
         
         # Instructions label
         self.btn_instruction = ttk.Label(att_frame, text="Scan QR code to enable buttons", 
-                                         font=("Arial", 9, "italic"), foreground="gray")
-        self.btn_instruction.pack(pady=5)
+                                         font=("Arial", 8, "italic"), foreground="gray")
+        self.btn_instruction.pack(pady=(3, 0))
         
         # Status bar
         self.var_status = tk.StringVar(value=f"Ready - {DEFAULT_OFFICE}")

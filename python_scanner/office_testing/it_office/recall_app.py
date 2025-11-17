@@ -49,7 +49,7 @@ def load_office_configuration():
                 "office": "MIS Office",
                 "laptop_id": "LAPTOP-MIS-001",
                 "description": "Default MIS Office configuration. Change this file to set your office.",
-                "web_registration_url": "http://127.0.0.1/ngipa/resources/views/auth/register"
+                "web_registration_url": "http://127.0.0.1:8000/register"
             }
             with open(config_file, 'w') as f:
                 json.dump(default_config, f, indent=2)
@@ -71,7 +71,7 @@ def get_web_registration_url():
                     return url.strip()
     except Exception as e:
         print(f"⚠️ Could not read web_registration_url: {e}")
-    return "http://127.0.0.1/ngipa"
+    return "http://127.0.0.1:8000/register"
 
 DEFAULT_OFFICE, LAPTOP_ID = load_office_configuration()
 WEB_REGISTRATION_URL = get_web_registration_url()
@@ -272,14 +272,6 @@ class QRApp:
         left = ttk.Frame(container)
         left.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0,10))
         
-        # Office indicator at top
-        office_frame = ttk.Frame(left)
-        office_frame.pack(fill=tk.X, pady=(0,10))
-        
-        ttk.Label(office_frame, text="📍 Current Location:", font=("Arial", 12, "bold")).pack(side=tk.LEFT, padx=5)
-        ttk.Label(office_frame, text=DEFAULT_OFFICE, font=("Arial", 14, "bold"), foreground="blue").pack(side=tk.LEFT, padx=5)
-        ttk.Label(office_frame, text=f"({LAPTOP_ID})", font=("Arial", 10)).pack(side=tk.LEFT, padx=5)
-        
         self.video_label = ttk.Label(left)
         self.video_label.pack(fill=tk.BOTH, expand=True)
         
@@ -312,22 +304,7 @@ class QRApp:
         self.tab_attendance = ttk.Frame(self.tabs)
         self.tabs.add(self.tab_attendance, text="Attendance Scanner")
         
-        # Office Assignment Warning Frame
-        warning_frame = ttk.LabelFrame(self.tab_attendance, text="⚠️ OFFICE ASSIGNMENT POLICY", padding=10)
-        warning_frame.pack(fill=tk.X, padx=10, pady=(10,5))
-        
-        policy_text = f"""
-🔒 STRICT OFFICE VALIDATION ACTIVE
-• Students can ONLY scan at their assigned office
-• Each student is assigned to ONE office only
-• Unauthorized scans are logged and reported
-• Current scanning location: {DEFAULT_OFFICE}
-        """
-        ttk.Label(warning_frame, text=policy_text, font=("Arial", 9), justify=tk.LEFT, foreground="darkred").pack()
-        
-        frm_att = ttk.LabelFrame(self.tab_attendance, text=f"Student Information & Attendance", padding=10)
-        frm_att.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
-        
+        # Keep fields for internal use but don't display them
         self.fields = {
             "student_id": tk.StringVar(),
             "name": tk.StringVar(),
@@ -339,35 +316,15 @@ class QRApp:
             "validation_status": tk.StringVar(),
         }
         
+        # Create dummy entries for validation_entry and office_entry (needed by code)
+        self.validation_entry = ttk.Entry(self.tab_attendance)
+        self.office_entry = ttk.Entry(self.tab_attendance)
+        
+        # Today's Attendance Frame
+        frm_att = ttk.LabelFrame(self.tab_attendance, text=f"Today's Attendance", padding=10)
+        frm_att.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+        
         row = 1
-        for label, var in [
-            ("Student ID:", "student_id"),
-            ("Name:", "name"),
-            ("Course:", "course"),
-            ("Year Level:", "year_level"),
-        ]:
-            ttk.Label(frm_att, text=label, font=("Arial", 10)).grid(row=row, column=0, sticky="w", pady=4)
-            ttk.Entry(frm_att, textvariable=self.fields[var], width=50, state="readonly", 
-                     font=("Arial", 10)).grid(row=row, column=1, sticky="ew", pady=4, padx=5)
-            row += 1
-        
-        # Assigned Office with color coding
-        ttk.Label(frm_att, text="Assigned Office:", font=("Arial", 10, "bold")).grid(row=row, column=0, sticky="w", pady=4)
-        self.office_entry = ttk.Entry(frm_att, textvariable=self.fields["office"], width=50, state="readonly", 
-                                      font=("Arial", 11, "bold"))
-        self.office_entry.grid(row=row, column=1, sticky="ew", pady=4, padx=5)
-        row += 1
-        
-        # Validation Status with color
-        ttk.Label(frm_att, text="Office Validation:", font=("Arial", 10, "bold")).grid(row=row, column=0, sticky="w", pady=4)
-        self.validation_entry = ttk.Entry(frm_att, textvariable=self.fields["validation_status"], width=50, 
-                                          state="readonly", font=("Arial", 10, "bold"))
-        self.validation_entry.grid(row=row, column=1, sticky="ew", pady=4, padx=5)
-        row += 1
-        
-        ttk.Separator(frm_att, orient=tk.HORIZONTAL).grid(row=row, column=0, columnspan=2, sticky="ew", pady=10)
-        row += 1
-        
         for label, var in [
             ("Current Status:", "status"),
             ("Last Action:", "last_action"),
@@ -379,21 +336,21 @@ class QRApp:
         
         frm_att.columnconfigure(1, weight=1)
         
-        # Buttons
+        # Buttons - Compact
         btn_frame = ttk.Frame(frm_att)
-        btn_frame.grid(row=row, column=0, columnspan=2, pady=15)
+        btn_frame.grid(row=row, column=0, columnspan=2, pady=8)
         
         self.btn_check_in = ttk.Button(btn_frame, text="✅ Check IN", command=self.check_in_student, 
-                                       state=tk.DISABLED, width=20)
-        self.btn_check_in.pack(side=tk.LEFT, padx=5)
+                                       state=tk.DISABLED, width=18)
+        self.btn_check_in.pack(side=tk.LEFT, padx=4)
         
         self.btn_check_out = ttk.Button(btn_frame, text="🚪 Check OUT", command=self.check_out_student, 
-                                        state=tk.DISABLED, width=20)
-        self.btn_check_out.pack(side=tk.LEFT, padx=5)
+                                        state=tk.DISABLED, width=18)
+        self.btn_check_out.pack(side=tk.LEFT, padx=4)
         
         self.btn_register = ttk.Button(btn_frame, text="📝 Register Student (Web)", 
-                                       command=self.open_registration, width=25)
-        self.btn_register.pack(side=tk.LEFT, padx=5)
+                                       command=self.open_registration, width=22)
+        self.btn_register.pack(side=tk.LEFT, padx=4)
 
     def start_camera(self):
         if self.running: 
