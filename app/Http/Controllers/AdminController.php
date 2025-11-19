@@ -469,9 +469,28 @@ class AdminController extends Controller
     /**
      * Display offices management page
      */
-    public function manageOffices()
+    public function manageOffices(Request $request)
     {
-        $offices = Office::with('supervisor')->withCount('students')->paginate(15);
+        $query = Office::with('supervisor')->withCount('students');
+
+        // Search functionality
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%")
+                  ->orWhere('contact_number', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        // Status filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        $offices = $query->paginate(15)->appends($request->all());
+        
         $supervisors = User::whereHas('role', function($q) {
             $q->where('slug', 'supervisor');
         })->get();

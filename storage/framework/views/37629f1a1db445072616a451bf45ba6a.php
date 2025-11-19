@@ -2,12 +2,12 @@
 <div class="py-6" x-data="{ showAddModal: false }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <!-- Header Section -->
-    <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-lg shadow-lg mb-6">
+    <div class="">
       <div class="px-6 py-6">
         <div class="flex items-center justify-between">
           <div>
-            <h1 class="text-3xl font-bold text-white mb-2">Student Management</h1>
-            <p class="text-blue-100">Comprehensive student information and OJT tracking system</p>
+            <h1 class="text-3xl font-bold text-black mb-2">Student Management</h1>
+            
           </div>
           <div class="hidden md:block">
             <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">

@@ -1,27 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900 flex items-center">
-                <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                Student Evaluations
-            </h1>
-            <p class="text-gray-600 mt-1">Comprehensive evaluation management for all students</p>
-        </div>
-        {{-- <div class="mt-4 sm:mt-0">
-            <a href="{{ route('admin.overview') }}" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                Back to Overview
-            </a>
-        </div> --}}
-    </div>
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
@@ -83,102 +64,86 @@
     </div>
 
     <!-- Filters -->
-    <div class="bg-white rounded-lg shadow-sm mb-8">
-        <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-green-600 flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                </svg>
-                Filter Students for Evaluation
-            </h3>
+    <form method="GET" action="{{ route('admin.evaluations') }}" id="filterForm" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <div>
+            <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+            <input type="text" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                   id="search" name="search" value="{{ request('search') }}" placeholder="Student name, supervisor, or office..."
+                   onkeypress="if(event.key === 'Enter') { document.getElementById('filterForm').submit(); }">
         </div>
-        <div class="p-6">
-            <form method="GET" action="{{ route('admin.evaluations') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                <div>
-                    <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                           id="search" name="search" value="{{ request('search') }}" placeholder="Student name, supervisor, or office...">
-                </div>
-                <div>
-                    <label for="supervisor" class="block text-sm font-medium text-gray-700 mb-2">Supervisor</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="supervisor" name="supervisor">
-                        <option value="">All Supervisors</option>
-                        @foreach($supervisors as $supervisor)
-                            <option value="{{ $supervisor }}" {{ request('supervisor') == $supervisor ? 'selected' : '' }}>
-                                {{ $supervisor }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="office" name="office">
-                        <option value="">All Offices</option>
-                        @foreach($offices as $office)
-                            <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
-                                {{ $office }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="status" name="status">
-                        <option value="">All Statuses</option>
-                        @foreach($statuses as $status)
-                            <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                {{ $status }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="flex items-end space-x-2">
-                    <button type="submit" class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        Filter
-                    </button>
-                    <a href="{{ route('admin.evaluations') }}" class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        Clear
-                    </a>
-                </div>
-            </form>
+        <div>
+            <label for="supervisor" class="block text-sm font-medium text-gray-700 mb-2">Supervisor</label>
+            <select class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                    id="supervisor" name="supervisor"
+                    onchange="document.getElementById('filterForm').submit()">
+                <option value="">All Supervisors</option>
+                @foreach($supervisors as $supervisor)
+                    <option value="{{ $supervisor }}" {{ request('supervisor') == $supervisor ? 'selected' : '' }}>
+                        {{ $supervisor }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
+            <select class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                    id="office" name="office"
+                    onchange="document.getElementById('filterForm').submit()">
+                <option value="">All Offices</option>
+                @foreach($offices as $office)
+                    <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
+                        {{ $office }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+            <select class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                    id="status" name="status"
+                    onchange="document.getElementById('filterForm').submit()">
+                <option value="">All Statuses</option>
+                @foreach($statuses as $status)
+                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
+                        {{ $status }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+    </form>
+
+    <!-- Page Header -->
+    <div class="mb-6">
+        <div class="flex items-center">
+            <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
+                <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900 mb-1">Student Evaluations</h1>
+                {{-- <p class="text-gray-600 text-sm">Comprehensive evaluation management for all students</p> --}}
+            </div>
         </div>
     </div>
 
     <!-- Students Evaluation Table -->
-    <div class="bg-white rounded-lg shadow-sm">
-        <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
-            <h3 class="text-lg font-semibold text-gray-900">Students for Evaluation ({{ $students->total() }} total)</h3>
-            <div class="relative">
-                <button type="button" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500" onclick="toggleExportMenu()">
-                    Export Options
-                    <svg class="ml-2 -mr-1 w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </button>
-                <div id="exportMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg z-10">
-                    <div class="py-1">
-                        <a href="#" onclick="exportEvaluations('excel')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Export to Excel</a>
-                        <a href="#" onclick="exportEvaluations('pdf')" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Export to PDF</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="overflow-hidden">
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">OJT Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours Progress</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @forelse($students as $student)
+    <div class="border-t border-gray-300 mb-2"></div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200 bg-white">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Supervisor</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">OJT Status</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours Progress</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Performance</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                @forelse($students as $student)
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div>
@@ -323,18 +288,17 @@
                                     </div>
                                 </td>
                             </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
 
-            <!-- Pagination -->
-            @if($students->hasPages())
-                <div class="px-6 py-4 border-t border-gray-200">
-                    {{ $students->links() }}
-                </div>
-            @endif
+    <!-- Pagination -->
+    @if($students->hasPages())
+        <div class="mt-4">
+            {{ $students->links() }}
         </div>
+    @endif
     </div>
 </div>
 
