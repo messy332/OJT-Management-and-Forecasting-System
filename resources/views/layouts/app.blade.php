@@ -14,10 +14,11 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900">
-        <div class="min-h-screen bg-transparent pl-56 pb-20 pt-4">
-            <nav class="bg-green-600 fixed top-0 left-0 h-screen w-56 z-50 overflow-y-auto text-white">
+        <div class="min-h-screen bg-transparent pl-56 pb-20 pt-4 page-transition">
+            <nav class="bg-green-600 fixed top-0 left-0 h-screen w-56 z-50 overflow-y-auto text-white animate-fade-in-left">
               <div class="h-full flex flex-col">
                 <div class="px-4 py-3 flex items-center space-x-3">
                   <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 rtl:space-x-reverse">
@@ -428,5 +429,6 @@
               </div>
             </footer>
         </div>
+        <script src="{{ asset('js/animations.js') }}"></script>
     </body>
 </html>

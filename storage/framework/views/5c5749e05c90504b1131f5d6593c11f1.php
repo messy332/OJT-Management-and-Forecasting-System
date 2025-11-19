@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NGIPA - NextGen Internship Progress and Assessment System</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="<?php echo e(asset('css/animations.css')); ?>">
 </head>
 <body class="bg-gray-50 text-slate-900 min-h-screen flex flex-col">
 
@@ -1019,6 +1020,53 @@
             slideInterval = setInterval(() => {
                 showSlide(currentSlide + 1);
             }, 5000);
+        });
+    </script>
+    <script src="<?php echo e(asset('js/animations.js')); ?>"></script>
+    <script>
+        // Additional welcome page animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate hero section elements
+            const heroTitle = document.querySelector('h2.text-5xl');
+            const heroText = document.querySelector('p.text-xl');
+            const heroButtons = document.querySelectorAll('.flex.flex-col.sm\\:flex-row a, .flex.flex-col.sm\\:flex-row button');
+            const stats = document.querySelectorAll('.grid.grid-cols-3 > div');
+            
+            if (heroTitle) heroTitle.classList.add('animate-fade-in-up');
+            if (heroText) {
+                heroText.classList.add('animate-fade-in-up', 'delay-200');
+                setTimeout(() => heroText.style.opacity = '1', 200);
+            }
+            
+            heroButtons.forEach((btn, index) => {
+                btn.classList.add('animate-fade-in-up', `delay-${(index + 3) * 100}`);
+                setTimeout(() => btn.style.opacity = '1', (index + 3) * 100);
+            });
+            
+            stats.forEach((stat, index) => {
+                stat.classList.add('animate-fade-in-up', `delay-${(index + 5) * 100}`);
+                setTimeout(() => stat.style.opacity = '1', (index + 5) * 100);
+            });
+            
+            // Animate feature cards
+            const featureCards = document.querySelectorAll('.bg-white.rounded-2xl');
+            featureCards.forEach((card, index) => {
+                card.classList.add('hover-lift', 'animate-fade-in-up');
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+            
+            // Animate trust badge
+            const trustBadge = document.querySelector('.inline-flex.items-center.px-4.py-2.rounded-full');
+            if (trustBadge) {
+                trustBadge.classList.add('animate-fade-in-down');
+            }
+            
+            // Add floating animation to hero image
+            const heroImage = document.querySelector('.rounded-2xl.overflow-hidden');
+            if (heroImage) {
+                heroImage.classList.add('animate-fade-in-right', 'delay-300');
+                setTimeout(() => heroImage.style.opacity = '1', 300);
+            }
         });
     </script>
 </body>
