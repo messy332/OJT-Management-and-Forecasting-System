@@ -169,22 +169,10 @@
                         </div>
 
                         <!-- Previous Button -->
-                        <button id="heroPrevBtn"
-                            class="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all shadow-lg backdrop-blur-sm">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M15 19l-7-7 7-7" />
-                            </svg>
-                        </button>
+                        
 
                         <!-- Next Button -->
-                        <button id="heroNextBtn"
-                            class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all shadow-lg backdrop-blur-sm">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M9 5l7 7-7 7" />
-                            </svg>
-                        </button>
+                        
 
                         <!-- Dots Indicator -->
                         <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
@@ -659,7 +647,8 @@
                                         as a single proprietorship providing IT products to both individual and business
                                         customers.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -703,7 +692,8 @@
                                         recruiting and developing financial advisors with a wide network across the
                                         Philippines.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -746,7 +736,8 @@
                                         facilities. Known for panoramic Mactan Channel views and high-quality
                                         hospitality services.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -790,7 +781,8 @@
                                         Local government unit in Caraga region, Mindanao. Oversees provincial
                                         development, agriculture, infrastructure, and public welfare in the area.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -800,14 +792,14 @@
                                             <span>Butuan City</span>
                                         </div>
                                         <button
-                                        class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
-                                        Learn More
-                                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    </button>
+                                            class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                            Learn More
+                                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -832,7 +824,8 @@
                                         Resort on Mactan Island with 135 rooms, private beach, and pier. Famous for
                                         diving and marine activities, meeting international 4-star standards.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -875,7 +868,8 @@
                                         Committed to developing future professionals through hands-on experience and
                                         mentorship.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -917,7 +911,8 @@
                                         Electronics retailer in Cabadbaran City. Sells computers, peripherals, and IT
                                         equipment with personalized customer service and diverse inventory.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -960,7 +955,8 @@
                                         funding, and execution of infrastructure projects including roads and flood
                                         control.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -1753,6 +1749,4 @@
 </body>
 
 </html>
-
-
 <?php /**PATH C:\xampp\htdocs\ngipa\resources\views/welcome.blade.php ENDPATH**/ ?>
