@@ -661,7 +661,8 @@
                                         as a single proprietorship providing IT products to both individual and business
                                         customers.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -700,12 +701,13 @@
                                 <div class="p-6 flex-1 flex flex-col">
                                     <h3 class="text-2xl font-bold text-slate-900 mb-3">Sto. Domingo Associates (AIA)
                                     </h3>
-                                    <p class="text-slate-600 mb-4 leading-relaxed flex-1">
+                                    <p class="text-slate-600 mb-[57px] leading-relaxed flex-1">
                                         Top-performing insurance agency under AIA/Philam Life since 2005. Focuses on
                                         recruiting and developing financial advisors with a wide network across the
                                         Philippines.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -743,12 +745,13 @@
                                 </div>
                                 <div class="p-6 flex-1 flex flex-col">
                                     <h3 class="text-2xl font-bold text-slate-900 mb-3">Radisson Blu Cebu</h3>
-                                    <p class="text-slate-600 mb-4 leading-relaxed flex-1">
+                                    <p class="text-slate-600 mb-[87px] leading-relaxed flex-1">
                                         Five-star hotel in Cebu with modern amenities, pool, spa, and business
                                         facilities. Known for panoramic Mactan Channel views and high-quality
                                         hospitality services.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -788,11 +791,12 @@
                                 <div class="p-6 flex-1 flex flex-col">
                                     <h3 class="text-2xl font-bold text-slate-900 mb-3">Provincial Government of Agusan
                                         Del Norte</h3>
-                                    <p class="text-slate-600 mb-4 leading-relaxed flex-1">
+                                    <p class="text-slate-600 mb-[57px] leading-relaxed flex-1">
                                         Local government unit in Caraga region, Mindanao. Oversees provincial
                                         development, agriculture, infrastructure, and public welfare in the area.
                                     </p>
-                                    <div class="flex items-center justify-between pt-[50px] border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -802,14 +806,14 @@
                                             <span>Butuan City</span>
                                         </div>
                                         <button
-                                        class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
-                                        Learn More
-                                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M9 5l7 7-7 7" />
-                                        </svg>
-                                    </button>
+                                            class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                            Learn More
+                                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 5l7 7-7 7" />
+                                            </svg>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
@@ -834,7 +838,8 @@
                                         Resort on Mactan Island with 135 rooms, private beach, and pier. Famous for
                                         diving and marine activities, meeting international 4-star standards.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -877,7 +882,8 @@
                                         Committed to developing future professionals through hands-on experience and
                                         mentorship.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -919,14 +925,15 @@
                                         Electronics retailer in Cabadbaran City. Sells computers, peripherals, and IT
                                         equipment with personalized customer service and diverse inventory.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                     d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                             </svg>
-                                            <span>Agusan del Norte</span>
+                                            <span>Cabadbaran City</span>
                                         </div>
                                         <button
                                             class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
@@ -962,7 +969,8 @@
                                         funding, and execution of infrastructure projects including roads and flood
                                         control.
                                     </p>
-                                    <div class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
+                                    <div
+                                        class="flex items-center justify-between pt-4 border-t border-slate-200 flex-shrink-0 mt-auto">
                                         <div class="flex items-center space-x-2 text-sm text-slate-500">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor"
                                                 viewBox="0 0 24 24">
@@ -1754,5 +1762,3 @@
 </body>
 
 </html>
-
-
