@@ -49,8 +49,7 @@
         </div>
         <div class="relative px-16">
             <!-- Previous Button -->
-            <button id="prevBtn" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-colors shadow-xl active:shadow-lg">
-                <i class="fas fa-chevron-left text-lg"></i>
+            <button id="prevBtn">
             </button>
 
             <!-- Cards Container -->
@@ -106,8 +105,7 @@
             </div>
 
             <!-- Next Button -->
-            <button id="nextBtn" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-colors shadow-xl active:shadow-lg">
-                <i class="fas fa-chevron-right text-lg"></i>
+            <button id="nextBtn" >
             </button>
         </div>
 
@@ -180,76 +178,6 @@
         // Initialize
         updateCarousel();
     </script>
-
-    <!-- System Flow Section -->
-    {{-- <div class="bg-gradient-to-br from-slate-50 to-white border-t-2 border-gray-200 py-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <div class="inline-block mb-4 px-4 py-2 bg-slate-100 text-slate-700 rounded-full text-sm font-semibold">
-                    <i class="fas fa-sitemap mr-2"></i>System Architecture
-                </div>
-                <h2 class="text-4xl font-bold text-slate-900 mb-4">How Roles Work Together</h2>
-                <p class="text-lg text-slate-600 max-w-2xl mx-auto">A seamless workflow connecting students, supervisors, coordinators, and administrators</p>
-            </div>
-            
-            <!-- Main Flow -->
-            <div class="flex flex-col items-center gap-8">
-                <!-- Top Row: Student -> Supervisor -> Coordinator -->
-                <div class="flex items-center justify-center gap-4 flex-wrap">
-                    <!-- Student -->
-                    <div class="text-center w-56 group">
-                        <div class="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
-                            <i class="fas fa-user-graduate text-4xl text-white"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 mb-2 text-lg">OJT Student</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Tracks attendance, completes tasks, receives evaluations</p>
-                    </div>
-
-                    <!-- Arrow -->
-                    <div class="flex items-center justify-center px-4">
-                        <i class="fas fa-arrow-right text-4xl text-green-400 animate-pulse"></i>
-                    </div>
-
-                    <!-- Supervisor -->
-                    <div class="text-center w-56 group">
-                        <div class="w-24 h-24 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
-                            <i class="fas fa-user-check text-4xl text-white"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 mb-2 text-lg">Supervisor</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Approves attendance, assigns tasks, evaluates performance</p>
-                    </div>
-
-                    <!-- Arrow -->
-                    <div class="flex items-center justify-center px-4">
-                        <i class="fas fa-arrow-right text-4xl text-green-400 animate-pulse"></i>
-                    </div>
-
-                    <!-- Coordinator -->
-                    <div class="text-center w-56 group">
-                        <div class="w-24 h-24 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg group-hover:scale-110 transition-transform">
-                            <i class="fas fa-user-tie text-4xl text-white"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 mb-2 text-lg">Coordinator</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Manages students, monitors progress, generates reports</p>
-                    </div>
-                </div>
-
-                <!-- Connecting Line -->
-                <div class="w-1 h-16 bg-gradient-to-b from-green-400 to-red-400 rounded-full"></div>
-
-                <!-- Bottom: Super Admin -->
-                <div class="text-center">
-                    <div class="inline-block bg-gradient-to-br from-white to-slate-50 rounded-2xl p-10 border-2 border-slate-200 max-w-md shadow-xl hover:shadow-2xl transition-shadow">
-                        <div class="w-28 h-28 bg-gradient-to-br from-red-500 to-red-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg">
-                            <i class="fas fa-user-shield text-5xl text-white"></i>
-                        </div>
-                        <h3 class="font-bold text-slate-900 mb-3 text-xl">Super Admin</h3>
-                        <p class="text-sm text-slate-600 leading-relaxed">Oversees entire system with full access to all features and administrative controls</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div> --}}
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200">

@@ -49,8 +49,7 @@
         </div>
         <div class="relative px-16">
             <!-- Previous Button -->
-            <button id="prevBtn" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-colors shadow-xl active:shadow-lg">
-                <i class="fas fa-chevron-left text-lg"></i>
+            <button id="prevBtn">
             </button>
 
             <!-- Cards Container -->
@@ -107,8 +106,7 @@
             </div>
 
             <!-- Next Button -->
-            <button id="nextBtn" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-colors shadow-xl active:shadow-lg">
-                <i class="fas fa-chevron-right text-lg"></i>
+            <button id="nextBtn" >
             </button>
         </div>
 
@@ -181,9 +179,6 @@
         // Initialize
         updateCarousel();
     </script>
-
-    <!-- System Flow Section -->
-    
 
     <!-- Footer -->
     <footer class="bg-white border-t border-slate-200">
