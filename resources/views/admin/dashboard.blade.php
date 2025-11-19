@@ -21,7 +21,7 @@
                     id="dashboardSearch"
                     name="search"
                     placeholder="Search dashboard (try: users, students, tasks, attendance)..." 
-                    class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black transition-all"
+                    class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black hover:border-black transition-all"
                 >
                 
                 <!-- Microphone Icon - Right -->

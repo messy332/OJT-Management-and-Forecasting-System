@@ -3,28 +3,9 @@
 @section('content')
 <div class="py-6">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-    <!-- Header Section -->
-    <div class="bg-gradient-to-r from-purple-900 to-purple-700 rounded-lg shadow-lg mb-6">
-      <div class="px-6 py-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-3xl font-bold text-white mb-2">Student Management</h1>
-            <p class="text-purple-100">Comprehensive student information and OJT tracking system</p>
-          </div>
-          <div class="hidden md:block">
-            <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <div class="text-white text-sm">Total Students</div>
-              <div class="text-white text-2xl font-bold">{{ $totalStudents }}</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Navigation Tabs -->
-    <div class="bg-white rounded-lg shadow-md mb-6">
-      <div class="px-6 py-4">
-        <nav class="flex space-x-8" aria-label="Student Management Sections">
+    <div class="mb-2">
+      <nav class="flex space-x-8" aria-label="Student Management Sections">
           @if(request()->routeIs('coordinator.*'))
             {{-- Coordinator Navigation --}}
             <a href="{{ route('coordinator.students.personal.index') }}" 
@@ -71,69 +52,48 @@
             </svg>
             OJT Information
           </a>
-        </nav>
+      </nav>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-4">
+      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index') }}" class="w-full">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <input type="text" name="q" value="{{ request('q') }}" 
+                 placeholder="Search by name, student ID, or office..." 
+                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+        </div>
+      </form>
+    </div>
+
+    <!-- Student Management Title -->
+    <div class="mb-6">
+      <div class="flex items-center gap-4">
+        <h2 class="text-2xl font-bold text-gray-900">Student Management</h2>
+        @if(request()->routeIs('coordinator.*'))
+          <a href="{{ route('coordinator.students.personal.index') }}#add-student" class="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Add Student
+          </a>
+        @else
+          <a href="{{ route('students.personal.index') }}#add-student" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Add Student
+          </a>
+        @endif
       </div>
     </div>
 
-    <!-- Main Content -->
-    <div class="bg-white rounded-lg shadow-md">
-      <!-- Toolbar Section -->
-      <div class="px-6 py-4 border-b border-gray-200">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <!-- Title -->
-          <div class="flex items-center">
-            <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
-              <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-xl font-semibold text-gray-900">OJT Information</h2>
-              <p class="text-sm text-gray-500">Track internship programs and student progress</p>
-            </div>
-          </div>
-
-          <!-- Actions -->
-          <div class="flex flex-col md:flex-row items-center gap-3">
-            <form method="GET" class="w-full md:w-auto flex items-center gap-2">
-              <div class="relative flex-grow">
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Search OJT records..."
-                       class="w-full md:w-64 pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:border-transparent" />
-                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </div>
-              <button type="submit" class="px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors">
-                Search
-              </button>
-              @if(request('q'))
-                <a href="{{ url()->current() }}" class="px-4 py-2.5 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition-colors">
-                  Clear
-                </a>
-              @endif
-            </form>
-            @if(request()->routeIs('coordinator.*'))
-              <a href="{{ route('coordinator.students.personal.index') }}#add-student" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Add Student
-              </a>
-            @else
-              <a href="{{ route('students.personal.index') }}#add-student" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Add Student
-              </a>
-            @endif
-          </div>
-        </div>
-      </div>
-
-      <div class="p-6">
-
-      <div class="p-6">
+{{-- Main Content --}}
         @if (session('status'))
           <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
             <div class="flex items-center">
@@ -146,7 +106,7 @@
         @endif
 
         <!-- OJT Table -->
-        <div class="overflow-x-auto">
+        <div class="overflow-x-auto border-t border-gray-300 pt-2">
           <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
               <tr>

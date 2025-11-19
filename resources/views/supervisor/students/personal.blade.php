@@ -50,8 +50,9 @@
       </div>
     </div>
 
-    <!-- Search Bar -->
-    <div class="mb-6 pt-6 border-t border-gray-300">
+    <!-- Student Management Title and Search Bar -->
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-900 mb-3">Student Management</h2>
       <form method="GET" action="{{ route('supervisor.students.personal.index') }}" class="w-full">
         <div class="relative">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -61,7 +62,7 @@
           </div>
           <input type="text" name="q" value="{{ request('q') }}" 
                  placeholder="Search by name, student ID, or course..." 
-                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black hover:border-black shadow-sm">
         </div>
       </form>
     </div>

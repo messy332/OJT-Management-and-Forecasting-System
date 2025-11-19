@@ -113,7 +113,7 @@
             </div>
             <input type="text" name="q" value="{{ request('q') }}" 
                    placeholder="Search by name, student number, or course..." 
-                   class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                   class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black hover:border-black">
           </div>
         </div>
         <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">

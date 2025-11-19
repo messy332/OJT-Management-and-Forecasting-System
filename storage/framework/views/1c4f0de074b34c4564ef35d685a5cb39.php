@@ -2,31 +2,86 @@
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-900">All OJT Student Attendance</h2>
-                            <p class="text-gray-600 mt-1">Comprehensive attendance tracking and management</p>
-                        </div>
-                    </div>
-                    <?php if(isset($allStudents) && $allStudents->count() > 0): ?>
-                    <button onclick="showGeneralAttendanceModal()" 
-                            class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
-                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        </svg>
-                        Add Attendance
-                    </button>
-                    <?php endif; ?>
-                </div>
+        <!-- Header -->
+        <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full flex items-center justify-center mr-4">
+                <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
             </div>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">OJT Student Attendance</h2>
+            </div>
+            <?php if(isset($allStudents) && $allStudents->count() > 0): ?>
+            <button onclick="showGeneralAttendanceModal()" 
+                    class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 ml-4">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add Attendance
+            </button>
+            <?php endif; ?>
+        </div>
+
+        <!-- Filters and Search -->
+        <div class="mb-6">
+            <form method="GET" action="<?php echo e(route('admin.attendance')); ?>">
+                <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
+                    <!-- Search -->
+                    <div class="md:col-span-2">
+                        <input type="text" 
+                               id="search" 
+                               name="search" 
+                               value="<?php echo e(request('search')); ?>"
+                               placeholder="Student name, ID, or office..."
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <!-- Office Filter -->
+                    <div>
+                        <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Offices</option>
+                            <?php $__currentLoopData = $offices; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $office): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($office); ?>" <?php echo e(request('office') == $office ? 'selected' : ''); ?>>
+                                    <?php echo e($office); ?>
+
+                                </option>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </select>
+                    </div>
+
+                    <!-- Status Filter -->
+                    <div>
+                        <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Status</option>
+                            <?php $__currentLoopData = $statuses; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $status): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($status); ?>" <?php echo e(request('status') == $status ? 'selected' : ''); ?>>
+                                    <?php echo e($status); ?>
+
+                                </option>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </select>
+                    </div>
+
+                    <!-- Date From -->
+                    <div>
+                        <input type="date" 
+                               id="date_from" 
+                               name="date_from" 
+                               value="<?php echo e(request('date_from')); ?>"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <!-- Date To -->
+                    <div>
+                        <input type="date" 
+                               id="date_to" 
+                               name="date_to" 
+                               value="<?php echo e(request('date_to')); ?>"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+            </form>
         </div>
 
         <!-- Statistics Cards -->
@@ -88,116 +143,33 @@
             </div>
         </div>
 
-        <!-- Filters and Search -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Filter & Search</h3>
-                <form method="GET" action="<?php echo e(route('admin.attendance')); ?>" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
-                        <!-- Search -->
-                        <div class="md:col-span-2">
-                            <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
-                            <input type="text" 
-                                   id="search" 
-                                   name="search" 
-                                   value="<?php echo e(request('search')); ?>"
-                                   placeholder="Student name, ID, or office..."
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
-
-                        <!-- Office Filter -->
-                        <div>
-                            <label for="office" class="block text-sm font-medium text-gray-700 mb-1">Office</label>
-                            <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">All Offices</option>
-                                <?php $__currentLoopData = $offices; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $office): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <option value="<?php echo e($office); ?>" <?php echo e(request('office') == $office ? 'selected' : ''); ?>>
-                                        <?php echo e($office); ?>
-
-                                    </option>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                            </select>
-                        </div>
-
-                        <!-- Status Filter -->
-                        <div>
-                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                            <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">All Status</option>
-                                <?php $__currentLoopData = $statuses; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $status): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <option value="<?php echo e($status); ?>" <?php echo e(request('status') == $status ? 'selected' : ''); ?>>
-                                        <?php echo e($status); ?>
-
-                                    </option>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                            </select>
-                        </div>
-
-                        <!-- Date From -->
-                        <div>
-                            <label for="date_from" class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
-                            <input type="date" 
-                                   id="date_from" 
-                                   name="date_from" 
-                                   value="<?php echo e(request('date_from')); ?>"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
-
-                        <!-- Date To -->
-                        <div>
-                            <label for="date_to" class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
-                            <input type="date" 
-                                   id="date_to" 
-                                   name="date_to" 
-                                   value="<?php echo e(request('date_to')); ?>"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
-                    </div>
-
-                    <div class="flex items-center space-x-3">
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                            Apply Filters
-                        </button>
-                        <a href="<?php echo e(route('admin.attendance')); ?>" class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                            </svg>
-                            Clear Filters
-                        </a>
-                    </div>
-                </form>
+        <!-- Attendance Records Table -->
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-lg font-semibold text-gray-900">
+                Attendance Records 
+                <span class="text-sm font-normal text-gray-500">(<?php echo e($attendanceRecords->total()); ?> total)</span>
+            </h3>
+            <div class="flex items-center gap-3">
+                <span class="text-sm font-medium text-gray-600">Sort by:</span>
+                <select onchange="updateSort(this.value)" 
+                        class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition appearance-none cursor-pointer hover:border-gray-400"
+                        style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236B7280%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+                    <option value="date" <?php echo e(request('sort') == 'date' || !request('sort') ? 'selected' : ''); ?>>Date</option>
+                    <option value="name" <?php echo e(request('sort') == 'name' ? 'selected' : ''); ?>>Name</option>
+                    <option value="office" <?php echo e(request('sort') == 'office' ? 'selected' : ''); ?>>Office</option>
+                    <option value="status" <?php echo e(request('sort') == 'status' ? 'selected' : ''); ?>>Status</option>
+                    <option value="hours" <?php echo e(request('sort') == 'hours' ? 'selected' : ''); ?>>Hours</option>
+                </select>
             </div>
         </div>
 
-        <!-- Attendance Records Table -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-            <div class="p-6">
-                <div class="flex items-center justify-between mb-6">
-                    <h3 class="text-lg font-semibold text-gray-900">
-                        Attendance Records 
-                        <span class="text-sm font-normal text-gray-500">(<?php echo e($attendanceRecords->total()); ?> total)</span>
-                    </h3>
-                    <div class="flex items-center gap-3">
-                        <span class="text-sm font-medium text-gray-600">Sort by:</span>
-                        <select onchange="updateSort(this.value)" 
-                                class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition appearance-none cursor-pointer hover:border-gray-400"
-                                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236B7280%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
-                            <option value="date" <?php echo e(request('sort') == 'date' || !request('sort') ? 'selected' : ''); ?>>Date</option>
-                            <option value="name" <?php echo e(request('sort') == 'name' ? 'selected' : ''); ?>>Name</option>
-                            <option value="office" <?php echo e(request('sort') == 'office' ? 'selected' : ''); ?>>Office</option>
-                            <option value="status" <?php echo e(request('sort') == 'status' ? 'selected' : ''); ?>>Status</option>
-                            <option value="hours" <?php echo e(request('sort') == 'hours' ? 'selected' : ''); ?>>Hours</option>
-                        </select>
-                    </div>
-                </div>
-
-                <?php if($attendanceRecords->count() > 0): ?>
-                <div class="overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+        <?php if($attendanceRecords->count() > 0): ?>
+        <div class="overflow-x-auto bg-white rounded-lg shadow-sm">
+            <!-- Horizontal Line Above Table Header -->
+            <div class="border-t-2 border-gray-300"></div>
+            
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
@@ -370,22 +342,21 @@
                     </table>
                 </div>
 
-                <!-- Pagination -->
-                <div class="mt-6">
-                    <?php echo e($attendanceRecords->links()); ?>
+            <!-- Pagination -->
+            <div class="mt-6 px-6 pb-6">
+                <?php echo e($attendanceRecords->links()); ?>
 
-                </div>
-                <?php else: ?>
-                <div class="text-center py-12">
-                    <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                    </svg>
-                    <h3 class="text-lg font-semibold text-gray-900 mb-2">No Attendance Records Found</h3>
-                    <p class="text-gray-600">No attendance records match your current filters. Try adjusting your search criteria.</p>
-                </div>
-                <?php endif; ?>
             </div>
         </div>
+        <?php else: ?>
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">No Attendance Records Found</h3>
+            <p class="text-gray-600">No attendance records match your current filters. Try adjusting your search criteria.</p>
+        </div>
+        <?php endif; ?>
     </div>
 </div>
 

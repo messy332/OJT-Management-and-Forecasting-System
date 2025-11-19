@@ -67,7 +67,7 @@
     <form method="GET" action="{{ route('admin.evaluations') }}" id="filterForm" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <div>
             <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-            <input type="text" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+            <input type="text" class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black hover:border-black"
                    id="search" name="search" value="{{ request('search') }}" placeholder="Student name, supervisor, or office..."
                    onkeypress="if(event.key === 'Enter') { document.getElementById('filterForm').submit(); }">
         </div>
@@ -112,18 +112,78 @@
         </div>
     </form>
 
+      <!-- Navigation Tabs -->
+      <div class="mb-2">
+        <nav class="flex space-x-8" aria-label="Student Management Sections">
+            @if(request()->routeIs('coordinator.*'))
+              {{-- Coordinator Navigation --}}
+              <a href="{{ route('coordinator.students.personal.index') }}" 
+                 class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                        {{ request()->routeIs('coordinator.students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Student Information
+              </a>
+              <a href="{{ route('coordinator.students.school.index') }}" 
+                 class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                        {{ request()->routeIs('coordinator.students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+                School Information
+              </a>
+              <a href="{{ route('coordinator.students.ojt.index') }}"
+            @else
+              {{-- Admin Navigation --}}
+              <a href="{{ route('students.personal.index') }}" 
+                 class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                        {{ request()->routeIs('students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                </svg>
+                Student Information
+              </a>
+              <a href="{{ route('students.school.index') }}" 
+                 class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                        {{ request()->routeIs('students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+                School Information
+              </a>
+              <a href="{{ route('students.ojt.index') }}"
+            @endif 
+               class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                      {{ request()->routeIs('students.ojt.*') || request()->routeIs('coordinator.students.ojt.*') ? 'bg-purple-100 text-purple-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100' }}">
+              <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
+              </svg>
+              OJT Information
+            </a>
+        </nav>
+      </div>
+      
     <!-- Page Header -->
     <div class="mb-6">
-        <div class="flex items-center">
-            <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
-                <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
+                    <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900 mb-1">Student Evaluations</h1>
+                    {{-- <p class="text-gray-600 text-sm">Comprehensive evaluation management for all students</p> --}}
+                </div>
+            </div>
+            <a href="{{ route('evaluations.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                 </svg>
-            </div>
-            <div>
-                <h1 class="text-2xl font-bold text-gray-900 mb-1">Student Evaluations</h1>
-                {{-- <p class="text-gray-600 text-sm">Comprehensive evaluation management for all students</p> --}}
-            </div>
+                Add Evaluation
+            </a>
         </div>
     </div>
 
