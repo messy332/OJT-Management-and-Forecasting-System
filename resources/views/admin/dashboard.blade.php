@@ -2,30 +2,41 @@
 
 @section('content')
 <div class="py-6 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Main Dashboard Container -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <!-- Dashboard Header -->
-            <div class="bg-blue-600 overflow-hidden shadow-lg sm:rounded-2xl p-6">
-                <div class="flex items-center">
-                    <div class="w-14 h-14 bg-white bg-opacity-20 rounded-xl flex items-center justify-center mr-4">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-bold text-white mb-1">Super Admin Dashboard</h1>
-                    </div>
+    <div class="w-full px-4 sm:px-6 lg:px-8">
+        <!-- Dashboard Header -->
+        <div class="mb-6 animate-fade-in-down">
+            <h1 class="text-3xl font-bold text-gray-900 mb-4">Super Admin Dashboard</h1>
+            
+            <!-- Search Bar -->
+            <form id="dashboardSearchForm" class="relative w-full">
+                <!-- Search Icon - Left -->
+                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
                 </div>
-            </div>
-
-            <!-- Dashboard Content -->
-            <div class="p-6">
-
-                <!-- Key Metrics Cards -->
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                
+                <input 
+                    type="text" 
+                    id="dashboardSearch"
+                    name="search"
+                    placeholder="Search dashboard..." 
+                    class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black transition-all"
+                >
+                
+                <!-- Microphone Icon - Right -->
+                <button type="button" id="voiceSearchBtn" class="ml-[1350px] mt-[-35px] absolute inset-y-0 right-0 pr-4 flex items-center hover:scale-110 transition-transform">
+                    <svg class="w-5 h-5 text-gray-400 hover:text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
+                    </svg>
+                </button>
+            </form>
+        </div>
+        
+        <!-- Key Metrics Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Users Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-100 hover-lift card-hover">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Users</p>
@@ -41,7 +52,7 @@
                     </div>
 
                     <!-- Total Students Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-200 hover-lift card-hover">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Students</p>
@@ -58,7 +69,7 @@
                     </div>
 
                     <!-- Active OJTs Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-300 hover-lift card-hover">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Active OJTs</p>
@@ -74,7 +85,7 @@
                     </div>
 
                     <!-- Pending Requests Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-400 hover-lift card-hover">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pending Requests</p>
@@ -92,10 +103,12 @@
 
                 </div>
 
+        <!-- Content with side margins starts here -->
+        <div class="mx-4 sm:mx-6 lg:mx-8">
                 <!-- Task & Evaluation Management Row -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                     <!-- Task Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200 animate-fade-in-left delay-500 hover-lift">
                         <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,7 +166,7 @@
                     </div>
 
                     <!-- Evaluation Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200 animate-fade-in-right delay-500 hover-lift">
                         <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -212,7 +225,7 @@
                 <!-- Recent Activities & System Overview -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                     <!-- Recent Activities -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-left delay-600 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -269,7 +282,7 @@
                     </div>
 
                     <!-- System Overview -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-right delay-600 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -327,7 +340,7 @@
                 <!-- Analytics Charts -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <!-- Monthly Registrations Bar Chart -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-700 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -344,7 +357,7 @@
                     </div>
 
                     <!-- OJT Status Distribution Donut Chart -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-700 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -361,7 +374,7 @@
                     </div>
 
                     <!-- Department Distribution Pie Chart -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-800 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -378,7 +391,7 @@
                     </div>
 
                     <!-- Attendance Trends Line Chart -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-800 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -394,8 +407,8 @@
                         </div>
                     </div>
                 </div>
-            </div>
         </div>
+        <!-- End Dashboard Content with Margins -->
     </div>
 </div>
 
@@ -427,8 +440,34 @@
             datasets: [{
                 label: 'Student Registrations',
                 data: [12, 19, 15, 25, 22, 30, 28, 35, 32, 40, 38, 45],
-                backgroundColor: 'rgba(249, 115, 22, 0.8)',
-                borderColor: 'rgba(249, 115, 22, 1)',
+                backgroundColor: [
+                    'rgba(59, 130, 246, 0.8)',   // Jan - Blue
+                    'rgba(16, 185, 129, 0.8)',   // Feb - Green
+                    'rgba(249, 115, 22, 0.8)',   // Mar - Orange
+                    'rgba(139, 92, 246, 0.8)',   // Apr - Purple
+                    'rgba(236, 72, 153, 0.8)',   // May - Pink
+                    'rgba(14, 165, 233, 0.8)',   // Jun - Sky Blue
+                    'rgba(34, 197, 94, 0.8)',    // Jul - Emerald
+                    'rgba(251, 146, 60, 0.8)',   // Aug - Amber
+                    'rgba(168, 85, 247, 0.8)',   // Sep - Violet
+                    'rgba(244, 63, 94, 0.8)',    // Oct - Rose
+                    'rgba(6, 182, 212, 0.8)',    // Nov - Cyan
+                    'rgba(132, 204, 22, 0.8)'    // Dec - Lime
+                ],
+                borderColor: [
+                    'rgba(59, 130, 246, 1)',
+                    'rgba(16, 185, 129, 1)',
+                    'rgba(249, 115, 22, 1)',
+                    'rgba(139, 92, 246, 1)',
+                    'rgba(236, 72, 153, 1)',
+                    'rgba(14, 165, 233, 1)',
+                    'rgba(34, 197, 94, 1)',
+                    'rgba(251, 146, 60, 1)',
+                    'rgba(168, 85, 247, 1)',
+                    'rgba(244, 63, 94, 1)',
+                    'rgba(6, 182, 212, 1)',
+                    'rgba(132, 204, 22, 1)'
+                ],
                 borderWidth: 1,
                 borderRadius: 4,
             }]
@@ -555,6 +594,188 @@
                 intersect: false,
                 mode: 'index',
             },
+        }
+    });
+
+    // Dashboard Search Functionality
+    const searchInput = document.getElementById('dashboardSearch');
+    const searchForm = document.getElementById('dashboardSearchForm');
+    const voiceSearchBtn = document.getElementById('voiceSearchBtn');
+
+    // Store original display values
+    const originalDisplays = new Map();
+
+    // Function to perform search/filter
+    function performSearch(searchTerm) {
+        const term = searchTerm.toLowerCase().trim();
+        
+        // Get all searchable containers
+        const metricCards = document.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4 > div');
+        const taskPanel = document.querySelector('.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-left');
+        const evaluationPanel = document.querySelector('.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-right');
+        const recentActivities = document.querySelectorAll('.space-y-3 > div');
+        const systemOverviewItems = document.querySelectorAll('.grid.grid-cols-1.gap-3 > div');
+        const chartContainers = document.querySelectorAll('.grid.grid-cols-1.lg\\:grid-cols-2.gap-4 > div');
+
+        if (!term) {
+            // Show all elements if search is empty
+            metricCards.forEach(card => card.style.display = '');
+            if (taskPanel) taskPanel.style.display = '';
+            if (evaluationPanel) evaluationPanel.style.display = '';
+            recentActivities.forEach(item => item.style.display = '');
+            systemOverviewItems.forEach(item => item.style.display = '');
+            chartContainers.forEach(chart => chart.style.display = '');
+            return;
+        }
+
+        // Search metric cards (Total Users, Total Students, etc.)
+        metricCards.forEach(card => {
+            const text = card.textContent.toLowerCase();
+            if (text.includes(term)) {
+                card.style.display = '';
+                card.classList.add('animate-scale-in');
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        // Search Task Management panel
+        if (taskPanel) {
+            const taskText = taskPanel.textContent.toLowerCase();
+            taskPanel.style.display = taskText.includes(term) ? '' : 'none';
+        }
+
+        // Search Evaluation panel
+        if (evaluationPanel) {
+            const evalText = evaluationPanel.textContent.toLowerCase();
+            evaluationPanel.style.display = evalText.includes(term) ? '' : 'none';
+        }
+
+        // Search Recent Activities
+        recentActivities.forEach(activity => {
+            const text = activity.textContent.toLowerCase();
+            if (text.includes(term)) {
+                activity.style.display = '';
+                activity.classList.add('animate-fade-in');
+            } else {
+                activity.style.display = 'none';
+            }
+        });
+
+        // Search System Overview items
+        systemOverviewItems.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            if (text.includes(term)) {
+                item.style.display = '';
+                item.classList.add('animate-fade-in');
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        // Search Chart containers
+        chartContainers.forEach(chart => {
+            const text = chart.textContent.toLowerCase();
+            if (text.includes(term)) {
+                chart.style.display = '';
+                chart.classList.add('animate-scale-in');
+            } else {
+                chart.style.display = 'none';
+            }
+        });
+
+        // Show "No results" message if nothing found
+        const allHidden = [...metricCards, ...recentActivities, ...systemOverviewItems, ...chartContainers]
+            .every(el => el.style.display === 'none');
+        
+        if (allHidden && taskPanel?.style.display === 'none' && evaluationPanel?.style.display === 'none') {
+            showNoResults(term);
+        } else {
+            hideNoResults();
+        }
+    }
+
+    // Show no results message
+    function showNoResults(term) {
+        let noResultsDiv = document.getElementById('noSearchResults');
+        if (!noResultsDiv) {
+            noResultsDiv = document.createElement('div');
+            noResultsDiv.id = 'noSearchResults';
+            noResultsDiv.className = 'text-center py-12 animate-fade-in';
+            noResultsDiv.innerHTML = `
+                <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+                <p class="text-xl font-semibold text-gray-700 mb-2">No results found</p>
+                <p class="text-gray-500">Try searching for: users, students, tasks, evaluations, attendance, or charts</p>
+            `;
+            document.querySelector('.mx-4.sm\\:mx-6.lg\\:mx-8').appendChild(noResultsDiv);
+        }
+        noResultsDiv.querySelector('p.text-xl').textContent = `No results found for "${term}"`;
+        noResultsDiv.style.display = 'block';
+    }
+
+    // Hide no results message
+    function hideNoResults() {
+        const noResultsDiv = document.getElementById('noSearchResults');
+        if (noResultsDiv) {
+            noResultsDiv.style.display = 'none';
+        }
+    }
+
+    // Handle search form submission
+    searchForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        performSearch(searchInput.value);
+    });
+
+    // Real-time search as user types
+    let searchTimeout;
+    searchInput.addEventListener('input', function(e) {
+        clearTimeout(searchTimeout);
+        searchTimeout = setTimeout(() => {
+            performSearch(e.target.value);
+        }, 300); // Debounce for better performance
+    });
+
+    // Voice search functionality
+    voiceSearchBtn.addEventListener('click', function() {
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const recognition = new SpeechRecognition();
+            
+            recognition.lang = 'en-US';
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                voiceSearchBtn.classList.add('animate-pulse');
+                searchInput.placeholder = 'Listening...';
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                searchInput.value = transcript;
+                voiceSearchBtn.classList.remove('animate-pulse');
+                searchInput.placeholder = 'Search dashboard...';
+                console.log('Voice input:', transcript);
+            };
+
+            recognition.onerror = function(event) {
+                console.error('Speech recognition error:', event.error);
+                voiceSearchBtn.classList.remove('animate-pulse');
+                searchInput.placeholder = 'Search dashboard...';
+                alert('Voice search error. Please try again.');
+            };
+
+            recognition.onend = function() {
+                voiceSearchBtn.classList.remove('animate-pulse');
+                searchInput.placeholder = 'Search dashboard...';
+            };
+
+            recognition.start();
+        } else {
+            alert('Voice search is not supported in your browser. Please use Chrome, Edge, or Safari.');
         }
     });
 </script>

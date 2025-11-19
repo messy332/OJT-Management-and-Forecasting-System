@@ -6,10 +6,11 @@
     <title>NGIPA System Demo - Role Overview</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="<?php echo e(asset('css/animations.css')); ?>">
 </head>
 <body class="bg-gray-50">
     <!-- Navigation -->
-    <nav class="bg-white border-b border-gray-200">
+    <nav class="bg-white border-b border-gray-200 animate-fade-in-down">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex items-center space-x-2">
@@ -28,13 +29,13 @@
     <!-- Hero Section -->
     <div class="bg-gradient-to-br from-green-50 via-white to-slate-50 border-b-2 border-gray-200 py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div class="inline-block mb-4 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold">
+            <div class="inline-block mb-4 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold animate-fade-in-up">
                 <i class="fas fa-rocket mr-2"></i>Interactive Demo
             </div>
-            <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 mb-6 leading-tight">
+            <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 mb-6 leading-tight animate-fade-in-up delay-100">
                 Explore NGIPA by <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">Role</span>
             </h1>
-            <p class="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed">
+            <p class="text-xl text-slate-600 max-w-3xl mx-auto leading-relaxed animate-fade-in-up delay-200">
                 Discover how each role interacts with the system. Click on any role below to see a detailed walkthrough of their features and capabilities.
             </p>
         </div>
@@ -42,7 +43,7 @@
 
     <!-- Roles Grid -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <div class="text-center mb-12">
+        <div class="text-center mb-12 animate-fade-in-up delay-300">
             <h2 class="text-3xl font-bold text-slate-900 mb-3">Choose Your Role</h2>
             <p class="text-slate-600">Select a role to explore its unique features and workflow</p>
         </div>
@@ -56,7 +57,7 @@
             <div class="overflow-hidden">
                 <div id="rolesContainer" class="flex gap-6 transition-transform duration-500 ease-in-out">
                 <?php $__currentLoopData = $roles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $role): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                <div class="bg-white rounded-xl border-2 border-gray-200 overflow-hidden hover:border-green-400 hover:shadow-xl transition-all duration-300 flex flex-col w-80 flex-shrink-0 transform hover:-translate-y-1">
+                <div class="bg-white rounded-xl border-2 border-gray-200 overflow-hidden hover:border-green-400 hover:shadow-xl transition-all duration-300 flex flex-col w-80 flex-shrink-0 transform hover:-translate-y-1 hover-lift card-hover">
                     <!-- Role Header -->
                     <div class="border-b-2 border-gray-200 p-6 bg-gradient-to-br from-slate-50 to-slate-100">
                         <div class="flex items-center space-x-4">
@@ -96,7 +97,7 @@
 
                         <!-- View Demo Button -->
                         <a href="<?php echo e(route('demo.role', strtolower(str_replace(' ', '-', explode(' ', $role['name'])[count(explode(' ', $role['name'])) - 1])))); ?>" 
-                           class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-center py-3.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
+                           class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-center py-3.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-lg transform hover:-translate-y-0.5 btn-animate">
                             <i class="fas fa-play-circle mr-2"></i>View Interactive Demo
                         </a>
                     </div>
@@ -183,6 +184,43 @@
             <p class="text-sm text-slate-600">&copy; <?php echo e(date('Y')); ?> NGIPA. All rights reserved.</p>
         </div>
     </footer>
+    <script src="<?php echo e(asset('js/animations.js')); ?>"></script>
+    <script>
+        // Additional demo page animations
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate role cards on load
+            const roleCards = document.querySelectorAll('#rolesContainer > div');
+            roleCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.classList.add('animate-fade-in-up');
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                }, 400 + (index * 100));
+            });
+
+            // Add pulse animation to navigation buttons
+            const navButtons = document.querySelectorAll('#prevBtn, #nextBtn');
+            navButtons.forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.classList.add('animate-pulse');
+                });
+                btn.addEventListener('mouseleave', function() {
+                    this.classList.remove('animate-pulse');
+                });
+            });
+
+            // Animate demo step numbers on hover
+            const stepNumbers = document.querySelectorAll('.group-hover\\:scale-110');
+            stepNumbers.forEach(step => {
+                step.parentElement.addEventListener('mouseenter', function() {
+                    step.classList.add('animate-bounce');
+                });
+                step.parentElement.addEventListener('mouseleave', function() {
+                    step.classList.remove('animate-bounce');
+                });
+            });
+        });
+    </script>
 </body>
 </html>
 <?php /**PATH C:\xampp\htdocs\ngipa\resources\views/demo/index.blade.php ENDPATH**/ ?>
