@@ -117,13 +117,52 @@
                     </div>
                 </div>
 
-                <!-- Right Image -->
+                <!-- Right Image Carousel -->
                 <div class="relative">
-                    <div class="rounded-2xl overflow-hidden shadow-2xl border border-slate-200">
-                        <img src="{{ asset('images/hero1.jpg') }}" alt="Internship collaboration" class="w-full h-auto object-cover" loading="lazy">
+                    <!-- Carousel Container -->
+                    <div class="rounded-2xl overflow-hidden shadow-2xl border border-slate-200 relative">
+                        <div id="heroCarousel" class="relative h-[500px] overflow-hidden">
+                            <!-- Slides Container - Horizontal Sliding -->
+                            <div id="slidesContainer" class="flex transition-transform duration-500 ease-in-out h-full" style="transform: translateX(0%);">
+                                <!-- Slide 1 -->
+                                <div class="carousel-slide min-w-full h-full flex-shrink-0">
+                                    <img src="{{ asset('images/hero1.jpg') }}" alt="Internship collaboration" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                <!-- Slide 2 -->
+                                <div class="carousel-slide min-w-full h-full flex-shrink-0">
+                                    <img src="{{ asset('images/hero2.jpg') }}" alt="Student progress tracking" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                                <!-- Slide 3 -->
+                                <div class="carousel-slide min-w-full h-full flex-shrink-0">
+                                    <img src="{{ asset('images/hero3.jpg') }}" alt="Performance assessment" class="w-full h-full object-cover" loading="lazy">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Previous Button -->
+                        <button id="heroPrevBtn" class="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all shadow-lg backdrop-blur-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+
+                        <!-- Next Button -->
+                        <button id="heroNextBtn" class="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-slate-700 hover:text-blue-600 transition-all shadow-lg backdrop-blur-sm">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+
+                        <!-- Dots Indicator -->
+                        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
+                            <button class="hero-dot w-2.5 h-2.5 rounded-full bg-white shadow-md transition-all" data-index="0"></button>
+                            <button class="hero-dot w-2.5 h-2.5 rounded-full bg-white/50 shadow-md transition-all" data-index="1"></button>
+                            <button class="hero-dot w-2.5 h-2.5 rounded-full bg-white/50 shadow-md transition-all" data-index="2"></button>
+                        </div>
                     </div>
+
                     <!-- Floating Stats Card -->
-                    <div class="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-xl p-6 border border-slate-200 max-w-xs z-0">
+                    <div class="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-xl p-6 border border-slate-200 max-w-xs z-20">
                         <div class="flex items-center space-x-4">
                             <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -591,7 +630,7 @@
             </div>
         </div>
 
-        <!-- Partner Companies Slideshow Section -->
+        <!-- Partner Companies Card Section -->
         <div class="bg-gradient-to-br from-slate-50 to-blue-50 py-20 border-t border-slate-200">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-12">
@@ -603,73 +642,458 @@
                     </p>
                 </div>
 
-                <!-- Slideshow Container -->
-                <div class="relative max-w-5xl mx-auto">
-                    <div class="overflow-hidden rounded-2xl shadow-2xl border border-slate-200">
-                        <!-- Slides -->
-                        <div class="relative h-96 md:h-[500px]">
-                            <div class="slide absolute inset-0 transition-opacity duration-1000 opacity-100">
-                                <img src="{{ asset('images/slide1.jpg') }}" alt="Partner Company 1" class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                                <div class="absolute bottom-0 left-0 right-0 p-8 text-white">
-                                    <h3 class="text-3xl font-bold mb-2">Industry-Leading Partners</h3>
-                                    <p class="text-lg text-white/90">Collaborating with top organizations to provide world-class internship opportunities</p>
-                                </div>
-                            </div>
-                            <div class="slide absolute inset-0 transition-opacity duration-1000 opacity-0">
-                                <img src="{{ asset('images/slide2.jpg') }}" alt="Partner Company 2" class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                                <div class="absolute bottom-0 left-0 right-0 p-8 text-white">
-                                    <h3 class="text-3xl font-bold mb-2">Global Network</h3>
-                                    <p class="text-lg text-white/90">Connecting students with opportunities across diverse industries and sectors</p>
-                                </div>
-                            </div>
-                            <div class="slide absolute inset-0 transition-opacity duration-1000 opacity-0">
-                                <img src="{{ asset('images/slide3.jpg') }}" alt="Partner Company 3" class="w-full h-full object-cover">
-                                <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent"></div>
-                                <div class="absolute bottom-0 left-0 right-0 p-8 text-white">
-                                    <h3 class="text-3xl font-bold mb-2">Excellence in Education</h3>
-                                    <p class="text-lg text-white/90">Partnering with prestigious institutions to shape the future workforce</p>
-                                </div>
+                <!-- Partner Company Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                    <!-- Card 1: Startech Computer Sales Center -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide1.jpg') }}" alt="Startech Computer Sales Center" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-blue-600 text-white text-xs font-semibold rounded-full">Retail</span>
                             </div>
                         </div>
-
-                        <!-- Navigation Arrows -->
-                        <button onclick="changeSlide(-1)" class="absolute left-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-slate-900 shadow-lg transition-all hover:scale-110 z-10">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
-                            </svg>
-                        </button>
-                        <button onclick="changeSlide(1)" class="absolute right-4 top-1/2 -translate-y-1/2 w-12 h-12 bg-white/90 hover:bg-white rounded-full flex items-center justify-center text-slate-900 shadow-lg transition-all hover:scale-110 z-10">
-                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </button>
-
-                        <!-- Dots Indicator -->
-                        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2 z-10">
-                            <button onclick="goToSlide(0)" class="slide-dot w-3 h-3 rounded-full bg-white transition-all"></button>
-                            <button onclick="goToSlide(1)" class="slide-dot w-3 h-3 rounded-full bg-white/50 transition-all"></button>
-                            <button onclick="goToSlide(2)" class="slide-dot w-3 h-3 rounded-full bg-white/50 transition-all"></button>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Startech Computer Sales Center</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                A local supplier of computer hardware and peripherals in Surigao City. Operates as a single proprietorship providing IT products to both individual and business customers.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Surigao del Norte</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Stats Below Slideshow -->
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-                        <div class="bg-white rounded-xl p-6 shadow-md border border-slate-200 text-center">
-                            <div class="text-4xl font-bold text-blue-600 mb-2">150+</div>
-                            <div class="text-slate-600">Partner Companies</div>
+                    <!-- Card 2: Sto. Domingo Associates Agency -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide2.jpg') }}" alt="Sto. Domingo Associates Agency" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-full">Insurance</span>
+                            </div>
                         </div>
-                        <div class="bg-white rounded-xl p-6 shadow-md border border-slate-200 text-center">
-                            <div class="text-4xl font-bold text-blue-600 mb-2">50+</div>
-                            <div class="text-slate-600">Academic Institutions</div>
-                        </div>
-                        <div class="bg-white rounded-xl p-6 shadow-md border border-slate-200 text-center">
-                            <div class="text-4xl font-bold text-blue-600 mb-2">98%</div>
-                            <div class="text-slate-600">Partner Satisfaction</div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Sto. Domingo Associates (AIA)</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Top-performing insurance agency under AIA/Philam Life since 2005. Focuses on recruiting and developing financial advisors with a wide network across the Philippines.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                                    </svg>
+                                    <span>Nationwide</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
+
+                    <!-- Card 3: Radisson Blu Cebu -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide3.jpg') }}" alt="Radisson Blu Cebu" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-purple-600 text-white text-xs font-semibold rounded-full">Hospitality</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Radisson Blu Cebu</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Five-star hotel in Cebu with modern amenities, pool, spa, and business facilities. Known for panoramic Mactan Channel views and high-quality hospitality services.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                                    </svg>
+                                    <span>Cebu City</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Provincial Government of Agusan del Norte -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide1.jpg') }}" alt="Provincial Government of Agusan del Norte" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-orange-600 text-white text-xs font-semibold rounded-full">Government</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Provincial Government of Agusan del Norte</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Local government unit in Caraga region, Mindanao. Oversees provincial development, agriculture, infrastructure, and public welfare in the area.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                    </svg>
+                                    <span>Cabadbaran City</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Pacific Cebu Resort -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide2.jpg') }}" alt="Pacific Cebu Resort" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-cyan-600 text-white text-xs font-semibold rounded-full">Resort</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Pacific Cebu Resort</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Resort on Mactan Island with 135 rooms, private beach, and pier. Famous for diving and marine activities, meeting international 4-star standards.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/>
+                                    </svg>
+                                    <span>Mactan Island</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Mevec Corporation -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide3.jpg') }}" alt="Mevec Corporation" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full">Corporate</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Mevec Corporation</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                A trusted corporate partner providing diverse internship opportunities. Committed to developing future professionals through hands-on experience and mentorship.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Philippines</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 7: Hezron Computer Store -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide1.jpg') }}" alt="Hezron Computer Store" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-blue-600 text-white text-xs font-semibold rounded-full">Electronics</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Hezron Computer Store</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Electronics retailer in Cabadbaran City. Sells computers, peripherals, and IT equipment with personalized customer service and diverse inventory.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Agusan del Norte</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 8: DPWH Agusan del Norte -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide2.jpg') }}" alt="DPWH Agusan del Norte" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-red-600 text-white text-xs font-semibold rounded-full">Infrastructure</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">DPWH - DEO Agusan del Norte</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Department of Public Works and Highways district office. Handles planning, funding, and execution of infrastructure projects including roads and flood control.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                    </svg>
+                                    <span>Government Agency</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Card 1 -->
+                    {{-- <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide1.jpg') }}" alt="Industry-Leading Partners" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-blue-600 text-white text-xs font-semibold rounded-full">Featured</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Industry-Leading Partners</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Collaborating with top organizations to provide world-class internship opportunities. Our partners represent excellence across technology, finance, healthcare, and more.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                                    </svg>
+                                    <span>150+ Companies</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div> --}}
+
+                    <!-- Card 2 -->
+                    {{-- <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide2.jpg') }}" alt="Global Network" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-green-600 text-white text-xs font-semibold rounded-full">Global</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Global Network</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Connecting students with opportunities across diverse industries and sectors worldwide. Access internships in multiple countries and experience international work culture.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span>25+ Countries</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div> --}}
+
+                    <!-- Card 3 -->
+                    {{-- <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide3.jpg') }}" alt="Excellence in Education" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-purple-600 text-white text-xs font-semibold rounded-full">Academic</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Excellence in Education</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Partnering with prestigious institutions to shape the future workforce. Our academic partners ensure students receive quality education and practical experience.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                                    </svg>
+                                    <span>50+ Universities</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div> --}}
+
+                    <!-- Card 4 -->
+                    {{-- <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide1.jpg') }}" alt="Technology Innovators" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-orange-600 text-white text-xs font-semibold rounded-full">Tech</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Technology Innovators</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Leading tech companies offering cutting-edge internship programs in software development, AI, cybersecurity, and emerging technologies.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                    <span>Tech Sector</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div> --}}
+
+                    <!-- Card 5 -->
+                    {{-- <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2">
+                        <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide2.jpg') }}" alt="Healthcare Leaders" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-red-600 text-white text-xs font-semibold rounded-full">Healthcare</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Healthcare Leaders</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Premier healthcare institutions providing hands-on clinical experience and medical research opportunities for aspiring healthcare professionals.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                    </svg>
+                                    <span>Medical Field</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div> --}}
+
+                    <!-- Card 6 -->
+                    {{-- <div class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"> --}}
+                        {{-- <div class="relative h-48 overflow-hidden">
+                            <img src="{{ asset('images/slide3.jpg') }}" alt="Financial Services" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
+                            <div class="absolute top-4 right-4">
+                                <span class="px-3 py-1 bg-indigo-600 text-white text-xs font-semibold rounded-full">Finance</span>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-2xl font-bold text-slate-900 mb-3">Financial Services</h3>
+                            <p class="text-slate-600 mb-4 leading-relaxed">
+                                Top financial institutions offering internships in banking, investment, fintech, and financial analysis with real-world market exposure.
+                            </p>
+                            <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                                <div class="flex items-center space-x-2 text-sm text-slate-500">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                    <span>Finance Sector</span>
+                                </div>
+                                <button class="text-blue-600 hover:text-blue-700 font-semibold text-sm flex items-center">
+                                    Learn More
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div> --}}
+
+                <!-- Stats Below Cards -->
+                {{-- <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+                    <div class="bg-white rounded-xl p-6 shadow-md border border-slate-200 text-center hover:shadow-lg transition-shadow">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">8+</div>
+                        <div class="text-slate-600 font-medium">Partner Organizations</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 shadow-md border border-slate-200 text-center hover:shadow-lg transition-shadow">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">5+</div>
+                        <div class="text-slate-600 font-medium">Industry Sectors</div>
+                    </div>
+                    <div class="bg-white rounded-xl p-6 shadow-md border border-slate-200 text-center hover:shadow-lg transition-shadow">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">100%</div>
+                        <div class="text-slate-600 font-medium">Partner Satisfaction</div>
+                    </div>
+                </div> --}}
             </div>
         </div>
     </main>
@@ -1181,6 +1605,102 @@
             if (heroImage) {
                 heroImage.classList.add('animate-fade-in-right', 'delay-300');
                 setTimeout(() => heroImage.style.opacity = '1', 300);
+            }
+
+            // Hero Carousel Functionality - Horizontal Sliding
+            const slidesContainer = document.getElementById('slidesContainer');
+            const slides = document.querySelectorAll('.carousel-slide');
+            const prevBtn = document.getElementById('heroPrevBtn');
+            const nextBtn = document.getElementById('heroNextBtn');
+            const dots = document.querySelectorAll('.hero-dot');
+            let currentSlide = 0;
+            let autoplayInterval;
+
+            function showSlide(index) {
+                // Calculate the transform value
+                const offset = -index * 100;
+                slidesContainer.style.transform = `translateX(${offset}%)`;
+
+                // Update dots
+                dots.forEach((dot, i) => {
+                    if (i === index) {
+                        dot.style.backgroundColor = 'white';
+                        dot.style.width = '2.5rem';
+                    } else {
+                        dot.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
+                        dot.style.width = '0.625rem';
+                    }
+                });
+
+                currentSlide = index;
+            }
+
+            function nextSlide() {
+                currentSlide = (currentSlide + 1) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            function prevSlide() {
+                currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+                showSlide(currentSlide);
+            }
+
+            function startAutoplay() {
+                autoplayInterval = setInterval(nextSlide, 5000); // Change slide every 5 seconds
+            }
+
+            function stopAutoplay() {
+                clearInterval(autoplayInterval);
+            }
+
+            // Event listeners
+            if (prevBtn) {
+                prevBtn.addEventListener('click', () => {
+                    stopAutoplay();
+                    prevSlide();
+                    startAutoplay();
+                });
+            }
+
+            if (nextBtn) {
+                nextBtn.addEventListener('click', () => {
+                    stopAutoplay();
+                    nextSlide();
+                    startAutoplay();
+                });
+            }
+
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', () => {
+                    stopAutoplay();
+                    showSlide(index);
+                    startAutoplay();
+                });
+            });
+
+            // Keyboard navigation
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') {
+                    stopAutoplay();
+                    prevSlide();
+                    startAutoplay();
+                } else if (e.key === 'ArrowRight') {
+                    stopAutoplay();
+                    nextSlide();
+                    startAutoplay();
+                }
+            });
+
+            // Pause autoplay on hover
+            const carouselContainer = document.getElementById('heroCarousel');
+            if (carouselContainer) {
+                carouselContainer.addEventListener('mouseenter', stopAutoplay);
+                carouselContainer.addEventListener('mouseleave', startAutoplay);
+            }
+
+            // Start autoplay
+            if (slidesContainer) {
+                startAutoplay();
             }
         });
     </script>

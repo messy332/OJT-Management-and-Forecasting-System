@@ -47,9 +47,9 @@
             <h2 class="text-3xl font-bold text-slate-900 mb-3">Choose Your Role</h2>
             <p class="text-slate-600">Select a role to explore its unique features and workflow</p>
         </div>
-        <div class="relative">
+        <div class="relative px-16">
             <!-- Previous Button -->
-            <button id="prevBtn" class="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-4 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-all shadow-xl disabled:opacity-30 disabled:cursor-not-allowed hover:scale-110">
+            <button id="prevBtn" class="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-colors shadow-xl active:shadow-lg">
                 <i class="fas fa-chevron-left text-lg"></i>
             </button>
 
@@ -106,7 +106,7 @@
             </div>
 
             <!-- Next Button -->
-            <button id="nextBtn" class="absolute right-0 top-1/2 -translate-y-1/2 translate-x-4 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-all shadow-xl disabled:opacity-30 disabled:cursor-not-allowed hover:scale-110">
+            <button id="nextBtn" class="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-14 h-14 bg-white border-2 border-green-300 rounded-full flex items-center justify-center text-green-700 hover:bg-green-50 hover:border-green-500 transition-colors shadow-xl active:shadow-lg">
                 <i class="fas fa-chevron-right text-lg"></i>
             </button>
         </div>
@@ -133,17 +133,13 @@
             const offset = -currentIndex * cardWidth;
             container.style.transform = `translateX(${offset}px)`;
             
-            // Update buttons
-            prevBtn.disabled = currentIndex === 0;
-            nextBtn.disabled = currentIndex === totalCards - 1;
-            
             // Update dots
             dots.forEach((dot, index) => {
                 if (index === currentIndex) {
                     dot.classList.remove('bg-slate-300');
-                    dot.classList.add('bg-green-600');
+                    dot.classList.add('bg-green-600', 'shadow-md');
                 } else {
-                    dot.classList.remove('bg-green-600');
+                    dot.classList.remove('bg-green-600', 'shadow-md');
                     dot.classList.add('bg-slate-300');
                 }
             });
@@ -168,6 +164,17 @@
                 currentIndex = index;
                 updateCarousel();
             });
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' && currentIndex > 0) {
+                currentIndex--;
+                updateCarousel();
+            } else if (e.key === 'ArrowRight' && currentIndex < totalCards - 1) {
+                currentIndex++;
+                updateCarousel();
+            }
         });
 
         // Initialize

@@ -8,8 +8,52 @@
         </h2>
     </x-slot>
 
-    <div class="py-12 mt-[-30px]">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="py-12 px-6">
+      <!-- Search and Filter Bar -->
+      <div class="mb-6">
+        <form method="GET" action="{{ route('admin.users') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Search Input -->
+            <div>
+                {{-- <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search Users</label> --}}
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <input type="text" 
+                           id="search" 
+                           name="search" 
+                           value="{{ request('search') }}" 
+                           placeholder="Search by name, email, or role..." 
+                           class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+            </div>
+
+            <!-- Role Filter -->
+            <div>
+                <label for="role" class="block text-sm font-medium text-gray-700 mb-2">Filter by Role</label>
+                <select id="role" name="role" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Roles</option>
+                    @foreach($roles as $role)
+                        <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
+                            {{ ucfirst(str_replace('_', ' ', $role->name)) }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
+
+            <!-- Status Filter -->
+            <div>
+                <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Filter by Status</label>
+                <select id="status" name="status" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Status</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
+        </form>
+      </div>
             <!-- Add User Form (Collapsible) -->
             <div class="mb-6">
                 <button onclick="toggleAddUserForm()" id="addUserToggle" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-flex items-center">
@@ -78,58 +122,13 @@
 
             <!-- Users List -->
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6">
+                {{-- <div class="p-6">
                     <div class="flex justify-between items-center mb-4">
                         <h3 class="text-lg font-semibold text-gray-900">System Users</h3>
                         <div class="text-sm text-gray-500">
                             Total: {{ $users->total() }} users
                         </div>
-                    </div>
-
-                    <!-- Search and Filter Bar -->
-                    <div class="mb-6">
-                        <form method="GET" action="{{ route('admin.users') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            <!-- Search Input -->
-                            <div>
-                                <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search Users</label>
-                                <div class="relative">
-                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                                        </svg>
-                                    </div>
-                                    <input type="text" 
-                                           id="search" 
-                                           name="search" 
-                                           value="{{ request('search') }}" 
-                                           placeholder="Search by name, email, or role..." 
-                                           class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                </div>
-                            </div>
-
-                            <!-- Role Filter -->
-                            <div>
-                                <label for="role" class="block text-sm font-medium text-gray-700 mb-2">Filter by Role</label>
-                                <select id="role" name="role" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                    <option value="">All Roles</option>
-                                    @foreach($roles as $role)
-                                        <option value="{{ $role->id }}" {{ request('role') == $role->id ? 'selected' : '' }}>
-                                            {{ ucfirst(str_replace('_', ' ', $role->name)) }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-                            <!-- Status Filter -->
-                            <div>
-                                <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Filter by Status</label>
-                                <select id="status" name="status" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                    <option value="">All Status</option>
-                                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
-                                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
-                                </select>
-                            </div>
-                        </form>
+                    </div> --}}
 
                         <!-- Clear Filters Button (only show when filters are active) -->
                         @if(request()->hasAny(['search', 'role', 'status']))
@@ -280,7 +279,6 @@
                     @endif
                 </div>
             </div>
-        </div>
     </div>
 
     <!-- View User Modal -->
