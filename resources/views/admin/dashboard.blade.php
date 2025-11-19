@@ -20,13 +20,13 @@
                     type="text" 
                     id="dashboardSearch"
                     name="search"
-                    placeholder="Search dashboard..." 
+                    placeholder="Search dashboard (try: users, students, tasks, attendance)..." 
                     class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black transition-all"
                 >
                 
                 <!-- Microphone Icon - Right -->
                 <button type="button" id="voiceSearchBtn" class="ml-[1350px] mt-[-35px] absolute inset-y-0 right-0 pr-4 flex items-center hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5 text-gray-400 hover:text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 text-gray-400 hover:text-gray-900 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
                     </svg>
                 </button>
@@ -372,7 +372,45 @@
                             </div>
                         </div>
                     </div>
+                </div>
 
+                <!-- Monthly Attendance Heatmap - Full Width -->
+                <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 mt-4 animate-fade-in-up delay-750 hover-lift">
+                    <div class="px-5 py-4 bg-white border-b border-gray-200">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                                <div>
+                                    <h3 class="text-base font-semibold text-gray-900">Monthly Attendance Heatmap</h3>
+                                    <p class="text-sm text-gray-500">Weekday attendance patterns (Mon-Fri)</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button id="prevMonth" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+                                    </svg>
+                                </button>
+                                <span id="currentMonth" class="text-sm font-semibold text-gray-700 min-w-32 text-center"></span>
+                                <button id="nextMonth" class="p-2 hover:bg-gray-100 rounded-lg transition-colors">
+                                    <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <div id="attendanceHeatmap" class="overflow-x-auto">
+                            <!-- Heatmap will be rendered here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Continue with remaining charts -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-4">
                     <!-- Department Distribution Pie Chart -->
                     <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-800 hover-lift">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
@@ -597,6 +635,123 @@
         }
     });
 
+    // Monthly Attendance Heatmap with Navigation
+    let currentMonthIndex = 0;
+    let currentYear = new Date().getFullYear();
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    async function createAttendanceHeatmap(monthIndex) {
+        const heatmapContainer = document.getElementById('attendanceHeatmap');
+        const monthLabel = document.getElementById('currentMonth');
+        
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+        
+        // Update month label
+        monthLabel.textContent = `${monthNames[monthIndex]} ${currentYear}`;
+        
+        // Show loading state
+        heatmapContainer.innerHTML = '<div class="text-center py-8"><div class="spinner mx-auto"></div><p class="text-gray-500 mt-4">Loading attendance data...</p></div>';
+        
+        try {
+            // Fetch real data from backend
+            const response = await fetch(`/admin/attendance-heatmap?month=${monthIndex + 1}&year=${currentYear}`);
+            const data = await response.json();
+            
+            const attendanceData = data.weeks;
+            const totalStudents = data.totalStudents;
+
+            // Generate week labels
+            const weeks = [];
+            for (let i = 1; i <= attendanceData.length; i++) {
+                weeks.push(`Week ${i}`);
+            }
+
+            // Function to get color based on attendance percentage (lighter colors)
+            function getColor(percentage) {
+                if (percentage >= 90) return 'bg-green-200';
+                if (percentage >= 80) return 'bg-green-100';
+                if (percentage >= 70) return 'bg-yellow-100';
+                if (percentage >= 60) return 'bg-orange-100';
+                return 'bg-red-100';
+            }
+
+            // Build heatmap HTML
+            let heatmapHTML = '<div class="inline-block min-w-full">';
+            
+            // Header row with days
+            heatmapHTML += '<div class="flex mb-2">';
+            heatmapHTML += '<div class="w-24 flex-shrink-0"></div>';
+            days.forEach(day => {
+                heatmapHTML += `<div class="flex-1 text-center text-sm font-semibold text-gray-700 px-1">${day.substring(0, 3)}</div>`;
+            });
+            heatmapHTML += '</div>';
+
+            // Data rows
+            weeks.forEach((week, weekIndex) => {
+                heatmapHTML += '<div class="flex mb-2 items-center">';
+                heatmapHTML += `<div class="w-24 flex-shrink-0 text-sm font-medium text-gray-600 pr-3 text-right">${week}</div>`;
+                
+                attendanceData[weekIndex].forEach((attendance, dayIndex) => {
+                    const colorClass = getColor(attendance);
+                    heatmapHTML += `
+                        <div class="flex-1 px-1">
+                            <div class="${colorClass} rounded hover:scale-110 transition-transform cursor-pointer h-12 flex items-center justify-center text-gray-700 text-sm font-semibold shadow-sm hover:shadow-md animate-fade-in border border-gray-200"
+                                 title="${days[dayIndex]}, ${week}: ${attendance}% attendance (${Math.round(attendance * totalStudents / 100)} of ${totalStudents} students)"
+                                 data-attendance="${attendance}">
+                                ${attendance}%
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                heatmapHTML += '</div>';
+            });
+
+            // Legend with total students info
+            heatmapHTML += '<div class="mt-6 flex items-center justify-center gap-4 text-sm flex-wrap">';
+            heatmapHTML += '<span class="font-semibold text-gray-700">Attendance Rate:</span>';
+            heatmapHTML += '<div class="flex items-center gap-2"><div class="w-4 h-4 bg-red-100 rounded border border-gray-300"></div><span class="text-gray-600">&lt;60%</span></div>';
+            heatmapHTML += '<div class="flex items-center gap-2"><div class="w-4 h-4 bg-orange-100 rounded border border-gray-300"></div><span class="text-gray-600">60-70%</span></div>';
+            heatmapHTML += '<div class="flex items-center gap-2"><div class="w-4 h-4 bg-yellow-100 rounded border border-gray-300"></div><span class="text-gray-600">70-80%</span></div>';
+            heatmapHTML += '<div class="flex items-center gap-2"><div class="w-4 h-4 bg-green-100 rounded border border-gray-300"></div><span class="text-gray-600">80-90%</span></div>';
+            heatmapHTML += '<div class="flex items-center gap-2"><div class="w-4 h-4 bg-green-200 rounded border border-gray-300"></div><span class="text-gray-600">&gt;90%</span></div>';
+            heatmapHTML += `<span class="text-gray-600 ml-4">| Total Students: <strong>${totalStudents}</strong></span>`;
+            heatmapHTML += '</div>';
+
+            heatmapHTML += '</div>';
+            
+            heatmapContainer.innerHTML = heatmapHTML;
+        } catch (error) {
+            console.error('Error loading attendance heatmap:', error);
+            heatmapContainer.innerHTML = '<div class="text-center py-8"><p class="text-red-500">Error loading attendance data. Please try again.</p></div>';
+        }
+    }
+
+    // Navigation buttons
+    document.getElementById('prevMonth').addEventListener('click', function() {
+        currentMonthIndex--;
+        if (currentMonthIndex < 0) {
+            currentMonthIndex = 11;
+            currentYear--;
+        }
+        createAttendanceHeatmap(currentMonthIndex);
+    });
+
+    document.getElementById('nextMonth').addEventListener('click', function() {
+        currentMonthIndex++;
+        if (currentMonthIndex > 11) {
+            currentMonthIndex = 0;
+            currentYear++;
+        }
+        createAttendanceHeatmap(currentMonthIndex);
+    });
+
+    // Initialize with current month
+    const today = new Date();
+    currentMonthIndex = today.getMonth();
+    currentYear = today.getFullYear();
+    createAttendanceHeatmap(currentMonthIndex);
+
     // Dashboard Search Functionality
     const searchInput = document.getElementById('dashboardSearch');
     const searchForm = document.getElementById('dashboardSearchForm');
@@ -757,7 +912,8 @@
                 const transcript = event.results[0][0].transcript;
                 searchInput.value = transcript;
                 voiceSearchBtn.classList.remove('animate-pulse');
-                searchInput.placeholder = 'Search dashboard...';
+                searchInput.placeholder = 'Search dashboard (try: users, students, tasks, attendance)...';
+                performSearch(transcript); // Automatically perform search
                 console.log('Voice input:', transcript);
             };
 

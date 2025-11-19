@@ -113,6 +113,77 @@ class AdminController extends Controller
     }
 
     /**
+     * Get attendance heatmap data for a specific month and year
+     */
+    public function getAttendanceHeatmapData(Request $request)
+    {
+        $month = $request->input('month', date('n'));
+        $year = $request->input('year', date('Y'));
+        
+        // Get total active OJT students
+        $totalStudents = DB::table('ojt_infomation')
+            ->where('ojt_status', 'Ongoing')
+            ->count();
+        
+        if ($totalStudents == 0) {
+            return response()->json(['weeks' => [], 'totalStudents' => 0]);
+        }
+        
+        // Get first and last day of the month
+        $startDate = date('Y-m-01', strtotime("$year-$month-01"));
+        $endDate = date('Y-m-t', strtotime("$year-$month-01"));
+        
+        // Get all attendance records for the month
+        $attendanceRecords = DB::table('daily_time_records')
+            ->whereBetween('date', [$startDate, $endDate])
+            ->whereIn('daily_status', ['Present', 'Late'])
+            ->select(DB::raw('DATE(date) as attendance_date'), DB::raw('COUNT(*) as present_count'))
+            ->groupBy('attendance_date')
+            ->get()
+            ->keyBy('attendance_date');
+        
+        // Organize data by weeks (Monday-Friday only)
+        $weeks = [];
+        $currentWeek = [];
+        $currentDate = new \DateTime($startDate);
+        $endDateTime = new \DateTime($endDate);
+        
+        while ($currentDate <= $endDateTime) {
+            $dayOfWeek = (int)$currentDate->format('N'); // 1=Monday, 7=Sunday
+            
+            // Only include Monday-Friday (1-5)
+            if ($dayOfWeek >= 1 && $dayOfWeek <= 5) {
+                $dateStr = $currentDate->format('Y-m-d');
+                $presentCount = $attendanceRecords->has($dateStr) ? $attendanceRecords[$dateStr]->present_count : 0;
+                $percentage = $totalStudents > 0 ? round(($presentCount / $totalStudents) * 100) : 0;
+                
+                $currentWeek[] = $percentage;
+                
+                // If Friday or end of month, save the week
+                if ($dayOfWeek == 5 || $currentDate == $endDateTime) {
+                    if (count($currentWeek) > 0) {
+                        // Pad week with 0s if incomplete
+                        while (count($currentWeek) < 5) {
+                            $currentWeek[] = 0;
+                        }
+                        $weeks[] = $currentWeek;
+                        $currentWeek = [];
+                    }
+                }
+            }
+            
+            $currentDate->modify('+1 day');
+        }
+        
+        return response()->json([
+            'weeks' => $weeks,
+            'totalStudents' => $totalStudents,
+            'month' => $month,
+            'year' => $year
+        ]);
+    }
+
+    /**
      * Manage Users - Add, edit, deactivate users
      */
     public function manageUsers(Request $request)

@@ -98,6 +98,7 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
 // Super Admin Routes
 Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-change'])->group(function () {
     Route::get('/admin/dashboard', [AdminController::class, 'dashboard'])->name('admin.dashboard');
+    Route::get('/admin/attendance-heatmap', [AdminController::class, 'getAttendanceHeatmapData'])->name('admin.attendance.heatmap');
     
     // User Management
     Route::get('/admin/users', [AdminController::class, 'manageUsers'])->name('admin.users');
