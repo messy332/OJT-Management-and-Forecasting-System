@@ -4,7 +4,7 @@
 <div class="py-6">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <!-- Header Section -->
-    <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-lg shadow-lg mb-6">
+    <div class="bg-gradient-to-r from-blue-900 to-blue-700 rounded-lg shadow-lg mb-2">
       <div class="px-6 py-6">
         <div class="flex items-center justify-between">
           <div>
@@ -48,6 +48,22 @@
           </a>
         </nav>
       </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-6 pt-6 border-t border-gray-300">
+      <form method="GET" action="{{ route('supervisor.students.personal.index') }}" class="w-full">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          <input type="text" name="q" value="{{ request('q') }}" 
+                 placeholder="Search by name, student ID, or course..." 
+                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+        </div>
+      </form>
     </div>
 
     <!-- Statistics Cards -->
@@ -130,42 +146,6 @@
             <p class="text-2xl font-bold text-gray-900">{{ $statistics['ojt_enrolled'] }}</p>
           </div>
         </div>
-      </div>
-    </div>
-
-    <!-- Search and Filter -->
-    <div class="bg-white rounded-lg shadow-md mb-6 p-6">
-      <div class="flex flex-col md:flex-row items-center gap-4">
-        <form method="GET" action="{{ route('supervisor.students.personal.index') }}" class="flex-1 flex items-center space-x-4 w-full">
-          <div class="flex-1">
-            <div class="relative">
-              <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </div>
-              <input type="text" name="q" value="{{ request('q') }}" 
-                     placeholder="Search by name, student ID, or course..." 
-                     class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-            </div>
-          </div>
-          <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">
-            Search
-          </button>
-          @if(request('q'))
-            <a href="{{ route('supervisor.students.personal.index') }}" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
-              Clear
-            </a>
-          @endif
-        </form>
-        @if(auth()->user()->role->slug === 'super_admin')
-          <a href="{{ route('students.personal.create') }}" class="w-full md:w-auto px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-            </svg>
-            Add Student
-          </a>
-        @endif
       </div>
     </div>
 

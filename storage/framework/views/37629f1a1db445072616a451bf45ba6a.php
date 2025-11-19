@@ -1,26 +1,6 @@
 <?php $__env->startSection('content'); ?>
-<div class="py-6" x-data="{ showAddModal: false }">
-  <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-    <!-- Header Section -->
-    <div class="">
-      <div class="px-6 py-6">
-        <div class="flex items-center justify-between">
-          <div>
-            <h1 class="text-3xl font-bold text-black mb-2">Student Management</h1>
-            
-          </div>
-          <div class="hidden md:block">
-            <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
-              <div class="text-white text-sm">Total Students</div>
-              <div class="text-white text-2xl font-bold"><?php echo e($people->total()); ?></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <!-- Navigation Tabs -->
-    <div class="bg-white rounded-lg shadow-md mb-6">
+    <div class="border-bk">
       <div class="px-6 py-4">
         <nav class="flex space-x-8" aria-label="Student Management Sections">
           <?php if(request()->routeIs('coordinator.*')): ?>
@@ -72,7 +52,69 @@
         </nav>
       </div>
     </div>
+<div class="py-6 mt-[-10px]" x-data="{ showAddModal: false }">
+  <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <!-- Header Section -->
+    <div class="">
+      <div class="px-6 py-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="text-3xl font-bold text-black absolute mt-[-70px]">Student Management</h1>
+          </div>
+          <div class="hidden md:block">
+            <div class="bg-white/10 backdrop-blur-sm rounded-lg p-4">
+              <div class="text-white text-sm">Total Students</div>
+              <div class="text-white text-2xl font-bold"><?php echo e($people->total()); ?></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
 
+<div class="">
+  <!-- Toolbar Section -->
+  <div class="px-6 py-4 border-b border-gray-200">
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <!-- Title -->
+      </div>
+      
+      <!-- Actions -->
+      <div class="flex flex-col md:flex-row items-center gap-3">
+        <form method="GET" class="w-full md:w-auto flex items-center gap-2">
+          <div class="relative flex-grow">
+            <input type="text" name="q" value="<?php echo e(request('q')); ?>" placeholder="Search ID, name, email..." 
+                   class="w-full md:w-64 pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+            <svg class="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+          </div>
+          
+          <?php if(request('q')): ?>
+            <a href="<?php echo e(url()->current()); ?>" class="px-4 py-2.5 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition-colors">
+              Clear
+            </a>
+          <?php endif; ?>
+        </form>
+        <?php if(request()->routeIs('coordinator.*')): ?>
+          
+          <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Add Student
+          </button>
+        <?php else: ?>
+          
+          <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+            </svg>
+            Add Student
+          </button>
+        <?php endif; ?>
+      </div>
+    </div>
+  </div>
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
       <!-- Total Students -->
@@ -160,64 +202,6 @@
         </div>
       </div>
     </div>
-    <!-
-- Main Content -->
-    <div class="bg-white rounded-lg shadow-md">
-      <!-- Toolbar Section -->
-      <div class="px-6 py-4 border-b border-gray-200">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <!-- Title -->
-          <div class="flex items-center">
-            <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-              <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-xl font-semibold text-gray-900">Student Information</h2>
-              <p class="text-sm text-gray-500">Manage personal details and contact information</p>
-            </div>
-          </div>
-          
-          <!-- Actions -->
-          <div class="flex flex-col md:flex-row items-center gap-3">
-            <form method="GET" class="w-full md:w-auto flex items-center gap-2">
-              <div class="relative flex-grow">
-                <input type="text" name="q" value="<?php echo e(request('q')); ?>" placeholder="Search ID, name, email..." 
-                       class="w-full md:w-64 pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
-              </div>
-              <button type="submit" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
-                Search
-              </button>
-              <?php if(request('q')): ?>
-                <a href="<?php echo e(url()->current()); ?>" class="px-4 py-2.5 bg-gray-200 text-gray-700 rounded-lg text-sm hover:bg-gray-300 transition-colors">
-                  Clear
-                </a>
-              <?php endif; ?>
-            </form>
-            <?php if(request()->routeIs('coordinator.*')): ?>
-              
-              <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Add Student
-              </button>
-            <?php else: ?>
-              
-              <button @click="showAddModal = true" class="w-full md:w-auto px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-                Add Student
-              </button>
-            <?php endif; ?>
-          </div>
-        </div>
-      </div>
 
       <div class="p-6">
         <?php if(session('status')): ?>
