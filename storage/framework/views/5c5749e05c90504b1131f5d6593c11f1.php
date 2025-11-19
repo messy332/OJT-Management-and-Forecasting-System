@@ -168,12 +168,6 @@
                             </div>
                         </div>
 
-                        <!-- Previous Button -->
-                        
-
-                        <!-- Next Button -->
-                        
-
                         <!-- Dots Indicator -->
                         <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex gap-2">
                             <button class="hero-dot w-2.5 h-2.5 rounded-full bg-white shadow-md transition-all"
