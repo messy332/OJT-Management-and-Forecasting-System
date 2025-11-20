@@ -4,22 +4,29 @@
 <div class="bg-gray-50 min-h-screen">
     <!-- Main Dashboard Container -->
     <div class="bg-white overflow-hidden">
-        <!-- Dashboard Header -->
-        <div class="">
-                <div class="flex items-center justify-between flex-wrap gap-4">
-                    <div class="flex items-center">
-                        <div class="w-14 h-14 bg-white bg-opacity-20 rounded-xl flex items-center justify-center mr-4">
-                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <h1 class="text-2xl font-bold text-black mb-1">Coordinator Dashboard</h1>
-                        </div>
+        <!-- Dashboard Header with Search -->
+        <div class="px-6 pt-6 pb-4">
+            <h1 class="text-2xl font-bold text-black mb-4">Coordinator Dashboard</h1>
+            
+            <!-- Search Bar -->
+            <form action="{{ route('coordinator.students') }}" method="GET">
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
                     </div>
+                    <input 
+                        type="text" 
+                        name="search" 
+                        id="studentSearch"
+                        class="block w-full pl-12 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" 
+                        placeholder="Search by student name, ID, office, or supervisor..."
+                        value="{{ request('search') }}"
+                    >
                 </div>
-            </div>
-
+            </form>
+        </div>
         <!-- Dashboard Content -->
         <div class="px-6 py-6 max-w-7xl mx-auto">
 
@@ -404,6 +411,10 @@
                         @endif
                     </div>
                 </div>
+
+        </div>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
