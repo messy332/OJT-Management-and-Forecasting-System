@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register route middleware aliases
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'hte-admin' => \App\Http\Middleware\HteAdminMiddleware::class,
+            'hte-or-admin' => \App\Http\Middleware\HteOrAdminMiddleware::class,
             'supervisor' => \App\Http\Middleware\SupervisorMiddleware::class,
             'coordinator' => \App\Http\Middleware\CoordinatorMiddleware::class,
             'supervisor-or-admin' => \App\Http\Middleware\SupervisorOrAdminMiddleware::class,

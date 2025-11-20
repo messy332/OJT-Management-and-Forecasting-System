@@ -94,6 +94,14 @@ class User extends Authenticatable
     }
 
     /**
+     * Check if user is HTE Admin
+     */
+    public function isHteAdmin()
+    {
+        return $this->role && $this->role->slug === 'hte_admin';
+    }
+
+    /**
      * Check if user is Student (legacy compatibility - redirects to OJT Student)
      * @deprecated Use isOjtStudent() instead
      */

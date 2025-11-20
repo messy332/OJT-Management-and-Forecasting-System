@@ -203,6 +203,98 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
 });
 
+// HTE Admin Routes (Super Admin can also access)
+Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-password-change'])->group(function () {
+    Route::get('/hte/dashboard', [\App\Http\Controllers\HteController::class, 'dashboard'])->name('hte.dashboard');
+    Route::get('/hte/attendance-heatmap', [\App\Http\Controllers\HteController::class, 'getAttendanceHeatmapData'])->name('hte.attendance.heatmap');
+    
+    // User Management
+    Route::get('/hte/users', [\App\Http\Controllers\HteController::class, 'manageUsers'])->name('hte.users');
+    Route::post('/hte/users', [\App\Http\Controllers\HteController::class, 'createUser'])->name('hte.users.create');
+    Route::get('/hte/users/{user}', [\App\Http\Controllers\HteController::class, 'viewUser'])->name('hte.users.view');
+    Route::get('/hte/users/{user}/edit', [\App\Http\Controllers\HteController::class, 'editUser'])->name('hte.users.edit');
+    Route::put('/hte/users/{user}', [\App\Http\Controllers\HteController::class, 'updateUser'])->name('hte.users.update');
+    Route::patch('/hte/users/{user}/toggle', [\App\Http\Controllers\HteController::class, 'toggleUserStatus'])->name('hte.users.toggle');
+    Route::delete('/hte/users/{user}', [\App\Http\Controllers\HteController::class, 'deleteUser'])->name('hte.users.delete');
+    
+    // Students Management
+    Route::get('/hte/students', function() {
+        return redirect()->route('students.personal.index');
+    })->name('hte.students');
+    Route::get('/hte/students/{student}', [\App\Http\Controllers\HteController::class, 'viewStudent'])->name('hte.students.view');
+    Route::post('/hte/students/{student}/approve-ojt', [\App\Http\Controllers\HteController::class, 'approveStudentForOJT'])->name('hte.students.approve.ojt');
+    Route::get('/hte/students/{student}/attendance', [\App\Http\Controllers\HteController::class, 'studentAttendance'])->name('hte.students.attendance');
+    Route::get('/hte/students/{student}/reports', [\App\Http\Controllers\HteController::class, 'studentReports'])->name('hte.students.reports');
+    Route::get('/hte/students/{student}/evaluations', [\App\Http\Controllers\HteController::class, 'studentEvaluations'])->name('hte.students.evaluations');
+    
+    // Offices Management
+    Route::get('/hte/offices', [\App\Http\Controllers\HteController::class, 'manageOffices'])->name('hte.offices');
+    Route::post('/hte/offices', [\App\Http\Controllers\HteController::class, 'createOffice'])->name('hte.offices.create');
+    Route::get('/hte/offices/{office}', [\App\Http\Controllers\HteController::class, 'showOffice'])->name('hte.offices.show');
+    Route::get('/hte/offices/{office}/edit', [\App\Http\Controllers\HteController::class, 'editOffice'])->name('hte.offices.edit');
+    Route::put('/hte/offices/{office}', [\App\Http\Controllers\HteController::class, 'updateOffice'])->name('hte.offices.update');
+    Route::delete('/hte/offices/{office}', [\App\Http\Controllers\HteController::class, 'deleteOffice'])->name('hte.offices.delete');
+    
+    // Attendance Records
+    Route::get('/hte/attendance', [\App\Http\Controllers\HteController::class, 'attendanceRecords'])->name('hte.attendance');
+    Route::get('/hte/attendance/export', [\App\Http\Controllers\HteController::class, 'exportAttendance'])->name('hte.attendance.export');
+    Route::post('/hte/attendance/manual/store', [\App\Http\Controllers\HteController::class, 'storeManualAttendance'])->name('hte.attendance.manual.store');
+    Route::patch('/hte/attendance/{attendance}/verify', [\App\Http\Controllers\HteController::class, 'verifyAttendance'])->name('hte.attendance.verify');
+    Route::get('/hte/dtr/{dtr}/edit', [\App\Http\Controllers\HteController::class, 'editDTR'])->name('hte.dtr.edit');
+    Route::put('/hte/dtr/{dtr}', [\App\Http\Controllers\HteController::class, 'updateDTR'])->name('hte.dtr.update');
+    Route::delete('/hte/dtr/{dtr}', [\App\Http\Controllers\HteController::class, 'deleteDTR'])->name('hte.dtr.delete');
+    
+    // OJT Feedback Management
+    Route::get('/hte/ojt/feedback', [\App\Http\Controllers\HteController::class, 'ojtFeedback'])->name('hte.ojt.feedback');
+    Route::post('/hte/ojt/feedback', [\App\Http\Controllers\HteController::class, 'storeFeedback'])->name('hte.ojt.feedback.store');
+    Route::get('/hte/ojt/feedback/{id}', [\App\Http\Controllers\HteController::class, 'viewFeedback'])->name('hte.ojt.feedback.view');
+    Route::put('/hte/ojt/feedback/{id}', [\App\Http\Controllers\HteController::class, 'updateFeedback'])->name('hte.ojt.feedback.update');
+    Route::delete('/hte/ojt/feedback/{id}', [\App\Http\Controllers\HteController::class, 'deleteFeedback'])->name('hte.ojt.feedback.delete');
+    
+    // Tasks Management
+    Route::get('/hte/tasks', [\App\Http\Controllers\HteController::class, 'allTasks'])->name('hte.tasks');
+    Route::get('/hte/tasks/create', [\App\Http\Controllers\HteController::class, 'createTask'])->name('hte.tasks.create');
+    Route::post('/hte/tasks', [\App\Http\Controllers\HteController::class, 'storeTask'])->name('hte.tasks.store');
+    Route::get('/hte/tasks/{studentId}/add', [\App\Http\Controllers\HteController::class, 'addTaskForStudent'])->name('hte.tasks.add');
+    Route::post('/hte/tasks/{studentId}/store', [\App\Http\Controllers\HteController::class, 'storeTaskForStudent'])->name('hte.tasks.store.student');
+    Route::get('/hte/tasks/{studentId}/view', [\App\Http\Controllers\HteController::class, 'viewStudentTasksJson'])->name('hte.tasks.view.json');
+    Route::get('/hte/tasks/{studentId}/view-page', [\App\Http\Controllers\HteController::class, 'viewStudentTasksPage'])->name('hte.tasks.view');
+    Route::delete('/hte/tasks/student/{studentId}/delete-all', [\App\Http\Controllers\HteController::class, 'deleteAllStudentTasks'])->name('hte.tasks.student.delete.all');
+    Route::get('/hte/tasks/{taskId}', [\App\Http\Controllers\HteController::class, 'showTask'])->name('hte.tasks.show');
+    Route::get('/hte/tasks/{taskId}/edit', [\App\Http\Controllers\HteController::class, 'editTask'])->name('hte.tasks.edit');
+    Route::put('/hte/tasks/{taskId}', [\App\Http\Controllers\HteController::class, 'updateTask'])->name('hte.tasks.update');
+    Route::delete('/hte/tasks/{taskId}', [\App\Http\Controllers\HteController::class, 'deleteTask'])->name('hte.tasks.delete');
+    Route::post('/hte/tasks/{taskId}/status', [\App\Http\Controllers\HteController::class, 'updateTaskStatus'])->name('hte.tasks.status');
+    
+    // Evaluations Management
+    Route::get('/hte/evaluations', [\App\Http\Controllers\HteController::class, 'allEvaluations'])->name('hte.evaluations');
+    Route::get('/hte/evaluations/create', [\App\Http\Controllers\HteController::class, 'createEvaluation'])->name('hte.evaluations.create');
+    
+    // Individual student evaluation routes
+    Route::get('/hte/student/{studentId}/evaluation', [\App\Http\Controllers\HteController::class, 'viewStudentEvaluation'])->name('hte.student.evaluation.view');
+    Route::get('/hte/student/{studentId}/evaluation/create', [\App\Http\Controllers\EvaluationController::class, 'create'])->name('hte.student.evaluation.create');
+    Route::post('/hte/student/{studentId}/evaluation', [\App\Http\Controllers\EvaluationController::class, 'store'])->name('hte.student.evaluation.store');
+    Route::get('/hte/student/{studentId}/tasks', [\App\Http\Controllers\HteController::class, 'viewStudentTasks'])->name('hte.student.tasks');
+    Route::get('/hte/student/{studentId}/attendance', [\App\Http\Controllers\HteController::class, 'viewStudentAttendance'])->name('hte.student.attendance');
+    
+    // HTE Overview
+    Route::get('/hte/overview', [\App\Http\Controllers\HteController::class, 'adminOverview'])->name('hte.overview');
+    
+    // OJT Records
+    Route::get('/hte/ojt-records', [\App\Http\Controllers\HteController::class, 'ojtRecords'])->name('hte.ojt_records');
+    
+    // Announcements Management
+    Route::get('/hte/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('hte.announcements.create');
+    Route::post('/hte/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('hte.announcements.store');
+    Route::get('/hte/announcements/{id}/edit', [\App\Http\Controllers\AnnouncementController::class, 'edit'])->name('hte.announcements.edit');
+    Route::put('/hte/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'update'])->name('hte.announcements.update');
+    Route::delete('/hte/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'destroy'])->name('hte.announcements.destroy');
+    Route::post('/hte/announcements/{id}/archive', [\App\Http\Controllers\AnnouncementController::class, 'archive'])->name('hte.announcements.archive');
+    
+    // Legacy routes
+    Route::get('/hte/students/search', [\App\Http\Controllers\HteController::class, 'searchStudents'])->name('hte.students.search');
+});
+
 // Supervisor Routes (Super Admin can also access)
 Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check-password-change'])->group(function () {
     Route::get('/supervisor/dashboard', [SupervisorController::class, 'dashboard'])->name('supervisor.dashboard');

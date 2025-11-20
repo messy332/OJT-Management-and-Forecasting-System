@@ -30,5 +30,10 @@ class RolesTableSeeder extends Seeder
             ['slug' => 'ojt_student'],
             ['name' => 'OJT Student', 'slug' => 'ojt_student', 'created_at' => now(), 'updated_at' => now()]
         );
+
+        DB::table('roles')->updateOrInsert(
+            ['slug' => 'hte_admin'],
+            ['name' => 'HTE Admin', 'slug' => 'hte_admin', 'created_at' => now(), 'updated_at' => now()]
+        );
     }
 }

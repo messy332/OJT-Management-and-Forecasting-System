@@ -15,6 +15,8 @@ class DashboardController extends Controller
         // Redirect to role-specific dashboards
         if ($user->role && $user->role->slug === 'super_admin') {
             return redirect()->route('admin.dashboard');
+        } elseif ($user->role && $user->role->slug === 'hte_admin') {
+            return redirect()->route('hte.dashboard');
         } elseif ($user->role && $user->role->slug === 'supervisor') {
             return redirect()->route('supervisor.dashboard');
         } elseif ($user->role && $user->role->slug === 'coordinator') {
