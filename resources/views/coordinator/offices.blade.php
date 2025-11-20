@@ -2,33 +2,64 @@
 
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 rounded-full flex items-center justify-center mr-4">
-                            <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-900">Manage Offices</h2>
-                        </div>
-                    </div>
-                    <button onclick="openAddModal()" class="inline-flex items-center px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-all duration-200 hover:scale-105">
-                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                        </svg>
-                        Add New Office
-                    </button>
+    <!-- Search and Filter Bar -->
+    <div class="px-6 mb-6">
+        <div class="flex items-center gap-4">
+            <!-- Search Input -->
+            <div class="flex-1 relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
                 </div>
+                <input type="text" 
+                       id="searchInput" 
+                       placeholder="Search offices by name, address, contact, or supervisor..." 
+                       class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                <button type="button" 
+                        id="clearSearch" 
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 hidden">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Status Filter -->
+            <div class="w-48">
+                <select id="statusFilter" 
+                        class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <option value="">All Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
             </div>
         </div>
+    </div>
 
-        @if(session('success'))
-            <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4">
+    <!-- Header with Title and Add Button -->
+    <div class="px-6 mb-6">
+        <div class="flex items-center gap-4">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10  rounded flex items-center justify-center">
+                    <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                    </svg>
+                </div>
+                <h2 class="text-xl font-bold text-gray-900">Manage Offices</h2>
+            </div>
+            <button onclick="openAddModal()" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                </svg>
+                Add Office
+            </button>
+        </div>
+    </div>
+
+    @if(session('success'))
+        <div class="px-6 mb-6">
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
                 <div class="flex items-center">
                     <svg class="w-5 h-5 text-green-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -36,10 +67,12 @@
                     <p class="text-sm text-green-700">{{ session('success') }}</p>
                 </div>
             </div>
-        @endif
+        </div>
+    @endif
 
-        @if(session('error'))
-            <div class="mb-6 bg-red-50 border border-red-200 rounded-lg p-4">
+    @if(session('error'))
+        <div class="px-6 mb-6">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
                 <div class="flex items-center">
                     <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -47,13 +80,14 @@
                     <p class="text-sm text-red-700">{{ session('error') }}</p>
                 </div>
             </div>
-        @endif
+        </div>
+    @endif
 
-        <!-- Offices List -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-            <div class="p-6">
-                <div class="flex items-center justify-between mb-6">
-                </div>
+    <!-- Offices List -->
+    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+        <div class="p-6">
+            <div class="flex items-center justify-between mb-6">
+            </div>
                 
                 @if($offices->count() > 0)
                     <div class="overflow-x-auto">
@@ -182,7 +216,6 @@
                         </button>
                     </div>
                 @endif
-            </div>
         </div>
     </div>
 </div>
@@ -474,6 +507,132 @@ document.getElementById('viewModal').addEventListener('click', function(e) {
     if (e.target === this) {
         closeViewModal();
     }
+});
+
+// Search and Filter Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const clearSearchBtn = document.getElementById('clearSearch');
+    
+    if (!searchInput || !statusFilter) {
+        console.log('Search elements not found');
+        return;
+    }
+    
+    // Show/hide clear button based on input
+    searchInput.addEventListener('input', function() {
+        if (this.value.length > 0) {
+            clearSearchBtn.classList.remove('hidden');
+        } else {
+            clearSearchBtn.classList.add('hidden');
+        }
+    });
+    
+    // Clear search functionality
+    clearSearchBtn.addEventListener('click', function() {
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        filterTable();
+        searchInput.focus();
+    });
+    
+    function filterTable() {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+        const statusValue = statusFilter.value.toLowerCase().trim();
+        
+        const tableBody = document.querySelector('tbody');
+        if (!tableBody) {
+            console.log('Table body not found');
+            return;
+        }
+        
+        const tableRows = tableBody.querySelectorAll('tr');
+        let visibleCount = 0;
+        
+        tableRows.forEach(row => {
+            // Get office name
+            const officeNameElement = row.querySelector('td:first-child .text-sm.font-semibold');
+            const officeName = officeNameElement ? officeNameElement.textContent.toLowerCase().trim() : '';
+            
+            // Get office address
+            const officeAddressElement = row.querySelector('td:first-child .text-sm.text-gray-500');
+            const officeAddress = officeAddressElement ? officeAddressElement.textContent.toLowerCase().trim() : '';
+            
+            // Get contact info
+            const contactCell = row.querySelector('td:nth-child(2)');
+            const contactInfo = contactCell ? contactCell.textContent.toLowerCase().trim() : '';
+            
+            // Get supervisor name
+            const supervisorCell = row.querySelector('td:nth-child(3)');
+            const supervisorName = supervisorCell ? supervisorCell.textContent.toLowerCase().trim() : '';
+            
+            // Get office status
+            const statusElement = row.querySelector('td:nth-child(5) span');
+            const officeStatus = statusElement ? statusElement.textContent.toLowerCase().trim() : '';
+            
+            // Check if search term matches any field
+            const matchesSearch = searchTerm === '' || 
+                                officeName.includes(searchTerm) || 
+                                officeAddress.includes(searchTerm) ||
+                                contactInfo.includes(searchTerm) ||
+                                supervisorName.includes(searchTerm);
+            
+            // Check if status matches
+            const matchesStatus = statusValue === '' || officeStatus.includes(statusValue);
+            
+            // Show or hide row
+            if (matchesSearch && matchesStatus) {
+                row.style.display = '';
+                visibleCount++;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        
+        // Show/hide "no results" message
+        updateNoResultsMessage(visibleCount, tableBody);
+    }
+    
+    function updateNoResultsMessage(visibleCount, tableBody) {
+        // Remove existing no results message
+        const existingMessage = document.getElementById('noResultsMessage');
+        if (existingMessage) {
+            existingMessage.remove();
+        }
+        
+        // Add no results message if needed
+        if (visibleCount === 0) {
+            const noResultsRow = document.createElement('tr');
+            noResultsRow.id = 'noResultsMessage';
+            noResultsRow.innerHTML = `
+                <td colspan="6" class="px-6 py-12 text-center">
+                    <div class="flex flex-col items-center">
+                        <svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                        </svg>
+                        <p class="text-gray-500 font-medium">No offices found</p>
+                        <p class="text-gray-400 text-sm mt-1">Try adjusting your search or filter criteria</p>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(noResultsRow);
+        }
+    }
+    
+    // Add event listeners
+    searchInput.addEventListener('input', filterTable);
+    statusFilter.addEventListener('change', filterTable);
+    
+    // Clear search button functionality
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Escape') {
+            searchInput.value = '';
+            filterTable();
+        }
+    });
+    
+    console.log('Search and filter initialized successfully');
 });
 </script>
 @endsection
