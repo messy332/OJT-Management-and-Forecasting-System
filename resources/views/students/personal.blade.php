@@ -225,30 +225,34 @@
           </div>
 
           <!-- Modal Body -->
-          <div class="bg-white px-6 py-4 max-h-96 overflow-y-auto" x-data="{ assignedOffice: '', dobAge: { dob: '', age: '' } }">
+          <div class="bg-white px-6 py-4 max-h-96 overflow-y-auto" x-data="{ 
+            assignedOffice: '', 
+            dobAge: { dob: '', age: '' },
+            ojtDates: { startDate: '', endDate: '', requiredHours: 486 }
+          }">
             <!-- Personal Information Section -->
             <div class="mb-6">
               <h4 class="text-md font-medium text-gray-900 mb-4">Personal Information</h4>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Student ID <span class="text-red-500">*</span></label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">ID No. <span class="text-red-500">*</span></label>
                   <input name="student_id" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="2024-0001" pattern="^\d{4}-\d{4}$">
+                         pattern="^\d{4}-\d{4}$" placeholder="XXXX-XXXX">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">First Name <span class="text-red-500">*</span></label>
                   <input name="fname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter first name">
+                         placeholder="First Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Last Name <span class="text-red-500">*</span></label>
                   <input name="lname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter last name">
+                         placeholder="Last Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -261,20 +265,18 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Age <span class="text-red-500">*</span></label>
-                  <input name="age" type="number" required min="16" max="65" readonly
+                  <input name="age" type="number" required min="18" max="65" readonly
                          x-model="dobAge.age"
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed"
-                         placeholder="Calculated from DOB">
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Gender <span class="text-red-500">*</span></label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Sex <span class="text-red-500">*</span></label>
                   <select name="gender" required 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">Select Gender</option>
+                    <option value="">Select Sex</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
-                    <option value="Other">Other</option>
                   </select>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
@@ -282,7 +284,7 @@
                   <label class="block text-sm font-medium text-gray-700 mb-1">Address <span class="text-red-500">*</span></label>
                   <input name="address" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter complete address">
+                         placeholder="Street, Barangay, City, Province">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -293,26 +295,26 @@
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                  <input name="email" type="email" 
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
+                  <input name="email" type="email" required
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="example@email.com">
+                         placeholder="xxxxx@gmail.com">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
 
 
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Person to Contact</label>
-                  <input name="person_contact" type="text" 
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Person to Contact <span class="text-red-500">*</span></label>
+                  <input name="person_contact" type="text" required
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Emergency contact name">
+                         placeholder="Full Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Person Contact Number</label>
-                  <input name="person_contact_number" type="text" 
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Person Contact Number <span class="text-red-500">*</span></label>
+                  <input name="person_contact_number" type="text" required
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Emergency contact number">
+                         placeholder="09XXXXXXXXX">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
               </div>
@@ -326,21 +328,21 @@
                   <label class="block text-sm font-medium text-gray-700 mb-1">School Name <span class="text-red-500">*</span></label>
                   <input name="school_name" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter school name">
+                         placeholder="School Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Department <span class="text-red-500">*</span></label>
                   <input name="department" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter department">
+                         placeholder="Department Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Course <span class="text-red-500">*</span></label>
                   <input name="course" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter course">
+                         placeholder="Course Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -366,7 +368,7 @@
                   <label class="block text-sm font-medium text-gray-700 mb-1">Section <span class="text-red-500">*</span></label>
                   <input name="section" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="e.g., A, B, C">
+                         placeholder="A">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -383,7 +385,7 @@
                   <label class="block text-sm font-medium text-gray-700 mb-1">Academic Year <span class="text-red-500">*</span></label>
                   <input name="academic_year" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="e.g., 2024-2025">
+                         placeholder="XXXX-XXXX">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
               </div>
@@ -408,8 +410,7 @@
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                   <div x-show="assignedOffice === 'Other'" x-transition class="mt-2">
                     <input name="assigned_office_other" type="text" 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           placeholder="Please specify the office">
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                     <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                   </div>
                 </div>
@@ -417,40 +418,42 @@
                   <label class="block text-sm font-medium text-gray-700 mb-1">Skills Specialization <span class="text-red-500">*</span></label>
                   <input name="skills_specialization" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter skills/specialization">
+                         placeholder="Skills/Specialization">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Required OJT Hours <span class="text-red-500">*</span></label>
-                  <input name="required_ojt_hours" type="number" required min="0" value="486"
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="486 hours (standard)">
+                  <input name="required_ojt_hours" type="number" required min="0" value="486" readonly
+                         x-model="ojtDates.requiredHours"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Hours Rendered <span class="text-red-500">*</span></label>
-                  <input name="hours_rendered" type="number" min="0" value="0" required
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="0">
+                  <input name="hours_rendered" type="number" min="0" value="0" required readonly
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">OJT Start Date <span class="text-red-500">*</span></label>
                   <input name="ojt_start_date" type="date" required 
+                         x-model="ojtDates.startDate"
+                         @change="ojtDates.endDate = calculateOjtEndDate(ojtDates.startDate, ojtDates.requiredHours)"
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">OJT End Date <span class="text-red-500">*</span></label>
-                  <input name="ojt_end_date" type="date" required 
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <input name="ojt_end_date" type="date" required readonly
+                         x-model="ojtDates.endDate"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name <span class="text-red-500">*</span></label>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Company/Institution <span class="text-red-500">*</span></label>
                   <input name="supervisor_fname" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Enter supervisor name">
+                         placeholder="Company/Institution Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -459,21 +462,20 @@
                     {{-- Coordinator automatically sets their own name --}}
                     <input name="coordinator_fname" type="text" required readonly
                            value="{{ Auth::user()->name }}"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                           placeholder="Coordinator name (auto-filled)">
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                   @else
                     {{-- Admin can set any coordinator name --}}
                     <input name="coordinator_fname" type="text" required 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                           placeholder="Enter coordinator name">
+                           placeholder="Full Name">
                   @endif
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Contact</label>
-                  <input name="coordinator_contact_number" type="text" 
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Coordinator Contact <span class="text-red-500">*</span></label>
+                  <input name="coordinator_contact_number" type="text" required
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Coordinator contact number">
+                         placeholder="09XXXXXXXXX">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -537,71 +539,360 @@ window.calculateAge = function(dateOfBirth) {
     return age;
 }
 
-// Form validation
-document.addEventListener('DOMContentLoaded', function() {
-    const form = document.querySelector('form[action*="students.personal.store"]');
-    if (!form) return;
+// OJT End Date calculation function for Alpine.js
+// Calculates end date based on required hours
+// Attendance system: Morning (4 hours) + Afternoon (4 hours) = 8 hours per day
+// Working days: Monday to Friday only (excludes Saturday and Sunday)
+window.calculateOjtEndDate = function(startDate, requiredHours) {
+    if (!startDate || !requiredHours) return '';
     
-    // Add validation on form submit
-    form.addEventListener('submit', function(e) {
-        let isValid = true;
-        const requiredFields = form.querySelectorAll('input[required], select[required]');
+    const start = new Date(startDate);
+    const hoursPerDay = 8; // 4 hours AM + 4 hours PM
+    const daysNeeded = Math.ceil(requiredHours / hoursPerDay);
+    
+    // Calculate working days (Monday-Friday only, excluding weekends)
+    let workingDays = 0;
+    let currentDate = new Date(start);
+    
+    // Start counting from the start date
+    while (workingDays < daysNeeded) {
+        const dayOfWeek = currentDate.getDay();
+        // Count only weekdays (1 = Monday to 5 = Friday)
+        // Skip weekends (0 = Sunday, 6 = Saturday)
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+            workingDays++;
+        }
         
-        // Clear previous error messages
-        form.querySelectorAll('.error-message').forEach(error => {
-            error.classList.add('hidden');
-            error.textContent = '';
-        });
+        // Move to next day if we haven't reached the required days
+        if (workingDays < daysNeeded) {
+            currentDate.setDate(currentDate.getDate() + 1);
+        }
+    }
+    
+    // Format date as YYYY-MM-DD
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const day = String(currentDate.getDate()).padStart(2, '0');
+    
+    return `${year}-${month}-${day}`;
+}
+
+// Form validation with real-time feedback
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('form[action*="students"]');
+    
+    forms.forEach(form => {
+        // Real-time validation on input
+        const inputs = form.querySelectorAll('input[type="text"], input[type="email"], input[type="number"]');
         
-        // Clear error styling
-        form.querySelectorAll('.border-red-500').forEach(field => {
-            field.classList.remove('border-red-500');
-        });
-        
-        requiredFields.forEach(field => {
-            const value = field.value.trim();
-            const errorDiv = field.parentNode.querySelector('.error-message');
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                validateField(this);
+            });
             
-            if (!value) {
-                showFieldError(field, errorDiv, getFieldLabel(field.name) + ' is required');
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+        });
+        
+        // Form submit validation
+        form.addEventListener('submit', function(e) {
+            let isValid = true;
+            const requiredFields = form.querySelectorAll('input[required], select[required]');
+            
+            // Clear previous error messages
+            form.querySelectorAll('.error-message').forEach(error => {
+                error.classList.add('hidden');
+                error.textContent = '';
+            });
+            
+            // Clear error styling
+            form.querySelectorAll('.border-red-500').forEach(field => {
+                field.classList.remove('border-red-500');
+            });
+            
+            requiredFields.forEach(field => {
+                if (!validateField(field)) {
+                    isValid = false;
+                }
+            });
+            
+            // Check if "Other" office is selected but no custom office provided
+            const assignedOffice = form.querySelector('select[name="assigned_office"]');
+            const customOffice = form.querySelector('input[name="assigned_office_other"]');
+            if (assignedOffice && assignedOffice.value === 'Other' && (!customOffice || !customOffice.value.trim())) {
+                const errorDiv = customOffice.parentNode.querySelector('.error-message');
+                showFieldError(customOffice, errorDiv, 'Please specify the office name');
                 isValid = false;
-            } else {
-                // Additional validation
-                if (field.name === 'student_id' && !/^\d{4}-\d{4}$/.test(value)) {
-                    showFieldError(field, errorDiv, 'Student ID must be in format YYYY-XXXX');
-                    isValid = false;
-                } else if (field.name === 'contact_number' && !/^09\d{9}$/.test(value)) {
-                    showFieldError(field, errorDiv, 'Contact number must start with 09 and have 11 digits');
-                    isValid = false;
-                } else if (field.name === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
-                    showFieldError(field, errorDiv, 'Please enter a valid email address');
-                    isValid = false;
-                } else if (field.name === 'age' && (value < 16 || value > 65)) {
-                    showFieldError(field, errorDiv, 'Age must be between 16 and 65');
-                    isValid = false;
+            }
+            
+            if (!isValid) {
+                e.preventDefault();
+                // Scroll to first error
+                const firstError = form.querySelector('.border-red-500');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
                 }
             }
         });
+    });
+    
+    // Helper function to check if each word is capitalized
+    function isProperlyCapitalized(text) {
+        if (!text) return true;
+        const words = text.split(' ').filter(word => word.length > 0);
+        return words.every(word => {
+            // Check if first character is uppercase
+            return word.charAt(0) === word.charAt(0).toUpperCase();
+        });
+    }
+    
+    // Helper function to capitalize each word
+    function capitalizeWords(text) {
+        return text.split(' ').map(word => 
+            word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+        ).join(' ');
+    }
+    
+    function validateField(field) {
+        const value = field.value.trim();
+        const errorDiv = field.parentNode.querySelector('.error-message');
+        let isValid = true;
+        let errorMessage = '';
         
-        // Check if "Other" office is selected but no custom office provided
-        const assignedOffice = form.querySelector('select[name="assigned_office"]');
-        const customOffice = form.querySelector('input[name="assigned_office_other"]');
-        if (assignedOffice && assignedOffice.value === 'Other' && (!customOffice || !customOffice.value.trim())) {
-            const errorDiv = customOffice.parentNode.querySelector('.error-message');
-            showFieldError(customOffice, errorDiv, 'Please specify the office name');
+        // Clear previous error
+        field.classList.remove('border-red-500');
+        if (errorDiv) {
+            errorDiv.classList.add('hidden');
+            errorDiv.textContent = '';
+        }
+        
+        // Skip validation for readonly fields
+        if (field.readOnly) return true;
+        
+        // Required field check
+        if (field.required && !value) {
+            errorMessage = getFieldLabel(field.name) + ' is required';
             isValid = false;
+        }
+        // ID No. validation - only numbers and hyphen
+        else if (field.name === 'student_id') {
+            if (!/^\d{4}-\d{4}$/.test(value)) {
+                if (/[a-zA-Z]/.test(value)) {
+                    errorMessage = 'Letters not allowed';
+                } else {
+                    errorMessage = 'Format must be XXXX-XXXX';
+                }
+                isValid = false;
+            }
+        }
+        // First Name validation - no numbers, no special characters, must be capitalized
+        else if (field.name === 'fname') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Last Name validation - no numbers, no special characters, must be capitalized
+        else if (field.name === 'lname') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Contact Number validation - only numbers, no special characters
+        else if (field.name === 'contact_number' || field.name === 'person_contact_number' || field.name === 'coordinator_contact_number') {
+            if (/[a-zA-Z]/.test(value)) {
+                errorMessage = 'Letters not allowed';
+                isValid = false;
+            } else if (value && !/^\d+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !/^09\d{9}$/.test(value)) {
+                errorMessage = 'Must be 09XXXXXXXXX format';
+                isValid = false;
+            }
+        }
+        // Email validation
+        else if (field.name === 'email') {
+            if (value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+                errorMessage = 'Invalid email format';
+                isValid = false;
+            }
+        }
+        // Person to Contact - capitalize each word, no numbers, no special characters
+        else if (field.name === 'person_contact') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // School Name - capitalize each word, no numbers, no special characters
+        else if (field.name === 'school_name') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Department - capitalize each word, no numbers, no special characters
+        else if (field.name === 'department') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Course - capitalize each word, no numbers, no special characters
+        else if (field.name === 'course') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Academic Year - only numbers and hyphen, no other special characters
+        else if (field.name === 'academic_year') {
+            if (/[a-zA-Z]/.test(value)) {
+                errorMessage = 'Letters not allowed';
+                isValid = false;
+            } else if (value && !/^[\d-]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed (except hyphen)';
+                isValid = false;
+            } else if (value && !/^\d{4}-\d{4}$/.test(value)) {
+                errorMessage = 'Format must be XXXX-XXXX';
+                isValid = false;
+            }
+        }
+        // Skills Specialization - capitalize each word, no numbers, no special characters
+        else if (field.name === 'skills_specialization') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Company/Institution - capitalize each word, no numbers, no special characters
+        else if (field.name === 'supervisor_fname') {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Coordinator Name - capitalize each word, no numbers, no special characters (for admin only)
+        else if (field.name === 'coordinator_fname' && !field.readOnly) {
+            if (/\d/.test(value)) {
+                errorMessage = 'Numbers not allowed';
+                isValid = false;
+            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            } else if (value && !isProperlyCapitalized(value)) {
+                errorMessage = 'Each word must be capitalized';
+                field.value = capitalizeWords(value);
+                isValid = false;
+            }
+        }
+        // Address - allow letters, numbers, spaces, commas (for addresses like "123 Main St, City")
+        else if (field.name === 'address') {
+            if (value && !/^[a-zA-Z0-9\s,]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed (except comma)';
+                isValid = false;
+            }
+        }
+        // Section - allow letters and numbers only
+        else if (field.name === 'section') {
+            if (value && !/^[a-zA-Z0-9\s]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed';
+                isValid = false;
+            }
+        }
+        // Date of Birth validation - must be at least 18 years old
+        else if (field.name === 'date_of_birth' && value) {
+            const birthDate = new Date(value);
+            const today = new Date();
+            let age = today.getFullYear() - birthDate.getFullYear();
+            const monthDiff = today.getMonth() - birthDate.getMonth();
+            
+            if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+                age--;
+            }
+            
+            if (age < 18) {
+                errorMessage = 'Must be at least 18 years old';
+                isValid = false;
+            } else if (age > 65) {
+                errorMessage = 'Age cannot exceed 65 years';
+                isValid = false;
+            }
+        }
+        // Age validation
+        else if (field.name === 'age' && value) {
+            if (value < 18 || value > 65) {
+                errorMessage = 'Age must be between 18 and 65';
+                isValid = false;
+            }
         }
         
         if (!isValid) {
-            e.preventDefault();
-            // Scroll to first error
-            const firstError = form.querySelector('.border-red-500');
-            if (firstError) {
-                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                firstError.focus();
-            }
+            showFieldError(field, errorDiv, errorMessage);
         }
-    });
+        
+        return isValid;
+    }
     
     function showFieldError(field, errorDiv, message) {
         field.classList.add('border-red-500');
@@ -613,15 +904,17 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function getFieldLabel(fieldName) {
         const labels = {
-            'student_id': 'Student ID',
+            'student_id': 'ID No.',
             'fname': 'First Name',
             'lname': 'Last Name',
             'age': 'Age',
             'date_of_birth': 'Date of Birth',
-            'gender': 'Gender',
+            'gender': 'Sex',
             'address': 'Address',
             'contact_number': 'Contact Number',
             'email': 'Email',
+            'person_contact': 'Person to Contact',
+            'person_contact_number': 'Person Contact Number',
             'school_name': 'School Name',
             'department': 'Department',
             'course': 'Course',
@@ -636,8 +929,9 @@ document.addEventListener('DOMContentLoaded', function() {
             'hours_rendered': 'Hours Rendered',
             'ojt_start_date': 'OJT Start Date',
             'ojt_end_date': 'OJT End Date',
-            'supervisor_fname': 'Supervisor Name',
+            'supervisor_fname': 'Company/Institution',
             'coordinator_fname': 'Coordinator Name',
+            'coordinator_contact_number': 'Coordinator Contact',
             'ojt_status': 'OJT Status'
         };
         return labels[fieldName] || fieldName;

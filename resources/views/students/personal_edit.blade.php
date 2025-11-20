@@ -1,6 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
+<script src="{{ asset('js/student-edit-validation.js') }}" defer></script>
 <div class="py-8" x-data="{ assignedOffice: '{{ old('assigned_office', $ojt->assigned_office ?? '') }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -17,7 +18,7 @@
                 <li>{{ $error }}</li>
               @endforeach
             </ul>
-                  </div>
+          </div>
         @endif
 <style>
   input, select, textarea {
@@ -73,11 +74,11 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Date of Birth <span class="text-red-500">*</span></label>
-                <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $personal->date_of_birth) }}" class="w-full border rounded px-3 py-2" 
-                       max="{{ date('Y-m-d', strtotime('-16 years')) }}" 
+                <input type="date" name="date_of_birth" value="{{ old('date_of_birth', $personal->date_of_birth ?? '') }}" class="w-full border rounded px-3 py-2" 
+                       max="{{ date('Y-m-d', strtotime('-18 years')) }}" 
                        min="{{ date('Y-m-d', strtotime('-65 years')) }}" 
-                       title="Must be between 16-65 years old" 
-                       onchange="updateAgeFromDOB(this)" />
+                       title="Must be between 18-65 years old" 
+                       onchange="updateAgeFromDOB(this)" required />
                 @error('date_of_birth')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -93,12 +94,11 @@
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Gender <span class="text-red-500">*</span></label>
+                <label class="block text-sm text-gray-700">Sex <span class="text-red-500">*</span></label>
                 <select name="gender" class="w-full border rounded px-3 py-2" required>
-                  <option value="">Select Gender</option>
-                  <option value="Male" @selected(old('gender', $personal->gender)==='Male')>Male</option>
-                  <option value="Female" @selected(old('gender', $personal->gender)==='Female')>Female</option>
-                  <option value="Other" @selected(old('gender', $personal->gender)==='Other')>Other</option>
+                  <option value="">Select Sex</option>
+                  <option value="Male" {{ old('gender', $personal->gender ?? '') === 'Male' ? 'selected' : '' }}>Male</option>
+                  <option value="Female" {{ old('gender', $personal->gender ?? '') === 'Female' ? 'selected' : '' }}>Female</option>
                 </select>
                 @error('gender')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -195,21 +195,28 @@
                 <label class="block text-sm text-gray-700">Year Level <span class="text-red-500">*</span></label>
                 <select name="year_level" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select Year Level</option>
-                  <option value="1st Year" @selected(old('year_level', $school->year_level ?? '')==='1st Year')>1st Year</option>
-                  <option value="2nd Year" @selected(old('year_level', $school->year_level ?? '')==='2nd Year')>2nd Year</option>
-                  <option value="3rd Year" @selected(old('year_level', $school->year_level ?? '')==='3rd Year')>3rd Year</option>
-                  <option value="4th Year" @selected(old('year_level', $school->year_level ?? '')==='4th Year')>4th Year</option>
+                  <option value="1st Year" {{ old('year_level', optional($school)->year_level) === '1st Year' ? 'selected' : '' }}>1st Year</option>
+                  <option value="2nd Year" {{ old('year_level', optional($school)->year_level) === '2nd Year' ? 'selected' : '' }}>2nd Year</option>
+                  <option value="3rd Year" {{ old('year_level', optional($school)->year_level) === '3rd Year' ? 'selected' : '' }}>3rd Year</option>
+                  <option value="4th Year" {{ old('year_level', optional($school)->year_level) === '4th Year' ? 'selected' : '' }}>4th Year</option>
                 </select>
+                {{-- DEBUG: Current value = "{{ optional($school)->year_level }}" --}}
                 @error('year_level')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Semester <span class="text-red-500">*</span></label>
+                @php
+                  $semesterValue = old('semester', optional($school)->semester);
+                  // Handle both "1st" and "1st Sem" formats
+                  if ($semesterValue === '1st') $semesterValue = '1st Sem';
+                  if ($semesterValue === '2nd') $semesterValue = '2nd Sem';
+                @endphp
                 <select name="semester" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select Semester</option>
-                  <option value="1st Sem" @selected(old('semester', $school->semester ?? '')==='1st Sem')>1st Sem</option>
-                  <option value="2nd Sem" @selected(old('semester', $school->semester ?? '')==='2nd Sem')>2nd Sem</option>
+                  <option value="1st Sem" {{ $semesterValue === '1st Sem' ? 'selected' : '' }}>1st Sem</option>
+                  <option value="2nd Sem" {{ $semesterValue === '2nd Sem' ? 'selected' : '' }}>2nd Sem</option>
                 </select>
                 @error('semester')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -228,9 +235,8 @@
                 <label class="block text-sm text-gray-700">Student Type <span class="text-red-500">*</span></label>
                 <select name="student_type" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select Type</option>
-                  <option value="Regular" @selected(old('student_type', $school->student_type ?? '')==='Regular')>Regular</option>
-                  <option value="Irregular" @selected(old('student_type', $school->student_type ?? '')==='Irregular')>Irregular</option>
-                  <option value="Transferee" @selected(old('student_type', $school->student_type ?? '')==='Transferee')>Transferee</option>
+                  <option value="Regular" {{ old('student_type', $school->student_type ?? '') === 'Regular' ? 'selected' : '' }}>Regular</option>
+                  <option value="Irregular" {{ old('student_type', $school->student_type ?? '') === 'Irregular' ? 'selected' : '' }}>Irregular</option>
                 </select>
                 @error('student_type')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
@@ -290,26 +296,40 @@
 
               <div>
                 <label class="block text-sm text-gray-700">OJT Start Date <span class="text-red-500">*</span></label>
-                <input type="date" name="ojt_start_date" value="{{ old('ojt_start_date', $ojt->ojt_start_date ?? '') }}" class="w-full border rounded px-3 py-2" />
+                @php
+                  $ojtStartDate = old('ojt_start_date', optional($ojt)->ojt_start_date);
+                  // Extract just the date part if it has timestamp
+                  if ($ojtStartDate && strlen($ojtStartDate) > 10) {
+                    $ojtStartDate = substr($ojtStartDate, 0, 10);
+                  }
+                @endphp
+                <input type="date" name="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required />
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">OJT End Date</label>
-                <input type="date" name="ojt_end_date" value="{{ old('ojt_end_date', $ojt->ojt_end_date ?? '') }}" class="w-full border rounded px-3 py-2" />
+                @php
+                  $ojtEndDate = old('ojt_end_date', optional($ojt)->ojt_end_date);
+                  // Extract just the date part if it has timestamp
+                  if ($ojtEndDate && strlen($ojtEndDate) > 10) {
+                    $ojtEndDate = substr($ojtEndDate, 0, 10);
+                  }
+                @endphp
+                <input type="date" name="ojt_end_date" value="{{ $ojtEndDate }}" class="w-full border rounded px-3 py-2" />
                 @error('ojt_end_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname', $ojt->supervisor_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
-                       maxlength="50" 
-                       placeholder="Enter supervisor name" />
+                <label class="block text-sm text-gray-700">Company/Institution</label>
+                <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" class="w-full border rounded px-3 py-2" 
+                       pattern="[A-Za-z\s]{2,100}" 
+                       title="Name must be 2-100 letters only" 
+                       maxlength="100" 
+                       placeholder="Company/Institution Name" />
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
