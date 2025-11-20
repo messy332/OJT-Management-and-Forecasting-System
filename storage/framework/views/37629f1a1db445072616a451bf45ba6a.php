@@ -449,10 +449,26 @@
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Company/Institution <span class="text-red-500">*</span></label>
-                  <input name="supervisor_fname" type="text" required 
+                  <label class="block text-sm font-medium text-gray-700 mb-1">HTE <span class="text-red-500">*</span></label>
+                  <input name="hte_name" type="text" required 
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                         placeholder="Company/Institution Name">
+                         placeholder="HTE Name">
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name <span class="text-red-500">*</span></label>
+                  <?php if(request()->routeIs('coordinator.*')): ?>
+                    
+                    <input name="supervisor_fname" type="text" required readonly
+                           value="To be assigned by HTE"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                  <?php else: ?>
+                    
+                    <input name="supervisor_fname" type="text" required 
+                           pattern="^[A-Za-z\s]{2,50}$"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                           placeholder="Full Name">
+                  <?php endif; ?>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -461,10 +477,11 @@
                     
                     <input name="coordinator_fname" type="text" required readonly
                            value="<?php echo e(Auth::user()->name); ?>"
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                   <?php else: ?>
                     
                     <input name="coordinator_fname" type="text" required 
+                           pattern="^[A-Za-z\s]{2,50}$"
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                            placeholder="Full Name">
                   <?php endif; ?>
@@ -928,7 +945,8 @@ document.addEventListener('DOMContentLoaded', function() {
             'hours_rendered': 'Hours Rendered',
             'ojt_start_date': 'OJT Start Date',
             'ojt_end_date': 'OJT End Date',
-            'supervisor_fname': 'Company/Institution',
+            'hte_name': 'HTE',
+            'supervisor_fname': 'Supervisor Name',
             'coordinator_fname': 'Coordinator Name',
             'coordinator_contact_number': 'Coordinator Contact',
             'ojt_status': 'OJT Status'

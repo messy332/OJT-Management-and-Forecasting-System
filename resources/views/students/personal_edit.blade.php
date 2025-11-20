@@ -324,12 +324,21 @@
               </div>
 
               <div>
-                <label class="block text-sm text-gray-700">Company/Institution</label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" class="w-full border rounded px-3 py-2" 
-                       pattern="[A-Za-z\s]{2,100}" 
-                       title="Name must be 2-100 letters only" 
+                <label class="block text-sm text-gray-700">HTE</label>
+                <input name="hte_name" value="{{ old('hte_name', optional($ojt)->hte_name) }}" class="w-full border rounded px-3 py-2" 
                        maxlength="100" 
-                       placeholder="Company/Institution Name" />
+                       placeholder="HTE Name" />
+                @error('hte_name')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700">Supervisor Name</label>
+                <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" class="w-full border rounded px-3 py-2" 
+                       pattern="[A-Za-z\s]{2,50}" 
+                       title="Name must be 2-50 letters only" 
+                       maxlength="50" 
+                       placeholder="Supervisor Full Name" />
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

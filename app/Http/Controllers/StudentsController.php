@@ -331,8 +331,9 @@ class StudentsController extends Controller
             'hours_rendered' => 'required|integer|min:0',
             'ojt_start_date' => 'required|date',
             'ojt_end_date' => 'required|date|after_or_equal:ojt_start_date',
-            'supervisor_fname' => 'required|string|max:64',
-            'coordinator_fname' => 'required|string|max:64',
+            'hte_name' => 'required|string|max:100',
+            'supervisor_fname' => ['required','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
+            'coordinator_fname' => ['required','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
             'coordinator_contact_number' => 'nullable|string|max:25',
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
         ]);
@@ -395,6 +396,7 @@ class StudentsController extends Controller
             $oi->hours_rendered = $validated['hours_rendered'];
             $oi->ojt_start_date = $validated['ojt_start_date'];
             $oi->ojt_end_date = $validated['ojt_end_date'];
+            $oi->hte_name = $validated['hte_name'];
             $oi->supervisor_fname = $validated['supervisor_fname'];
             $oi->coordinator_fname = $validated['coordinator_fname'];
             $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
@@ -467,8 +469,9 @@ class StudentsController extends Controller
             'ojt_start_date' => 'nullable|date',
             'ojt_end_date' => 'nullable|date',
             'ojt_status' => 'nullable|string|in:Pending,Ongoing,Completed',
-            'supervisor_fname' => 'nullable|string|max:64',
-            'coordinator_fname' => 'nullable|string|max:64',
+            'hte_name' => 'nullable|string|max:100',
+            'supervisor_fname' => ['nullable','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
+            'coordinator_fname' => ['nullable','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
             'coordinator_contact_number' => 'nullable|string|max:25',
             'skills_specialization' => 'nullable|string|max:40',
         ]);
@@ -524,6 +527,9 @@ class StudentsController extends Controller
                 }
                 if (array_key_exists('ojt_end_date', $validated)) {
                     $ojt->ojt_end_date = !empty($validated['ojt_end_date']) ? $validated['ojt_end_date'] : $ojt->ojt_end_date;
+                }
+                if (array_key_exists('hte_name', $validated)) {
+                    $ojt->hte_name = !empty($validated['hte_name']) ? $validated['hte_name'] : $ojt->hte_name;
                 }
                 if (array_key_exists('supervisor_fname', $validated)) {
                     $ojt->supervisor_fname = !empty($validated['supervisor_fname']) ? $validated['supervisor_fname'] : $ojt->supervisor_fname;

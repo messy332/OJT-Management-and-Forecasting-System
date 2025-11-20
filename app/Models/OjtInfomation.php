@@ -25,6 +25,7 @@ class OjtInfomation extends Model
         'hours_rendered',
         'ojt_start_date',
         'ojt_end_date',
+        'hte_name',
         'supervisor_fname',
         'coordinator_fname',
         'coordinator_contact_number',

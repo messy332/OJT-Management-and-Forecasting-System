@@ -33,21 +33,23 @@ class CoordinatorController extends Controller
         $user = Auth::user();
         $coordinatorName = $user->name;
 
-        // Get coordinator's students
-        $studentsQuery = $this->getCoordinatorStudentsQuery($coordinatorName);
-        
+        // Get coordinator's students metrics
         $metrics = [
-            'total_students' => $studentsQuery->count(),
-            'ongoing_students' => $studentsQuery->where('ojt_status', 'Ongoing')->count(),
-            'pending_students' => $studentsQuery->where('ojt_status', 'Pending')->count(),
-            'completed_students' => $studentsQuery->where('ojt_status', 'Completed')->count(),
-            'active_supervisors' => $studentsQuery->whereNotNull('supervisor_fname')
-                ->distinct('supervisor_fname')->count(),
+            'total_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->count(),
+            'ongoing_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Ongoing')->count(),
+            'pending_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Pending')->count(),
+            'completed_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Completed')->count(),
+            'active_supervisors' => OjtInfomation::where('coordinator_fname', $coordinatorName)
+                ->whereNotNull('supervisor_fname')
+                ->where('supervisor_fname', '!=', '')
+                ->where('supervisor_fname', '!=', 'To be assigned by HTE')
+                ->distinct('supervisor_fname')->count('supervisor_fname'),
             'partner_companies' => Office::where('status', 'active')->count(),
         ];
 
         // Recent activities - Students recently assigned/distributed
-        $recentStudents = $studentsQuery->with(['schoolInformation.personalInformation'])
+        $recentStudents = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->with(['schoolInformation.personalInformation'])
             ->where(function($query) {
                 $query->whereNotNull('assigned_office')
                       ->orWhereNotNull('supervisor_fname');
@@ -71,6 +73,37 @@ class CoordinatorController extends Controller
         // Get OJT status distribution data
         $statusData = $this->getStatusDistribution($coordinatorName);
 
+        // Task statistics for coordinator's students
+        $studentIds = OjtInfomation::where('coordinator_fname', $coordinatorName)->pluck('student_id');
+        
+        // Only query tasks if there are students
+        if ($studentIds->isNotEmpty()) {
+            $taskStats = [
+                'pending' => Task::whereIn('student_id', $studentIds)->where('status', 'Assigned')->count(),
+                'in_progress' => Task::whereIn('student_id', $studentIds)->where('status', 'In Progress')->count(),
+                'completed' => Task::whereIn('student_id', $studentIds)->where('status', 'Completed')->count(),
+                'overdue' => Task::whereIn('student_id', $studentIds)
+                    ->where('status', 'Assigned')
+                    ->where('deadline', '<', now())
+                    ->count(),
+            ];
+        } else {
+            $taskStats = [
+                'pending' => 0,
+                'in_progress' => 0,
+                'completed' => 0,
+                'overdue' => 0,
+            ];
+        }
+
+        // Evaluation statistics for coordinator's students
+        $evaluationStats = [
+            'pending' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Pending')->count(),
+            'ongoing' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Ongoing')->count(),
+            'completed' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Completed')->count(),
+            'total_students' => $metrics['total_students'],
+        ];
+
         return view('coordinator.dashboard', compact(
             'metrics', 
             'recentStudents', 
@@ -78,7 +111,9 @@ class CoordinatorController extends Controller
             'attendanceSummary',
             'skillsData',
             'officeData',
-            'statusData'
+            'statusData',
+            'taskStats',
+            'evaluationStats'
         ));
     }
 
@@ -291,6 +326,7 @@ class CoordinatorController extends Controller
             
             // OJT Information
             'assigned_office' => 'nullable|string|max:255',
+            'hte_name' => 'required|string|max:100',
             'supervisor_fname' => 'required|string|max:255',
             'ojt_status' => 'required|in:Pending,Ongoing,Completed',
             'required_ojt_hours' => 'nullable|integer|min:0',
@@ -299,6 +335,12 @@ class CoordinatorController extends Controller
         
         try {
             DB::beginTransaction();
+            
+            // Coordinators cannot assign supervisors - set default value
+            // Only HTE can assign supervisors later
+            if ($validated['supervisor_fname'] === 'To be assigned by HTE') {
+                $validated['supervisor_fname'] = 'To be assigned by HTE';
+            }
             
             // Generate IDs for the records
             $nextPerId = (int) (PersonalInformation::max('per_id') ?? 0) + 1;
@@ -340,6 +382,7 @@ class CoordinatorController extends Controller
                 'school_id' => $nextSchoolId,
                 'coordinator_fname' => $coordinatorName,
                 'assigned_office' => $validated['assigned_office'] ?? null,
+                'hte_name' => $validated['hte_name'],
                 'supervisor_fname' => $validated['supervisor_fname'], // Required field
                 'ojt_status' => $validated['ojt_status'],
                 'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
