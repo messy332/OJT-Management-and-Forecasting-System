@@ -13,11 +13,26 @@ class EvaluationController extends Controller
     /**
      * Display a listing of evaluations
      */
-    public function index()
+    public function index(Request $request)
     {
-        $evaluations = Evaluation::with(['personalInformation', 'ojtInformation', 'evaluator'])
-            ->latest()
-            ->paginate(15);
+        $query = Evaluation::with(['personalInformation', 'ojtInformation', 'evaluator']);
+
+        // Apply search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('student_id', 'LIKE', "%{$search}%")
+                  ->orWhereHas('personalInformation', function($q) use ($search) {
+                      $q->where('fname', 'LIKE', "%{$search}%")
+                        ->orWhere('lname', 'LIKE', "%{$search}%");
+                  })
+                  ->orWhereHas('evaluator', function($q) use ($search) {
+                      $q->where('name', 'LIKE', "%{$search}%");
+                  });
+            });
+        }
+
+        $evaluations = $query->latest()->paginate(15)->appends($request->query());
 
         return view('evaluations.index', compact('evaluations'));
     }

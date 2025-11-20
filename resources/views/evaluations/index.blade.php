@@ -1,17 +1,47 @@
 <x-app-layout>
     <div class="py-12">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
-                <div class="p-6 bg-white border-b border-gray-200">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-2xl font-bold text-gray-900">Student Evaluations</h2>
-                        <a href="{{ route('students.ojt.index') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
-                            Add Evaluation
-                        </a>
-                    </div>
+            <!-- Navigation Tabs -->
+            <div class="mb-6">
+                <nav class="flex gap-2" aria-label="Student Management Sections">
+                    <a href="{{ route('evaluations.index') }}"
+                       class="flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors text-blue-700 bg-blue-100">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                        Supervisor
+                    </a>
+                    <a href="{{ route('admin.ojt.feedback') }}"
+                       class="flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors text-gray-600 bg-gray-100 hover:bg-gray-200">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                        </svg>
+                        Student
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="mb-4">
+                <form method="GET" action="{{ route('evaluations.index') }}">
+                    <input type="text" 
+                           name="search" 
+                           value="{{ request('search') }}"
+                           placeholder="Search by student name, evaluator, or student ID..." 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           onchange="this.form.submit()">
+                </form>
+            </div>
+
+            <div class="flex items-center gap-4 mb-4">
+                <h2 class="text-2xl font-bold text-gray-900">Supervisor Evaluations</h2>
+                <a href="{{ route('evaluations.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                    </svg>
+                    Add Evaluation
+                </a>
+            </div>
 
                     @if(session('success'))
                         <div class="mb-4 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded">
@@ -113,9 +143,7 @@
 
                     <div class="mt-4">
                         {{ $evaluations->links() }}
-                    </div>
                 </div>
-            </div>
         </div>
     </div>
 </x-app-layout>

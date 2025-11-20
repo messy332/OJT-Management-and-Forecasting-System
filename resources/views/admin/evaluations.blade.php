@@ -175,7 +175,6 @@
                 </div>
                 <div>
                     <h1 class="text-2xl font-bold text-gray-900 mb-1">Student Evaluations</h1>
-                    {{-- <p class="text-gray-600 text-sm">Comprehensive evaluation management for all students</p> --}}
                 </div>
             </div>
             <a href="{{ route('evaluations.create') }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
