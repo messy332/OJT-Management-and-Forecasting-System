@@ -1,12 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Main Dashboard Container -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <!-- Dashboard Header -->
-            <div class="bg-green-600 overflow-hidden shadow-lg sm:rounded-2xl p-6">
+<div class="bg-gray-50 min-h-screen">
+    <!-- Main Dashboard Container -->
+    <div class="bg-white overflow-hidden">
+        <!-- Dashboard Header -->
+        <div class="">
                 <div class="flex items-center justify-between flex-wrap gap-4">
                     <div class="flex items-center">
                         <div class="w-14 h-14 bg-white bg-opacity-20 rounded-xl flex items-center justify-center mr-4">
@@ -15,19 +14,14 @@
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-2xl font-bold text-white mb-1">Coordinator Dashboard</h1>
-                            <p class="text-green-100 text-sm">Welcome back, {{ Auth::user()->name }}!</p>
+                            <h1 class="text-2xl font-bold text-black mb-1">Coordinator Dashboard</h1>
                         </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-green-100 text-sm">{{ now()->format('l, F j, Y') }}</p>
-                        <p class="text-white text-lg font-semibold" id="currentTime">{{ now()->format('g:i A') }}</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Dashboard Content -->
-            <div class="p-6">
+        <!-- Dashboard Content -->
+        <div class="px-6 py-6 max-w-7xl mx-auto">
 
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -96,56 +90,168 @@
                     </div>
                 </div>
 
-                <!-- Quick Actions -->
-                {{-- <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
-                        <div class="px-5 py-4 bg-white border-b border-gray-200">
-                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
-                                <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                                </svg>
-                                Quick Actions
-                            </h3>
-                        </div>
-                        <div class="p-5">
-                            <div class="space-y-3">
-                                <!-- Manage Assignments -->
-                                <a href="{{ route('coordinator.assignments.index') }}" class="w-full flex items-center p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
-                                    <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                    </svg>
-                                    <div>
-                                        <p class="font-medium text-gray-900">OJT Assignments</p>
-                                        <p class="text-sm text-gray-600">Manage placements</p>
+                <!-- Recent Student Distributions -->
+                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Recent Student Distributions
+                        </h3>
+                        <span class="text-xs text-gray-500">Last updated assignments</span>
+                    </div>
+                    
+                    @if(isset($recentStudents) && $recentStudents->count() > 0)
+                        <div class="space-y-3">
+                            @foreach($recentStudents as $student)
+                                <div class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
+                                    <div class="flex-shrink-0">
+                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                            </svg>
+                                        </div>
                                     </div>
-                                </a>
-                                
-                                <!-- View Attendance -->
-                                <a href="{{ route('coordinator.attendance') }}" class="w-full flex items-center p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
-                                    <svg class="w-5 h-5 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                    </svg>
-                                    <div>
-                                        <p class="font-medium text-gray-900">Attendance</p>
-                                        <p class="text-sm text-gray-600">View records</p>
+                                    <div class="ml-3 flex-1 min-w-0">
+                                        <div class="flex items-center justify-between">
+                                            <p class="text-sm font-semibold text-gray-900 truncate">
+                                                @if($student->schoolInformation && $student->schoolInformation->personalInformation)
+                                                    {{ $student->schoolInformation->personalInformation->fname }} 
+                                                    {{ $student->schoolInformation->personalInformation->lname }}
+                                                @else
+                                                    Unknown Student
+                                                @endif
+                                            </p>
+                                            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                                {{ $student->ojt_status == 'Completed' ? 'bg-green-100 text-green-800' : 
+                                                   ($student->ojt_status == 'Ongoing' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800') }}">
+                                                {{ $student->ojt_status }}
+                                            </span>
+                                        </div>
+                                        <div class="mt-1 flex items-center text-xs text-gray-600">
+                                            @if($student->assigned_office)
+                                                <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                                </svg>
+                                                <span class="font-medium">{{ $student->assigned_office }}</span>
+                                            @else
+                                                <span class="text-gray-400 italic">No office assigned</span>
+                                            @endif
+                                            
+                                            @if($student->supervisor_fname && $student->supervisor_fname != 'Not Assigned')
+                                                <span class="mx-2">•</span>
+                                                <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                </svg>
+                                                <span>{{ $student->supervisor_fname }}</span>
+                                            @endif
+                                        </div>
+                                        <div class="mt-1 text-xs text-gray-400">
+                                            <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                            Updated {{ $student->updated_at->diffForHumans() }}
+                                        </div>
                                     </div>
-                                </a>
-                                
-                                <!-- Manage Companies -->
-                                <a href="{{ route('coordinator.companies.index') }}" class="w-full flex items-center p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
-                                    <svg class="w-5 h-5 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                </div>
+                            @endforeach
+                            
+                            <div class="text-center pt-4 border-t border-gray-200">
+                                <a href="{{ route('coordinator.students') }}" class="text-sm text-green-600 hover:text-green-800 font-medium inline-flex items-center">
+                                    View All Students
+                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                     </svg>
-                                    <div>
-                                        <p class="font-medium text-gray-900">Companies</p>
-                                        <p class="text-sm text-gray-600">Manage partners</p>
-                                    </div>
                                 </a>
                             </div>
                         </div>
-                    </div>
-                </div> --}}
+                    @else
+                        <div class="text-center py-12 text-gray-500">
+                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            <p class="font-medium">No student distributions yet</p>
+                            <p class="text-sm mt-2">Start assigning students to offices and supervisors to see activities here.</p>
+                        </div>
+                    @endif
+                </div>
+                <!-- Task Management and Student Evaluations -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                    <!-- Task Management Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                        <div class="flex items-center mb-8">
+                            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mr-3">
+                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Task Management</h3>
+                        </div>
 
+                        <div class="grid grid-cols-4 gap-6 mb-8">
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-blue-600 mb-2">1</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">Pending</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-purple-600 mb-2">0</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">In Progress</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-green-600 mb-2">0</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">Completed</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-red-600 mb-2">0</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">Overdue</div>
+                            </div>
+                        </div>
+
+                        <button onclick="alert('Task management feature coming soon!')" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-center font-semibold py-3.5 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                            </svg>
+                            Manage All Tasks
+                        </button>
+                    </div>
+
+                    <!-- Student Evaluations Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                        <div class="flex items-center mb-8">
+                            <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center mr-3">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <h3 class="text-xl font-bold text-gray-900">Student Evaluations</h3>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-6 mb-6">
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-yellow-600 mb-2">1</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">Pending</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-blue-600 mb-2">98</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">Ongoing</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-4xl font-bold text-green-600 mb-2">0</div>
+                                <div class="text-xs text-gray-500 uppercase tracking-wide">Completed</div>
+                            </div>
+                        </div>
+
+                        <button onclick="alert('Student evaluations feature coming soon!')" class="w-full bg-green-600 hover:bg-green-700 text-white text-center font-semibold py-3.5 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Manage Evaluations
+                        </button>
+                    </div>
+                </div>
                 <!-- Skills Distribution Chart -->
                 <div class="bg-white rounded-2xl shadow-sm p-8 mb-6">
                     <div class="flex items-center justify-between mb-6">
@@ -298,192 +404,6 @@
                         @endif
                     </div>
                 </div>
-
-                <!-- Recent Activities -->
-                <div class="bg-white rounded-2xl shadow-sm p-8">
-                <div>
-                    <div class="flex items-center justify-between mb-6 ">
-                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Recent Student Distributions
-                        </h3>
-                        <span class="text-xs text-gray-500">Last updated assignments</span>
-                    </div>
-                    
-                    @if(isset($recentStudents) && $recentStudents->count() > 0)
-                        <div class="space-y-3">
-                            @foreach($recentStudents as $student)
-                                <div class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
-                                    <div class="flex-shrink-0">
-                                        <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                            </svg>
-                                        </div>
-                                    </div>
-                                    <div class="ml-3 flex-1 min-w-0">
-                                        <div class="flex items-center justify-between">
-                                            <p class="text-sm font-semibold text-gray-900 truncate">
-                                                @if($student->schoolInformation && $student->schoolInformation->personalInformation)
-                                                    {{ $student->schoolInformation->personalInformation->fname }} 
-                                                    {{ $student->schoolInformation->personalInformation->lname }}
-                                                @else
-                                                    Unknown Student
-                                                @endif
-                                            </p>
-                                            <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
-                                                {{ $student->ojt_status == 'Completed' ? 'bg-green-100 text-green-800' : 
-                                                   ($student->ojt_status == 'Ongoing' ? 'bg-blue-100 text-blue-800' : 'bg-yellow-100 text-yellow-800') }}">
-                                                {{ $student->ojt_status }}
-                                            </span>
-                                        </div>
-                                        <div class="mt-1 flex items-center text-xs text-gray-600">
-                                            @if($student->assigned_office)
-                                                <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-                                                </svg>
-                                                <span class="font-medium">{{ $student->assigned_office }}</span>
-                                            @else
-                                                <span class="text-gray-400 italic">No office assigned</span>
-                                            @endif
-                                            
-                                            @if($student->supervisor_fname && $student->supervisor_fname != 'Not Assigned')
-                                                <span class="mx-2">•</span>
-                                                <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                                </svg>
-                                                <span>{{ $student->supervisor_fname }}</span>
-                                            @endif
-                                        </div>
-                                        <div class="mt-1 text-xs text-gray-400">
-                                            <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                            </svg>
-                                            Updated {{ $student->updated_at->diffForHumans() }}
-                                        </div>
-                                    </div>
-                                </div>
-                            @endforeach
-                            
-                            <div class="text-center pt-4 border-t border-gray-200">
-                                <a href="{{ route('coordinator.students') }}" class="text-sm text-green-600 hover:text-green-800 font-medium inline-flex items-center">
-                                    View All Students
-                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                    </svg>
-                                </a>
-                            </div>
-                        </div>
-                    @else
-                        <div class="text-center py-12 text-gray-500">
-                            <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                                </svg>
-                            </div>
-                            <p class="font-medium">No student distributions yet</p>
-                            <p class="text-sm mt-2">Start assigning students to offices and supervisors to see activities here.</p>
-                        </div>
-                    @endif
-                </div>
-            </div>
-
-            <!-- Student Search Section -->
-            <div class="bg-white rounded-2xl shadow-sm p-8 mt-6">
-                <div class="mb-6">
-                    <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                        <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                        Search Students
-                    </h3>
-                    <p class="text-sm text-gray-500 mt-1">Find students by name, office, or status</p>
-                </div>
-
-                <form action="{{ route('coordinator.students') }}" method="GET" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <!-- Search Input -->
-                        <div class="md:col-span-2">
-                            <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Student Name</label>
-                            <div class="relative">
-                                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                    </svg>
-                                </div>
-                                <input type="text" 
-                                       name="search" 
-                                       id="search" 
-                                       class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors" 
-                                       placeholder="Search by student name...">
-                            </div>
-                        </div>
-
-                        <!-- Status Filter -->
-                        <div>
-                            <label for="status" class="block text-sm font-medium text-gray-700 mb-2">OJT Status</label>
-                            <select name="status" 
-                                    id="status" 
-                                    class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors">
-                                <option value="">All Statuses</option>
-                                <option value="Pending">Pending</option>
-                                <option value="Ongoing">Ongoing</option>
-                                <option value="Completed">Completed</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <!-- Office Filter -->
-                        <div class="md:col-span-2">
-                            <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Assigned Office</label>
-                            <input type="text" 
-                                   name="office" 
-                                   id="office" 
-                                   class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-colors" 
-                                   placeholder="Filter by office name...">
-                        </div>
-
-                        <!-- Search Button -->
-                        <div class="flex items-end">
-                            <button type="submit" 
-                                    class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-lg transition-colors duration-200 flex items-center justify-center">
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                </svg>
-                                Search
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Quick Filter Buttons -->
-                    <div class="flex flex-wrap gap-2 pt-4 border-t border-gray-200">
-                        <span class="text-sm font-medium text-gray-700 mr-2">Quick Filters:</span>
-                        <a href="{{ route('coordinator.students', ['status' => 'Pending']) }}" 
-                           class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 hover:bg-yellow-200 transition-colors">
-                            Pending Students
-                        </a>
-                        <a href="{{ route('coordinator.students', ['status' => 'Ongoing']) }}" 
-                           class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 hover:bg-blue-200 transition-colors">
-                            Ongoing OJT
-                        </a>
-                        <a href="{{ route('coordinator.students', ['status' => 'Completed']) }}" 
-                           class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 hover:bg-green-200 transition-colors">
-                            Completed
-                        </a>
-                        <a href="{{ route('coordinator.students') }}" 
-                           class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors">
-                            View All
-                        </a>
-                    </div>
-                </form>
-            </div>
-            </div>
-        </div>
-    </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
