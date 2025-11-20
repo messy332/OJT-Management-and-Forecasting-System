@@ -24,6 +24,8 @@ class User extends Authenticatable
         'must_change_password',
         'password_changed_at',
         'is_default_password',
+        'created_by_hte_admin_id',
+        'coordinator_id',
     ];
 
     /**
@@ -59,6 +61,52 @@ class User extends Authenticatable
     public function role()
     {
         return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Get the HTE admin who created this user (for supervisors)
+     */
+    public function createdByHteAdmin()
+    {
+        return $this->belongsTo(User::class, 'created_by_hte_admin_id');
+    }
+
+    /**
+     * Get the coordinator assigned to this HTE admin
+     */
+    public function coordinator()
+    {
+        return $this->belongsTo(User::class, 'coordinator_id');
+    }
+
+    /**
+     * Get HTE admins assigned to this coordinator
+     */
+    public function assignedHteAdmins()
+    {
+        return $this->hasMany(User::class, 'coordinator_id')
+                    ->whereHas('role', function($q) {
+                        $q->where('slug', 'hte_admin');
+                    });
+    }
+
+    /**
+     * Get supervisors created by this HTE admin
+     */
+    public function createdSupervisors()
+    {
+        return $this->hasMany(User::class, 'created_by_hte_admin_id')
+                    ->whereHas('role', function($q) {
+                        $q->where('slug', 'supervisor');
+                    });
+    }
+
+    /**
+     * Get offices created by this HTE admin
+     */
+    public function createdOffices()
+    {
+        return $this->hasMany(\App\Models\Office::class, 'created_by_hte_admin_id');
     }
 
     /**

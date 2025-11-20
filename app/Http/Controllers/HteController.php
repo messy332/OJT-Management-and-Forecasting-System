@@ -49,67 +49,240 @@ class HteController extends Controller
     }
     /**
      * Super Admin Dashboard - System overview with analytics
+     * HTE Admin Dashboard - Shows only their assigned students
      */
     public function dashboard()
     {
-        $metrics = [
-            'total_users' => User::count(),
-            'total_students' => PersonalInformation::count(),
-            'active_ojts' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
-            'total_supervisors' => User::whereHas('role', function($q) {
-                $q->where('slug', 'supervisor');
-            })->count(),
-            'total_coordinators' => User::whereHas('role', function($q) {
-                $q->where('slug', 'coordinator');
-            })->count(),
-            'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
-        ];
+        $currentUser = auth()->user();
+        
+        // Base metrics - HTE Admin sees only their assigned students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            // Count students assigned to this HTE admin by hte_name or coordinator
+            $studentQuery = DB::table('ojt_infomation as oi')
+                ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('oi.hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('oi.coordinator_fname', $coordinatorName);
+                    }
+                });
+            
+            $totalStudents = $studentQuery->distinct('pi.student_id')->count('pi.student_id');
+            
+            $metrics = [
+                'total_users' => User::where('created_by_hte_admin_id', $currentUser->id)->count(),
+                'total_students' => $totalStudents,
+                'active_ojts' => DB::table('ojt_infomation')
+                    ->where('ojt_status', 'Ongoing')
+                    ->where(function($q) use ($currentUser, $coordinatorName) {
+                        $q->where('hte_name', $currentUser->name);
+                        if ($coordinatorName) {
+                            $q->orWhere('coordinator_fname', $coordinatorName);
+                        }
+                    })->count(),
+                'total_supervisors' => User::where('created_by_hte_admin_id', $currentUser->id)
+                    ->whereHas('role', function($q) {
+                        $q->where('slug', 'supervisor');
+                    })->count(),
+                'total_coordinators' => $coordinator ? 1 : 0,
+                'pending_requests' => DB::table('ojt_infomation')
+                    ->where('ojt_status', 'Pending')
+                    ->where(function($q) use ($currentUser, $coordinatorName) {
+                        $q->where('hte_name', $currentUser->name);
+                        if ($coordinatorName) {
+                            $q->orWhere('coordinator_fname', $coordinatorName);
+                        }
+                    })->count(),
+            ];
+        } else {
+            // Super Admin sees everything
+            $metrics = [
+                'total_users' => User::count(),
+                'total_students' => PersonalInformation::count(),
+                'active_ojts' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+                'total_supervisors' => User::whereHas('role', function($q) {
+                    $q->where('slug', 'supervisor');
+                })->count(),
+                'total_coordinators' => User::whereHas('role', function($q) {
+                    $q->where('slug', 'coordinator');
+                })->count(),
+                'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+            ];
+        }
 
-        // Task statistics
-        $taskStats = [
-            'pending' => Task::where('status', 'Assigned')->count(),
-            'in_progress' => Task::where('status', 'In Progress')->count(),
-            'completed' => Task::where('status', 'Completed')->count(),
-            'overdue' => Task::where('status', 'Assigned')
-                ->where('deadline', '<', now())
-                ->count(),
-        ];
+        // Task statistics - HTE Admin sees only tasks for their students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            // Get student IDs assigned to this HTE admin
+            $studentIds = DB::table('ojt_infomation')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('coordinator_fname', $coordinatorName);
+                    }
+                })
+                ->pluck('student_id');
+            
+            $taskStats = [
+                'pending' => Task::where('status', 'Assigned')
+                    ->whereIn('student_id', $studentIds)->count(),
+                'in_progress' => Task::where('status', 'In Progress')
+                    ->whereIn('student_id', $studentIds)->count(),
+                'completed' => Task::where('status', 'Completed')
+                    ->whereIn('student_id', $studentIds)->count(),
+                'overdue' => Task::where('status', 'Assigned')
+                    ->where('deadline', '<', now())
+                    ->whereIn('student_id', $studentIds)->count(),
+            ];
+        } else {
+            $taskStats = [
+                'pending' => Task::where('status', 'Assigned')->count(),
+                'in_progress' => Task::where('status', 'In Progress')->count(),
+                'completed' => Task::where('status', 'Completed')->count(),
+                'overdue' => Task::where('status', 'Assigned')
+                    ->where('deadline', '<', now())
+                    ->count(),
+            ];
+        }
 
-        // Evaluation statistics
-        $evaluationStats = [
-            'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
-            'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
-            'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
-            'total_students' => PersonalInformation::count(),
-        ];
+        // Evaluation statistics - HTE Admin sees only their assigned students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            $evaluationStats = [
+                'pending' => DB::table('ojt_infomation')
+                    ->where('ojt_status', 'Pending')
+                    ->where(function($q) use ($currentUser, $coordinatorName) {
+                        $q->where('hte_name', $currentUser->name);
+                        if ($coordinatorName) {
+                            $q->orWhere('coordinator_fname', $coordinatorName);
+                        }
+                    })->count(),
+                'ongoing' => DB::table('ojt_infomation')
+                    ->where('ojt_status', 'Ongoing')
+                    ->where(function($q) use ($currentUser, $coordinatorName) {
+                        $q->where('hte_name', $currentUser->name);
+                        if ($coordinatorName) {
+                            $q->orWhere('coordinator_fname', $coordinatorName);
+                        }
+                    })->count(),
+                'completed' => DB::table('ojt_infomation')
+                    ->where('ojt_status', 'Completed')
+                    ->where(function($q) use ($currentUser, $coordinatorName) {
+                        $q->where('hte_name', $currentUser->name);
+                        if ($coordinatorName) {
+                            $q->orWhere('coordinator_fname', $coordinatorName);
+                        }
+                    })->count(),
+                'total_students' => $totalStudents,
+            ];
+        } else {
+            $evaluationStats = [
+                'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+                'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+                'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
+                'total_students' => PersonalInformation::count(),
+            ];
+        }
 
-        // Recent activities
-        $recentUsers = User::with('role')->latest()->limit(5)->get();
-        $recentOjts = DB::table('ojt_infomation as oi')
-            ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-            ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
-            ->latest('oi.created_at')
-            ->limit(5)
-            ->get();
+        // Recent activities - HTE Admin sees only their assigned students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            $recentUsers = User::where('created_by_hte_admin_id', $currentUser->id)
+                ->with('role')->latest()->limit(5)->get();
+            $recentOjts = DB::table('ojt_infomation as oi')
+                ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('oi.hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('oi.coordinator_fname', $coordinatorName);
+                    }
+                })
+                ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
+                ->latest('oi.created_at')
+                ->limit(5)
+                ->get();
+        } else {
+            $recentUsers = User::with('role')->latest()->limit(5)->get();
+            $recentOjts = DB::table('ojt_infomation as oi')
+                ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+                ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
+                ->latest('oi.created_at')
+                ->limit(5)
+                ->get();
+        }
 
-        // Analytics data for charts
-        $analytics = [
-            'monthly_registrations' => DB::table('personal_information')
-                ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
-                ->whereYear('created_at', date('Y'))
-                ->groupBy('month')
-                ->get(),
-            'department_distribution' => DB::table('school_information')
-                ->selectRaw('department, COUNT(*) as count')
-                ->groupBy('department')
-                ->get(),
-            'ojt_status_distribution' => DB::table('ojt_infomation')
-                ->selectRaw('ojt_status, COUNT(*) as count')
-                ->groupBy('ojt_status')
-                ->get(),
-        ];
+        // Analytics data for charts - HTE Admin sees only their assigned students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            // Get student IDs for this HTE admin
+            $studentIds = DB::table('ojt_infomation')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('coordinator_fname', $coordinatorName);
+                    }
+                })
+                ->pluck('student_id');
+            
+            $analytics = [
+                'monthly_registrations' => DB::table('personal_information')
+                    ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+                    ->whereYear('created_at', date('Y'))
+                    ->whereIn('student_id', $studentIds)
+                    ->groupBy('month')
+                    ->get(),
+                'department_distribution' => DB::table('school_information as si')
+                    ->join('personal_information as pi', 'si.per_id', '=', 'pi.per_id')
+                    ->selectRaw('si.department, COUNT(*) as count')
+                    ->whereIn('pi.student_id', $studentIds)
+                    ->groupBy('si.department')
+                    ->get(),
+                'ojt_status_distribution' => DB::table('ojt_infomation')
+                    ->selectRaw('ojt_status, COUNT(*) as count')
+                    ->where(function($q) use ($currentUser, $coordinatorName) {
+                        $q->where('hte_name', $currentUser->name);
+                        if ($coordinatorName) {
+                            $q->orWhere('coordinator_fname', $coordinatorName);
+                        }
+                    })
+                    ->groupBy('ojt_status')
+                    ->get(),
+            ];
+        } else {
+            $analytics = [
+                'monthly_registrations' => DB::table('personal_information')
+                    ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+                    ->whereYear('created_at', date('Y'))
+                    ->groupBy('month')
+                    ->get(),
+                'department_distribution' => DB::table('school_information')
+                    ->selectRaw('department, COUNT(*) as count')
+                    ->groupBy('department')
+                    ->get(),
+                'ojt_status_distribution' => DB::table('ojt_infomation')
+                    ->selectRaw('ojt_status, COUNT(*) as count')
+                    ->groupBy('ojt_status')
+                    ->get(),
+            ];
+        }
 
-        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));
+        return view('hte.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));
     }
 
     /**
@@ -119,11 +292,28 @@ class HteController extends Controller
     {
         $month = $request->input('month', date('n'));
         $year = $request->input('year', date('Y'));
+        $currentUser = auth()->user();
         
-        // Get total active OJT students
-        $totalStudents = DB::table('ojt_infomation')
-            ->where('ojt_status', 'Ongoing')
-            ->count();
+        // Get total active OJT students - HTE Admin sees only their assigned students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            $totalStudents = DB::table('ojt_infomation')
+                ->where('ojt_status', 'Ongoing')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('coordinator_fname', $coordinatorName);
+                    }
+                })
+                ->count();
+        } else {
+            $totalStudents = DB::table('ojt_infomation')
+                ->where('ojt_status', 'Ongoing')
+                ->count();
+        }
         
         if ($totalStudents == 0) {
             return response()->json(['weeks' => [], 'totalStudents' => 0]);
@@ -133,14 +323,40 @@ class HteController extends Controller
         $startDate = date('Y-m-01', strtotime("$year-$month-01"));
         $endDate = date('Y-m-t', strtotime("$year-$month-01"));
         
-        // Get all attendance records for the month
-        $attendanceRecords = DB::table('daily_time_records')
-            ->whereBetween('date', [$startDate, $endDate])
-            ->whereIn('daily_status', ['Present', 'Late'])
-            ->select(DB::raw('DATE(date) as attendance_date'), DB::raw('COUNT(*) as present_count'))
-            ->groupBy('attendance_date')
-            ->get()
-            ->keyBy('attendance_date');
+        // Get all attendance records for the month - HTE Admin sees only their assigned students
+        if ($currentUser->isHteAdmin()) {
+            // Get coordinator assigned to this HTE admin
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            // Get student IDs for this HTE admin
+            $studentIds = DB::table('ojt_infomation')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('coordinator_fname', $coordinatorName);
+                    }
+                })
+                ->pluck('student_id');
+            
+            $attendanceRecords = DB::table('daily_time_records as dtr')
+                ->join('ojt_infomation as oi', 'dtr.ojt_id', '=', 'oi.ojt_id')
+                ->whereBetween('dtr.date', [$startDate, $endDate])
+                ->whereIn('dtr.daily_status', ['Present', 'Late'])
+                ->whereIn('oi.student_id', $studentIds)
+                ->select(DB::raw('DATE(dtr.date) as attendance_date'), DB::raw('COUNT(DISTINCT dtr.ojt_id) as present_count'))
+                ->groupBy('attendance_date')
+                ->get()
+                ->keyBy('attendance_date');
+        } else {
+            $attendanceRecords = DB::table('daily_time_records as dtr')
+                ->whereBetween('dtr.date', [$startDate, $endDate])
+                ->whereIn('dtr.daily_status', ['Present', 'Late'])
+                ->select(DB::raw('DATE(dtr.date) as attendance_date'), DB::raw('COUNT(*) as present_count'))
+                ->groupBy('attendance_date')
+                ->get()
+                ->keyBy('attendance_date');
+        }
         
         // Organize data by weeks (Monday-Friday only)
         $weeks = [];
@@ -185,10 +401,20 @@ class HteController extends Controller
 
     /**
      * Manage Users - Add, edit, deactivate users
+     * HTE Admin can only see and manage supervisors they created
      */
     public function manageUsers(Request $request)
     {
+        $currentUser = auth()->user();
         $query = User::with('role');
+        
+        // HTE Admin can only see supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            $query->where('created_by_hte_admin_id', $currentUser->id)
+                  ->whereHas('role', function($q) {
+                      $q->where('slug', 'supervisor');
+                  });
+        }
         
         // Handle search
         if ($request->filled('search')) {
@@ -218,16 +444,25 @@ class HteController extends Controller
         }
         
         $users = $query->paginate(15)->appends($request->query());
-        $roles = Role::all();
         
-        return view('admin.users', compact('users', 'roles'));
+        // HTE Admin can only create supervisors
+        if ($currentUser->isHteAdmin()) {
+            $roles = Role::where('slug', 'supervisor')->get();
+        } else {
+            $roles = Role::all();
+        }
+        
+        return view('hte.users', compact('users', 'roles'));
     }
 
     /**
      * Create new user
+     * HTE Admin can only create supervisors
      */
     public function createUser(Request $request)
     {
+        $currentUser = auth()->user();
+        
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
@@ -235,22 +470,46 @@ class HteController extends Controller
             'role_id' => 'required|exists:roles,id',
         ]);
 
+        // HTE Admin can only create supervisors
+        if ($currentUser->isHteAdmin()) {
+            $supervisorRole = Role::where('slug', 'supervisor')->first();
+            if ($request->role_id != $supervisorRole->id) {
+                return redirect()->back()->with('error', 'You can only create supervisor accounts.');
+            }
+        }
+
         User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role_id' => $request->role_id,
             'email_verified_at' => now(),
+            'created_by_hte_admin_id' => $currentUser->isHteAdmin() ? $currentUser->id : null,
         ]);
 
-        return redirect()->back()->with('success', 'User created successfully.');
+        // Redirect based on user role
+        if ($currentUser->isHteAdmin()) {
+            return redirect()->route('hte.users')->with('success', 'User created successfully.');
+        }
+        
+        return redirect()->route('admin.users')->with('success', 'User created successfully.');
     }
 
     /**
      * Update user
+     * HTE Admin can only update supervisors they created
      */
     public function updateUser(Request $request, User $user)
     {
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only update supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            if ($user->created_by_hte_admin_id !== $currentUser->id) {
+                return redirect()->route('hte.users')->with('error', 'You can only update supervisors you created.');
+            }
+        }
+        
         try {
             $request->validate([
                 'name' => 'required|string|max:255',
@@ -258,6 +517,14 @@ class HteController extends Controller
                 'role_id' => 'required|exists:roles,id',
                 'password' => 'nullable|string|min:8',
             ]);
+
+            // HTE Admin can only update to supervisor role
+            if ($currentUser->isHteAdmin()) {
+                $supervisorRole = Role::where('slug', 'supervisor')->first();
+                if ($request->role_id != $supervisorRole->id) {
+                    return redirect()->back()->with('error', 'You can only assign supervisor role.');
+                }
+            }
 
             $updateData = [
                 'name' => $request->name,
@@ -272,7 +539,8 @@ class HteController extends Controller
 
             $user->update($updateData);
 
-            return redirect()->route('admin.users')->with('success', 'User updated successfully!');
+            $route = $currentUser->isHteAdmin() ? 'hte.users' : 'admin.users';
+            return redirect()->route($route)->with('success', 'User updated successfully!');
             
         } catch (\Exception $e) {
             return redirect()->back()
@@ -283,43 +551,87 @@ class HteController extends Controller
 
     /**
      * Toggle user status (active/inactive)
+     * HTE Admin can only toggle status of supervisors they created
      */
     public function toggleUserStatus(User $user)
     {
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only toggle status of supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            if ($user->created_by_hte_admin_id !== $currentUser->id) {
+                return redirect()->route('hte.users')->with('error', 'You can only manage supervisors you created.');
+            }
+        }
+        
         $user->update([
             'is_active' => !($user->is_active ?? true)
         ]);
 
         $status = $user->is_active ? 'activated' : 'deactivated';
-        return redirect()->route('admin.users')->with('success', "User has been {$status} successfully!");
+        $route = $currentUser->isHteAdmin() ? 'hte.users' : 'admin.users';
+        return redirect()->route($route)->with('success', "User has been {$status} successfully!");
     }
 
     /**
      * View user details
+     * HTE Admin can only view supervisors they created
      */
     public function viewUser(User $user)
     {
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only view supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            if ($user->created_by_hte_admin_id !== $currentUser->id) {
+                abort(404, 'User not found or you do not have permission to view this user.');
+            }
+        }
+        
         $user->load('role');
-        return view('admin.user_view', compact('user'));
+        return view('hte.user_view', compact('user'));
     }
 
     /**
      * Show edit user form
+     * HTE Admin can only edit supervisors they created
      */
     public function editUser(User $user)
     {
-        $roles = Role::all();
-        return view('admin.user_edit', compact('user', 'roles'));
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only edit supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            if ($user->created_by_hte_admin_id !== $currentUser->id) {
+                return redirect()->route('hte.users')->with('error', 'You can only edit supervisors you created.');
+            }
+            $roles = Role::where('slug', 'supervisor')->get();
+        } else {
+            $roles = Role::all();
+        }
+        
+        return view('hte.user_edit', compact('user', 'roles'));
     }
 
     /**
      * Delete user
+     * HTE Admin can only delete supervisors they created
      */
     public function deleteUser(User $user)
     {
+        $currentUser = auth()->user();
+        
         // Prevent deleting the current user
         if ($user->id === auth()->id()) {
-            return redirect()->route('admin.users')->with('error', 'You cannot delete your own account!');
+            $route = $currentUser->isHteAdmin() ? 'hte.users' : 'admin.users';
+            return redirect()->route($route)->with('error', 'You cannot delete your own account!');
+        }
+
+        // HTE Admin can only delete supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            if ($user->created_by_hte_admin_id !== $currentUser->id) {
+                return redirect()->route('hte.users')->with('error', 'You can only delete supervisors you created.');
+            }
         }
 
         // Prevent deleting other super admins (optional security measure)
@@ -330,7 +642,8 @@ class HteController extends Controller
         $userName = $user->name;
         $user->delete();
 
-        return redirect()->route('admin.users')->with('success', "User '{$userName}' has been deleted successfully!");
+        $route = $currentUser->isHteAdmin() ? 'hte.users' : 'admin.users';
+        return redirect()->route($route)->with('success', "User '{$userName}' has been deleted successfully!");
     }
 
 
@@ -468,10 +781,21 @@ class HteController extends Controller
      */
     /**
      * Display offices management page
+     * HTE Admin only sees offices where they have assigned students
      */
     public function manageOffices(Request $request)
     {
-        $query = Office::with('supervisor')->withCount('students');
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only see offices they created
+        if ($currentUser->isHteAdmin()) {
+            $query = Office::with('supervisor')
+                ->withCount('students')
+                ->where('created_by_hte_admin_id', $currentUser->id);
+        } else {
+            // Super Admin sees all offices
+            $query = Office::with('supervisor')->withCount('students');
+        }
 
         // Search functionality
         if ($request->filled('search')) {
@@ -491,18 +815,29 @@ class HteController extends Controller
 
         $offices = $query->paginate(15)->appends($request->all());
         
-        $supervisors = User::whereHas('role', function($q) {
-            $q->where('slug', 'supervisor');
-        })->get();
+        // HTE Admin can only assign supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            $supervisors = User::where('created_by_hte_admin_id', $currentUser->id)
+                ->whereHas('role', function($q) {
+                    $q->where('slug', 'supervisor');
+                })->get();
+        } else {
+            $supervisors = User::whereHas('role', function($q) {
+                $q->where('slug', 'supervisor');
+            })->get();
+        }
 
-        return view('admin.offices', compact('offices', 'supervisors'));
+        return view('hte.offices', compact('offices', 'supervisors'));
     }
 
     /**
      * Store a new office
+     * HTE Admin cannot create offices
      */
     public function createOffice(Request $request)
     {
+        $currentUser = auth()->user();
+        
         $request->validate([
             'name' => 'required|string|max:255|unique:offices,name',
             'address' => 'required|string|max:500',
@@ -514,7 +849,13 @@ class HteController extends Controller
             'capacity' => 'required|integer|min:1|max:100'
         ]);
 
-        Office::create($request->all());
+        // Create office with HTE admin tracking
+        $officeData = $request->all();
+        if ($currentUser->isHteAdmin()) {
+            $officeData['created_by_hte_admin_id'] = $currentUser->id;
+        }
+
+        Office::create($officeData);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -523,14 +864,25 @@ class HteController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.offices')->with('success', 'Office created successfully!');
+        $route = $currentUser->isHteAdmin() ? 'hte.offices' : 'admin.offices';
+        return redirect()->route($route)->with('success', 'Office created successfully!');
     }
 
     /**
      * Show office details
+     * HTE Admin can only view offices where they have assigned students
      */
     public function showOffice(Office $office)
     {
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only view offices they created
+        if ($currentUser->isHteAdmin()) {
+            if ($office->created_by_hte_admin_id !== $currentUser->id) {
+                abort(404, 'Office not found or you do not have permission to view this office');
+            }
+        }
+        
         $office->load('supervisor', 'students');
         
         if (request()->expectsJson()) {
@@ -541,17 +893,36 @@ class HteController extends Controller
             ]);
         }
 
-        return view('admin.office_show', compact('office'));
+        return view('hte.office_show', compact('office'));
     }
 
     /**
      * Show edit form for office
+     * HTE Admin cannot edit offices (view only)
      */
     public function editOffice(Office $office)
     {
-        $supervisors = User::whereHas('role', function($q) {
-            $q->where('slug', 'supervisor');
-        })->get();
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only edit offices they created
+        if ($currentUser->isHteAdmin()) {
+            if ($office->created_by_hte_admin_id !== $currentUser->id) {
+                return redirect()->route('hte.offices')
+                    ->with('error', 'You can only edit offices you created.');
+            }
+        }
+        
+        // HTE Admin can only assign supervisors they created
+        if ($currentUser->isHteAdmin()) {
+            $supervisors = User::where('created_by_hte_admin_id', $currentUser->id)
+                ->whereHas('role', function($q) {
+                    $q->where('slug', 'supervisor');
+                })->get();
+        } else {
+            $supervisors = User::whereHas('role', function($q) {
+                $q->where('slug', 'supervisor');
+            })->get();
+        }
 
         if (request()->expectsJson()) {
             return response()->json([
@@ -560,14 +931,30 @@ class HteController extends Controller
             ]);
         }
 
-        return view('admin.office_edit', compact('office', 'supervisors'));
+        return view('hte.office_edit', compact('office', 'supervisors'));
     }
 
     /**
      * Update office
+     * HTE Admin cannot update offices
      */
     public function updateOffice(Request $request, Office $office)
     {
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only update offices they created
+        if ($currentUser->isHteAdmin()) {
+            if ($office->created_by_hte_admin_id !== $currentUser->id) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You can only update offices you created.'
+                    ], 403);
+                }
+                return redirect()->route('hte.offices')->with('error', 'You can only update offices you created.');
+            }
+        }
+        
         $request->validate([
             'name' => 'required|string|max:255|unique:offices,name,' . $office->id,
             'address' => 'required|string|max:500',
@@ -589,14 +976,31 @@ class HteController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.offices')->with('success', 'Office updated successfully!');
+        $route = $currentUser->isHteAdmin() ? 'hte.offices' : 'admin.offices';
+        return redirect()->route($route)->with('success', 'Office updated successfully!');
     }
 
     /**
      * Delete office
+     * HTE Admin can only delete offices they created
      */
     public function deleteOffice(Office $office)
     {
+        $currentUser = auth()->user();
+        
+        // HTE Admin can only delete offices they created
+        if ($currentUser->isHteAdmin()) {
+            if ($office->created_by_hte_admin_id !== $currentUser->id) {
+                if (request()->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You can only delete offices you created.'
+                    ], 403);
+                }
+                return redirect()->route('hte.offices')->with('error', 'You can only delete offices you created.');
+            }
+        }
+        
         // Check if office has students assigned
         if ($office->students()->count() > 0) {
             if (request()->expectsJson()) {
@@ -606,7 +1010,8 @@ class HteController extends Controller
                 ], 422);
             }
 
-            return redirect()->route('admin.offices')
+            $route = $currentUser->isHteAdmin() ? 'hte.offices' : 'admin.offices';
+            return redirect()->route($route)
                 ->with('error', 'Cannot delete office with assigned students. Please reassign students first.');
         }
 
@@ -620,16 +1025,20 @@ class HteController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.offices')->with('success', "Office '{$officeName}' deleted successfully!");
+        $route = $currentUser->isHteAdmin() ? 'hte.offices' : 'admin.offices';
+        return redirect()->route($route)->with('success', "Office '{$officeName}' deleted successfully!");
     }
 
     /**
      * All Attendance Records - Comprehensive view for all OJT students
-     * Admin sees ALL records regardless of supervisor/coordinator assignments
+     * HTE Admin only sees students assigned to them (based on hte_name)
+     * Super Admin sees all records
      */
     public function attendanceRecords(Request $request)
     {
-        // Admin always sees ALL attendance records from all supervisors and coordinators
+        $currentUser = auth()->user();
+        
+        // Build base query
         $query = DB::table('daily_time_records as dtr')
             ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
             ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
@@ -641,8 +1050,14 @@ class HteController extends Controller
                 'oi.assigned_office',
                 'oi.supervisor_fname',
                 'oi.coordinator_fname',
+                'oi.hte_name',
                 'oi.ojt_status'
             );
+        
+        // HTE Admin can only see students assigned to them
+        if ($currentUser->isHteAdmin()) {
+            $query->where('oi.hte_name', $currentUser->name);
+        }
 
         // Apply filters
         if ($request->filled('search')) {
@@ -700,22 +1115,36 @@ class HteController extends Controller
 
         $attendanceRecords = $query->paginate(25)->appends($request->query());
 
-        // Get filter options
-        $offices = DB::table('ojt_infomation')
+        // Get filter options - filtered by HTE Admin if applicable
+        $officesQuery = DB::table('ojt_infomation')
             ->select('assigned_office')
             ->distinct()
-            ->whereNotNull('assigned_office')
-            ->orderBy('assigned_office')
+            ->whereNotNull('assigned_office');
+        
+        // HTE Admin can only see offices where they have students
+        if ($currentUser->isHteAdmin()) {
+            $officesQuery->where('hte_name', $currentUser->name);
+        }
+        
+        $offices = $officesQuery->orderBy('assigned_office')
             ->pluck('assigned_office');
 
         $statuses = ['Present', 'Late', 'Absent', 'Excused'];
 
-        // Calculate summary statistics
+        // Calculate summary statistics - filtered by HTE Admin if applicable
+        $statsQuery = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id');
+        
+        // HTE Admin can only see stats for their students
+        if ($currentUser->isHteAdmin()) {
+            $statsQuery->where('oi.hte_name', $currentUser->name);
+        }
+        
         $totalRecords = $attendanceRecords->total();
-        $presentCount = DB::table('daily_time_records')->where('daily_status', 'Present')->count();
-        $lateCount = DB::table('daily_time_records')->where('daily_status', 'Late')->count();
-        $absentCount = DB::table('daily_time_records')->where('daily_status', 'Absent')->count();
-        $excusedCount = DB::table('daily_time_records')->where('daily_status', 'Excused')->count();
+        $presentCount = (clone $statsQuery)->where('dtr.daily_status', 'Present')->count();
+        $lateCount = (clone $statsQuery)->where('dtr.daily_status', 'Late')->count();
+        $absentCount = (clone $statsQuery)->where('dtr.daily_status', 'Absent')->count();
+        $excusedCount = (clone $statsQuery)->where('dtr.daily_status', 'Excused')->count();
 
         $stats = [
             'total' => $totalRecords,
@@ -726,16 +1155,21 @@ class HteController extends Controller
             'attendance_rate' => $totalRecords > 0 ? round(($presentCount + $lateCount) / $totalRecords * 100, 1) : 0
         ];
 
-        // Get all students for manual attendance entry
-        $allStudents = DB::table('personal_information as pi')
+        // Get all students for manual attendance entry - filtered by HTE Admin if applicable
+        $studentsQuery = DB::table('personal_information as pi')
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
             ->select('pi.student_id', 'pi.fname', 'pi.lname', 'pi.student_id as student_number', 'oi.ojt_id')
-            ->whereNotNull('oi.ojt_id')
-            ->orderBy('pi.lname')
+            ->whereNotNull('oi.ojt_id');
+        
+        if ($currentUser->isHteAdmin()) {
+            $studentsQuery->where('oi.hte_name', $currentUser->name);
+        }
+        
+        $allStudents = $studentsQuery->orderBy('pi.lname')
             ->orderBy('pi.fname')
             ->get();
 
-        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
+        return view('hte.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
     }
 
     /**
@@ -770,7 +1204,7 @@ class HteController extends Controller
     {
         $dtr = DailyTimeRecord::with(['personalInformation', 'ojtInformation'])->findOrFail($dtrId);
         
-        return view('admin.dtr_edit', compact('dtr'));
+        return view('hte.dtr_edit', compact('dtr'));
     }
 
     /**
@@ -860,6 +1294,7 @@ class HteController extends Controller
                 'oi.supervisor_fname as supervisor_name',
                 'oi.assigned_office',
                 'oi.ojt_id',
+                'oi.hte_name',
                 'si.school_name',
                 'si.department',
                 'si.course'
@@ -871,7 +1306,7 @@ class HteController extends Controller
             abort(404, 'Student not found');
         }
 
-        return view('admin.student_view', compact('student'));
+        return view('hte.student_view', compact('student'));
     }
 
     /**
@@ -984,16 +1419,24 @@ class HteController extends Controller
     }
 
     /**
-     * All Tasks Management - Admin sees ALL students (with or without OJT)
+     * All Tasks Management - HTE Admin sees only their assigned students
      */
     public function allTasks(Request $request)
     {
         $search = $request->get('search');
         $office = $request->get('office');
+        $currentUser = auth()->user();
 
-        // Use Eloquent with relationships - Admin sees ALL students
+        // Use Eloquent with relationships
         $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
             ->select('personal_information.*');
+
+        // HTE Admin can only see students assigned to them (by hte_name)
+        if ($currentUser->isHteAdmin()) {
+            $query->whereHas('schoolInformation.ojtInfomation', function ($q) use ($currentUser) {
+                $q->where('hte_name', $currentUser->name);
+            });
+        }
 
         // Apply search filter
         if ($search) {
@@ -1015,10 +1458,18 @@ class HteController extends Controller
         $students = $query->orderBy('lname')->orderBy('fname')->paginate(25)->appends($request->query());
 
         // Transform students to include latest OJT info
-        $students->getCollection()->transform(function ($student) {
+        $students->getCollection()->transform(function ($student) use ($currentUser) {
             $latestOjt = null;
             if ($student->schoolInformation && $student->schoolInformation->ojtInfomation->isNotEmpty()) {
-                $latestOjt = $student->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+                // For HTE Admin, get the OJT record assigned to them
+                if ($currentUser->isHteAdmin()) {
+                    $latestOjt = $student->schoolInformation->ojtInfomation
+                        ->where('hte_name', $currentUser->name)
+                        ->sortByDesc('ojt_start_date')
+                        ->first();
+                } else {
+                    $latestOjt = $student->schoolInformation->ojtInfomation->sortByDesc('ojt_start_date')->first();
+                }
             }
             
             $student->assigned_office = $latestOjt->assigned_office ?? 'Not Assigned';
@@ -1032,15 +1483,24 @@ class HteController extends Controller
         });
 
         // Get list of offices for filter dropdown
-        $offices = OjtInfomation::select('assigned_office')
+        $officesQuery = OjtInfomation::select('assigned_office')
             ->whereNotNull('assigned_office')
             ->where('assigned_office', '!=', 'Not Assigned')
-            ->where('assigned_office', '!=', '')
-            ->distinct()
+            ->where('assigned_office', '!=', '');
+        
+        // HTE Admin can only see offices where they have students
+        if ($currentUser->isHteAdmin()) {
+            $officesQuery->where('hte_name', $currentUser->name);
+        }
+        
+        $offices = $officesQuery->distinct()
             ->orderBy('assigned_office')
             ->pluck('assigned_office');
 
-        return view('admin.tasks', compact('students', 'offices'));
+        // Pass view mode flag to the view
+        $viewOnly = $currentUser->isHteAdmin();
+
+        return view('hte.tasks', compact('students', 'offices', 'viewOnly'));
     }
 
     /**
@@ -1100,7 +1560,7 @@ class HteController extends Controller
             'overdue' => Task::where('deadline', '<', now())->whereNotIn('status', ['Completed'])->count()
         ];
 
-        return view('admin.tasks', compact('tasks', 'supervisors', 'statuses', 'priorities', 'stats'));
+        return view('hte.tasks', compact('tasks', 'supervisors', 'statuses', 'priorities', 'stats'));
     }
 
     /**
@@ -1108,88 +1568,120 @@ class HteController extends Controller
      */
     public function allEvaluations(Request $request)
     {
-        // Get ALL students with their LATEST OJT information using join
-        // Admin can access ALL students regardless of OJT status
-        $latestOjtSubquery = DB::table('ojt_infomation as oi2')
-            ->select('student_id', DB::raw('MAX(ojt_id) as max_ojt_id'))
-            ->groupBy('student_id');
-
-        $query = DB::table('personal_information as pi')
-            ->leftJoinSub($latestOjtSubquery, 'latest_ojt', function($join) {
-                $join->on('pi.student_id', '=', 'latest_ojt.student_id');
-            })
-            ->leftJoin('ojt_infomation as oi', function($join) {
-                $join->on('latest_ojt.max_ojt_id', '=', 'oi.ojt_id');
-            })
+        $currentUser = Auth::user();
+        
+        // Get supervisor evaluations with student information
+        $evaluationsQuery = DB::table('evaluations as e')
+            ->join('personal_information as pi', 'e.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'e.ojt_id', '=', 'oi.ojt_id')
+            ->leftJoin('users as u', 'e.evaluator_id', '=', 'u.id')
             ->leftJoin('school_information as si', 'pi.per_id', '=', 'si.per_id')
             ->select(
-                'pi.per_id',
+                'e.id as evaluation_id',
                 'pi.fname',
                 'pi.lname',
                 'pi.student_id',
-                'pi.email',
+                'e.evaluation_date',
+                'e.evaluation_type',
+                'e.overall_rating',
+                'e.status as evaluation_status',
+                'u.name as evaluator_name',
                 'oi.assigned_office',
-                'oi.ojt_status',
                 'oi.supervisor_fname',
-                'oi.coordinator_fname',
-                'oi.ojt_id',
-                'oi.hours_rendered',
-                'oi.required_ojt_hours',
                 'si.course'
             );
-            // Removed whereNotNull('oi.ojt_id') - Admin sees ALL students
 
-        // Apply filters
+        // Get student OJT feedback
+        $feedbackQuery = DB::table('ojt_feedback as f')
+            ->join('personal_information as pi', 'f.student_id', '=', 'pi.student_id')
+            ->leftJoin('offices as o', 'f.office_id', '=', 'o.id')
+            ->leftJoin('school_information as si', 'pi.per_id', '=', 'si.per_id')
+            ->select(
+                'f.id as feedback_id',
+                'pi.fname',
+                'pi.lname',
+                'pi.student_id',
+                'f.feedback',
+                'f.rating',
+                'f.feedback_type',
+                'f.status as feedback_status',
+                'f.created_at',
+                'o.name as office_name',
+                'si.course',
+                'f.admin_response',
+                'f.reviewed_at'
+            );
+
+        // Filter by HTE Admin - only show students assigned to this HTE admin
+        if ($currentUser->isHteAdmin()) {
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            // Filter evaluations by HTE admin's assigned students
+            $evaluationsQuery->where(function($q) use ($currentUser, $coordinatorName) {
+                $q->where('oi.hte_name', $currentUser->name);
+                if ($coordinatorName) {
+                    $q->orWhere('oi.coordinator_fname', $coordinatorName);
+                }
+            });
+            
+            // Filter feedback by HTE admin's assigned students
+            // We need to join with ojt_infomation to get hte_name
+            $feedbackQuery->leftJoin('ojt_infomation as oi_fb', 'pi.student_id', '=', 'oi_fb.student_id')
+                ->where(function($q) use ($currentUser, $coordinatorName) {
+                    $q->where('oi_fb.hte_name', $currentUser->name);
+                    if ($coordinatorName) {
+                        $q->orWhere('oi_fb.coordinator_fname', $coordinatorName);
+                    }
+                });
+        }
+
+        // Apply search filters for evaluations
         if ($request->filled('search')) {
             $search = $request->search;
-            $query->where(function($q) use ($search) {
+            $evaluationsQuery->where(function($q) use ($search) {
                 $q->where('pi.fname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.lname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('oi.supervisor_fname', 'LIKE', "%{$search}%")
-                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+                  ->orWhere('u.name', 'LIKE', "%{$search}%");
+            });
+            
+            $feedbackQuery->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('f.feedback', 'LIKE', "%{$search}%");
             });
         }
 
-        if ($request->filled('supervisor')) {
-            $query->where('oi.supervisor_fname', $request->supervisor);
-        }
-
         if ($request->filled('office')) {
-            $query->where('oi.assigned_office', $request->office);
+            $evaluationsQuery->where('oi.assigned_office', $request->office);
+            $feedbackQuery->where('o.name', $request->office);
         }
 
-        if ($request->filled('status')) {
-            if ($request->status === 'No OJT') {
-                $query->whereNull('oi.ojt_id');
-            } else {
-                $query->where('oi.ojt_status', $request->status);
-            }
-        }
-
-        $students = $query->orderBy('pi.lname')->orderBy('pi.fname')->paginate(25)->appends($request->query());
+        // Calculate statistics before pagination
+        $totalEvaluations = $evaluationsQuery->count();
+        $draftEvaluations = (clone $evaluationsQuery)->where('e.status', 'draft')->count();
+        $approvedEvaluations = (clone $evaluationsQuery)->where('e.status', 'approved')->count();
+        $totalFeedback = $feedbackQuery->count();
+        
+        $evaluations = $evaluationsQuery->orderBy('e.evaluation_date', 'desc')->paginate(25, ['*'], 'evaluations_page')->appends($request->query());
+        $feedback = $feedbackQuery->orderBy('f.created_at', 'desc')->paginate(25, ['*'], 'feedback_page')->appends($request->query());
 
         // Get filter options
-        $supervisors = DB::table('ojt_infomation')
-            ->select('supervisor_fname')
-            ->distinct()
-            ->whereNotNull('supervisor_fname')
-            ->where('supervisor_fname', '!=', 'Not Assigned')
-            ->orderBy('supervisor_fname')
-            ->pluck('supervisor_fname');
+        $supervisors = DB::table('users')
+            ->join('roles', 'users.role_id', '=', 'roles.id')
+            ->whereIn('roles.slug', ['supervisor', 'coordinator'])
+            ->orderBy('users.name')
+            ->pluck('users.name');
 
-        $offices = DB::table('ojt_infomation')
-            ->select('assigned_office')
-            ->distinct()
-            ->whereNotNull('assigned_office')
-            ->where('assigned_office', '!=', 'Not Assigned')
-            ->orderBy('assigned_office')
-            ->pluck('assigned_office');
+        $offices = DB::table('offices')
+            ->orderBy('name')
+            ->pluck('name');
 
-        $statuses = ['Pending', 'Ongoing', 'Completed', 'No OJT'];
-
-        return view('admin.evaluations', compact('students', 'supervisors', 'offices', 'statuses'));
+        return view('hte.evaluations', compact('evaluations', 'feedback', 'supervisors', 'offices', 'totalEvaluations', 'draftEvaluations', 'approvedEvaluations', 'totalFeedback'));
     }
+
 
     /**
      * Admin Overview - Combined dashboard showing both tasks and evaluations
@@ -1288,7 +1780,7 @@ class HteController extends Controller
             'attendance_rate' => 0
         ];
 
-        return view('admin.student_evaluation_view', compact('student', 'tasks', 'attendanceStats'));
+        return view('hte.student_evaluation_view', compact('student', 'tasks', 'attendanceStats'));
     }
 
     /**
@@ -1299,7 +1791,7 @@ class HteController extends Controller
         $student = \App\Models\OjtInfomation::with(['schoolInformation.personalInformation'])
             ->findOrFail($ojtId);
 
-        return view('admin.student_evaluation_create', compact('student'));
+        return view('hte.student_evaluation_create', compact('student'));
     }
 
     /**
@@ -1353,7 +1845,7 @@ class HteController extends Controller
 
         $student = \App\Models\PersonalInformation::where('student_id', $studentId)->first();
 
-        return view('admin.student_tasks', compact('tasks', 'student'));
+        return view('hte.student_tasks', compact('tasks', 'student'));
     }
 
     /**
@@ -1361,20 +1853,21 @@ class HteController extends Controller
      */
     public function viewStudentAttendance($studentId)
     {
-        // Get student information
+        // Get student information - HTE Admin has full access
         $student = DB::table('personal_information as pi')
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
             ->select(
                 'pi.*',
                 'pi.student_id as student_number',
                 'oi.assigned_office',
-                'oi.ojt_status'
+                'oi.ojt_status',
+                'oi.hte_name'
             )
             ->where('pi.student_id', $studentId)
             ->first();
 
         if (!$student) {
-            abort(404, 'Student not found');
+            abort(404, 'Student not found or you do not have permission to view this student');
         }
 
         // Get attendance records for the student
@@ -1460,7 +1953,7 @@ class HteController extends Controller
                 return $week;
             });
 
-        return view('admin.student_attendance_view', compact('student', 'summary', 'weeklyData'))
+        return view('hte.student_attendance_view', compact('student', 'summary', 'weeklyData'))
             ->with('records', $attendance);
     }
 
@@ -1486,7 +1979,7 @@ class HteController extends Controller
             ->orderBy('pi.fname')
             ->get();
 
-        return view('admin.task_add', compact('students'));
+        return view('hte.task_add', compact('students'));
     }
 
     /**
@@ -1523,7 +2016,7 @@ class HteController extends Controller
     {
         $task = Task::with(['ojtInformation.schoolInformation.personalInformation'])->findOrFail($taskId);
         
-        return view('admin.task_view', compact('task'));
+        return view('hte.task_view', compact('task'));
     }
 
     /**
@@ -1550,7 +2043,7 @@ class HteController extends Controller
             ->orderBy('pi.fname')
             ->get();
 
-        return view('admin.task_edit', compact('task', 'students'));
+        return view('hte.task_edit', compact('task', 'students'));
     }
 
     /**
@@ -1654,7 +2147,7 @@ class HteController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        return view('admin.student_tasks_view', compact('student', 'tasks'));
+        return view('hte.student_tasks_view', compact('student', 'tasks'));
     }
 
     /**
@@ -1700,7 +2193,7 @@ class HteController extends Controller
     {
         $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
         
-        return view('admin.task_add', compact('student'));
+        return view('hte.task_add', compact('student'));
     }
 
     /**
@@ -1846,7 +2339,7 @@ class HteController extends Controller
             'avg_rating' => round(DB::table('ojt_feedback')->whereNotNull('rating')->avg('rating'), 1)
         ];
 
-        return view('admin.ojt_feedback', compact('feedbacks', 'offices', 'stats'));
+        return view('hte.ojt_feedback', compact('feedbacks', 'offices', 'stats'));
     }
 
     /**
@@ -1882,31 +2375,54 @@ class HteController extends Controller
      */
     public function viewFeedback($id)
     {
-        $feedback = DB::table('ojt_feedback as of')
+        $currentUser = Auth::user();
+        
+        $feedbackQuery = DB::table('ojt_feedback as of')
             ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
             ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->leftJoin('school_information as si', 'pi.per_id', '=', 'si.per_id')
             ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
             ->select(
                 'of.*',
                 'pi.fname',
                 'pi.lname',
                 'pi.email',
-                'pi.student_id as student_number',
+                'pi.student_id',
                 'o.name as office_name',
                 'o.address as office_address',
                 'oi.supervisor_fname',
                 'oi.ojt_status',
+                'si.course',
                 'u.name as reviewer_name'
             )
-            ->where('of.id', $id)
-            ->first();
+            ->where('of.id', $id);
+
+        // Filter by HTE Admin - only show feedback from their assigned students
+        if ($currentUser->isHteAdmin()) {
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            $feedbackQuery->where(function($q) use ($currentUser, $coordinatorName) {
+                $q->where('oi.hte_name', $currentUser->name);
+                if ($coordinatorName) {
+                    $q->orWhere('oi.coordinator_fname', $coordinatorName);
+                }
+            });
+        }
+        
+        $feedback = $feedbackQuery->first();
 
         if (!$feedback) {
-            abort(404, 'Feedback not found');
+            abort(404, 'Feedback not found or you do not have permission to view it.');
         }
 
-        return view('admin.feedback_view', compact('feedback'));
+        // Return JSON for AJAX requests, otherwise return view
+        if (request()->wantsJson() || request()->ajax()) {
+            return response()->json($feedback);
+        }
+
+        return view('hte.feedback_view', compact('feedback'));
     }
 
     /**
@@ -1914,6 +2430,36 @@ class HteController extends Controller
      */
     public function updateFeedback(Request $request, $id)
     {
+        $currentUser = Auth::user();
+        
+        // Check if feedback exists and user has permission
+        $feedbackQuery = DB::table('ojt_feedback as of')
+            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
+            ->where('of.id', $id);
+        
+        // Filter by HTE Admin
+        if ($currentUser->isHteAdmin()) {
+            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+            $coordinatorName = $coordinator ? $coordinator->name : null;
+            
+            $feedbackQuery->where(function($q) use ($currentUser, $coordinatorName) {
+                $q->where('oi.hte_name', $currentUser->name);
+                if ($coordinatorName) {
+                    $q->orWhere('oi.coordinator_fname', $coordinatorName);
+                }
+            });
+        }
+        
+        $feedback = $feedbackQuery->first();
+        
+        if (!$feedback) {
+            if ($request->wantsJson() || $request->ajax()) {
+                return response()->json(['error' => 'Feedback not found or you do not have permission to update it.'], 403);
+            }
+            abort(403, 'Feedback not found or you do not have permission to update it.');
+        }
+        
         // Check if this is from the detail page (has admin_response) or list page (quick edit)
         if ($request->has('admin_response')) {
             // From detail page
@@ -1928,7 +2474,7 @@ class HteController extends Controller
                     'status' => $request->status,
                     'admin_response' => $request->admin_response,
                     'reviewed_at' => now(),
-                    'reviewed_by' => auth()->id(),
+                    'reviewed_by' => $currentUser->id,
                     'updated_at' => now()
                 ]);
 

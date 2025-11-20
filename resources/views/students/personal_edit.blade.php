@@ -136,8 +136,8 @@
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Person to Contact</label>
-                <input name="person_contact" value="{{ old('person_contact', $personal->person_contact) }}" class="w-full border rounded px-3 py-2" 
+                <label class="block text-sm text-gray-700">Person to Contact <span class="text-red-500">*</span></label>
+                <input name="person_contact" value="{{ old('person_contact', $personal->person_contact) }}" class="w-full border rounded px-3 py-2" required
                        pattern="[A-Za-z\s]{2,50}" 
                        title="Name must be 2-50 letters only" 
                        maxlength="50" 
@@ -147,8 +147,8 @@
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Person Contact Number</label>
-                <input name="person_contact_number" value="{{ old('person_contact_number', $personal->person_contact_number) }}" class="w-full border rounded px-3 py-2" 
+                <label class="block text-sm text-gray-700">Person Contact Number <span class="text-red-500">*</span></label>
+                <input name="person_contact_number" value="{{ old('person_contact_number', $personal->person_contact_number) }}" class="w-full border rounded px-3 py-2" required
                        pattern="[0-9]{11}" 
                        title="Contact number must be 11 digits" 
                        maxlength="11" 
@@ -422,13 +422,13 @@ function validateEditForm() {
             isValid = false;
         } else {
             // Additional validation based on field type
-            if ((fieldName === 'fname' || fieldName === 'lname') && !/^[A-Za-z\s]{2,50}$/.test(value)) {
+            if ((fieldName === 'fname' || fieldName === 'lname' || fieldName === 'person_contact') && !/^[A-Za-z\s]{2,50}$/.test(value)) {
                 showFieldError(field, 'Name must be 2-50 letters only');
                 isValid = false;
             } else if (fieldName === 'age' && (value < 16 || value > 65)) {
                 showFieldError(field, 'Age must be between 16 and 65');
                 isValid = false;
-            } else if (fieldName === 'contact_number' && !/^[0-9]{11}$/.test(value)) {
+            } else if ((fieldName === 'contact_number' || fieldName === 'person_contact_number') && !/^[0-9]{11}$/.test(value)) {
                 showFieldError(field, 'Contact number must be exactly 11 digits');
                 isValid = false;
             } else if (fieldName === 'email' && value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
@@ -477,6 +477,8 @@ function getFieldLabel(fieldName) {
         'address': 'Address',
         'contact_number': 'Contact Number',
         'email': 'Email',
+        'person_contact': 'Person to Contact',
+        'person_contact_number': 'Person Contact Number',
         'school_name': 'School Name',
         'department': 'Department',
         'course': 'Course',

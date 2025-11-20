@@ -151,7 +151,7 @@
                                     @endif
                                 </div>
 
-                                <a href="{{ route('admin.tasks') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors">
+                                <a href="{{ route('hte.tasks') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors">
                                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
                                     </svg>
@@ -207,7 +207,7 @@
                                     </div>
                                 </div>
 
-                                <a href="{{ route('evaluations.index') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
+                                <a href="{{ route('hte.evaluations') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
                                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
@@ -234,7 +234,7 @@
                                     </svg>
                                     Recent Activities
                                 </h3>
-                                <a href="{{ route('admin.users') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                                <a href="{{ route('hte.users') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
                                     View All
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -654,7 +654,7 @@
         
         try {
             // Fetch real data from backend
-            const response = await fetch(`/admin/attendance-heatmap?month=${monthIndex + 1}&year=${currentYear}`);
+            const response = await fetch(`/hte/attendance-heatmap?month=${monthIndex + 1}&year=${currentYear}`);
             const data = await response.json();
             
             const attendanceData = data.weeks;

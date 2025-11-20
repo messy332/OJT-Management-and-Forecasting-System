@@ -28,7 +28,7 @@
         @endif
 
         <!-- Filters Section -->
-        <form method="GET" action="{{ route('admin.tasks') }}" id="filterForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+        <form method="GET" action="{{ route('hte.tasks') }}" id="filterForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
             <div>
                 <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
                 <input type="text" 
@@ -199,6 +199,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                         </svg>
                                     </button>
+                                    @if(!isset($viewOnly) || !$viewOnly)
                                     <button onclick="openAddTaskModal('{{ $student->student_id }}', '{{ $student->fname }} {{ $student->lname }}')" 
                                             class="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors" 
                                             title="Add Task">
@@ -213,6 +214,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                         </svg>
                                     </button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -390,8 +392,11 @@ function closeModal(modalId) {
 
 // Add Task Modal
 function openAddTaskModal(studentId, studentName) {
+    // Determine route prefix based on current URL
+    const routePrefix = window.location.pathname.includes('/hte/') ? '/hte' : '/admin';
+    
     document.getElementById('addTaskStudentName').textContent = studentName;
-    document.getElementById('addTaskForm').action = '/admin/tasks/' + studentId + '/store';
+    document.getElementById('addTaskForm').action = routePrefix + '/tasks/' + studentId + '/store';
     document.getElementById('task_title').value = '';
     document.getElementById('task_description').value = '';
     document.getElementById('task_deadline').value = '';
@@ -412,8 +417,14 @@ function viewStudentTasks(studentId, studentName) {
         </div>
     `;
     
+    // Check if view-only mode
+    const viewOnly = {{ isset($viewOnly) && $viewOnly ? 'true' : 'false' }};
+    
+    // Determine route prefix based on current URL
+    const routePrefix = window.location.pathname.includes('/hte/') ? '/hte' : '/admin';
+    
     // Fetch tasks via AJAX
-    fetch('/admin/tasks/' + studentId + '/view')
+    fetch(routePrefix + '/tasks/' + studentId + '/view')
         .then(response => response.json())
         .then(data => {
             let html = '';
@@ -430,6 +441,25 @@ function viewStudentTasks(studentId, studentName) {
                         'In Progress': 'bg-blue-100 text-blue-700',
                         'Assigned': 'bg-gray-100 text-gray-700'
                     };
+                    
+                    // Build action buttons conditionally
+                    let actionButtons = '';
+                    if (!viewOnly) {
+                        actionButtons = `
+                            <div class="flex items-center space-x-2">
+                                <a href="${routePrefix}/tasks/${task.id}/edit" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </a>
+                                <button onclick="deleteTask(${task.id})" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        `;
+                    }
                     
                     html += `
                         <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
@@ -454,18 +484,7 @@ function viewStudentTasks(studentId, studentName) {
                                         Due: ${task.deadline}
                                     </span>
                                 </div>
-                                <div class="flex items-center space-x-2">
-                                    <a href="/admin/tasks/${task.id}/edit" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="Edit">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                        </svg>
-                                    </a>
-                                    <button onclick="deleteTask(${task.id})" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                        </svg>
-                                    </button>
-                                </div>
+                                ${actionButtons}
                             </div>
                         </div>
                     `;
@@ -498,17 +517,23 @@ function viewStudentTasks(studentId, studentName) {
 
 // Delete All Tasks
 function confirmDeleteAllTasks(studentId, studentName) {
+    // Determine route prefix based on current URL
+    const routePrefix = window.location.pathname.includes('/hte/') ? '/hte' : '/admin';
+    
     document.getElementById('deleteStudentName').textContent = studentName;
-    document.getElementById('deleteForm').action = '/admin/tasks/student/' + studentId + '/delete-all';
+    document.getElementById('deleteForm').action = routePrefix + '/tasks/student/' + studentId + '/delete-all';
     openModal('deleteModal');
 }
 
 // Delete Single Task
 function deleteTask(taskId) {
     if (confirm('Are you sure you want to delete this task?')) {
+        // Determine route prefix based on current URL
+        const routePrefix = window.location.pathname.includes('/hte/') ? '/hte' : '/admin';
+        
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = '/admin/tasks/' + taskId;
+        form.action = routePrefix + '/tasks/' + taskId;
         
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         const csrfInput = document.createElement('input');

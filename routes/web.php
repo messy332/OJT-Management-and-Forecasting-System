@@ -270,6 +270,10 @@ Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-passwo
     Route::get('/hte/evaluations', [\App\Http\Controllers\HteController::class, 'allEvaluations'])->name('hte.evaluations');
     Route::get('/hte/evaluations/create', [\App\Http\Controllers\HteController::class, 'createEvaluation'])->name('hte.evaluations.create');
     
+    // OJT Feedback Management
+    Route::get('/hte/feedback/{id}', [\App\Http\Controllers\HteController::class, 'viewFeedback'])->name('hte.feedback.view');
+    Route::post('/hte/feedback/{id}/update', [\App\Http\Controllers\HteController::class, 'updateFeedback'])->name('hte.feedback.update');
+    
     // Individual student evaluation routes
     Route::get('/hte/student/{studentId}/evaluation', [\App\Http\Controllers\HteController::class, 'viewStudentEvaluation'])->name('hte.student.evaluation.view');
     Route::get('/hte/student/{studentId}/evaluation/create', [\App\Http\Controllers\EvaluationController::class, 'create'])->name('hte.student.evaluation.create');

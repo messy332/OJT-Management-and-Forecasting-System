@@ -19,8 +19,10 @@ class StudentsController extends Controller
 {
     public function ojtIndex()
     {
+        $currentUser = auth()->user();
         $q = trim((string) request('q', ''));
-        $ojts = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
+        
+        $query = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('assigned_office', 'like', "%$q%")
@@ -33,21 +35,40 @@ class StudentsController extends Controller
                             ->orWhere('email', 'like', "%$q%");
                       });
                 });
-            })
-            ->orderByDesc('ojt_start_date')
+            });
+        
+        // HTE Admin can only see OJT records for students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $query->where('hte_name', $currentUser->name);
+        }
+        
+        $ojts = $query->orderByDesc('ojt_start_date')
             ->paginate(15)
             ->appends(['q' => $q]);
 
         // Calculate real-time statistics for total students
-        $totalStudents = PersonalInformation::count();
+        $totalStudentsQuery = PersonalInformation::query();
+        
+        // HTE Admin can only see their assigned students
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $assignedStudentIds = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->pluck('student_id');
+            $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
+        }
+        
+        $totalStudents = $totalStudentsQuery->count();
         
         return view('students.ojt', compact('ojts', 'totalStudents'));
     }
 
     public function personalIndex()
     {
+        $currentUser = auth()->user();
         $q = trim((string) request('q', ''));
-        $people = PersonalInformation::with(['schoolInformation.ojtInfomation'])
+        
+        // Build base query
+        $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('student_id', 'like', "%$q%")
@@ -55,13 +76,30 @@ class StudentsController extends Controller
                       ->orWhere('lname', 'like', "%$q%")
                       ->orWhere('email', 'like', "%$q%");
                 });
-            })
-            ->orderBy('lname')
+            });
+        
+        // HTE Admin can only see students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $assignedStudentIds = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->pluck('student_id');
+            
+            $query->whereIn('student_id', $assignedStudentIds);
+        }
+        
+        $people = $query->orderBy('lname')
             ->paginate(15)
             ->appends(['q' => $q]);
 
         // Calculate real-time statistics for all students (not just current page)
-        $allStudents = PersonalInformation::with(['schoolInformation.ojtInfomation'])->get();
+        $statsQuery = PersonalInformation::with(['schoolInformation.ojtInfomation']);
+        
+        // HTE Admin can only see statistics for their assigned students
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $statsQuery->whereIn('student_id', $assignedStudentIds);
+        }
+        
+        $allStudents = $statsQuery->get();
         
         $completeProfiles = 0;
         $pendingOJT = 0;
@@ -122,8 +160,10 @@ class StudentsController extends Controller
 
     public function schoolIndex()
     {
+        $currentUser = auth()->user();
         $q = trim((string) request('q', ''));
-        $schools = SchoolInformation::with('personalInformation')
+        
+        $query = SchoolInformation::with('personalInformation')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('school_name', 'like', "%$q%")
@@ -139,13 +179,32 @@ class StudentsController extends Controller
                             ->orWhere('email', 'like', "%$q%");
                       });
                 });
-            })
-            ->orderBy('school_name')
+            });
+        
+        // HTE Admin can only see school records for students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $assignedStudentIds = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->pluck('student_id');
+            
+            $query->whereHas('personalInformation', function($q) use ($assignedStudentIds) {
+                $q->whereIn('student_id', $assignedStudentIds);
+            });
+        }
+        
+        $schools = $query->orderBy('school_name')
             ->paginate(15)
             ->appends(['q' => $q]);
 
         // Calculate real-time statistics for total students
-        $totalStudents = PersonalInformation::count();
+        $totalStudentsQuery = PersonalInformation::query();
+        
+        // HTE Admin can only see their assigned students
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
+        }
+        
+        $totalStudents = $totalStudentsQuery->count();
         
         return view('students.school', compact('schools', 'totalStudents'));
     }
@@ -416,7 +475,22 @@ class StudentsController extends Controller
     // Delete School Information by school_id
     public function destroySchool($schoolId)
     {
+        $currentUser = auth()->user();
         $school = SchoolInformation::where('school_id', $schoolId)->firstOrFail();
+        
+        // HTE Admin can only delete school records for students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $isAssigned = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->where('student_id', $school->personalInformation->student_id)
+                ->exists();
+            
+            if (!$isAssigned) {
+                return redirect()->route('students.school.index')
+                    ->with('error', 'You do not have permission to delete this school record.');
+            }
+        }
+        
         $school->delete();
         return redirect()->route('students.school.index')->with('status', 'School record deleted.');
     }
@@ -424,14 +498,38 @@ class StudentsController extends Controller
     // Delete OJT Information by ojt_id
     public function destroyOjt($ojtId)
     {
+        $currentUser = auth()->user();
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->firstOrFail();
+        
+        // HTE Admin can only delete OJT records for students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            if ($ojt->hte_name !== $currentUser->name) {
+                return redirect()->route('students.ojt.index')
+                    ->with('error', 'You do not have permission to delete this OJT record.');
+            }
+        }
+        
         $ojt->delete();
         return redirect()->route('students.ojt.index')->with('status', 'OJT record deleted.');
     }
 
     public function edit($perId)
     {
+        $currentUser = auth()->user();
         $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
+        
+        // HTE Admin can only edit students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $isAssigned = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->where('student_id', $personal->student_id)
+                ->exists();
+            
+            if (!$isAssigned) {
+                abort(404, 'Student not found or you do not have permission to edit this student');
+            }
+        }
+        
         $school = $personal->schoolInformation;
         $ojt = $school && $school->ojtInfomation ? $school->ojtInfomation->sortByDesc('ojt_start_date')->first() : null;
         return view('students.personal_edit', compact('personal', 'school', 'ojt'));
@@ -439,7 +537,20 @@ class StudentsController extends Controller
 
     public function update(Request $request, $perId)
     {
+        $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
+        
+        // HTE Admin can only update students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $isAssigned = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->where('student_id', $personal->student_id)
+                ->exists();
+            
+            if (!$isAssigned) {
+                abort(404, 'Student not found or you do not have permission to update this student');
+            }
+        }
         $validated = $request->validate([
             'fname' => 'required|string|max:64',
             'lname' => 'required|string|max:64',
@@ -557,7 +668,22 @@ class StudentsController extends Controller
 
     public function destroy($perId)
     {
+        $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
+        
+        // HTE Admin can only delete students assigned to them
+        if ($currentUser && $currentUser->isHteAdmin()) {
+            $isAssigned = \DB::table('ojt_infomation')
+                ->where('hte_name', $currentUser->name)
+                ->where('student_id', $personal->student_id)
+                ->exists();
+            
+            if (!$isAssigned) {
+                return redirect()->route('students.personal.index')
+                    ->with('error', 'You do not have permission to delete this student.');
+            }
+        }
+        
         $personal->delete(); // Cascades via DB FKs down the chain
         return redirect()->route('students.personal.index')->with('status', 'Student deleted.');
     }

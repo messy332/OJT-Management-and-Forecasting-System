@@ -17,7 +17,8 @@ class Office extends Model
         'supervisor_id',
         'status',
         'description',
-        'capacity'
+        'capacity',
+        'created_by_hte_admin_id'
     ];
 
     protected $casts = [
@@ -30,6 +31,14 @@ class Office extends Model
     public function supervisor()
     {
         return $this->belongsTo(User::class, 'supervisor_id');
+    }
+
+    /**
+     * Get the HTE admin who created this office
+     */
+    public function createdByHteAdmin()
+    {
+        return $this->belongsTo(User::class, 'created_by_hte_admin_id');
     }
 
     /**

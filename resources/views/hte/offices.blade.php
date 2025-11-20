@@ -4,7 +4,7 @@
 <div class="pt-4 pb-6 px-6">
     <!-- Search Bar -->
         <div class="mb-4">
-            <form method="GET" action="{{ route('admin.offices') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <form method="GET" action="{{ route('hte.offices') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <!-- Search Input -->
                 <div>
                     <div class="relative">
@@ -322,7 +322,7 @@ function openAddModal() {
 }
 
 function editOffice(officeId) {
-    fetch(`/admin/offices/${officeId}/edit`, {
+    fetch(`/hte/offices/${officeId}/edit`, {
         headers: {
             'Accept': 'application/json',
             'X-CSRF-TOKEN': csrfToken
@@ -354,7 +354,7 @@ function editOffice(officeId) {
 }
 
 function viewOffice(officeId) {
-    fetch(`/admin/offices/${officeId}`, {
+    fetch(`/hte/offices/${officeId}`, {
         headers: {
             'Accept': 'application/json',
             'X-CSRF-TOKEN': csrfToken
@@ -415,7 +415,7 @@ function viewOffice(officeId) {
 
 function deleteOffice(officeId, officeName) {
     if (confirm(`Are you sure you want to delete "${officeName}"? This action cannot be undone.`)) {
-        fetch(`/admin/offices/${officeId}`, {
+        fetch(`/hte/offices/${officeId}`, {
             method: 'DELETE',
             headers: {
                 'Accept': 'application/json',
@@ -453,7 +453,7 @@ document.getElementById('officeForm').addEventListener('submit', function(e) {
     const officeId = document.getElementById('officeId').value;
     const method = document.getElementById('formMethod').value;
     
-    let url = '/admin/offices';
+    let url = '/hte/offices';
     if (method === 'PUT') {
         url += `/${officeId}`;
         formData.append('_method', 'PUT');

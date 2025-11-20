@@ -28,6 +28,7 @@ class OjtInfomation extends Model
         'hte_name',
         'supervisor_fname',
         'coordinator_fname',
+        'hte_admin_fname',
         'coordinator_contact_number',
         'skills_specialization',
         'ojt_status',

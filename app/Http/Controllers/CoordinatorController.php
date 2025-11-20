@@ -293,7 +293,12 @@ class CoordinatorController extends Controller
      */
     public function createStudent()
     {
-        return view('coordinator.students.create');
+        // Get HTE Admins for assignment
+        $hteAdmins = User::whereHas('role', function($q) {
+            $q->where('slug', 'hte_admin');
+        })->where('is_active', true)->get();
+        
+        return view('coordinator.students.create', compact('hteAdmins'));
     }
 
     /**
@@ -327,7 +332,7 @@ class CoordinatorController extends Controller
             // OJT Information
             'assigned_office' => 'nullable|string|max:255',
             'hte_name' => 'required|string|max:100',
-            'supervisor_fname' => 'required|string|max:255',
+            'hte_admin_fname' => 'required|string|max:255',
             'ojt_status' => 'required|in:Pending,Ongoing,Completed',
             'required_ojt_hours' => 'nullable|integer|min:0',
             'skills_specialization' => 'nullable|string',
@@ -336,11 +341,10 @@ class CoordinatorController extends Controller
         try {
             DB::beginTransaction();
             
-            // Coordinators cannot assign supervisors - set default value
-            // Only HTE can assign supervisors later
-            if ($validated['supervisor_fname'] === 'To be assigned by HTE') {
-                $validated['supervisor_fname'] = 'To be assigned by HTE';
-            }
+            // Coordinators now assign students to HTE Admin
+            // HTE Admin will then assign to supervisors
+            // Set supervisor as "To be assigned by HTE Admin" by default
+            $validated['supervisor_fname'] = 'To be assigned by HTE Admin';
             
             // Generate IDs for the records
             $nextPerId = (int) (PersonalInformation::max('per_id') ?? 0) + 1;
@@ -375,15 +379,17 @@ class CoordinatorController extends Controller
             ]);
             
             // Create OJT Information
-            // Ensure both coordinator and supervisor are set for proper visibility
+            // Coordinator assigns student to HTE Admin
+            // HTE Admin will later assign to supervisor
             $ojt = OjtInfomation::create([
                 'ojt_id' => $nextOjtId,
                 'student_id' => $validated['student_id'],
                 'school_id' => $nextSchoolId,
                 'coordinator_fname' => $coordinatorName,
+                'hte_admin_fname' => $validated['hte_admin_fname'],
                 'assigned_office' => $validated['assigned_office'] ?? null,
                 'hte_name' => $validated['hte_name'],
-                'supervisor_fname' => $validated['supervisor_fname'], // Required field
+                'supervisor_fname' => $validated['supervisor_fname'], // Will be "To be assigned by HTE Admin"
                 'ojt_status' => $validated['ojt_status'],
                 'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
                 'skills_specialization' => $validated['skills_specialization'] ?? null,
@@ -430,14 +436,15 @@ class CoordinatorController extends Controller
         
         $offices = Office::orderBy('name')->get();
         
-        $supervisors = User::whereHas('role', function($q) {
-            $q->where('slug', 'supervisor');
+        // Get HTE Admins for assignment
+        $hteAdmins = User::whereHas('role', function($q) {
+            $q->where('slug', 'hte_admin');
         })->get();
         
         // Pass as 'student' to match the view
         $student = $ojt;
         
-        return view('coordinator.students.edit', compact('student', 'offices', 'supervisors'));
+        return view('coordinator.students.edit', compact('student', 'offices', 'hteAdmins'));
     }
 
     /**
@@ -453,7 +460,7 @@ class CoordinatorController extends Controller
         
         $validated = $request->validate([
             'assigned_office' => 'nullable|string|max:255',
-            'supervisor_fname' => 'nullable|string|max:255',
+            'hte_admin_fname' => 'nullable|string|max:255',
             'ojt_status' => 'required|in:Pending,Ongoing,Completed',
             'required_ojt_hours' => 'nullable|integer|min:0',
         ]);
