@@ -1,78 +1,35 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="min-h-screen bg-gray-50 py-8">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-gray-50 py-8 px-6">
         
-        <!-- Page Header -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-            <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-8 rounded-t-lg">
-                <div class="flex items-center">
-                    <div class="w-14 h-14 bg-white bg-opacity-20 rounded-xl flex items-center justify-center mr-4">
-                        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-2xl font-bold text-white mb-1">Task Management (View Only)</h1>
-                        <p class="text-blue-100 text-sm">Monitor tasks for your students</p>
-                    </div>
+        <!-- Page Header with Filters -->
+        <div class="mb-6">
+            <h1 class="text-2xl font-bold text-black mb-4">Task Management (View Only)</h1>
+            
+            <!-- Filters -->
+            <form method="GET" action="{{ route('coordinator.tasks') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <input type="text" 
+                           id="search" 
+                           name="search" 
+                           value="{{ request('search') }}" 
+                           placeholder="Student name, ID, or email..."
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
-            </div>
-        </div>
-
-        <!-- Filters Section -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6">
-            <div class="px-6 py-4 border-b border-gray-200">
-                <h3 class="text-lg font-semibold text-gray-900 flex items-center">
-                    <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                    </svg>
-                    Filter Students
-                </h3>
-            </div>
-            <div class="p-6">
-                <form method="GET" action="{{ route('coordinator.tasks') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div>
-                        <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                        <input type="text" 
-                               id="search" 
-                               name="search" 
-                               value="{{ request('search') }}" 
-                               placeholder="Student name, ID, or email..."
-                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    </div>
-                    <div>
-                        <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                        <select id="office" 
-                                name="office"
-                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">All Offices</option>
-                            @if(isset($offices))
-                                @foreach($offices as $office)
-                                    <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
-                                @endforeach
-                            @endif
-                        </select>
-                    </div>
-                    <div class="flex items-end space-x-2">
-                        <button type="submit" 
-                                class="flex-1 inline-flex justify-center items-center px-4 py-2.5 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition-colors">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                            Filter
-                        </button>
-                        <a href="{{ route('coordinator.tasks') }}" 
-                           class="flex-1 inline-flex justify-center items-center px-4 py-2.5 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                            </svg>
-                            Clear
-                        </a>
-                    </div>
-                </form>
-            </div>
+                <div>
+                    <select id="office" 
+                            name="office"
+                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Offices</option>
+                        @if(isset($offices))
+                            @foreach($offices as $office)
+                                <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
+                            @endforeach
+                        @endif
+                    </select>
+                </div>
+            </form>
         </div>
 
         <!-- Students Table -->
@@ -188,7 +145,6 @@
                 </div>
             @endif
         </div>
-    </div>
 </div>
 
 <!-- View Tasks Modal -->

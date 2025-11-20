@@ -1,13 +1,48 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-6">
-    <!-- Header -->
+<div class="px-6 py-8">
+    <!-- Header with Filters -->
     <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">OJT Feedback (View Only)</h1>
-        <p class="text-gray-600 mt-2">View all feedback from students about their OJT experience with companies</p>
-    </div>
+        <h1 class="text-2xl font-bold text-gray-900 mb-4">OJT Feedback (View Only)</h1>
+        
+        <!-- Filters -->
+        <form method="GET" action="{{ route('coordinator.ojt.feedback') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Student, office, feedback..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
+            </div>
 
+            <div>
+                <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
+                    <option value="">All Statuses</option>
+                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
+                    <option value="reviewed" {{ request('status') == 'reviewed' ? 'selected' : '' }}>Reviewed</option>
+                    <option value="resolved" {{ request('status') == 'resolved' ? 'selected' : '' }}>Resolved</option>
+                </select>
+            </div>
+
+            <div>
+                <select name="office" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
+                    <option value="">All Offices</option>
+                    @foreach($offices as $office)
+                        <option value="{{ $office->id }}" {{ request('office') == $office->id ? 'selected' : '' }}>{{ $office->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div>
+                <select name="rating" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
+                    <option value="">All Ratings</option>
+                    <option value="5" {{ request('rating') == '5' ? 'selected' : '' }}>⭐⭐⭐⭐⭐ (5)</option>
+                    <option value="4" {{ request('rating') == '4' ? 'selected' : '' }}>⭐⭐⭐⭐ (4)</option>
+                    <option value="3" {{ request('rating') == '3' ? 'selected' : '' }}>⭐⭐⭐ (3)</option>
+                    <option value="2" {{ request('rating') == '2' ? 'selected' : '' }}>⭐⭐ (2)</option>
+                    <option value="1" {{ request('rating') == '1' ? 'selected' : '' }}>⭐ (1)</option>
+                </select>
+            </div>
+        </form>
+    </div>
+    
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
         <div class="bg-white rounded-lg shadow p-6">
@@ -79,57 +114,6 @@
                 </div>
             </div>
         </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="bg-white rounded-lg shadow p-6 mb-6">
-        <form method="GET" action="{{ route('coordinator.ojt.feedback') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4">
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Student, office, feedback..." class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="">All Statuses</option>
-                    <option value="pending" {{ request('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                    <option value="reviewed" {{ request('status') == 'reviewed' ? 'selected' : '' }}>Reviewed</option>
-                    <option value="resolved" {{ request('status') == 'resolved' ? 'selected' : '' }}>Resolved</option>
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                <select name="office" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="">All Offices</option>
-                    @foreach($offices as $office)
-                        <option value="{{ $office->id }}" {{ request('office') == $office->id ? 'selected' : '' }}>{{ $office->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
-                <select name="rating" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="">All Ratings</option>
-                    <option value="5" {{ request('rating') == '5' ? 'selected' : '' }}>⭐⭐⭐⭐⭐ (5)</option>
-                    <option value="4" {{ request('rating') == '4' ? 'selected' : '' }}>⭐⭐⭐⭐ (4)</option>
-                    <option value="3" {{ request('rating') == '3' ? 'selected' : '' }}>⭐⭐⭐ (3)</option>
-                    <option value="2" {{ request('rating') == '2' ? 'selected' : '' }}>⭐⭐ (2)</option>
-                    <option value="1" {{ request('rating') == '1' ? 'selected' : '' }}>⭐ (1)</option>
-                </select>
-            </div>
-
-            <div class="flex items-end gap-2">
-                <button type="submit" class="flex-1 bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition">
-                    Filter
-                </button>
-                <a href="{{ route('coordinator.ojt.feedback') }}" class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition">
-                    Reset
-                </a>
-            </div>
-        </form>
     </div>
 
     <!-- Feedback List -->

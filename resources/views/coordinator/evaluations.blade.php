@@ -1,22 +1,52 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900 flex items-center">
-                <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                </svg>
-                Student Evaluations (View Only)
-            </h1>
-            <p class="text-gray-600 mt-1">Monitor evaluations for your students</p>
-        </div>
+<div class="px-6 py-8">
+    <!-- Page Header with Filters -->
+    <div class="mb-6">
+        <h1 class="text-2xl font-bold text-gray-900 mb-4">Student Evaluations (View Only)</h1>
+        
+        <!-- Filters -->
+        <form method="GET" action="{{ route('coordinator.evaluations') }}" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div>
+                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black hover:border-black"
+                           id="search" name="search" value="{{ request('search') }}" placeholder="Student name, supervisor, or office...">
+                </div>
+                <div>
+                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="supervisor" name="supervisor">
+                        <option value="">All Supervisors</option>
+                        @foreach($supervisors as $supervisor)
+                            <option value="{{ $supervisor }}" {{ request('supervisor') == $supervisor ? 'selected' : '' }}>
+                                {{ $supervisor }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="office" name="office">
+                        <option value="">All Offices</option>
+                        @foreach($offices as $office)
+                            <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
+                                {{ $office }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="status" name="status">
+                        <option value="">All Statuses</option>
+                        @foreach($statuses as $status)
+                            <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
+                                {{ $status }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+        </form>
     </div>
-
+    
     <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
         <div class="bg-white rounded-lg shadow-sm border-l-4 border-blue-500 p-6">
             <div class="flex items-center">
                 <div class="flex-1">
@@ -107,76 +137,6 @@
                     </svg>
                 </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Filters -->
-    <div class="bg-white rounded-lg shadow-sm mb-8">
-        <div class="px-6 py-4 border-b border-gray-200">
-            <h3 class="text-lg font-semibold text-green-600 flex items-center">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"></path>
-                </svg>
-                Filter Students
-            </h3>
-        </div>
-        <div class="p-6">
-            <form method="GET" action="{{ route('coordinator.evaluations') }}" class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                <div>
-                    <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                    <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-black focus:border-black hover:border-black"
-                           id="search" name="search" value="{{ request('search') }}" placeholder="Student name, supervisor, or office...">
-                </div>
-                <div>
-                    <label for="supervisor" class="block text-sm font-medium text-gray-700 mb-2">Supervisor</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="supervisor" name="supervisor">
-                        <option value="">All Supervisors</option>
-                        @foreach($supervisors as $supervisor)
-                            <option value="{{ $supervisor }}" {{ request('supervisor') == $supervisor ? 'selected' : '' }}>
-                                {{ $supervisor }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="office" name="office">
-                        <option value="">All Offices</option>
-                        @foreach($offices as $office)
-                            <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
-                                {{ $office }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="status" class="block text-sm font-medium text-gray-700 mb-2">OJT Status</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="status" name="status">
-                        <option value="">All Statuses</option>
-                        @foreach($statuses as $status)
-                            <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                {{ $status }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label for="evaluator_type" class="block text-sm font-medium text-gray-700 mb-2">Evaluator Type</label>
-                    <select class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" id="evaluator_type" name="evaluator_type">
-                        <option value="">All Evaluators</option>
-                        <option value="supervisor" {{ request('evaluator_type') == 'supervisor' ? 'selected' : '' }}>Supervisor Evaluations</option>
-                        <option value="coordinator" {{ request('evaluator_type') == 'coordinator' ? 'selected' : '' }}>Coordinator Evaluations</option>
-                    </select>
-                </div>
-                <div class="flex items-end space-x-2">
-                    <button type="submit" class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        Filter
-                    </button>
-                    <a href="{{ route('coordinator.evaluations') }}" class="flex-1 inline-flex justify-center items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
-                        Clear
-                    </a>
-                </div>
-            </form>
         </div>
     </div>
 
