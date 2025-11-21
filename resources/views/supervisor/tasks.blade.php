@@ -1,92 +1,55 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-8 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-teal-100 rounded-full flex items-center justify-center mr-4">
-                            <svg class="w-6 h-6 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-900">Task Management</h2>
-                            <p class="text-gray-600 mt-1">Assign and track tasks for your students</p>
-                        </div>
-                    </div>
-                    <div class="flex space-x-3">
-                        <a href="{{ route('supervisor.tasks.create') }}" 
-                           class="inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-all duration-200">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                            </svg>
-                            Assign New Task
-                        </a>
-                    </div>
+<div class="py-8 bg-gray-50 min-h-screen px-6 lg:px-8">
+        <!-- Search and Filter Bar -->
+        <div class="mb-6">
+            <form method="GET" action="{{ route('supervisor.tasks') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
+                    <input type="text" 
+                           id="search"
+                           name="search" 
+                           value="{{ request('search') }}"
+                           placeholder="Student name, ID, or email..." 
+                           class="block w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
-            </div>
+                <div>
+                    <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
+                    <select id="office" 
+                            name="office"
+                            class="block w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                            onchange="this.form.submit()">
+                        <option value="">All Offices</option>
+                        @php
+                            $offices = $tasks->pluck('ojtInformation.assigned_office')->unique()->filter()->sort();
+                        @endphp
+                        @foreach($offices as $office)
+                            <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
+                                {{ $office }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+            </form>
         </div>
 
-        <!-- Task Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
                     </svg>
-                    <div>
-                        <p class="text-sm text-blue-600">Total Tasks</p>
-                        <p class="text-2xl font-bold text-blue-900">{{ $taskStats['total'] }}</p>
-                    </div>
                 </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-gray-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                <h2 class="text-2xl font-bold text-gray-900">Task Management</h2>
+                <a href="{{ route('supervisor.tasks.create') }}" 
+                   class="inline-flex items-center px-4 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 transition-all duration-200 ml-4">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                     </svg>
-                    <div>
-                        <p class="text-sm text-gray-600">Assigned</p>
-                        <p class="text-2xl font-bold text-gray-900">{{ $taskStats['assigned'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-yellow-600">In Progress</p>
-                        <p class="text-2xl font-bold text-yellow-900">{{ $taskStats['in_progress'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-purple-600">Submitted</p>
-                        <p class="text-2xl font-bold text-purple-900">{{ $taskStats['submitted'] }}</p>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <div>
-                        <p class="text-sm text-green-600">Completed</p>
-                        <p class="text-2xl font-bold text-green-900">{{ $taskStats['completed'] }}</p>
-                    </div>
-                </div>
+                    Assign New Task
+                </a>
             </div>
         </div>
 
@@ -249,7 +212,6 @@
                 @endif
             </div>
         </div>
-    </div>
 </div>
 
 <!-- CSRF Token for AJAX requests -->

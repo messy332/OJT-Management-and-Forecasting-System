@@ -375,23 +375,50 @@ class SupervisorController extends Controller
 
 
 
-    public function tasks()
+    public function tasks(Request $request)
     {
         $user = Auth::user();
 
-        if ($user->role->slug === 'super_admin') {
-            // Super Admin sees all tasks
-            $tasks = Task::with(['ojtInformation.schoolInformation.personalInformation'])
-                ->orderBy('deadline', 'asc')
-                ->paginate(15);
-            $students = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
-        } else {
+        // Build base query
+        $query = Task::with(['ojtInformation.schoolInformation.personalInformation']);
+
+        if ($user->role->slug !== 'super_admin') {
             // Regular supervisor sees only tasks they assigned
             $supervisorName = $user->name;
-            $tasks = Task::with(['ojtInformation.schoolInformation.personalInformation'])
-                ->assignedBy($supervisorName)
-                ->orderBy('deadline', 'asc')
-                ->paginate(15);
+            $query->assignedBy($supervisorName);
+        }
+
+        // Apply search filter
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('title', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%")
+                  ->orWhere('student_id', 'like', "%{$search}%")
+                  ->orWhereHas('ojtInformation.schoolInformation.personalInformation', function($q) use ($search) {
+                      $q->where('fname', 'like', "%{$search}%")
+                        ->orWhere('lname', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        // Apply status filter
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        // Apply priority filter
+        if ($request->filled('priority')) {
+            $query->where('priority', $request->priority);
+        }
+
+        $tasks = $query->orderBy('deadline', 'asc')->paginate(15)->withQueryString();
+
+        // Get students for task assignment
+        if ($user->role->slug === 'super_admin') {
+            $students = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
+        } else {
+            $supervisorName = $user->name;
             $students = OjtInfomation::with(['schoolInformation.personalInformation'])
                 ->where('supervisor_fname', $supervisorName)
                 ->get();
