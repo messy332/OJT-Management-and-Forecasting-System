@@ -2,11 +2,16 @@
 
 @section('content')
 @php
-    // Calculate metrics for search functionality
+    // Calculate metrics for search functionality with proper null checks
     $startDate = $ojt && $ojt->ojt_start_date ? $ojt->ojt_start_date : now();
     $endDate = $ojt && $ojt->ojt_end_date ? $ojt->ojt_end_date : now()->addDays(90);
     $daysRemaining = max(0, round(now()->diffInDays($endDate, false)));
-    $progress = $ojt && $ojt->required_ojt_hours > 0 ? ($ojt->hours_rendered / $ojt->required_ojt_hours) * 100 : 0;
+    
+    // Calculate progress with proper null checks
+    $hoursRendered = $ojt ? ($ojt->hours_rendered ?? 0) : 0;
+    $requiredHours = $ojt ? ($ojt->required_ojt_hours ?? 500) : 500;
+    $progress = $requiredHours > 0 ? ($hoursRendered / $requiredHours) * 100 : 0;
+    $progress = min(100, $progress); // Cap at 100%
 @endphp
 
 <div class="py-6 bg-gray-50 min-h-screen">
@@ -38,8 +43,8 @@
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Hours Completed</p>
-                        <p class="text-3xl font-bold text-gray-900">{{ $ojt ? $ojt->hours_rendered ?? 0 : 0 }}</p>
-                        <p class="text-xs text-gray-500 mt-1">of {{ $ojt ? $ojt->required_ojt_hours ?? 500 : 500 }} required</p>
+                        <p class="text-3xl font-bold text-gray-900">{{ $hoursRendered }}</p>
+                        <p class="text-xs text-gray-500 mt-1">of {{ $requiredHours }} required</p>
                     </div>
                     <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                         <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,14 +158,14 @@
         // Searchable content
         const searchableData = {
             metrics: [
-                { title: 'Hours Completed', value: '{{ $ojt ? $ojt->hours_rendered ?? 0 : 0 }}', type: 'metric' },
+                { title: 'Hours Completed', value: '{{ $hoursRendered }}', type: 'metric' },
                 { title: 'Tasks Completed', value: '{{ $taskStats["completed"] }}', type: 'metric' },
-                { title: 'Days Remaining', value: '{{ $daysRemaining ?? 0 }}', type: 'metric' },
-                { title: 'Overall Progress', value: '{{ number_format($progress ?? 0, 0) }}%', type: 'metric' }
+                { title: 'Days Remaining', value: '{{ $daysRemaining }}', type: 'metric' },
+                { title: 'Overall Progress', value: '{{ number_format($progress, 0) }}%', type: 'metric' }
             ],
             links: [
                 { title: 'View All Tasks', url: '{{ route("ojt.tasks") }}', type: 'link' },
-                { title: 'Attendance Records', url: '{{ route("ojt.attendance.index") }}', type: 'link' },
+                { title: 'Attendance Records', url: '{{ route("ojt.attendance.list") }}', type: 'link' },
                 { title: 'My Profile', url: '{{ route("ojt.profile.show") }}', type: 'link' }
             ]
         };

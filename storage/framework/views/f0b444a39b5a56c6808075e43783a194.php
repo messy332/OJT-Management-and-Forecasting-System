@@ -240,12 +240,41 @@
                 </div>
                 <?php endif; ?>
                 <?php else: ?>
-                <div class="text-center py-8">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 mx-auto text-gray-400 mb-4">
+                <div class="text-center py-12">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-20 h-20 mx-auto text-yellow-400 mb-4">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                     </svg>
-                    <p class="text-gray-500 text-lg">No OJT information available yet</p>
-                    <p class="text-gray-400 text-sm mt-2">Please contact your coordinator</p>
+                    <p class="text-gray-700 text-xl font-semibold mb-2">OJT Setup Pending</p>
+                    <p class="text-gray-500 text-base mb-4">Your OJT information has not been set up yet</p>
+                    
+                    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 max-w-2xl mx-auto text-left">
+                        <p class="text-blue-900 font-semibold mb-3 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                            </svg>
+                            What you need to know:
+                        </p>
+                        <ul class="text-blue-800 text-sm space-y-2 ml-7">
+                            <li class="flex items-start">
+                                <span class="mr-2">1.</span>
+                                <span>Your coordinator needs to assign you to an HTE (Host Training Establishment)</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">2.</span>
+                                <span>Once assigned, your OJT information will appear here including your office, supervisor, and training schedule</span>
+                            </li>
+                            <li class="flex items-start">
+                                <span class="mr-2">3.</span>
+                                <span>You can then start logging attendance and completing tasks</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mt-6">
+                        <p class="text-gray-600 text-sm">
+                            <span class="font-semibold">Need help?</span> Contact your coordinator to complete your OJT setup
+                        </p>
+                    </div>
                 </div>
                 <?php endif; ?>
             </div>

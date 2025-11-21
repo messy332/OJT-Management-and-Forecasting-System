@@ -460,7 +460,7 @@ class CoordinatorController extends Controller
         
         $validated = $request->validate([
             'assigned_office' => 'nullable|string|max:255',
-            'hte_admin_fname' => 'nullable|string|max:255',
+            'hte_admin_fname' => 'required|string|max:255',
             'ojt_status' => 'required|in:Pending,Ongoing,Completed',
             'required_ojt_hours' => 'nullable|integer|min:0',
         ]);

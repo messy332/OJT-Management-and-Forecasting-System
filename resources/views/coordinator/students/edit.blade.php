@@ -332,6 +332,20 @@
                 @enderror
               </div>
               <div>
+                <label class="block text-sm text-gray-700">HTE Admin <span class="text-red-500">*</span></label>
+                <select name="hte_admin_fname" class="w-full border rounded px-3 py-2" required>
+                  <option value="">Select HTE Admin</option>
+                  @foreach($hteAdmins as $hteAdmin)
+                    <option value="{{ $hteAdmin->name }}" {{ old('hte_admin_fname', $student->hte_admin_fname ?? '') === $hteAdmin->name ? 'selected' : '' }}>
+                      {{ $hteAdmin->name }}
+                    </option>
+                  @endforeach
+                </select>
+                @error('hte_admin_fname')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+              <div>
                 <label class="block text-sm text-gray-700">Supervisor Name</label>
                 <input value="{{ $student->supervisor_fname ?? 'Not Assigned' }}" class="w-full border rounded px-3 py-2 bg-gray-100" disabled 
                        title="Supervisor is assigned by HTE" 

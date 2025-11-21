@@ -1,4 +1,17 @@
 <?php $__env->startSection('content'); ?>
+<?php
+    // Calculate metrics for search functionality with proper null checks
+    $startDate = $ojt && $ojt->ojt_start_date ? $ojt->ojt_start_date : now();
+    $endDate = $ojt && $ojt->ojt_end_date ? $ojt->ojt_end_date : now()->addDays(90);
+    $daysRemaining = max(0, round(now()->diffInDays($endDate, false)));
+    
+    // Calculate progress with proper null checks
+    $hoursRendered = $ojt ? ($ojt->hours_rendered ?? 0) : 0;
+    $requiredHours = $ojt ? ($ojt->required_ojt_hours ?? 500) : 500;
+    $progress = $requiredHours > 0 ? ($hoursRendered / $requiredHours) * 100 : 0;
+    $progress = min(100, $progress); // Cap at 100%
+?>
+
 <div class="py-6 bg-gray-50 min-h-screen">
     <div class="w-full px-4 sm:px-6 lg:px-8">
         <!-- Dashboard Header -->
@@ -28,8 +41,8 @@
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Hours Completed</p>
-                        <p class="text-3xl font-bold text-gray-900"><?php echo e($ojt ? $ojt->hours_rendered ?? 0 : 0); ?></p>
-                        <p class="text-xs text-gray-500 mt-1">of <?php echo e($ojt ? $ojt->required_ojt_hours ?? 500 : 500); ?> required</p>
+                        <p class="text-3xl font-bold text-gray-900"><?php echo e($hoursRendered); ?></p>
+                        <p class="text-xs text-gray-500 mt-1">of <?php echo e($requiredHours); ?> required</p>
                     </div>
                     <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                         <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -60,11 +73,6 @@
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Days Remaining</p>
-                        <?php
-                            $startDate = $ojt && $ojt->ojt_start_date ? $ojt->ojt_start_date : now();
-                            $endDate = $ojt && $ojt->ojt_end_date ? $ojt->ojt_end_date : now()->addDays(90);
-                            $daysRemaining = max(0, round(now()->diffInDays($endDate, false)));
-                        ?>
                         <p class="text-3xl font-bold text-gray-900"><?php echo e($daysRemaining); ?></p>
                         <p class="text-xs text-gray-500 mt-1">until completion</p>
                     </div>
@@ -81,9 +89,6 @@
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Overall Progress</p>
-                        <?php
-                            $progress = $ojt && $ojt->required_ojt_hours > 0 ? ($ojt->hours_rendered / $ojt->required_ojt_hours) * 100 : 0;
-                        ?>
                         <p class="text-3xl font-bold text-gray-900"><?php echo e(number_format($progress, 0)); ?>%</p>
                         <p class="text-xs text-gray-500 mt-1">program completion</p>
                     </div>
@@ -143,6 +148,95 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
+    // Dashboard Search Functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const searchInput = document.getElementById('dashboardSearch');
+        const searchResults = document.getElementById('searchResults');
+        
+        // Searchable content
+        const searchableData = {
+            metrics: [
+                { title: 'Hours Completed', value: '<?php echo e($hoursRendered); ?>', type: 'metric' },
+                { title: 'Tasks Completed', value: '<?php echo e($taskStats["completed"]); ?>', type: 'metric' },
+                { title: 'Days Remaining', value: '<?php echo e($daysRemaining); ?>', type: 'metric' },
+                { title: 'Overall Progress', value: '<?php echo e(number_format($progress, 0)); ?>%', type: 'metric' }
+            ],
+            links: [
+                { title: 'View All Tasks', url: '<?php echo e(route("ojt.tasks")); ?>', type: 'link' },
+                { title: 'Attendance Records', url: '<?php echo e(route("ojt.attendance.list")); ?>', type: 'link' },
+                { title: 'My Profile', url: '<?php echo e(route("ojt.profile.show")); ?>', type: 'link' }
+            ]
+        };
+        
+        searchInput.addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+            
+            if (query.length === 0) {
+                searchResults.classList.add('hidden');
+                return;
+            }
+            
+            // Search through all data
+            const results = [];
+            
+            // Search metrics
+            searchableData.metrics.forEach(item => {
+                if (item.title.toLowerCase().includes(query) || item.value.toString().includes(query)) {
+                    results.push(item);
+                }
+            });
+            
+            // Search links
+            searchableData.links.forEach(item => {
+                if (item.title.toLowerCase().includes(query)) {
+                    results.push(item);
+                }
+            });
+            
+            // Display results
+            if (results.length > 0) {
+                let html = '<div class="p-2">';
+                html += '<p class="text-xs font-semibold text-gray-500 uppercase px-3 py-2">Search Results</p>';
+                
+                results.forEach(result => {
+                    if (result.type === 'metric') {
+                        html += `
+                            <div class="px-3 py-2 hover:bg-gray-50 rounded cursor-default">
+                                <p class="text-sm font-medium text-gray-900">${result.title}</p>
+                                <p class="text-xs text-gray-600">${result.value}</p>
+                            </div>
+                        `;
+                    } else if (result.type === 'link') {
+                        html += `
+                            <a href="${result.url}" class="block px-3 py-2 hover:bg-blue-50 rounded transition-colors">
+                                <p class="text-sm font-medium text-blue-600">${result.title}</p>
+                                <p class="text-xs text-gray-500">Click to navigate</p>
+                            </a>
+                        `;
+                    }
+                });
+                
+                html += '</div>';
+                searchResults.innerHTML = html;
+                searchResults.classList.remove('hidden');
+            } else {
+                searchResults.innerHTML = `
+                    <div class="p-4 text-center">
+                        <p class="text-sm text-gray-500">No results found for "${query}"</p>
+                    </div>
+                `;
+                searchResults.classList.remove('hidden');
+            }
+        });
+        
+        // Close search results when clicking outside
+        document.addEventListener('click', function(e) {
+            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
+                searchResults.classList.add('hidden');
+            }
+        });
+    });
+
     // Tasks Donut Chart
     const tasksCtx = document.getElementById('tasksChart').getContext('2d');
     const completedTasks = <?php echo e($taskStats['completed']); ?>;

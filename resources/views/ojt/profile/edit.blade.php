@@ -323,13 +323,21 @@
                         </div>
                         @else
                         <div class="md:col-span-2">
-                            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                                <p class="text-yellow-800 text-sm">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 inline mr-2">
+                            <div class="bg-yellow-50 border-l-4 border-yellow-400 rounded-lg p-6">
+                                <div class="flex items-start">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-yellow-600 mr-3 flex-shrink-0 mt-0.5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
                                     </svg>
-                                    No OJT information available yet. Please contact your coordinator.
-                                </p>
+                                    <div>
+                                        <p class="text-yellow-900 font-semibold text-base mb-2">OJT Setup Pending</p>
+                                        <p class="text-yellow-800 text-sm mb-3">
+                                            Your OJT information has not been configured yet. Your coordinator needs to assign you to an HTE (Host Training Establishment) before you can access OJT features.
+                                        </p>
+                                        <p class="text-yellow-700 text-xs">
+                                            <strong>What happens next:</strong> Once your coordinator assigns you to an HTE, you'll be able to view your office assignment, supervisor, training schedule, and start logging attendance.
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         @endif
