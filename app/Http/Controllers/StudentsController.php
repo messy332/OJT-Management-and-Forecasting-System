@@ -947,14 +947,14 @@ class StudentsController extends Controller
     public function studentDashboard()
     {
         $user = Auth::user();
+        $student = $this->getAuthenticatedStudent();
         
-        // Get student information based on username or email
-        $student = PersonalInformation::where('username', $user->name)
-            ->orWhere('email', $user->email)
-            ->first();
-            
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            // Show debug information instead of logging out
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get student's tasks
@@ -996,10 +996,22 @@ class StudentsController extends Controller
 
         // Get recent announcements (last 3)
         $announcements = \App\Models\Announcement::getForRole('ojt_student')
-            ->take(3)
-            ->get();
+            ->take(3);
 
-        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'announcements'));
+        // Get weekly hours data (last 4 weeks)
+        $weeklyHours = [];
+        for ($i = 3; $i >= 0; $i--) {
+            $startOfWeek = now()->subWeeks($i)->startOfWeek();
+            $endOfWeek = now()->subWeeks($i)->endOfWeek();
+            
+            $hours = DailyTimeRecord::where('student_id', $student->student_id)
+                ->whereBetween('date', [$startOfWeek, $endOfWeek])
+                ->sum('total_hours') ?? 0;
+            
+            $weeklyHours[] = round($hours, 1);
+        }
+
+        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'announcements', 'weeklyHours'));
     }
 
     /**
@@ -1007,15 +1019,10 @@ class StudentsController extends Controller
      */
     public function studentTasks()
     {
-        $user = Auth::user();
+        $student = $this->getAuthenticatedStudent();
         
-        // Get student information
-        $student = PersonalInformation::where('username', $user->name)
-            ->orWhere('email', $user->email)
-            ->first();
-            
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
         }
 
         // Get all student's tasks
@@ -1031,15 +1038,10 @@ class StudentsController extends Controller
      */
     public function studentEvaluation()
     {
-        $user = Auth::user();
+        $student = $this->getAuthenticatedStudent();
         
-        // Get student information
-        $student = PersonalInformation::where('username', $user->name)
-            ->orWhere('email', $user->email)
-            ->first();
-            
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
         }
 
         // Get OJT information
@@ -1063,15 +1065,10 @@ class StudentsController extends Controller
      */
     public function updateStudentTask(Request $request, $taskId)
     {
-        $user = Auth::user();
+        $student = $this->getAuthenticatedStudent();
         
-        // Get student information
-        $student = PersonalInformation::where('username', $user->name)
-            ->orWhere('email', $user->email)
-            ->first();
-            
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
         }
 
         $validated = $request->validate([
@@ -1102,16 +1099,13 @@ class StudentsController extends Controller
      */
     public function showProfile()
     {
-        $user = Auth::user();
+        $student = $this->getAuthenticatedStudent();
         
-        // Get student information
-        $student = PersonalInformation::where('username', $user->name)
-            ->orWhere('email', $user->email)
-            ->first();
-            
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
         }
+        
+        $user = Auth::user();
 
         // Get school and OJT information
         $schoolInfo = SchoolInformation::where('per_id', $student->per_id)->first();
@@ -1235,6 +1229,39 @@ class StudentsController extends Controller
         $student->update(['username' => $username]);
 
         return $user;
+    }
+
+    /**
+     * Get authenticated student's personal information
+     */
+    private function getAuthenticatedStudent()
+    {
+        $user = Auth::user();
+        
+        // Get student information based on email (primary)
+        $student = PersonalInformation::where('email', $user->email)->first();
+        
+        // If not found by email, try by username (generated from name)
+        if (!$student) {
+            $nameParts = explode(' ', $user->name);
+            if (count($nameParts) >= 2) {
+                $firstName = strtolower(preg_replace('/[^a-z0-9]/', '-', trim($nameParts[0])));
+                $lastName = strtolower(preg_replace('/[^a-z0-9]/', '-', trim($nameParts[count($nameParts) - 1])));
+                $firstName = preg_replace('/-+/', '-', trim($firstName, '-'));
+                $lastName = preg_replace('/-+/', '-', trim($lastName, '-'));
+                $username = $firstName . '.' . $lastName;
+                
+                $student = PersonalInformation::where('username', $username)->first();
+            }
+        }
+        
+        // If still not found, try by name match
+        if (!$student) {
+            $student = PersonalInformation::where('fname', 'like', '%' . explode(' ', $user->name)[0] . '%')
+                ->first();
+        }
+        
+        return $student;
     }
 
     // ==========================================

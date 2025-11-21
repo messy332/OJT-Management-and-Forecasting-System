@@ -344,13 +344,12 @@
     </div>
 </div>
 
-<!-- Add Feedback Modal - Training Supervisor's Feedback Form -->
+<!-- Add Feedback Modal - Student-Trainee's Feedback Form -->
 <div id="addFeedbackModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
     <div class="relative top-10 mx-auto p-6 border w-full max-w-5xl shadow-lg rounded-md bg-white my-10">
         <div class="flex items-center justify-between mb-4">
             <div>
-                <h3 class="text-xl font-bold text-gray-900">Training Supervisor's Feedback Form</h3>
-                <p class="text-sm text-gray-600">Student-Trainee's Performance Feedback</p>
+                <h3 class="text-xl font-bold text-gray-900 text-center w-full">STUDENT-TRAINEE'S FEEDBACK FORM</h3>
             </div>
             <button onclick="closeAddFeedbackModal()" class="text-gray-400 hover:text-gray-600">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
@@ -362,89 +361,116 @@
         <form method="POST" action="<?php echo e(route('evaluations.store')); ?>" class="space-y-4 max-h-[70vh] overflow-y-auto px-2">
             <?php echo csrf_field(); ?>
             
-            <!-- Student Selection -->
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Student <span class="text-red-500">*</span></label>
-                    <select name="student_id" id="modal_student_id" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500">
-                        <option value="">Select Student</option>
-                        <?php
-                            $allStudents = DB::table('personal_information')
-                                ->select('student_id', 'fname', 'lname')
-                                ->orderBy('lname')
-                                ->orderBy('fname')
-                                ->get();
-                        ?>
-                        <?php $__currentLoopData = $allStudents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $student): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <option value="<?php echo e($student->student_id); ?>"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?> (<?php echo e($student->student_id); ?>)</option>
-                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                    </select>
+            <!-- Student Information -->
+            <div class="border border-gray-300">
+                <div class="grid grid-cols-2">
+                    <div class="border-r border-b border-gray-300 p-3">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Name of the Student-Trainee:</label>
+                        <select name="student_id" id="modal_student_id" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">Select Student</option>
+                            <?php
+                                $allStudents = DB::table('personal_information')
+                                    ->select('student_id', 'fname', 'lname')
+                                    ->orderBy('lname')
+                                    ->orderBy('fname')
+                                    ->get();
+                            ?>
+                            <?php $__currentLoopData = $allStudents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $student): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($student->student_id); ?>"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></option>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        </select>
+                    </div>
+                    <div class="border-b border-gray-300 p-3">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Course:</label>
+                        <input type="text" name="course" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Enter course">
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Date of Monitoring</label>
-                    <input type="date" name="evaluation_date" value="<?php echo e(date('Y-m-d')); ?>" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500">
+                <div class="grid grid-cols-2">
+                    <div class="border-r border-b border-gray-300 p-3">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Name of Company:</label>
+                        <input type="text" name="company_name" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Enter company name">
+                    </div>
+                    <div class="border-b border-gray-300 p-3">
+                        <label class="block text-sm font-semibold text-gray-900 mb-2">Department:</label>
+                        <input type="text" name="department" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Enter department">
+                    </div>
+                </div>
+                <div class="border-b border-gray-300 p-3">
+                    <label class="block text-sm font-semibold text-gray-900 mb-2">Date of Monitoring:</label>
+                    <input type="date" name="evaluation_date" value="<?php echo e(date('Y-m-d')); ?>" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500">
                 </div>
             </div>
 
             <!-- Feedback Criteria Table -->
-            <div class="bg-purple-50 p-4 rounded-lg">
-                <h4 class="font-semibold text-gray-900 mb-3">Feedback Criteria</h4>
-                <div class="overflow-x-auto">
-                    <table class="w-full border-collapse border border-gray-300 text-sm bg-white">
-                        <thead>
-                            <tr class="bg-gray-100">
-                                <th class="border border-gray-300 p-2 text-left">Criteria</th>
-                                <th class="border border-gray-300 p-2 text-center w-16">SA</th>
-                                <th class="border border-gray-300 p-2 text-center w-16">A</th>
-                                <th class="border border-gray-300 p-2 text-center w-16">N</th>
-                                <th class="border border-gray-300 p-2 text-center w-16">D</th>
-                                <th class="border border-gray-300 p-2 text-center w-16">SD</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php
-                                $feedbackCriteria = [
-                                    ['name' => 'feedback_punctual', 'label' => '1. Is punctual in attending work and assignments.'],
-                                    ['name' => 'feedback_knowledge', 'label' => '2. Has sufficient knowledge to contribute in the organization.'],
-                                    ['name' => 'feedback_teamwork', 'label' => '3. Knows how to work with the group.'],
-                                    ['name' => 'feedback_tasks', 'label' => '4. Performs tasks as prescribed in the Internship Training Plan.'],
-                                    ['name' => 'feedback_policies', 'label' => '5. Follows and abides with the policies of the company.'],
-                                    ['name' => 'feedback_conduct', 'label' => '6. Maintains an upright conduct while in the company.'],
-                                    ['name' => 'feedback_traits', 'label' => '7. Shows desirable traits, virtues and work habits.'],
-                                ];
-                            ?>
+            <div class="overflow-x-auto">
+                <table class="w-full border-collapse border border-gray-300 text-sm bg-white">
+                    <thead>
+                        <tr class="bg-gray-50">
+                            <th class="border border-gray-300 p-2 text-left"></th>
+                            <th class="border border-gray-300 p-2 text-center w-16 font-semibold">SA</th>
+                            <th class="border border-gray-300 p-2 text-center w-16 font-semibold">A</th>
+                            <th class="border border-gray-300 p-2 text-center w-16 font-semibold">N</th>
+                            <th class="border border-gray-300 p-2 text-center w-16 font-semibold">D</th>
+                            <th class="border border-gray-300 p-2 text-center w-16 font-semibold">SD</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php
+                            $feedbackCriteria = [
+                                ['name' => 'q1_training_aligned', 'label' => '1. My training is aligned with my field of specialization'],
+                                ['name' => 'q2_training_challenging', 'label' => '2. My training is challenging'],
+                                ['name' => 'q3_learning_opportunities', 'label' => '3. I have opportunities of learning'],
+                                ['name' => 'q4_company_policies', 'label' => '4. I am aware with the policies of the company.'],
+                                ['name' => 'q5_working_relationship', 'label' => '5. I have positive working relationship with my supervisor and other employees of the company.'],
+                                ['name' => 'q6_risk_awareness', 'label' => '6. I am aware of the risk and hazards of my working environment.'],
+                                ['name' => 'q7_health_safety', 'label' => '7. My department is committed to ensuring the health and safety of its student-trainees.'],
+                            ];
+                        ?>
 
-                            <?php $__currentLoopData = $feedbackCriteria; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $criterion): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                            <tr>
-                                <td class="border border-gray-300 p-2"><?php echo e($criterion['label']); ?></td>
-                                <?php $__currentLoopData = ['SA', 'A', 'N', 'D', 'SD']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rating): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <td class="border border-gray-300 p-2 text-center">
-                                    <input type="radio" name="<?php echo e($criterion['name']); ?>" value="<?php echo e($rating); ?>" class="w-4 h-4 text-purple-600 cursor-pointer">
-                                </td>
-                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                            </tr>
+                        <?php $__currentLoopData = $feedbackCriteria; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $criterion): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <tr>
+                            <td class="border border-gray-300 p-3"><?php echo e($criterion['label']); ?></td>
+                            <?php $__currentLoopData = ['SA', 'A', 'N', 'D', 'SD']; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $rating): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                            <td class="border border-gray-300 p-2 text-center">
+                                <input type="radio" name="<?php echo e($criterion['name']); ?>" value="<?php echo e($rating); ?>" class="w-4 h-4 text-blue-600 cursor-pointer">
+                            </td>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Problems Met -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Problems Met:</label>
-                <textarea name="feedback_problems" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500" placeholder="Describe any problems encountered..."></textarea>
-            </div>
-
-            <!-- Other Concerns -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Other Concerns:</label>
-                <textarea name="feedback_concerns" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500" placeholder="Any other concerns or observations..."></textarea>
+                        </tr>
+                        <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        
+                        <!-- Problems Met Section -->
+                        <tr>
+                            <td colspan="6" class="border border-gray-300 p-3">
+                                <p class="font-semibold text-gray-900 mb-2">Problems Met:</p>
+                                <textarea name="problems_met" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Describe any problems encountered..."></textarea>
+                            </td>
+                        </tr>
+                        
+                        <!-- Other Concerns Section -->
+                        <tr>
+                            <td colspan="6" class="border border-gray-300 p-3">
+                                <p class="font-semibold text-gray-900 mb-2">Other Concerns:</p>
+                                <textarea name="other_concerns" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="Any other concerns or observations..."></textarea>
+                            </td>
+                        </tr>
+                        
+                        <!-- Signature Section -->
+                        <tr>
+                            <td colspan="6" class="border border-gray-300 p-8 bg-white">
+                                <div class="text-center pt-12">
+                                    <div class="border-t-2 border-gray-900 w-96 mx-auto mb-2"></div>
+                                    <p class="text-base font-semibold text-gray-900">Student – Trainee's Signature</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
             <!-- Legend -->
-            <div class="bg-gray-50 p-3 rounded-lg">
-                <p class="text-xs text-gray-600 font-semibold mb-1">Legend:</p>
-                <p class="text-xs text-gray-600">
+            <div class="border border-gray-300 p-3 bg-gray-50">
+                <p class="text-sm text-gray-900 mb-1"><span class="font-semibold italic">Legend:</span></p>
+                <p class="text-sm text-gray-900 italic">
                     <span class="font-semibold">SA</span>-Strongly Agree &nbsp;&nbsp;
                     <span class="font-semibold">A</span>-Agree &nbsp;&nbsp;
                     <span class="font-semibold">N</span>-Neither agree or disagree &nbsp;&nbsp;
@@ -455,7 +481,7 @@
 
             <!-- Buttons -->
             <div class="flex gap-3 pt-4 border-t">
-                <button type="submit" class="flex-1 bg-purple-600 text-white px-6 py-2 rounded-md hover:bg-purple-700 transition">
+                <button type="submit" class="flex-1 bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition">
                     Submit Feedback
                 </button>
                 <button type="button" onclick="closeAddFeedbackModal()" class="flex-1 bg-gray-200 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-300 transition">

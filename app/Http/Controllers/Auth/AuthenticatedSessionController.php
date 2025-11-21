@@ -30,6 +30,22 @@ class AuthenticatedSessionController extends Controller
 
         $user = Auth::user();
 
+        // Validate OJT Student has a corresponding student record
+        if ($user && $user->isOjtStudent()) {
+            $studentRecord = \App\Models\PersonalInformation::where('email', $user->email)->first();
+            
+            if (!$studentRecord) {
+                // Log out the user immediately
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                
+                return redirect()->route('login')->withErrors([
+                    'email' => 'Your account is not properly configured. No student record found. Please contact your administrator.',
+                ]);
+            }
+        }
+
         // Check if user needs to change password (first-time login)
         if ($user && $user->needsPasswordChange()) {
             // Redirect students to their profile page

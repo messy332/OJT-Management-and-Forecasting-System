@@ -151,6 +151,39 @@ class DailyTimeRecord extends Model
             $model->attributes['pm_status'] = $model->getPmStatusAttribute();
             $model->attributes['daily_status'] = $model->getDailyStatusAttribute();
         });
+
+        static::saved(function (self $model) {
+            // Update OJT hours_rendered after saving
+            $model->updateOjtHours();
+        });
+
+        static::deleted(function (self $model) {
+            // Update OJT hours_rendered after deleting
+            $model->updateOjtHours();
+        });
+    }
+
+    /**
+     * Update the OJT hours_rendered based on total DTR hours
+     */
+    public function updateOjtHours()
+    {
+        if (!$this->ojt_id) {
+            return;
+        }
+
+        $ojt = OjtInfomation::find($this->ojt_id);
+        if (!$ojt) {
+            return;
+        }
+
+        // Calculate total hours from all DTR records for this OJT
+        $totalHours = static::where('ojt_id', $this->ojt_id)
+            ->sum('total_hours');
+
+        // Update OJT hours_rendered
+        $ojt->hours_rendered = round($totalHours, 2);
+        $ojt->save();
     }
 
     /**
