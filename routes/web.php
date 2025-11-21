@@ -7,6 +7,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\CoordinatorController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\EvaluationController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 
@@ -68,6 +69,10 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     
     // OJT Student Evaluation (View Only)
     Route::get('/ojt/evaluation', [StudentsController::class, 'studentEvaluation'])->name('ojt.evaluation');
+    
+    // OJT Student Evaluation Feedback Form (Full Access)
+    Route::get('/ojt/evaluation/feedback/create', [StudentsController::class, 'createOjtFeedbackForm'])->name('ojt.evaluation.feedback.create');
+    Route::post('/ojt/evaluation/feedback', [EvaluationController::class, 'store'])->name('ojt.evaluation.feedback.store');
     
     // OJT Student Feedback Management
     Route::get('/ojt/feedback', [StudentsController::class, 'ojtStudentFeedback'])->name('ojt.feedback');
@@ -384,10 +389,12 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/tasks', [CoordinatorController::class, 'tasks'])->name('coordinator.tasks');
     Route::get('/coordinator/tasks/{studentId}/view', [CoordinatorController::class, 'viewStudentTasks'])->name('coordinator.tasks.student');
     
-    // 3. Evaluations Management (View Only)
+    // 3. Evaluations Management
     Route::get('/coordinator/evaluations', [CoordinatorController::class, 'evaluations'])->name('coordinator.evaluations');
     Route::get('/coordinator/evaluations/{evaluationId}/view', [CoordinatorController::class, 'viewStudentEvaluation'])->name('coordinator.evaluations.show');
     Route::get('/coordinator/evaluations/student/{studentId}', [CoordinatorController::class, 'getStudentEvaluations'])->name('coordinator.evaluations.student');
+    Route::get('/coordinator/student/{studentId}/evaluation/create', [\App\Http\Controllers\EvaluationController::class, 'create'])->name('coordinator.student.evaluation.create');
+    Route::post('/coordinator/student/{studentId}/evaluation', [\App\Http\Controllers\EvaluationController::class, 'store'])->name('coordinator.student.evaluation.store');
     
     // 4. Attendance Monitoring (View Only)
     Route::get('/coordinator/attendance', [CoordinatorController::class, 'attendanceRecords'])->name('coordinator.attendance');

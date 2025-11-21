@@ -341,11 +341,14 @@
     </div>
 </div>
 
-<!-- Add Feedback Modal -->
+<!-- Add Feedback Modal - Training Supervisor's Feedback Form -->
 <div id="addFeedbackModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
-    <div class="relative top-20 mx-auto p-5 border w-full max-w-2xl shadow-lg rounded-md bg-white">
+    <div class="relative top-10 mx-auto p-6 border w-full max-w-5xl shadow-lg rounded-md bg-white my-10">
         <div class="flex items-center justify-between mb-4">
-            <h3 class="text-xl font-bold text-gray-900">Add New Feedback</h3>
+            <div>
+                <h3 class="text-xl font-bold text-gray-900">Training Supervisor's Feedback Form</h3>
+                <p class="text-sm text-gray-600">Student-Trainee's Performance Feedback</p>
+            </div>
             <button onclick="closeAddFeedbackModal()" class="text-gray-400 hover:text-gray-600">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -353,96 +356,104 @@
             </button>
         </div>
 
-        <form method="POST" action="{{ route('admin.ojt.feedback.store') }}" class="space-y-4">
+        <form method="POST" action="{{ route('evaluations.store') }}" class="space-y-4 max-h-[70vh] overflow-y-auto px-2">
             @csrf
             
             <!-- Student Selection -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Student <span class="text-red-500">*</span></label>
-                <select name="student_id" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="">Select Student</option>
-                    @php
-                        $allStudents = DB::table('personal_information')
-                            ->select('student_id', 'fname', 'lname', 'student_id as student_number')
-                            ->orderBy('lname')
-                            ->orderBy('fname')
-                            ->get();
-                    @endphp
-                    @foreach($allStudents as $student)
-                        <option value="{{ $student->student_id }}">{{ $student->fname }} {{ $student->lname }} ({{ $student->student_number }})</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Office Selection -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                <select name="office_id" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="">Select Office (Optional)</option>
-                    @foreach($offices as $office)
-                        <option value="{{ $office->id }}">{{ $office->name }}</option>
-                    @endforeach
-                </select>
-            </div>
-
-            <!-- Feedback Type -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Feedback Type <span class="text-red-500">*</span></label>
-                <select name="feedback_type" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="company">Company</option>
-                    <option value="supervisor">Supervisor</option>
-                    <option value="experience">Experience</option>
-                    <option value="general">General</option>
-                </select>
-            </div>
-
-            <!-- Rating -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Rating</label>
-                <div class="flex gap-2">
-                    <label class="flex items-center">
-                        <input type="radio" name="rating" value="1" class="mr-1">
-                        <span>⭐ (1)</span>
-                    </label>
-                    <label class="flex items-center">
-                        <input type="radio" name="rating" value="2" class="mr-1">
-                        <span>⭐⭐ (2)</span>
-                    </label>
-                    <label class="flex items-center">
-                        <input type="radio" name="rating" value="3" class="mr-1">
-                        <span>⭐⭐⭐ (3)</span>
-                    </label>
-                    <label class="flex items-center">
-                        <input type="radio" name="rating" value="4" class="mr-1">
-                        <span>⭐⭐⭐⭐ (4)</span>
-                    </label>
-                    <label class="flex items-center">
-                        <input type="radio" name="rating" value="5" class="mr-1" checked>
-                        <span>⭐⭐⭐⭐⭐ (5)</span>
-                    </label>
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Select Student <span class="text-red-500">*</span></label>
+                    <select name="student_id" id="modal_student_id" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500">
+                        <option value="">Select Student</option>
+                        @php
+                            $allStudents = DB::table('personal_information')
+                                ->select('student_id', 'fname', 'lname')
+                                ->orderBy('lname')
+                                ->orderBy('fname')
+                                ->get();
+                        @endphp
+                        @foreach($allStudents as $student)
+                            <option value="{{ $student->student_id }}">{{ $student->fname }} {{ $student->lname }} ({{ $student->student_id }})</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Date of Monitoring</label>
+                    <input type="date" name="evaluation_date" value="{{ date('Y-m-d') }}" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500">
                 </div>
             </div>
 
-            <!-- Feedback Message -->
-            <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Feedback Message <span class="text-red-500">*</span></label>
-                <textarea name="feedback" required rows="5" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500" placeholder="Enter feedback about the OJT experience..."></textarea>
+            <!-- Feedback Criteria Table -->
+            <div class="bg-purple-50 p-4 rounded-lg">
+                <h4 class="font-semibold text-gray-900 mb-3">Feedback Criteria</h4>
+                <div class="overflow-x-auto">
+                    <table class="w-full border-collapse border border-gray-300 text-sm bg-white">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="border border-gray-300 p-2 text-left">Criteria</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">SA</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">A</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">N</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">D</th>
+                                <th class="border border-gray-300 p-2 text-center w-16">SD</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $feedbackCriteria = [
+                                    ['name' => 'feedback_punctual', 'label' => '1. Is punctual in attending work and assignments.'],
+                                    ['name' => 'feedback_knowledge', 'label' => '2. Has sufficient knowledge to contribute in the organization.'],
+                                    ['name' => 'feedback_teamwork', 'label' => '3. Knows how to work with the group.'],
+                                    ['name' => 'feedback_tasks', 'label' => '4. Performs tasks as prescribed in the Internship Training Plan.'],
+                                    ['name' => 'feedback_policies', 'label' => '5. Follows and abides with the policies of the company.'],
+                                    ['name' => 'feedback_conduct', 'label' => '6. Maintains an upright conduct while in the company.'],
+                                    ['name' => 'feedback_traits', 'label' => '7. Shows desirable traits, virtues and work habits.'],
+                                ];
+                            @endphp
+
+                            @foreach($feedbackCriteria as $criterion)
+                            <tr>
+                                <td class="border border-gray-300 p-2">{{ $criterion['label'] }}</td>
+                                @foreach(['SA', 'A', 'N', 'D', 'SD'] as $rating)
+                                <td class="border border-gray-300 p-2 text-center">
+                                    <input type="radio" name="{{ $criterion['name'] }}" value="{{ $rating }}" class="w-4 h-4 text-purple-600 cursor-pointer">
+                                </td>
+                                @endforeach
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
-            <!-- Status -->
+            <!-- Problems Met -->
             <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500">
-                    <option value="pending" selected>Pending</option>
-                    <option value="reviewed">Reviewed</option>
-                    <option value="resolved">Resolved</option>
-                </select>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Problems Met:</label>
+                <textarea name="feedback_problems" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500" placeholder="Describe any problems encountered..."></textarea>
+            </div>
+
+            <!-- Other Concerns -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Other Concerns:</label>
+                <textarea name="feedback_concerns" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-purple-500 focus:border-purple-500" placeholder="Any other concerns or observations..."></textarea>
+            </div>
+
+            <!-- Legend -->
+            <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-xs text-gray-600 font-semibold mb-1">Legend:</p>
+                <p class="text-xs text-gray-600">
+                    <span class="font-semibold">SA</span>-Strongly Agree &nbsp;&nbsp;
+                    <span class="font-semibold">A</span>-Agree &nbsp;&nbsp;
+                    <span class="font-semibold">N</span>-Neither agree or disagree &nbsp;&nbsp;
+                    <span class="font-semibold">D</span>-Disagree &nbsp;&nbsp;
+                    <span class="font-semibold">SD</span>-Strongly Disagree
+                </p>
             </div>
 
             <!-- Buttons -->
-            <div class="flex gap-3 pt-4">
-                <button type="submit" class="flex-1 bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition">
-                    Add Feedback
+            <div class="flex gap-3 pt-4 border-t">
+                <button type="submit" class="flex-1 bg-purple-600 text-white px-6 py-2 rounded-md hover:bg-purple-700 transition">
+                    Submit Feedback
                 </button>
                 <button type="button" onclick="closeAddFeedbackModal()" class="flex-1 bg-gray-200 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-300 transition">
                     Cancel

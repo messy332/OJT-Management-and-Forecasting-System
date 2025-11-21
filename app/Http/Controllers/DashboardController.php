@@ -21,9 +21,11 @@ class DashboardController extends Controller
             return redirect()->route('supervisor.dashboard');
         } elseif ($user->role && $user->role->slug === 'coordinator') {
             return redirect()->route('coordinator.dashboard');
+        } elseif ($user->role && $user->role->slug === 'ojt_student') {
+            return redirect()->route('ojt.dashboard');
         }
 
-        // For OJT students, show the regular dashboard
+        // Fallback for other roles - show generic dashboard
         if ($user->role && $user->role->slug === 'super_admin') {
             // Super Admin sees all data
             $totalStudents = (int) DB::table('personal_information')->count('per_id');

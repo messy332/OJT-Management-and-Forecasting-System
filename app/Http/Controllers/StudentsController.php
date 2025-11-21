@@ -974,9 +974,9 @@ class StudentsController extends Controller
         ];
 
         // Get OJT information
-        $ojt = OjtInfomation::whereHas('schoolInformation.personalInformation', function($query) use ($student) {
-            $query->where('per_id', $student->per_id);
-        })->first();
+        $ojt = OjtInfomation::where('student_id', $student->student_id)
+            ->orderBy('ojt_start_date', 'desc')
+            ->first();
 
         // Get today's attendance record
         $todayAttendance = DailyTimeRecord::where('student_id', $student->student_id)
@@ -984,11 +984,20 @@ class StudentsController extends Controller
             ->first();
 
         // Get attendance statistics
-        $attendanceStats = DailyTimeRecord::getAttendanceSummary($student->student_id);
+        $attendanceSummary = DailyTimeRecord::getAttendanceSummary($student->student_id);
+        $attendanceStats = [
+            'present' => $attendanceSummary['present_days'] ?? 0,
+            'late' => $attendanceSummary['late_days'] ?? 0,
+            'absent' => $attendanceSummary['absent_days'] ?? 0,
+            'total_hours' => $attendanceSummary['total_hours'] ?? 0,
+            'average_hours' => $attendanceSummary['average_hours'] ?? 0,
+            'attendance_rate' => $attendanceSummary['attendance_rate'] ?? 0
+        ];
 
         // Get recent announcements (last 3)
         $announcements = \App\Models\Announcement::getForRole('ojt_student')
-            ->take(3);
+            ->take(3)
+            ->get();
 
         return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'announcements'));
     }
@@ -2261,5 +2270,23 @@ class StudentsController extends Controller
         DB::table('ojt_feedback')->where('id', $id)->delete();
 
         return redirect()->route('ojt.feedback')->with('success', 'Feedback deleted successfully!');
+    }
+
+    /**
+     * Create OJT Feedback Form - Redirect to evaluation create with student ID
+     */
+    public function createOjtFeedbackForm()
+    {
+        $user = Auth::user();
+        
+        // Get student's personal information
+        $personal = PersonalInformation::where('student_id', $user->username)->first();
+        
+        if (!$personal) {
+            return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
+        }
+
+        // Redirect to evaluation create form with student ID
+        return redirect()->route('evaluations.create', ['student_id' => $personal->student_id]);
     }
 }

@@ -78,40 +78,98 @@ class EvaluationController extends Controller
      */
     public function store(Request $request)
     {
+        $user = Auth::user();
+        $userRole = $user->role ? $user->role->slug : null;
+        
         $validated = $request->validate([
             'student_id' => 'required|string|exists:personal_information,student_id',
             'ojt_id' => 'nullable|exists:ojt_infomation,ojt_id',
             'evaluation_date' => 'required|date',
-            'technical_skills_rating' => 'required|integer|min:1|max:5',
-            'communication_rating' => 'required|integer|min:1|max:5',
-            'teamwork_rating' => 'required|integer|min:1|max:5',
-            'punctuality_rating' => 'required|integer|min:1|max:5',
-            'initiative_rating' => 'required|integer|min:1|max:5',
-            'overall_rating' => 'required|integer|min:1|max:5',
-            'comments' => 'nullable|string',
-            'recommendations' => 'nullable|string',
+            // Part I - Supervisor fields
+            'part1_reports_on_time' => 'nullable|integer|min:1|max:5',
+            'part1_reports_regularly' => 'nullable|integer|min:1|max:5',
+            'part1_request_permission' => 'nullable|integer|min:1|max:5',
+            'part1_knows_work_well' => 'nullable|integer|min:1|max:5',
+            'part1_completes_assignment' => 'nullable|integer|min:1|max:5',
+            'part1_works_with_speed' => 'nullable|integer|min:1|max:5',
+            'part1_ensures_quality' => 'nullable|integer|min:1|max:5',
+            'part1_produces_output' => 'nullable|integer|min:1|max:5',
+            'part1_displays_resourcefulness' => 'nullable|integer|min:1|max:5',
+            'part1_requires_less_supervision' => 'nullable|integer|min:1|max:5',
+            'part1_has_initiative' => 'nullable|integer|min:1|max:5',
+            'part1_shows_interest' => 'nullable|integer|min:1|max:5',
+            'part1_accepts_suggestions' => 'nullable|integer|min:1|max:5',
+            'part1_cooperates_well' => 'nullable|integer|min:1|max:5',
+            'part1_exhibits_honesty' => 'nullable|integer|min:1|max:5',
+            'part1_follows_instruction' => 'nullable|integer|min:1|max:5',
+            'part1_observes_safety' => 'nullable|integer|min:1|max:5',
+            'part1_accepts_responsibility' => 'nullable|integer|min:1|max:5',
+            'part1_respects_superiors' => 'nullable|integer|min:1|max:5',
+            'part1_shows_friendliness' => 'nullable|integer|min:1|max:5',
+            'part1_total_points' => 'nullable|numeric',
+            'part1_strengths' => 'nullable|string',
+            'part1_weaknesses' => 'nullable|string',
+            'part1_comments' => 'nullable|string',
+            // Part II - Coordinator fields
+            'part2_in_plant_performance' => 'nullable|numeric|min:0|max:100',
+            'part2_coordinator_appraisal' => 'nullable|numeric|min:0|max:100',
+            'part2_final_grade' => 'nullable|numeric|min:0|max:100',
+            'part2_comments' => 'nullable|string',
         ]);
 
-        $evaluation = Evaluation::create([
+        $evaluationData = [
             'student_id' => $validated['student_id'],
             'ojt_id' => $validated['ojt_id'] ?? null,
             'evaluator_id' => Auth::id(),
             'evaluation_date' => $validated['evaluation_date'],
-            'technical_skills_rating' => $validated['technical_skills_rating'],
-            'communication_rating' => $validated['communication_rating'],
-            'teamwork_rating' => $validated['teamwork_rating'],
-            'punctuality_rating' => $validated['punctuality_rating'],
-            'initiative_rating' => $validated['initiative_rating'],
-            'professionalism_rating' => $validated['overall_rating'],
-            'comments' => $validated['comments'] ?? null,
-            'recommendations' => $validated['recommendations'] ?? null,
-            'status' => 'submitted',
-            'submitted_at' => now(),
-        ]);
+            'status' => 'draft',
+        ];
 
-        // Calculate overall rating
-        $evaluation->overall_rating = $evaluation->calculateOverallRating();
-        $evaluation->save();
+        // Add Part I data if user can edit Part I
+        if (in_array($userRole, ['super_admin', 'supervisor', 'ojt_student'])) {
+            $evaluationData = array_merge($evaluationData, [
+                'part1_reports_on_time' => $validated['part1_reports_on_time'] ?? null,
+                'part1_reports_regularly' => $validated['part1_reports_regularly'] ?? null,
+                'part1_request_permission' => $validated['part1_request_permission'] ?? null,
+                'part1_knows_work_well' => $validated['part1_knows_work_well'] ?? null,
+                'part1_completes_assignment' => $validated['part1_completes_assignment'] ?? null,
+                'part1_works_with_speed' => $validated['part1_works_with_speed'] ?? null,
+                'part1_ensures_quality' => $validated['part1_ensures_quality'] ?? null,
+                'part1_produces_output' => $validated['part1_produces_output'] ?? null,
+                'part1_displays_resourcefulness' => $validated['part1_displays_resourcefulness'] ?? null,
+                'part1_requires_less_supervision' => $validated['part1_requires_less_supervision'] ?? null,
+                'part1_has_initiative' => $validated['part1_has_initiative'] ?? null,
+                'part1_shows_interest' => $validated['part1_shows_interest'] ?? null,
+                'part1_accepts_suggestions' => $validated['part1_accepts_suggestions'] ?? null,
+                'part1_cooperates_well' => $validated['part1_cooperates_well'] ?? null,
+                'part1_exhibits_honesty' => $validated['part1_exhibits_honesty'] ?? null,
+                'part1_follows_instruction' => $validated['part1_follows_instruction'] ?? null,
+                'part1_observes_safety' => $validated['part1_observes_safety'] ?? null,
+                'part1_accepts_responsibility' => $validated['part1_accepts_responsibility'] ?? null,
+                'part1_respects_superiors' => $validated['part1_respects_superiors'] ?? null,
+                'part1_shows_friendliness' => $validated['part1_shows_friendliness'] ?? null,
+                'part1_total_points' => $validated['part1_total_points'] ?? null,
+                'part1_strengths' => $validated['part1_strengths'] ?? null,
+                'part1_weaknesses' => $validated['part1_weaknesses'] ?? null,
+                'part1_comments' => $validated['part1_comments'] ?? null,
+                'part1_evaluator_id' => Auth::id(),
+                'part1_submitted_at' => now(),
+            ]);
+        }
+
+        // Add Part II data if user can edit Part II
+        if (in_array($userRole, ['super_admin', 'coordinator'])) {
+            $evaluationData = array_merge($evaluationData, [
+                'part2_in_plant_performance' => $validated['part2_in_plant_performance'] ?? null,
+                'part2_coordinator_appraisal' => $validated['part2_coordinator_appraisal'] ?? null,
+                'part2_final_grade' => $validated['part2_final_grade'] ?? null,
+                'part2_comments' => $validated['part2_comments'] ?? null,
+                'part2_evaluator_id' => Auth::id(),
+                'part2_submitted_at' => now(),
+            ]);
+        }
+
+        $evaluation = Evaluation::create($evaluationData);
 
         return redirect()->route('evaluations.show', $evaluation)
             ->with('success', 'Evaluation submitted successfully');
