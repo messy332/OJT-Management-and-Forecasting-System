@@ -20,20 +20,20 @@ class HteAdminSeeder extends Seeder
         }
 
         // Create HTE Admin user if not exists
-        $hteAdmin = User::where('email', 'hte@admin.com')->first();
+        $hteAdmin = User::where('email', 'startect@gmail.com')->first();
         
         if (!$hteAdmin) {
             User::create([
-                'name' => 'HTE Admin',
-                'email' => 'hte@admin.com',
-                'password' => Hash::make('password'),
+                'name' => 'Startech',
+                'email' => 'startect@gmail.com',
+                'password' => Hash::make('startect_1010'),
                 'role_id' => $hteAdminRole->id,
                 'email_verified_at' => now(),
             ]);
             
             $this->command->info('HTE Admin user created successfully!');
-            $this->command->info('Email: hte@admin.com');
-            $this->command->info('Password: password');
+            $this->command->info('Email: startect@gmail.com');
+            $this->command->info('Password: startect_1010');
         } else {
             $this->command->info('HTE Admin user already exists.');
         }

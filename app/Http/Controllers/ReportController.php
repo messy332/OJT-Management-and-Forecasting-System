@@ -25,7 +25,8 @@ class ReportController extends Controller
             })
             ->select(
                 'oi.ojt_id','oi.assigned_office','oi.required_ojt_hours','oi.hours_rendered','oi.ojt_start_date','oi.ojt_end_date',
-                'oi.supervisor_fname','oi.coordinator_fname','oi.coordinator_contact_number','oi.skills_specialization', DB::raw('oi.ojt_status as ojt_status_overall')
+                'oi.supervisor_fname','oi.coordinator_fname','oi.coordinator_contact_number','oi.skills_specialization', 
+                'oi.hte_admin_fname', 'oi.hte_name', DB::raw('oi.ojt_status as ojt_status_overall')
             )
             ->orderByDesc('oi.ojt_start_date')
             ->first();

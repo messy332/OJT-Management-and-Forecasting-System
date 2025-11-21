@@ -351,6 +351,13 @@ class CoordinatorController extends Controller
             $nextSchoolId = (int) (SchoolInformation::max('school_id') ?? 0) + 1;
             $nextOjtId = (int) (OjtInfomation::max('ojt_id') ?? 0) + 1;
             
+            // Generate username: fname+lname (no spaces, no dots)
+            $firstName = strtolower(trim($validated['fname']));
+            $lastName = strtolower(trim($validated['lname']));
+            $firstName = preg_replace('/[^a-z0-9]/', '', $firstName);
+            $lastName = preg_replace('/[^a-z0-9]/', '', $lastName);
+            $username = $firstName . $lastName;
+            
             // Create Personal Information
             $personal = PersonalInformation::create([
                 'per_id' => $nextPerId,
@@ -365,6 +372,8 @@ class CoordinatorController extends Controller
                 'email' => $validated['email'] ?? null,
                 'person_contact' => $validated['person_contact'] ?? null,
                 'person_contact_number' => $validated['person_contact_number'] ?? null,
+                'username' => $username,
+                'password' => '', // Password stored in users table
             ]);
             
             // Create School Information
@@ -396,10 +405,24 @@ class CoordinatorController extends Controller
                 'ojt_start_date' => now(),
             ]);
             
+            // Create User Account for student
+            $studentRole = Role::where('slug', 'ojt_student')->first();
+            if ($studentRole) {
+                User::create([
+                    'name' => $validated['fname'] . ' ' . $validated['lname'],
+                    'email' => $validated['email'] ?: $username . '@gmail.com',
+                    'password' => Hash::make('12345678'), // Default password
+                    'role_id' => $studentRole->id,
+                    'is_active' => true,
+                    'must_change_password' => true,
+                    'email_verified_at' => now(),
+                ]);
+            }
+            
             DB::commit();
             
             return redirect()->route('coordinator.students.personal.index')
-                ->with('status', 'Student added successfully!');
+                ->with('status', 'Student added successfully! Default password: 12345678');
                 
         } catch (\Exception $e) {
             DB::rollBack();

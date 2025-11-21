@@ -1231,28 +1231,21 @@ class StudentsController extends Controller
             ]);
         }
 
-        // Generate username from first name and last name (firstname.lastname format)
+        // Generate username from first name and last name (fnamelname format - no spaces, no dots)
         $firstName = strtolower(trim($student->fname));
         $lastName = strtolower(trim($student->lname));
         
-        // Replace spaces with hyphens and remove special characters
-        $firstName = preg_replace('/[^a-z0-9]/', '-', $firstName);
-        $lastName = preg_replace('/[^a-z0-9]/', '-', $lastName);
+        // Remove spaces and special characters, keep only letters and numbers
+        $firstName = preg_replace('/[^a-z0-9]/', '', $firstName);
+        $lastName = preg_replace('/[^a-z0-9]/', '', $lastName);
         
-        // Remove multiple consecutive hyphens
-        $firstName = preg_replace('/-+/', '-', $firstName);
-        $lastName = preg_replace('/-+/', '-', $lastName);
-        
-        // Remove leading/trailing hyphens
-        $firstName = trim($firstName, '-');
-        $lastName = trim($lastName, '-');
-        
-        $username = $firstName . '.' . $lastName;
+        // Username format: fname+lname (e.g., juandelacruz)
+        $username = $firstName . $lastName;
         
         // Create user account
         $user = User::create([
             'name' => $student->fname . ' ' . $student->lname, // Display name
-            'email' => $student->email ?: $username . '@student.local',
+            'email' => $student->email ?: $username . '@gmail.com',
             'password' => bcrypt('12345678'), // Default password
             'role_id' => $studentRole->id,
             'is_active' => true,
