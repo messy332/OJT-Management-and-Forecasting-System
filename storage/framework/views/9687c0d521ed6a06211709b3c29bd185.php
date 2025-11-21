@@ -51,7 +51,35 @@
                     </li>
 
                     <!-- 📋 Tasks & Evaluations Management -->
-                    
+                    <li class="pt-2">
+                      <div class="px-3 text-xs uppercase tracking-wide text-green-100/80 flex items-center gap-1">
+                        Tasks & Evaluations
+                      </div>
+                    </li>
+                    <li>
+                      <a href="<?php echo e(route('admin.overview')); ?>" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700 <?php echo e(request()->routeIs('admin.overview') ? 'bg-green-700' : ''); ?>">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                        </svg>
+                        <span>Overview Dashboard</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="<?php echo e(route('admin.tasks')); ?>" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700 <?php echo e(request()->routeIs('admin.tasks') ? 'bg-green-700' : ''); ?>">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3-6h.75a2.25 2.25 0 0 1 2.25 2.25v4.5a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25v-4.5A2.25 2.25 0 0 1 6 12h.75m7.5-9v2.25m0 0h3.75m-3.75 0h-3.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        <span>All Tasks</span>
+                      </a>
+                    </li>
+                    <li>
+                      <a href="<?php echo e(route('admin.evaluations')); ?>" class="flex items-center gap-3 py-2 px-3 rounded text-white hover:bg-green-700 <?php echo e(request()->routeIs('admin.evaluations') ? 'bg-green-700' : ''); ?>">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3-6h.75a2.25 2.25 0 0 1 2.25 2.25v4.5a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25v-4.5A2.25 2.25 0 0 1 6 12h.75m7.5-9v2.25m0 0h3.75m-3.75 0h-3.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                        </svg>
+                        <span>All Evaluations</span>
+                      </a>
+                    </li> --}}
 
                     <!-- 👥 User & Student Management -->
                     <li class="pt-2">

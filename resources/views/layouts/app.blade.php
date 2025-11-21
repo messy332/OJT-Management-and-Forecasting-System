@@ -56,7 +56,7 @@
                     </li>
 
                     <!-- 📋 Tasks & Evaluations Management -->
-                    {{-- <li class="pt-2">
+                    <li class="pt-2">
                       <div class="px-3 text-xs uppercase tracking-wide text-green-100/80 flex items-center gap-1">
                         Tasks & Evaluations
                       </div>
