@@ -24,7 +24,7 @@
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Assigned Students -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('supervisor.students') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Assigned</p>
@@ -37,10 +37,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Active Students -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('supervisor.students', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Active Students</p>
@@ -53,10 +53,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Completed Students -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('supervisor.students', ['status' => 'Completed']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Completed</p>
@@ -69,10 +69,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Pending Approvals -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('supervisor.attendance') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pending Approvals</p>
@@ -85,7 +85,7 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <!-- Task & Evaluation Management Row -->

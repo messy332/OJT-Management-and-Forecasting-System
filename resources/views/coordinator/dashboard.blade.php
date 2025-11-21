@@ -33,7 +33,7 @@
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Students -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('coordinator.students') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Students</p>
@@ -46,10 +46,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Ongoing OJT Students -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('coordinator.students', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Ongoing OJT Students</p>
@@ -62,10 +62,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Partner Companies -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('coordinator.offices') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Partner Companies</p>
@@ -78,10 +78,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Pending Students -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200">
+                    <a href="{{ route('coordinator.students', ['status' => 'Pending']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pending Students</p>
@@ -94,7 +94,7 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
                 </div>
 
                 <!-- Recent Student Distributions -->
