@@ -36,7 +36,7 @@
         <!-- Key Metrics Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Users Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-100 hover-lift card-hover">
+                    <a href="{{ route('admin.users') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-100 hover-lift card-hover cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Users</p>
@@ -49,10 +49,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Total Students Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-200 hover-lift card-hover">
+                    <a href="{{ route('students.personal.index') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-200 hover-lift card-hover cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Students</p>
@@ -66,10 +66,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Active OJTs Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-300 hover-lift card-hover">
+                    <a href="{{ route('students.personal.index', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-300 hover-lift card-hover cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Active OJTs</p>
@@ -82,10 +82,10 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
 
                     <!-- Pending Requests Card -->
-                    <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-400 hover-lift card-hover">
+                    <a href="{{ route('students.personal.index', ['status' => 'Pending']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-400 hover-lift card-hover cursor-pointer hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pending Requests</p>
@@ -98,7 +98,7 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
         </div>
 
                 </div>
