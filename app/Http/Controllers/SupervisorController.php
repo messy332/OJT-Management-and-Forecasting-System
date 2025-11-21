@@ -171,7 +171,9 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname'
+                    'oi.supervisor_fname',
+                    'oi.hte_name',
+                    'oi.coordinator_fname'
                 );
         } else {
             // For super admin, show all students (LEFT JOIN to include students without OJT)
@@ -184,7 +186,9 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname'
+                    'oi.supervisor_fname',
+                    'oi.hte_name',
+                    'oi.coordinator_fname'
                 );
         }
 
@@ -257,7 +261,9 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname'
+                    'oi.supervisor_fname',
+                    'oi.hte_name',
+                    'oi.coordinator_fname'
                 );
         } else {
             // For super admin, show all students (LEFT JOIN to include students without OJT)
@@ -270,7 +276,9 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname'
+                    'oi.supervisor_fname',
+                    'oi.hte_name',
+                    'oi.coordinator_fname'
                 );
         }
 

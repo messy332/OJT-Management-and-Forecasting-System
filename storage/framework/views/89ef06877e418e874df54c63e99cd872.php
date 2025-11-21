@@ -1,31 +1,23 @@
 <?php $__env->startSection('content'); ?>
 <div class="py-6 bg-gray-50 min-h-screen">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <!-- Main Dashboard Container -->
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-            <!-- Dashboard Header -->
-            <div class="bg-green-600 overflow-hidden shadow-lg sm:rounded-2xl p-6">
+    <!-- Dashboard Header -->
+    <div class="px-6 py-6">
                 <div class="flex items-center justify-between flex-wrap gap-4">
                     <div class="flex items-center">
-                        <div class="w-14 h-14 bg-white bg-opacity-20 rounded-xl flex items-center justify-center mr-4">
-                            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-14 h-14  flex items-center justify-center mr-4">
+                            <svg class="w-7 h-7 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                             </svg>
                         </div>
                         <div>
-                            <h1 class="text-2xl font-bold text-white mb-1">Supervisor Dashboard</h1>
-                            <p class="text-green-100 text-sm">Welcome back, <?php echo e(Auth::user()->name); ?>!</p>
+                            <h1 class="text-2xl font-bold text-black mb-1">Supervisor Dashboard</h1>
                         </div>
-                    </div>
-                    <div class="text-right">
-                        <p class="text-green-100 text-sm"><?php echo e(now()->format('l, F j, Y')); ?></p>
-                        <p class="text-white text-lg font-semibold" id="currentTime"><?php echo e(now()->format('g:i A')); ?></p>
                     </div>
                 </div>
             </div>
 
-            <!-- Dashboard Content -->
-            <div class="p-6">
+    <!-- Dashboard Content -->
+    <div class="px-6">
 
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -251,6 +243,16 @@
 
                                                 </p>
                                                 <p class="text-xs text-gray-600"><?php echo e($student->student_id); ?></p>
+                                                <?php if($student->hte_admin_fname || $student->coordinator_fname): ?>
+                                                    <p class="text-xs text-gray-500 mt-0.5">
+                                                        Assigned by: 
+                                                        <?php if($student->hte_admin_fname): ?>
+                                                            <span class="text-purple-600 font-medium"><?php echo e($student->hte_admin_fname); ?></span>
+                                                        <?php elseif($student->coordinator_fname): ?>
+                                                            <span class="text-green-600 font-medium"><?php echo e($student->coordinator_fname); ?></span>
+                                                        <?php endif; ?>
+                                                    </p>
+                                                <?php endif; ?>
                                             </div>
                                         </div>
                                         <div class="text-right">
@@ -351,8 +353,6 @@
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 </div>
 
 <script>
