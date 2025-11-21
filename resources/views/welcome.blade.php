@@ -1217,13 +1217,45 @@
                     </button>
                 </div>
 
+                @if (session('status'))
+                    <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-green-800">{{ session('status') }}</p>
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
+                @if ($errors->any())
+                    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="ml-3">
+                                @foreach ($errors->all() as $error)
+                                    <p class="text-sm font-medium text-red-800">{{ $error }}</p>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('password.email') }}">
                     @csrf
                     <div class="space-y-4">
                         <div>
                             <label for="forgot_email" class="block text-sm font-medium text-slate-700 mb-2">Email
                                 Address</label>
-                            <input type="email" id="forgot_email" name="email" required
+                            <input type="email" id="forgot_email" name="email" value="{{ old('email') }}" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter your email">
                         </div>
@@ -1263,13 +1295,30 @@
                     </button>
                 </div>
 
+                @if ($errors->any())
+                    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="ml-3">
+                                @foreach ($errors->all() as $error)
+                                    <p class="text-sm font-medium text-red-800">{{ $error }}</p>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                @endif
+
                 <form method="POST" action="{{ route('register') }}">
                     @csrf
                     <div class="space-y-4">
                         <div>
                             <label for="name" class="block text-sm font-medium text-slate-700 mb-2">Full
                                 Name</label>
-                            <input type="text" id="name" name="name" required
+                            <input type="text" id="name" name="name" value="{{ old('name') }}" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter your full name">
                         </div>
@@ -1277,7 +1326,7 @@
                         <div>
                             <label for="reg_email" class="block text-sm font-medium text-slate-700 mb-2">Email
                                 Address</label>
-                            <input type="email" id="reg_email" name="email" required
+                            <input type="email" id="reg_email" name="email" value="{{ old('email') }}" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter your email">
                         </div>
@@ -1304,19 +1353,7 @@
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 <option value="">Select a role</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" data-slug="{{ $role->slug }}">
-                                        @if ($role->slug == 'super_admin')
-                                            🥇
-                                        @endif
-                                        @if ($role->slug == 'supervisor')
-                                            🧑‍🏫
-                                        @endif
-                                        @if ($role->slug == 'coordinator')
-                                            🧑‍💼
-                                        @endif
-                                        @if ($role->slug == 'ojt_student')
-                                            🧑‍🎓
-                                        @endif
+                                    <option value="{{ $role->id }}" data-slug="{{ $role->slug }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
                                         {{ $role->name }}
                                     </option>
                                 @endforeach

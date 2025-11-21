@@ -225,6 +225,10 @@
                         <p class="text-sm text-gray-600 mt-1">({{ $ojt->coordinator_contact_number }})</p>
                         @endif
                     </div>
+                    <div>
+                        <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide">HTE Admin</p>
+                        <p class="text-base text-gray-900 mt-1">{{ $ojt->hte_admin_fname ?? 'Not Assigned' }}</p>
+                    </div>
                 </div>
 
                 @if($ojt->skills_specialization)

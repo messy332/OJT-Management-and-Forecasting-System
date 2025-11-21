@@ -1,29 +1,18 @@
 <?php $__env->startSection('content'); ?>
-<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-    <!-- Navigation Tabs -->
-    <div class="mb-6">
-        <div class="border-b border-gray-200">
-            <nav class="-mb-px flex space-x-8">
-                <a href="<?php echo e(route('ojt.tasks')); ?>" 
-                   class="border-blue-500 text-blue-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
-                    My Tasks
-                </a>
-                <a href="<?php echo e(route('ojt.evaluation')); ?>" 
-                   class="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
-                    My Evaluation
-                </a>
-            </nav>
-        </div>
-    </div>
-
-    <div class="mb-8">
-        <div class="flex justify-between items-center">
-            <div>
-                <h1 class="text-3xl font-bold text-gray-900">My Tasks</h1>
-                <p class="mt-2 text-gray-600">View your assigned tasks. Your supervisor will mark tasks as completed.</p>
+<div class="py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="flex items-center gap-4">
+                <svg class="w-8 h-8 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
+                </svg>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">My Tasks</h2>
+                    <p class="text-gray-600 mt-1">Tasks assigned by your supervisor</p>
+                </div>
             </div>
         </div>
-    </div>
 
     <!-- Tasks List -->
     <div class="bg-white rounded-lg shadow-sm border border-gray-200">

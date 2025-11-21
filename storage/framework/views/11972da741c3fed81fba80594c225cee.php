@@ -7,22 +7,18 @@
             <p class="text-gray-600 mb-4">Welcome back, <span class="font-semibold text-gray-800"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></span></p>
             
             <!-- Search Bar -->
-            <form id="dashboardSearchForm" class="relative w-full">
-                <!-- Search Icon - Left -->
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="w-full">
+                <div class="relative">
+                    <input type="text" 
+                           id="dashboardSearch" 
+                           placeholder="Search tasks, hours, or activities..." 
+                           class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
+                    <svg class="absolute left-3 top-3 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </div>
-                
-                <input 
-                    type="text" 
-                    id="dashboardSearch"
-                    name="search"
-                    placeholder="Search dashboard (try: tasks, attendance, evaluation)..." 
-                    class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black hover:border-black transition-all"
-                >
-            </form>
+                <div id="searchResults" class="hidden mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-96 overflow-y-auto"></div>
+            </div>
         </div>
 
         <!-- Key Metrics Cards -->
@@ -147,13 +143,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    // Dashboard Search Functionality
-    document.getElementById('dashboardSearch').addEventListener('input', function(e) {
-        const searchTerm = e.target.value.toLowerCase();
-        // Simple search highlighting - can be expanded
-        console.log('Searching for:', searchTerm);
-    });
-
     // Tasks Donut Chart
     const tasksCtx = document.getElementById('tasksChart').getContext('2d');
     const completedTasks = <?php echo e($taskStats['completed']); ?>;
@@ -329,19 +318,23 @@
     }
 
     .animate-fade-in-down {
-        animation: fade-in-down 0.5s ease-out;
+        animation: fade-in-down 0.5s ease-out forwards;
+        opacity: 0;
     }
 
     .animate-fade-in-up {
-        animation: fade-in-up 0.5s ease-out;
+        animation: fade-in-up 0.5s ease-out forwards;
+        opacity: 0;
     }
 
     .animate-fade-in-left {
-        animation: fade-in-left 0.5s ease-out;
+        animation: fade-in-left 0.5s ease-out forwards;
+        opacity: 0;
     }
 
     .animate-fade-in-right {
-        animation: fade-in-right 0.5s ease-out;
+        animation: fade-in-right 0.5s ease-out forwards;
+        opacity: 0;
     }
 
     .delay-100 {

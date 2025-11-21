@@ -994,10 +994,6 @@ class StudentsController extends Controller
             'attendance_rate' => $attendanceSummary['attendance_rate'] ?? 0
         ];
 
-        // Get recent announcements (last 3)
-        $announcements = \App\Models\Announcement::getForRole('ojt_student')
-            ->take(3);
-
         // Get weekly hours data (last 4 weeks)
         $weeklyHours = [];
         for ($i = 3; $i >= 0; $i--) {
@@ -1011,7 +1007,7 @@ class StudentsController extends Controller
             $weeklyHours[] = round($hours, 1);
         }
 
-        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'announcements', 'weeklyHours'));
+        return view('ojt.dashboard', compact('student', 'tasks', 'taskStats', 'ojt', 'todayAttendance', 'attendanceStats', 'weeklyHours'));
     }
 
     /**

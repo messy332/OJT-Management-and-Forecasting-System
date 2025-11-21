@@ -112,7 +112,7 @@ class ComprehensiveOjtStudentsSeeder extends Seeder
         $firstName = $this->getFirstName($index);
         $lastName = $this->getLastName($index);
         $fullName = "{$firstName} {$lastName}";
-        $email = strtolower(str_replace(' ', '.', $firstName)) . '.' . strtolower($lastName) . '.' . $studentId . '@student.csucc.edu.ph';
+        $email = strtolower(str_replace(' ', '', $firstName)) . '.' . strtolower($lastName) . '@gmail.com';
         
         // 1. Create Personal Information
         PersonalInformation::create([

@@ -287,6 +287,18 @@
                         </div>
 
                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Coordinator</label>
+                            <input type="text" value="{{ $ojt->coordinator_fname ?? 'Not Assigned' }}" disabled
+                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 text-gray-600">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">HTE Admin</label>
+                            <input type="text" value="{{ $ojt->hte_admin_fname ?? 'Not Assigned' }}" disabled
+                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 text-gray-600">
+                        </div>
+
+                        <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Required Hours</label>
                             <input type="text" value="{{ $ojt->required_ojt_hours ?? '0' }} hours" disabled
                                    class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 text-gray-600">

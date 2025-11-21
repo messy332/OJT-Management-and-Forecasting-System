@@ -1,98 +1,80 @@
 
 
 <?php $__env->startSection('content'); ?>
-<div class="py-8 bg-gray-50 min-h-screen">
+<div class="py-6">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header with Navigation -->
-        <div class="mb-6 flex items-center justify-between">
-            <a href="<?php echo e(route('ojt.dashboard')); ?>" class="inline-flex items-center text-blue-600 hover:text-blue-800">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                Back to Dashboard
-            </a>
-            <a href="<?php echo e(route('ojt.attendance.list')); ?>" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
-                </svg>
-                View List
-            </a>
-        </div>
-
-        <!-- Student Info Card -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-4">
-                            <span class="text-white font-bold text-xl">
-                                <?php echo e(substr($student->fname, 0, 1)); ?><?php echo e(substr($student->lname, 0, 1)); ?>
-
-                            </span>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-900"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></h2>
-                            <p class="text-gray-600"><?php echo e($student->student_id); ?></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Summary Statistics -->
-        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Header -->
+        <div class="mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <svg class="w-8 h-8 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
+                    <h2 class="text-2xl font-bold text-gray-900">My Attendance Records</h2>
+                </div>
+                <a href="<?php echo e(route('ojt.attendance.list')); ?>" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
+                    </svg>
+                    View List
+                </a>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
                     <div>
-                        <p class="text-sm text-blue-600">Total Days</p>
-                        <p class="text-2xl font-bold text-blue-900"><?php echo e($summary['total_days']); ?></p>
+                        <p class="text-sm text-blue-600 font-medium">Total Days</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1"><?php echo e($summary['total_days']); ?></p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-green-600">Present</p>
-                        <p class="text-2xl font-bold text-green-900"><?php echo e($summary['present_days']); ?></p>
+                        <p class="text-sm text-green-600 font-medium">Present</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1"><?php echo e($summary['present_days']); ?></p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-yellow-600">Late</p>
-                        <p class="text-2xl font-bold text-yellow-900"><?php echo e($summary['late_days']); ?></p>
+                        <p class="text-sm text-yellow-600 font-medium">Late</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1"><?php echo e($summary['late_days']); ?></p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-red-600">Absent</p>
-                        <p class="text-2xl font-bold text-red-900"><?php echo e($summary['absent_days']); ?></p>
+                        <p class="text-sm text-red-600 font-medium">Absent</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1"><?php echo e($summary['absent_days']); ?></p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-purple-600">Total Hours</p>
-                        <p class="text-2xl font-bold text-purple-900"><?php echo e(number_format($summary['total_hours'], 1)); ?></p>
+                        <p class="text-sm text-purple-600 font-medium">Total Hours</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1"><?php echo e(number_format($summary['total_hours'], 1)); ?></p>
                     </div>
                 </div>
             </div>

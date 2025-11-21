@@ -1215,13 +1215,45 @@
                     </button>
                 </div>
 
+                <?php if(session('status')): ?>
+                    <div class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-green-800"><?php echo e(session('status')); ?></p>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if($errors->any()): ?>
+                    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="ml-3">
+                                <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <p class="text-sm font-medium text-red-800"><?php echo e($error); ?></p>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
                 <form method="POST" action="<?php echo e(route('password.email')); ?>">
                     <?php echo csrf_field(); ?>
                     <div class="space-y-4">
                         <div>
                             <label for="forgot_email" class="block text-sm font-medium text-slate-700 mb-2">Email
                                 Address</label>
-                            <input type="email" id="forgot_email" name="email" required
+                            <input type="email" id="forgot_email" name="email" value="<?php echo e(old('email')); ?>" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter your email">
                         </div>
@@ -1261,13 +1293,30 @@
                     </button>
                 </div>
 
+                <?php if($errors->any()): ?>
+                    <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <div class="flex">
+                            <svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                    clip-rule="evenodd" />
+                            </svg>
+                            <div class="ml-3">
+                                <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                    <p class="text-sm font-medium text-red-800"><?php echo e($error); ?></p>
+                                <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                            </div>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
                 <form method="POST" action="<?php echo e(route('register')); ?>">
                     <?php echo csrf_field(); ?>
                     <div class="space-y-4">
                         <div>
                             <label for="name" class="block text-sm font-medium text-slate-700 mb-2">Full
                                 Name</label>
-                            <input type="text" id="name" name="name" required
+                            <input type="text" id="name" name="name" value="<?php echo e(old('name')); ?>" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter your full name">
                         </div>
@@ -1275,7 +1324,7 @@
                         <div>
                             <label for="reg_email" class="block text-sm font-medium text-slate-700 mb-2">Email
                                 Address</label>
-                            <input type="email" id="reg_email" name="email" required
+                            <input type="email" id="reg_email" name="email" value="<?php echo e(old('email')); ?>" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                                 placeholder="Enter your email">
                         </div>
@@ -1302,19 +1351,7 @@
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 <option value="">Select a role</option>
                                 <?php $__currentLoopData = $roles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $role): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <option value="<?php echo e($role->id); ?>" data-slug="<?php echo e($role->slug); ?>">
-                                        <?php if($role->slug == 'super_admin'): ?>
-                                            🥇
-                                        <?php endif; ?>
-                                        <?php if($role->slug == 'supervisor'): ?>
-                                            🧑‍🏫
-                                        <?php endif; ?>
-                                        <?php if($role->slug == 'coordinator'): ?>
-                                            🧑‍💼
-                                        <?php endif; ?>
-                                        <?php if($role->slug == 'ojt_student'): ?>
-                                            🧑‍🎓
-                                        <?php endif; ?>
+                                    <option value="<?php echo e($role->id); ?>" data-slug="<?php echo e($role->slug); ?>" <?php echo e(old('role_id') == $role->id ? 'selected' : ''); ?>>
                                         <?php echo e($role->name); ?>
 
                                     </option>

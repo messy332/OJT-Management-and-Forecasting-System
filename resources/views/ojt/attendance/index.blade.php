@@ -1,194 +1,129 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-8 bg-gray-50 min-h-screen">
+<div class="py-6">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
-                            <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-900">My Attendance Records</h2>
-                            <p class="text-gray-600 mt-1">View your attendance history and statistics</p>
-                        </div>
-                    </div>
-                    <a href="{{ route('ojt.attendance.print') }}" 
-                       target="_blank"
-                       class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
-                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
-                        </svg>
-                        Print DTR
-                    </a>
+        <div class="mb-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <svg class="w-8 h-8 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                    </svg>
+                    <h2 class="text-2xl font-bold text-gray-900">My Attendance Records</h2>
                 </div>
+                <a href="{{ route('ojt.attendance.print') }}" 
+                   target="_blank"
+                   class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
+                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M5 4v3H4a2 2 0 00-2 2v3a2 2 0 002 2h1v2a2 2 0 002 2h6a2 2 0 002-2v-2h1a2 2 0 002-2V9a2 2 0 00-2-2h-1V4a2 2 0 00-2-2H7a2 2 0 00-2 2zm8 0H7v3h6V4zM6 9a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd"/>
+                    </svg>
+                    Print DTR
+                </a>
             </div>
         </div>
-
-        <!-- Student Information -->
-        @if($ojtInfo)
-        <div class="bg-white rounded-lg shadow-sm mb-6">
-            <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">OJT Information</h3>
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500">Student ID</label>
-                        <p class="text-sm text-gray-900">{{ $student->student_id }}</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500">Office</label>
-                        <p class="text-sm text-gray-900">{{ $ojtInfo->assigned_office }}</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500">Supervisor</label>
-                        <p class="text-sm text-gray-900">{{ $ojtInfo->supervisor_fname }}</p>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-medium text-gray-500">Status</label>
-                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
-                            @if($ojtInfo->ojt_status == 'Ongoing') bg-green-100 text-green-800
-                            @elseif($ojtInfo->ojt_status == 'Completed') bg-blue-100 text-blue-800
-                            @elseif($ojtInfo->ojt_status == 'Pending') bg-yellow-100 text-yellow-800
-                            @else bg-gray-100 text-gray-800 @endif">
-                            {{ $ojtInfo->ojt_status }}
-                        </span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        @endif
 
         <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600">Total Records</p>
-                        <p class="text-2xl font-bold text-blue-900">{{ number_format($stats['total']) }}</p>
+                        <p class="text-sm text-blue-600 font-medium">Total Records</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($stats['total']) }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-green-600">Present</p>
-                        <p class="text-2xl font-bold text-green-900">{{ number_format($stats['present']) }}</p>
+                        <p class="text-sm text-green-600 font-medium">Present</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($stats['present']) }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-yellow-600">Late</p>
-                        <p class="text-2xl font-bold text-yellow-900">{{ number_format($stats['late']) }}</p>
+                        <p class="text-sm text-yellow-600 font-medium">Late</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($stats['late']) }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-red-600">Absent</p>
-                        <p class="text-2xl font-bold text-red-900">{{ number_format($stats['absent']) }}</p>
+                        <p class="text-sm text-red-600 font-medium">Absent</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($stats['absent']) }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-purple-600">Attendance Rate</p>
-                        <p class="text-2xl font-bold text-purple-900">{{ $stats['attendance_rate'] }}%</p>
+                        <p class="text-sm text-purple-600 font-medium">Attendance Rate</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ $stats['attendance_rate'] }}%</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Filters and Search -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <h3 class="text-lg font-semibold text-gray-900 mb-4">Filter & Search</h3>
-                <form method="GET" action="{{ route('ojt.attendance.list') }}" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <!-- Search -->
-                        <div>
-                            <label for="search" class="block text-sm font-medium text-gray-700 mb-1">Search</label>
-                            <input type="text" 
-                                   id="search" 
-                                   name="search" 
-                                   value="{{ request('search') }}"
-                                   placeholder="Search records..."
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-black hover:border-black">
-                        </div>
-
-                        <!-- Status Filter -->
-                        <div>
-                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                            <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">All Status</option>
-                                @foreach($statuses as $status)
-                                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                        {{ $status }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-
-                        <!-- Date From -->
-                        <div>
-                            <label for="date_from" class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
-                            <input type="date" 
-                                   id="date_from" 
-                                   name="date_from" 
-                                   value="{{ request('date_from') }}"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
-
-                        <!-- Date To -->
-                        <div>
-                            <label for="date_to" class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
-                            <input type="date" 
-                                   id="date_to" 
-                                   name="date_to" 
-                                   value="{{ request('date_to') }}"
-                                   class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
+        <!-- Filters -->
+        <div class="mb-6">
+            <form method="GET" action="{{ route('ojt.attendance.list') }}" id="filterForm">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Status Filter -->
+                    <div>
+                        <select id="status" 
+                                name="status" 
+                                onchange="document.getElementById('filterForm').submit()"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Status</option>
+                            @foreach($statuses as $status)
+                                <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
+                                    {{ $status }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <div class="flex items-center space-x-3">
-                        <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                            </svg>
-                            Apply Filters
-                        </button>
-                        <a href="{{ route('ojt.attendance.list') }}" class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
-                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
-                            </svg>
-                            Clear Filters
-                        </a>
+                    <!-- Date From -->
+                    <div>
+                        <input type="date" 
+                               id="date_from" 
+                               name="date_from" 
+                               value="{{ request('date_from') }}"
+                               placeholder="From Date"
+                               onchange="document.getElementById('filterForm').submit()"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
-                </form>
-            </div>
+
+                    <!-- Date To -->
+                    <div>
+                        <input type="date" 
+                               id="date_to" 
+                               name="date_to" 
+                               value="{{ request('date_to') }}"
+                               placeholder="To Date"
+                               onchange="document.getElementById('filterForm').submit()"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+            </form>
         </div>
 
         <!-- Attendance Records Table -->
