@@ -207,12 +207,12 @@
                                     </div>
                                 </div>
 
-                                <a href="{{ route('evaluations.index') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
+                                <button onclick="alert('Coming Soon')" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
                                     <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                     </svg>
                                     Manage Evaluations
-                                </a>
+                                </button>
                             @else
                                 <div class="text-center py-8 text-gray-500">
                                     <p class="font-medium">Evaluation statistics not available</p>

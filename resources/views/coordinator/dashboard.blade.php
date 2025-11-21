@@ -251,42 +251,12 @@
                             </div>
                         </div>
 
-                        <div class="relative" x-data="{ open: false }">
-                            <button @click="open = !open" class="w-full bg-green-600 hover:bg-green-700 text-white text-center font-semibold py-3.5 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center">
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                Manage Evaluations
-                                <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                                </svg>
-                            </button>
-                            
-                            <div x-show="open" @click.away="open = false" x-transition class="absolute bottom-full mb-2 w-full bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden z-10">
-                                <a href="{{ route('coordinator.evaluations') }}" class="block px-4 py-3 hover:bg-gray-50 transition-colors">
-                                    <div class="flex items-center">
-                                        <svg class="w-5 h-5 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                        </svg>
-                                        <div>
-                                            <p class="font-semibold text-gray-900">Supervisor Evaluations</p>
-                                            <p class="text-xs text-gray-500">View evaluations from supervisors</p>
-                                        </div>
-                                    </div>
-                                </a>
-                                <a href="{{ route('coordinator.ojt.feedback') }}" class="block px-4 py-3 hover:bg-gray-50 transition-colors border-t border-gray-100">
-                                    <div class="flex items-center">
-                                        <svg class="w-5 h-5 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path>
-                                        </svg>
-                                        <div>
-                                            <p class="font-semibold text-gray-900">Student Feedback</p>
-                                            <p class="text-xs text-gray-500">View OJT feedback from students</p>
-                                        </div>
-                                    </div>
-                                </a>
-                            </div>
-                        </div>
+                        <button onclick="alert('Coming Soon')" class="w-full bg-green-600 hover:bg-green-700 text-white text-center font-semibold py-3.5 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            Manage Evaluations
+                        </button>
                     </div>
                 </div>
                 <!-- Skills Distribution Chart -->

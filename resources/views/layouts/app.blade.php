@@ -55,10 +55,11 @@
                       </a>
                     </li>
 
-                    <!-- 📋 Tasks & Evaluations Management -->
+                    {{-- TASKS & EVALUATIONS SECTION REMOVED - COMING SOON
+                    <!-- 📋 Tasks Management -->
                     <li class="pt-2">
                       <div class="px-3 text-xs uppercase tracking-wide text-green-100/80 flex items-center gap-1">
-                        Tasks & Evaluations
+                        Tasks Management
                       </div>
                     </li>
                     <li>
@@ -84,7 +85,8 @@
                         </svg>
                         <span>All Evaluations</span>
                       </a>
-                    </li> --}}
+                    </li>
+                    --}}
 
                     <!-- 👥 User & Student Management -->
                     <li class="pt-2">
@@ -319,6 +321,7 @@
                       </a>
                     </li>
 
+                    {{-- FEEDBACK LINK REMOVED - COMING SOON
                     <!-- Feedback Management -->
                     <li class="pt-2">
                       <div class="px-3 text-xs uppercase tracking-wide text-green-100/80">Feedback</div>
@@ -331,6 +334,7 @@
                         <span>OJT Feedback</span>
                       </a>
                     </li>
+                    --}}
 
                     <!-- Profile Management -->
                     <li class="pt-2">
