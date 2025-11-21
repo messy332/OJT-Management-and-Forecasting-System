@@ -62,6 +62,9 @@ class AdminController extends Controller
             'total_coordinators' => User::whereHas('role', function($q) {
                 $q->where('slug', 'coordinator');
             })->count(),
+            'total_hte_admins' => User::whereHas('role', function($q) {
+                $q->where('slug', 'hte_admin');
+            })->count(),
             'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
         ];
 
@@ -156,6 +159,8 @@ class AdminController extends Controller
                 $dateStr = $currentDate->format('Y-m-d');
                 $presentCount = $attendanceRecords->has($dateStr) ? $attendanceRecords[$dateStr]->present_count : 0;
                 $percentage = $totalStudents > 0 ? round(($presentCount / $totalStudents) * 100) : 0;
+                // Cap percentage at 100%
+                $percentage = min($percentage, 100);
                 
                 $currentWeek[] = $percentage;
                 

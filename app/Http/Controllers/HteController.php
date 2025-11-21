@@ -372,6 +372,8 @@ class HteController extends Controller
                 $dateStr = $currentDate->format('Y-m-d');
                 $presentCount = $attendanceRecords->has($dateStr) ? $attendanceRecords[$dateStr]->present_count : 0;
                 $percentage = $totalStudents > 0 ? round(($presentCount / $totalStudents) * 100) : 0;
+                // Cap percentage at 100%
+                $percentage = min($percentage, 100);
                 
                 $currentWeek[] = $percentage;
                 
