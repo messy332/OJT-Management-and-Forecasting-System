@@ -38,7 +38,7 @@ class SupervisorController extends Controller
             // Regular supervisor sees only their assigned students
             $supervisorName = $user->name;
             $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->get();
         }
 
@@ -65,7 +65,7 @@ class SupervisorController extends Controller
             $supervisorName = $user->name;
             $recentAttendance = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
                 ->whereHas('ojtInformation', function($query) use ($supervisorName) {
-                    $query->where('supervisor_fname', $supervisorName);
+                    $query->where('company_institution', $supervisorName);
                 })
                 ->orderBy('date', 'desc')
                 ->limit(10)
@@ -73,7 +73,7 @@ class SupervisorController extends Controller
 
             $pendingApprovals = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
                 ->whereHas('ojtInformation', function($query) use ($supervisorName) {
-                    $query->where('supervisor_fname', $supervisorName);
+                    $query->where('company_institution', $supervisorName);
                 })
                 ->where('date', '>=', now()->subDays(7))
                 ->where('supervisor_approved', false)
@@ -115,9 +115,9 @@ class SupervisorController extends Controller
         } else {
             $supervisorName = $user->name;
             $evaluationStats = [
-                'pending' => DB::table('ojt_infomation')->where('supervisor_fname', $supervisorName)->where('ojt_status', 'Pending')->count(),
-                'ongoing' => DB::table('ojt_infomation')->where('supervisor_fname', $supervisorName)->where('ojt_status', 'Ongoing')->count(),
-                'completed' => DB::table('ojt_infomation')->where('supervisor_fname', $supervisorName)->where('ojt_status', 'Completed')->count(),
+                'pending' => DB::table('ojt_infomation')->where('company_institution', $supervisorName)->where('ojt_status', 'Pending')->count(),
+                'ongoing' => DB::table('ojt_infomation')->where('company_institution', $supervisorName)->where('ojt_status', 'Ongoing')->count(),
+                'completed' => DB::table('ojt_infomation')->where('company_institution', $supervisorName)->where('ojt_status', 'Completed')->count(),
                 'total_students' => $assignedStudents->count(),
             ];
         }
@@ -162,7 +162,7 @@ class SupervisorController extends Controller
             // For supervisors, only show students assigned to them (INNER JOIN with ojt_infomation)
             $supervisorName = $user->name;
             $query->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-                ->where('oi.supervisor_fname', $supervisorName)
+                ->where('oi.company_institution', $supervisorName)
                 ->select(
                     'pi.*',
                     'si.school_id',
@@ -171,7 +171,7 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname',
+                    'oi.company_institution',
                     'oi.hte_name',
                     'oi.coordinator_fname'
                 );
@@ -186,7 +186,7 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname',
+                    'oi.company_institution',
                     'oi.hte_name',
                     'oi.coordinator_fname'
                 );
@@ -211,7 +211,7 @@ class SupervisorController extends Controller
         if ($user->role->slug !== 'super_admin') {
             // For supervisors, only count students assigned to them
             $statsQuery->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-                ->where('oi.supervisor_fname', $user->name);
+                ->where('oi.company_institution', $user->name);
             
             $statistics = [
                 'total' => $statsQuery->count(),
@@ -252,7 +252,7 @@ class SupervisorController extends Controller
             // For supervisors, only show students assigned to them (INNER JOIN with ojt_infomation)
             $supervisorName = $user->name;
             $query->join('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
-                ->where('oi.supervisor_fname', $supervisorName)
+                ->where('oi.company_institution', $supervisorName)
                 ->select(
                     'si.*',
                     'pi.fname',
@@ -261,7 +261,7 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname',
+                    'oi.company_institution',
                     'oi.hte_name',
                     'oi.coordinator_fname'
                 );
@@ -276,7 +276,7 @@ class SupervisorController extends Controller
                     'oi.ojt_id',
                     'oi.ojt_status',
                     'oi.assigned_office',
-                    'oi.supervisor_fname',
+                    'oi.company_institution',
                     'oi.hte_name',
                     'oi.coordinator_fname'
                 );
@@ -301,7 +301,7 @@ class SupervisorController extends Controller
         if ($user->role->slug !== 'super_admin') {
             // For supervisors, only count students assigned to them
             $statsQuery->join('ojt_infomation as oi', 'si.student_id', '=', 'oi.student_id')
-                ->where('oi.supervisor_fname', $user->name);
+                ->where('oi.company_institution', $user->name);
             
             $statistics = [
                 'total' => $statsQuery->count(),
@@ -335,7 +335,7 @@ class SupervisorController extends Controller
         // Filter by supervisor (unless super admin)
         if ($user->role->slug !== 'super_admin') {
             $supervisorName = $user->name;
-            $query->where('supervisor_fname', $supervisorName);
+            $query->where('company_institution', $supervisorName);
         }
 
         // Apply search filter
@@ -360,7 +360,7 @@ class SupervisorController extends Controller
         $statsQuery = OjtInfomation::query();
         
         if ($user->role->slug !== 'super_admin') {
-            $statsQuery->where('supervisor_fname', $user->name);
+            $statsQuery->where('company_institution', $user->name);
         }
 
         $statistics = [
@@ -420,7 +420,7 @@ class SupervisorController extends Controller
         } else {
             $supervisorName = $user->name;
             $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->get();
         }
 
@@ -453,7 +453,7 @@ class SupervisorController extends Controller
             // Regular supervisor can only assign tasks to their students
             $supervisorName = $user->name;
             $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->get();
         }
 
@@ -466,9 +466,85 @@ class SupervisorController extends Controller
 
         $validated = $request->validate([
             'student_id' => 'required|string|exists:personal_information,student_id',
-            'title' => 'required|string|max:200',
-            'description' => 'required|string',
+            'title' => [
+                'required',
+                'string',
+                'max:200',
+                function ($attribute, $value, $fail) {
+                    // Check for numbers first
+                    if (preg_match('/\d/', $value)) {
+                        $fail('The task title cannot contain numbers.');
+                        return;
+                    }
+                    // Check for special characters
+                    if (preg_match('/[^a-zA-Z\s\-\']/', $value)) {
+                        $fail('The task title cannot contain special characters.');
+                        return;
+                    }
+                    // Check if all uppercase
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The task title cannot be all uppercase.');
+                        return;
+                    }
+                    // Check each word starts with capital and rest lowercase
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the task title must start with a capital letter.');
+                                return;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
+            'description' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    // Check for numbers first
+                    if (preg_match('/\d/', $value)) {
+                        $fail('The description cannot contain numbers.');
+                        return;
+                    }
+                    // Check for special characters
+                    if (preg_match('/[^a-zA-Z\s\-\']/', $value)) {
+                        $fail('The description cannot contain special characters.');
+                        return;
+                    }
+                    // Check if all uppercase
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The description cannot be all uppercase.');
+                        return;
+                    }
+                    // Check each word starts with capital and rest lowercase
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the description must start with a capital letter.');
+                                return;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
             'deadline' => 'required|date|after:today',
+            'deadline_time' => 'required|date_format:H:i',
             'priority' => 'required|in:Low,Medium,High'
         ]);
 
@@ -482,9 +558,12 @@ class SupervisorController extends Controller
         }
 
         // Verify supervisor can assign to this student (unless super admin)
-        if ($user->role->slug !== 'super_admin' && $ojt->supervisor_fname !== $user->name) {
+        if ($user->role->slug !== 'super_admin' && $ojt->company_institution !== $user->name) {
             return back()->withErrors(['student_id' => 'You can only assign tasks to your assigned students.']);
         }
+
+        // Combine date and time for deadline
+        $deadline = $validated['deadline'] . ' ' . $validated['deadline_time'] . ':00';
 
         Task::create([
             'student_id' => $validated['student_id'],
@@ -492,7 +571,7 @@ class SupervisorController extends Controller
             'assigned_by' => $user->name,
             'title' => $validated['title'],
             'description' => $validated['description'],
-            'deadline' => $validated['deadline'],
+            'deadline' => $deadline,
             'priority' => $validated['priority'],
             'status' => 'Assigned'
         ]);
@@ -565,7 +644,7 @@ class SupervisorController extends Controller
                 ->assignedBy($supervisorName)
                 ->findOrFail($taskId);
             $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->get();
         }
 
@@ -578,9 +657,85 @@ class SupervisorController extends Controller
 
         $validated = $request->validate([
             'student_id' => 'required|string|exists:personal_information,student_id',
-            'title' => 'required|string|max:200',
-            'description' => 'required|string',
+            'title' => [
+                'required',
+                'string',
+                'max:200',
+                function ($attribute, $value, $fail) {
+                    // Check for numbers first
+                    if (preg_match('/\d/', $value)) {
+                        $fail('The task title cannot contain numbers.');
+                        return;
+                    }
+                    // Check for special characters
+                    if (preg_match('/[^a-zA-Z\s\-\']/', $value)) {
+                        $fail('The task title cannot contain special characters.');
+                        return;
+                    }
+                    // Check if all uppercase
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The task title cannot be all uppercase.');
+                        return;
+                    }
+                    // Check each word starts with capital and rest lowercase
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the task title must start with a capital letter.');
+                                return;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
+            'description' => [
+                'required',
+                'string',
+                function ($attribute, $value, $fail) {
+                    // Check for numbers first
+                    if (preg_match('/\d/', $value)) {
+                        $fail('The description cannot contain numbers.');
+                        return;
+                    }
+                    // Check for special characters
+                    if (preg_match('/[^a-zA-Z\s\-\']/', $value)) {
+                        $fail('The description cannot contain special characters.');
+                        return;
+                    }
+                    // Check if all uppercase
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The description cannot be all uppercase.');
+                        return;
+                    }
+                    // Check each word starts with capital and rest lowercase
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the description must start with a capital letter.');
+                                return;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
             'deadline' => 'required|date',
+            'deadline_time' => 'required|date_format:H:i',
             'priority' => 'required|in:Low,Medium,High',
             'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue'
         ]);
@@ -602,16 +757,19 @@ class SupervisorController extends Controller
         }
 
         // Verify supervisor can assign to this student (unless super admin)
-        if ($user->role->slug !== 'super_admin' && $ojt->supervisor_fname !== $user->name) {
+        if ($user->role->slug !== 'super_admin' && $ojt->company_institution !== $user->name) {
             return back()->withErrors(['student_id' => 'You can only assign tasks to your assigned students.']);
         }
+
+        // Combine date and time for deadline
+        $deadline = $validated['deadline'] . ' ' . $validated['deadline_time'] . ':00';
 
         $updateData = [
             'student_id' => $validated['student_id'],
             'ojt_id' => $ojt->ojt_id,
             'title' => $validated['title'],
             'description' => $validated['description'],
-            'deadline' => $validated['deadline'],
+            'deadline' => $deadline,
             'priority' => $validated['priority'],
             'status' => $validated['status']
         ];
@@ -653,7 +811,7 @@ class SupervisorController extends Controller
             // Regular supervisor sees only their assigned students
             $supervisorName = $user->name;
             $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->get();
         }
 
@@ -672,7 +830,7 @@ class SupervisorController extends Controller
             // Regular supervisor can only view their assigned students' evaluations
             $supervisorName = $user->name;
             $student = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -694,7 +852,7 @@ class SupervisorController extends Controller
         } else {
             $supervisorName = $user->name;
             $student = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -717,7 +875,7 @@ class SupervisorController extends Controller
             $student = OjtInfomation::findOrFail($ojtId);
         } else {
             $supervisorName = $user->name;
-            $student = OjtInfomation::where('supervisor_fname', $supervisorName)
+            $student = OjtInfomation::where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -786,7 +944,7 @@ class SupervisorController extends Controller
             $student = OjtInfomation::findOrFail($ojtId);
         } else {
             $supervisorName = $user->name;
-            $student = OjtInfomation::where('supervisor_fname', $supervisorName)
+            $student = OjtInfomation::where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -818,7 +976,7 @@ class SupervisorController extends Controller
             // Regular supervisor sees only their assigned students
             $supervisorName = $user->name;
             $students = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->get();
         }
 
@@ -839,7 +997,7 @@ class SupervisorController extends Controller
             // Regular supervisor can only view their assigned students
             $supervisorName = $user->name;
             $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -899,7 +1057,7 @@ class SupervisorController extends Controller
             // Regular supervisor can only view their assigned students' attendance
             $supervisorName = $user->name;
             $student = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -1073,7 +1231,7 @@ class SupervisorController extends Controller
             // Regular supervisor can only evaluate their assigned students
             $supervisorName = $user->name;
             $student = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -1101,7 +1259,7 @@ class SupervisorController extends Controller
             // Regular supervisor can only evaluate their assigned students
             $supervisorName = $user->name;
             $student = OjtInfomation::with(['schoolInformation.personalInformation'])
-                ->where('supervisor_fname', $supervisorName)
+                ->where('company_institution', $supervisorName)
                 ->findOrFail($ojtId);
         }
 
@@ -1182,7 +1340,7 @@ class SupervisorController extends Controller
                 'pi.student_id as student_number',
                 'oi.ojt_id',
                 'oi.assigned_office',
-                'oi.supervisor_fname',
+                'oi.company_institution',
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
@@ -1190,7 +1348,7 @@ class SupervisorController extends Controller
         // Filter by supervisor (unless super admin)
         if ($user->role->slug !== 'super_admin') {
             $supervisorName = $user->name;
-            $query->where('oi.supervisor_fname', $supervisorName);
+            $query->where('oi.company_institution', $supervisorName);
         }
 
         // Apply filters (same as admin)
@@ -1256,7 +1414,7 @@ class SupervisorController extends Controller
             ->whereNotNull('assigned_office');
         
         if ($user->role->slug !== 'super_admin') {
-            $officesQuery->where('supervisor_fname', $user->name);
+            $officesQuery->where('company_institution', $user->name);
         }
         
         $offices = $officesQuery->orderBy('assigned_office')->pluck('assigned_office');
@@ -1270,7 +1428,7 @@ class SupervisorController extends Controller
             ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id');
         
         if ($user->role->slug !== 'super_admin') {
-            $statsQuery->where('oi.supervisor_fname', $user->name);
+            $statsQuery->where('oi.company_institution', $user->name);
         }
         
         $presentCount = (clone $statsQuery)->where('dtr.daily_status', 'Present')->count();
@@ -1292,7 +1450,7 @@ class SupervisorController extends Controller
             ->join('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id');
         
         if ($user->role->slug !== 'super_admin') {
-            $studentsQuery->where('oi.supervisor_fname', $user->name);
+            $studentsQuery->where('oi.company_institution', $user->name);
         }
         
         $allStudents = $studentsQuery
@@ -1322,7 +1480,7 @@ class SupervisorController extends Controller
             ->where('student_id', $request->student_id);
         
         if ($user->role->slug !== 'super_admin') {
-            $studentQuery->where('supervisor_fname', $user->name);
+            $studentQuery->where('company_institution', $user->name);
         }
         
         $student = $studentQuery->first();
@@ -1373,7 +1531,7 @@ class SupervisorController extends Controller
             ->where('student_id', $dtr->student_id);
         
         if ($user->role->slug !== 'super_admin') {
-            $studentQuery->where('supervisor_fname', $user->name);
+            $studentQuery->where('company_institution', $user->name);
         }
         
         $student = $studentQuery->first();
@@ -1406,7 +1564,7 @@ class SupervisorController extends Controller
             ->where('student_id', $dtr->student_id);
         
         if ($user->role->slug !== 'super_admin') {
-            $studentQuery->where('supervisor_fname', $user->name);
+            $studentQuery->where('company_institution', $user->name);
         }
         
         $student = $studentQuery->first();
@@ -1450,7 +1608,7 @@ class SupervisorController extends Controller
             ->where('student_id', $dtr->student_id);
         
         if ($user->role->slug !== 'super_admin') {
-            $studentQuery->where('supervisor_fname', $user->name);
+            $studentQuery->where('company_institution', $user->name);
         }
         
         $student = $studentQuery->first();
@@ -1477,7 +1635,7 @@ class SupervisorController extends Controller
         // Verify this student is under this supervisor
         $student = DB::table('ojt_infomation')
             ->where('student_id', $dtr->student_id)
-            ->where('supervisor_fname', $supervisorName)
+            ->where('company_institution', $supervisorName)
             ->first();
 
         if (!$student) {
@@ -1583,7 +1741,7 @@ class SupervisorController extends Controller
                 'pi.student_id as student_number',
                 'o.name as office_name',
                 'o.address as office_address',
-                'oi.supervisor_fname',
+                'oi.company_institution',
                 'oi.ojt_status',
                 'u.name as reviewer_name'
             )
@@ -1598,3 +1756,7 @@ class SupervisorController extends Controller
         return view('supervisor.feedback_view', compact('feedback'));
     }
 }
+
+
+
+

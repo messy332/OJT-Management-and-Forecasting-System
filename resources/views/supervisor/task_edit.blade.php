@@ -7,8 +7,8 @@
             <div class="p-6">
                 <div class="flex items-center justify-between mb-6">
                     <div class="flex items-center">
-                        <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center mr-4">
-                            <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                            <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                             </svg>
                         </div>
@@ -83,6 +83,7 @@
                                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
                                    placeholder="Enter task title..."
                                    required>
+                            <div id="title_error" class="hidden"></div>
                             @error('title')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
@@ -103,17 +104,31 @@
                             @enderror
                         </div>
 
-                        <div>
-                            <label for="deadline" class="block text-sm font-medium text-gray-700">Deadline</label>
-                            <input type="date" 
-                                   name="deadline" 
-                                   id="deadline" 
-                                   value="{{ old('deadline', $task->deadline->format('Y-m-d')) }}"
-                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
-                                   required>
-                            @error('deadline')
-                                <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                            @enderror
+                        <div class="md:col-span-2 grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="deadline" class="block text-sm font-medium text-gray-700">Deadline Date</label>
+                                <input type="date" 
+                                       name="deadline" 
+                                       id="deadline" 
+                                       value="{{ old('deadline', $task->deadline->format('Y-m-d')) }}"
+                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
+                                       required>
+                                @error('deadline')
+                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+                            <div>
+                                <label for="deadline_time" class="block text-sm font-medium text-gray-700">Deadline Time</label>
+                                <input type="time" 
+                                       name="deadline_time" 
+                                       id="deadline_time" 
+                                       value="{{ old('deadline_time', $task->deadline->format('H:i')) }}"
+                                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
+                                       required>
+                                @error('deadline_time')
+                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         <div>
@@ -124,7 +139,6 @@
                                     required>
                                 <option value="Assigned" {{ old('status', $task->status) == 'Assigned' ? 'selected' : '' }}>Assigned</option>
                                 <option value="In Progress" {{ old('status', $task->status) == 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                                <option value="Submitted" {{ old('status', $task->status) == 'Submitted' ? 'selected' : '' }}>Submitted</option>
                                 <option value="Completed" {{ old('status', $task->status) == 'Completed' ? 'selected' : '' }}>Completed</option>
                                 <option value="Overdue" {{ old('status', $task->status) == 'Overdue' ? 'selected' : '' }}>Overdue</option>
                             </select>
@@ -142,6 +156,7 @@
                                   class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
                                   placeholder="Describe the task requirements, objectives, and any specific instructions..."
                                   required>{{ old('description', $task->description) }}</textarea>
+                        <div id="description_error" class="hidden"></div>
                         @error('description')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
@@ -165,4 +180,6 @@
         </div>
     </div>
 </div>
+
+<script src="{{ asset('js/task-validation.js') }}"></script>
 @endsection

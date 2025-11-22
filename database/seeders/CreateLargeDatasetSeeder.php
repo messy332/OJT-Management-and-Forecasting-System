@@ -237,9 +237,13 @@ class CreateLargeDatasetSeeder extends Seeder
             $studentYear = $startYear + rand(0, 3);
             $studentId = $studentYear . '-' . str_pad($i, 4, '0', STR_PAD_LEFT);
             
-            // Generate username: firstname+lastname
-            $username = strtolower(preg_replace('/[^a-z0-9]/', '', $firstName . $lastName));
-            $email = $username . '@gmail.com';
+            // Generate username: firstname+lastname (no spaces, no dots)
+            $cleanFirstName = strtolower(preg_replace('/[^a-z0-9]/', '', $firstName));
+            $cleanLastName = strtolower(preg_replace('/[^a-z0-9]/', '', $lastName));
+            $username = $cleanFirstName . $cleanLastName;
+            
+            // Email format: firstname.lastname@gmail.com (all lowercase)
+            $email = strtolower($cleanFirstName . '.' . $cleanLastName . '@gmail.com');
             
             // Check if email already exists, add counter if needed
             $emailCounter = 1;
@@ -247,7 +251,7 @@ class CreateLargeDatasetSeeder extends Seeder
             $originalUsername = $username;
             while (User::where('email', $email)->exists()) {
                 $username = $originalUsername . $emailCounter;
-                $email = $username . '@gmail.com';
+                $email = strtolower($cleanFirstName . '.' . $cleanLastName . $emailCounter . '@gmail.com');
                 $emailCounter++;
             }
             

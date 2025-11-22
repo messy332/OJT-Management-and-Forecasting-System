@@ -89,6 +89,7 @@
                                    placeholder="Enter a clear, descriptive task title"
                                    maxlength="200"
                                    required>
+                            <div id="title_error" class="hidden"></div>
                             @error('title')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
@@ -105,17 +106,18 @@
                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
                                       placeholder="Provide detailed instructions, requirements, and expectations for this task..."
                                       required>{{ old('description') }}</textarea>
+                            <div id="description_error" class="hidden"></div>
                             @error('description')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
-                        <!-- Deadline and Priority -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <!-- Deadline -->
+                        <!-- Deadline, Time and Priority -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- Deadline Date -->
                             <div>
                                 <label for="deadline" class="block text-sm font-medium text-gray-700 mb-2">
-                                    Deadline <span class="text-red-500">*</span>
+                                    Deadline Date <span class="text-red-500">*</span>
                                 </label>
                                 <input type="date" 
                                        id="deadline" 
@@ -125,6 +127,22 @@
                                        class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
                                        required>
                                 @error('deadline')
+                                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <!-- Deadline Time -->
+                            <div>
+                                <label for="deadline_time" class="block text-sm font-medium text-gray-700 mb-2">
+                                    Deadline Time <span class="text-red-500">*</span>
+                                </label>
+                                <input type="time" 
+                                       id="deadline_time" 
+                                       name="deadline_time" 
+                                       value="{{ old('deadline_time', '17:00') }}"
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
+                                       required>
+                                @error('deadline_time')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
                             </div>
@@ -187,4 +205,28 @@
         </form>
     </div>
 </div>
+
+<script src="{{ asset('js/task-validation.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action="{{ route('supervisor.tasks.store') }}"]');
+    if (form) {
+        setupTaskValidation(null, 'title', 'description');
+        
+        form.addEventListener('submit', function(e) {
+            const titleValid = validateTitle('title');
+            const descValid = validateDescription('description');
+            
+            if (!titleValid || !descValid) {
+                e.preventDefault();
+                const firstError = form.querySelector('.border-red-500');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+            }
+        });
+    }
+});
+</script>
 @endsection

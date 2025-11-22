@@ -264,6 +264,7 @@
                        required 
                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                        placeholder="Enter task title">
+                <div id="task_title_error" class="hidden"></div>
             </div>
             
             <div>
@@ -276,6 +277,7 @@
                           required
                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
                           placeholder="Enter task description"></textarea>
+                <div id="task_description_error" class="hidden"></div>
             </div>
             
             <div class="grid grid-cols-2 gap-4">
@@ -292,19 +294,31 @@
                 </div>
                 
                 <div>
-                    <label for="task_priority" class="block text-sm font-semibold text-gray-900 mb-2">
-                        Priority <span class="text-red-500">*</span>
+                    <label for="task_deadline_time" class="block text-sm font-semibold text-gray-900 mb-2">
+                        Time <span class="text-red-500">*</span>
                     </label>
-                    <select id="task_priority" 
-                            name="priority" 
-                            required
-                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">Select Priority</option>
-                        <option value="Low">Low</option>
-                        <option value="Medium">Medium</option>
-                        <option value="High">High</option>
-                    </select>
+                    <input type="time" 
+                           id="task_deadline_time" 
+                           name="deadline_time" 
+                           required 
+                           value="17:00"
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                 </div>
+            </div>
+            
+            <div>
+                <label for="task_priority" class="block text-sm font-semibold text-gray-900 mb-2">
+                    Priority <span class="text-red-500">*</span>
+                </label>
+                <select id="task_priority" 
+                        name="priority" 
+                        required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">Select Priority</option>
+                    <option value="Low">Low</option>
+                    <option value="Medium">Medium</option>
+                    <option value="High">High</option>
+                </select>
             </div>
             
             <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
@@ -547,6 +561,8 @@ document.querySelectorAll('[id$="Modal"]').forEach(modal => {
     });
 });
 </script>
+
+<script src="<?php echo e(asset('js/task-validation.js')); ?>"></script>
 
 <?php $__env->stopSection(); ?>
 

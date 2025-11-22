@@ -122,7 +122,7 @@
                                         </span>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap">
-                                        <div class="text-sm text-gray-900">{{ $task->deadline->format('M d, Y') }}</div>
+                                        <div class="text-sm text-gray-900">{{ $task->deadline->timezone('Asia/Manila')->format('F j, Y g:i A') }}</div>
                                         <div class="text-xs text-gray-500">
                                             @if($task->is_overdue)
                                                 <span class="text-red-600 font-medium">{{ abs($task->days_until_deadline) }} days overdue</span>
@@ -134,10 +134,9 @@
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <span class="px-3 py-1 text-xs font-semibold rounded-full
                                             @if($task->status == 'Completed') bg-green-100 text-green-800
-                                            @elseif($task->status == 'Submitted') bg-purple-100 text-purple-800
-                                            @elseif($task->status == 'In Progress') bg-yellow-100 text-yellow-800
+                                            @elseif($task->status == 'In Progress') bg-blue-100 text-blue-800
                                             @elseif($task->status == 'Overdue') bg-red-100 text-red-800
-                                            @else bg-blue-100 text-blue-800 @endif">
+                                            @else bg-gray-100 text-gray-800 @endif">
                                             {{ $task->status }}
                                         </span>
                                     </td>
@@ -162,8 +161,8 @@
                                                 </svg>
                                             </button>
 
-                                            <!-- Complete Action (only for Submitted tasks) -->
-                                            @if($task->status === 'Submitted')
+                                            <!-- Complete Action (only for In Progress tasks) -->
+                                            @if($task->status === 'In Progress')
                                                 <button onclick="markAsCompleted({{ $task->id }})" 
                                                         class="inline-flex items-center justify-center w-8 h-8 text-green-600 hover:text-green-800 transition-colors duration-200" 
                                                         title="Mark as Completed">
@@ -251,8 +250,8 @@ function editTask(taskId) {
 }
 
 function updateTaskStatus(taskId) {
-    const newStatus = prompt('Enter new status (Assigned, In Progress, Submitted, Completed, Overdue):');
-    if (newStatus && ['Assigned', 'In Progress', 'Submitted', 'Completed', 'Overdue'].includes(newStatus)) {
+    const newStatus = prompt('Enter new status (Assigned, In Progress, Completed, Overdue):');
+    if (newStatus && ['Assigned', 'In Progress', 'Completed', 'Overdue'].includes(newStatus)) {
         const feedback = prompt('Add supervisor feedback (optional):');
         
         fetch(`/supervisor/tasks/${taskId}/status`, {
@@ -278,7 +277,7 @@ function updateTaskStatus(taskId) {
             alert('Error updating task status');
         });
     } else if (newStatus) {
-        alert('Invalid status. Please use: Assigned, In Progress, Submitted, Completed, or Overdue');
+        alert('Invalid status. Please use: Assigned, In Progress, Completed, or Overdue');
     }
 }
 

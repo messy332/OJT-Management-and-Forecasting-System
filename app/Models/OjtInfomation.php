@@ -26,7 +26,7 @@ class OjtInfomation extends Model
         'ojt_start_date',
         'ojt_end_date',
         'hte_name',
-        'supervisor_fname',
+        'company_institution',
         'coordinator_fname',
         'hte_admin_fname',
         'coordinator_contact_number',
@@ -69,6 +69,22 @@ class OjtInfomation extends Model
         'ojt_end_date' => 'date',
         'register_at' => 'datetime',
     ];
+
+    /**
+     * Accessor for backward compatibility with old column name
+     */
+    public function getSupervisorFnameAttribute()
+    {
+        return $this->company_institution;
+    }
+
+    /**
+     * Mutator for backward compatibility with old column name
+     */
+    public function setSupervisorFnameAttribute($value)
+    {
+        $this->attributes['company_institution'] = $value;
+    }
 
     /**
      * Get the automatic OJT status based on dates and hours

@@ -87,7 +87,6 @@
                                     <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
                                         @if($task->status == 'Completed') bg-green-100 text-green-800
                                         @elseif($task->status == 'In Progress') bg-blue-100 text-blue-800
-                                        @elseif($task->status == 'Submitted') bg-purple-100 text-purple-800
                                         @else bg-gray-100 text-gray-800 @endif">
                                         {{ $task->status }}
                                     </span>

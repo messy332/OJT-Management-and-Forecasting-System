@@ -92,7 +92,7 @@
                                 <div class="text-sm text-gray-600">{{ Str::limit($task->description, 50) }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="text-sm text-gray-900">{{ \Carbon\Carbon::parse($task->deadline)->format('M d, Y') }}</div>
+                                <div class="text-sm text-gray-900">{{ \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A') }}</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
@@ -107,7 +107,6 @@
                                     {{ $task->status == 'Completed' ? 'bg-green-100 text-green-800' : '' }}
                                     {{ $task->status == 'In Progress' ? 'bg-blue-100 text-blue-800' : '' }}
                                     {{ $task->status == 'Assigned' ? 'bg-gray-100 text-gray-800' : '' }}
-                                    {{ $task->status == 'Submitted' ? 'bg-purple-100 text-purple-800' : '' }}
                                     {{ $task->status == 'Overdue' ? 'bg-red-100 text-red-800' : '' }}">
                                     {{ $task->status }}
                                 </span>

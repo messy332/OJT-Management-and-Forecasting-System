@@ -43,7 +43,7 @@
                                 <div class="bg-gray-50 rounded-lg p-4 mt-2">
                                     <div class="text-sm text-gray-900 whitespace-pre-wrap">{{ $task->submission_text }}</div>
                                     @if($task->submitted_at)
-                                        <p class="text-xs text-gray-500 mt-2">Submitted on: {{ \Carbon\Carbon::parse($task->submitted_at)->format('M d, Y h:i A') }}</p>
+                                        <p class="text-xs text-gray-500 mt-2">Submitted on: {{ \Carbon\Carbon::parse($task->submitted_at)->timezone('Asia/Manila')->format('F j, Y g:i A') }}</p>
                                     @endif
                                 </div>
                             </div>
@@ -94,7 +94,6 @@
                         <span class="inline-flex px-2 py-1 text-sm font-semibold rounded-full
                             @if($task->status == 'Completed') bg-green-100 text-green-800
                             @elseif($task->status == 'In Progress') bg-blue-100 text-blue-800
-                            @elseif($task->status == 'Submitted') bg-purple-100 text-purple-800
                             @else bg-gray-100 text-gray-800 @endif">
                             {{ $task->status }}
                         </span>
@@ -121,13 +120,13 @@
                 <div class="space-y-4">
                     <div>
                         <label class="block text-sm font-medium text-gray-500">Created</label>
-                        <p class="text-sm text-gray-900">{{ $task->created_at->format('M d, Y h:i A') }}</p>
+                        <p class="text-sm text-gray-900">{{ $task->created_at->timezone('Asia/Manila')->format('F j, Y g:i A') }}</p>
                     </div>
                     @if($task->deadline)
                     <div>
                         <label class="block text-sm font-medium text-gray-500">Deadline</label>
                         <p class="text-sm {{ $task->deadline < now() && $task->status != 'Completed' ? 'text-red-600 font-medium' : 'text-gray-900' }}">
-                            {{ \Carbon\Carbon::parse($task->deadline)->format('M d, Y h:i A') }}
+                            {{ \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A') }}
                             @if($task->deadline < now() && $task->status != 'Completed')
                                 <span class="text-xs text-red-500 block">Overdue</span>
                             @endif
@@ -137,13 +136,13 @@
                     @if($task->submitted_at)
                     <div>
                         <label class="block text-sm font-medium text-gray-500">Submitted</label>
-                        <p class="text-sm text-gray-900">{{ \Carbon\Carbon::parse($task->submitted_at)->format('M d, Y h:i A') }}</p>
+                        <p class="text-sm text-gray-900">{{ \Carbon\Carbon::parse($task->submitted_at)->timezone('Asia/Manila')->format('F j, Y g:i A') }}</p>
                     </div>
                     @endif
                     @if($task->completed_at)
                     <div>
                         <label class="block text-sm font-medium text-gray-500">Completed</label>
-                        <p class="text-sm text-gray-900">{{ \Carbon\Carbon::parse($task->completed_at)->format('M d, Y h:i A') }}</p>
+                        <p class="text-sm text-gray-900">{{ \Carbon\Carbon::parse($task->completed_at)->timezone('Asia/Manila')->format('F j, Y g:i A') }}</p>
                     </div>
                     @endif
                 </div>

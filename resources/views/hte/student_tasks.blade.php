@@ -50,14 +50,13 @@
                                                 <td>
                                                     <span class="badge badge-{{ 
                                                         $task->status == 'Completed' ? 'success' : 
-                                                        ($task->status == 'In Progress' ? 'info' : 
-                                                        ($task->status == 'Submitted' ? 'primary' : 'secondary')) 
+                                                        ($task->status == 'In Progress' ? 'info' : 'secondary') 
                                                     }}">
                                                         {{ $task->status }}
                                                     </span>
                                                 </td>
                                                 <td>
-                                                    {{ \Carbon\Carbon::parse($task->deadline)->format('M d, Y') }}
+                                                    {{ \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A') }}
                                                     @if(\Carbon\Carbon::parse($task->deadline)->isPast() && $task->status != 'Completed')
                                                         <br><small class="text-danger">Overdue</small>
                                                     @endif

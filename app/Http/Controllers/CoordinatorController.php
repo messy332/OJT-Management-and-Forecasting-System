@@ -408,9 +408,12 @@ class CoordinatorController extends Controller
             // Create User Account for student
             $studentRole = Role::where('slug', 'ojt_student')->first();
             if ($studentRole) {
+                // Email format: firstname.lastname@gmail.com (all lowercase)
+                $defaultEmail = strtolower($firstName . '.' . $lastName . '@gmail.com');
+                
                 User::create([
                     'name' => $validated['fname'] . ' ' . $validated['lname'],
-                    'email' => $validated['email'] ?: $username . '@gmail.com',
+                    'email' => $validated['email'] ?: $defaultEmail,
                     'password' => Hash::make('12345678'), // Default password
                     'role_id' => $studentRole->id,
                     'is_active' => true,

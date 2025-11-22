@@ -195,7 +195,6 @@
                                 <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
                                     @if($task->status == 'Completed') bg-green-100 text-green-800
                                     @elseif($task->status == 'In Progress') bg-blue-100 text-blue-800
-                                    @elseif($task->status == 'Submitted') bg-purple-100 text-purple-800
                                     @else bg-gray-100 text-gray-800 @endif">
                                     {{ $task->status }}
                                 </span>
@@ -203,7 +202,7 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                 @if($task->deadline)
                                     <div class="{{ $task->deadline < now() && $task->status != 'Completed' ? 'text-red-600' : '' }}">
-                                        {{ \Carbon\Carbon::parse($task->deadline)->format('M d, Y') }}
+                                        {{ \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A') }}
                                     </div>
                                 @else
                                     <span class="text-gray-400">No deadline</span>

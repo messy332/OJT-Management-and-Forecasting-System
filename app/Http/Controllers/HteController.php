@@ -2128,11 +2128,11 @@ class HteController extends Controller
                     'id' => $task->id,
                     'title' => $task->title,
                     'description' => $task->description,
-                    'deadline' => $task->deadline,
+                    'deadline' => \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A'),
                     'priority' => $task->priority,
                     'status' => $task->status,
                     'assigned_by' => $task->assigned_by,
-                    'created_at' => $task->created_at->format('M d, Y'),
+                    'created_at' => $task->created_at->timezone('Asia/Manila')->format('F j, Y g:i A'),
                 ];
             });
 

@@ -354,7 +354,7 @@ class AdminController extends Controller
                 'pi.lname', 
                 'pi.student_id',
                 'oi.ojt_status',
-                'oi.supervisor_fname as supervisor_name',
+                'oi.company_institution as supervisor_name',
                 'oi.coordinator_fname as coordinator_name',
                 'oi.assigned_office',
                 'oi.ojt_id',
@@ -368,7 +368,7 @@ class AdminController extends Controller
                 $q->where('pi.fname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.lname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('oi.supervisor_fname', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.company_institution', 'LIKE', "%{$search}%")
                   ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
             });
         }
@@ -644,7 +644,7 @@ class AdminController extends Controller
                 'pi.lname',
                 'pi.student_id as student_number',
                 'oi.assigned_office',
-                'oi.supervisor_fname',
+                'oi.company_institution',
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
@@ -862,7 +862,7 @@ class AdminController extends Controller
             ->select(
                 'pi.*',
                 'oi.ojt_status',
-                'oi.supervisor_fname as supervisor_name',
+                'oi.company_institution as supervisor_name',
                 'oi.assigned_office',
                 'oi.ojt_id',
                 'si.school_name',
@@ -954,7 +954,7 @@ class AdminController extends Controller
             'hours_rendered' => 0,
             'ojt_start_date' => now()->format('Y-m-d'), // Set to today as placeholder
             'ojt_end_date' => now()->addMonths(3)->format('Y-m-d'), // 3 months from now as placeholder
-            'supervisor_fname' => 'Not Assigned',
+            'company_institution' => 'Not Assigned',
             'coordinator_fname' => 'Not Assigned',
             'coordinator_contact_number' => 'Not Assigned',
             'skills_specialization' => 'Not Assigned',
@@ -1028,7 +1028,7 @@ class AdminController extends Controller
             
             $student->assigned_office = $latestOjt->assigned_office ?? 'Not Assigned';
             $student->ojt_status = $latestOjt->ojt_status ?? 'No OJT';
-            $student->supervisor_fname = $latestOjt->supervisor_fname ?? null;
+            $student->company_institution = $latestOjt->company_institution ?? null;
             $student->ojt_id = $latestOjt->ojt_id ?? null;
             $student->hours_rendered = $latestOjt->hours_rendered ?? 0;
             $student->required_ojt_hours = $latestOjt->required_ojt_hours ?? 480;
@@ -1135,7 +1135,7 @@ class AdminController extends Controller
                 'pi.email',
                 'oi.assigned_office',
                 'oi.ojt_status',
-                'oi.supervisor_fname',
+                'oi.company_institution',
                 'oi.coordinator_fname',
                 'oi.ojt_id',
                 'oi.hours_rendered',
@@ -1151,13 +1151,13 @@ class AdminController extends Controller
                 $q->where('pi.fname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.lname', 'LIKE', "%{$search}%")
                   ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('oi.supervisor_fname', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.company_institution', 'LIKE', "%{$search}%")
                   ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
             });
         }
 
         if ($request->filled('supervisor')) {
-            $query->where('oi.supervisor_fname', $request->supervisor);
+            $query->where('oi.company_institution', $request->supervisor);
         }
 
         if ($request->filled('office')) {
@@ -1176,12 +1176,12 @@ class AdminController extends Controller
 
         // Get filter options
         $supervisors = DB::table('ojt_infomation')
-            ->select('supervisor_fname')
+            ->select('company_institution')
             ->distinct()
-            ->whereNotNull('supervisor_fname')
-            ->where('supervisor_fname', '!=', 'Not Assigned')
-            ->orderBy('supervisor_fname')
-            ->pluck('supervisor_fname');
+            ->whereNotNull('company_institution')
+            ->where('company_institution', '!=', 'Not Assigned')
+            ->orderBy('company_institution')
+            ->pluck('company_institution');
 
         $offices = DB::table('ojt_infomation')
             ->select('assigned_office')
@@ -1209,7 +1209,7 @@ class AdminController extends Controller
 
         // Get students needing evaluation
         $studentsForEvaluation = OjtInfomation::with(['schoolInformation.personalInformation'])
-            ->whereNotNull('supervisor_fname')
+            ->whereNotNull('company_institution')
             ->where('ojt_status', 'Ongoing')
             ->orderBy('updated_at', 'desc')
             ->limit(10)
@@ -1226,7 +1226,7 @@ class AdminController extends Controller
 
         // Evaluation statistics
         $evaluationStats = [
-            'total_students' => OjtInfomation::whereNotNull('supervisor_fname')->count(),
+            'total_students' => OjtInfomation::whereNotNull('company_institution')->count(),
             'pending' => OjtInfomation::where('ojt_status', 'Pending')->count(),
             'ongoing' => OjtInfomation::where('ojt_status', 'Ongoing')->count(),
             'completed' => OjtInfomation::where('ojt_status', 'Completed')->count()
@@ -1258,7 +1258,7 @@ class AdminController extends Controller
                 'student' => $student->schoolInformation && $student->schoolInformation->personalInformation 
                     ? $student->schoolInformation->personalInformation->fname . ' ' . $student->schoolInformation->personalInformation->lname
                     : 'Unknown Student',
-                'supervisor' => $student->supervisor_fname,
+                'supervisor' => $student->company_institution,
                 'status' => $student->ojt_status,
                 'date' => $student->updated_at,
                 'url' => route('admin.student.evaluation.view', $student->ojt_id)
@@ -1501,17 +1501,75 @@ class AdminController extends Controller
     {
         $request->validate([
             'student_id' => 'required|exists:ojt_infomation,student_id',
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z\s\-\']+$/',
+                function ($attribute, $value, $fail) {
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The task title cannot be all uppercase.');
+                    }
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the task title must start with a capital letter.');
+                                break;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
+            'description' => [
+                'required',
+                'string',
+                'regex:/^[a-zA-Z\s\-\']+$/',
+                function ($attribute, $value, $fail) {
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The description cannot be all uppercase.');
+                    }
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the description must start with a capital letter.');
+                                break;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
             'deadline' => 'required|date|after:today',
+            'deadline_time' => 'required|date_format:H:i',
             'priority' => 'required|in:Low,Medium,High',
+        ], [
+            'title.regex' => 'The task title cannot contain special characters or numbers.',
+            'description.regex' => 'The description cannot contain special characters or numbers.',
         ]);
+
+        // Combine date and time for deadline
+        $deadline = $request->deadline . ' ' . $request->deadline_time . ':00';
 
         Task::create([
             'student_id' => $request->student_id,
             'title' => $request->title,
             'description' => $request->description,
-            'deadline' => $request->deadline,
+            'deadline' => $deadline,
             'priority' => $request->priority,
             'status' => 'Assigned',
             'assigned_by' => auth()->user()->name,
@@ -1565,20 +1623,78 @@ class AdminController extends Controller
     {
         $request->validate([
             'student_id' => 'required|exists:ojt_infomation,student_id',
-            'title' => 'required|string|max:255',
-            'description' => 'required|string',
+            'title' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[a-zA-Z\s\-\']+$/',
+                function ($attribute, $value, $fail) {
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The task title cannot be all uppercase.');
+                    }
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the task title must start with a capital letter.');
+                                break;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
+            'description' => [
+                'required',
+                'string',
+                'regex:/^[a-zA-Z\s\-\']+$/',
+                function ($attribute, $value, $fail) {
+                    if ($value === strtoupper($value) && $value !== strtolower($value)) {
+                        $fail('The description cannot be all uppercase.');
+                    }
+                    $words = preg_split('/\s+/', trim($value));
+                    foreach ($words as $word) {
+                        $cleanWord = preg_replace('/^[-\']+|[-\']+$/', '', $word);
+                        if (strlen($cleanWord) > 1) {
+                            if (!ctype_upper($cleanWord[0])) {
+                                $fail('Each word in the description must start with a capital letter.');
+                                break;
+                            }
+                            for ($i = 1; $i < strlen($cleanWord); $i++) {
+                                if (ctype_alpha($cleanWord[$i]) && !in_array($cleanWord[$i-1], ['-', '\'']) && ctype_upper($cleanWord[$i])) {
+                                    $fail('After the first capital letter, subsequent letters must be lowercase.');
+                                    break 2;
+                                }
+                            }
+                        }
+                    }
+                },
+            ],
             'deadline' => 'required|date',
+            'deadline_time' => 'required|date_format:H:i',
             'priority' => 'required|in:Low,Medium,High',
             'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',
+        ], [
+            'title.regex' => 'The task title cannot contain special characters or numbers.',
+            'description.regex' => 'The description cannot contain special characters or numbers.',
         ]);
 
         $task = Task::findOrFail($taskId);
+        
+        // Combine date and time for deadline
+        $deadline = $request->deadline . ' ' . $request->deadline_time . ':00';
         
         $task->update([
             'student_id' => $request->student_id,
             'title' => $request->title,
             'description' => $request->description,
-            'deadline' => $request->deadline,
+            'deadline' => $deadline,
             'priority' => $request->priority,
             'status' => $request->status,
         ]);
@@ -1638,11 +1754,11 @@ class AdminController extends Controller
                     'id' => $task->id,
                     'title' => $task->title,
                     'description' => $task->description,
-                    'deadline' => $task->deadline,
+                    'deadline' => \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A'),
                     'priority' => $task->priority,
                     'status' => $task->status,
                     'assigned_by' => $task->assigned_by,
-                    'created_at' => $task->created_at->format('M d, Y'),
+                    'created_at' => $task->created_at->timezone('Asia/Manila')->format('F j, Y g:i A'),
                 ];
             });
 
@@ -1900,7 +2016,7 @@ class AdminController extends Controller
                 'pi.student_id as student_number',
                 'o.name as office_name',
                 'o.address as office_address',
-                'oi.supervisor_fname',
+                'oi.company_institution',
                 'oi.ojt_status',
                 'u.name as reviewer_name'
             )

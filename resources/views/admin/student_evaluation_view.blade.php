@@ -180,8 +180,7 @@
                                                     <td>
                                                         <span class="badge badge-{{ 
                                                             $task->status == 'Completed' ? 'success' : 
-                                                            ($task->status == 'In Progress' ? 'info' : 
-                                                            ($task->status == 'Submitted' ? 'primary' : 'secondary')) 
+                                                            ($task->status == 'In Progress' ? 'info' : 'secondary') 
                                                         }}">
                                                             {{ $task->status }}
                                                         </span>

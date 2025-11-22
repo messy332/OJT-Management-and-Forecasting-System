@@ -1242,10 +1242,13 @@ class StudentsController extends Controller
         // Username format: fname+lname (e.g., juandelacruz)
         $username = $firstName . $lastName;
         
+        // Email format: firstname.lastname@gmail.com (all lowercase)
+        $defaultEmail = strtolower($firstName . '.' . $lastName . '@gmail.com');
+        
         // Create user account
         $user = User::create([
             'name' => $student->fname . ' ' . $student->lname, // Display name
-            'email' => $student->email ?: $username . '@gmail.com',
+            'email' => $student->email ?: $defaultEmail,
             'password' => bcrypt('12345678'), // Default password
             'role_id' => $studentRole->id,
             'is_active' => true,

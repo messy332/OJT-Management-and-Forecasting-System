@@ -42,13 +42,13 @@
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                 </svg>
-                                Created: {{ $task->created_at->format('M d, Y g:i A') }}
+                                Created: {{ $task->created_at->timezone('Asia/Manila')->format('F j, Y g:i A') }}
                             </div>
                             <div class="flex items-center">
                                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
-                                Deadline: {{ $task->deadline->format('M d, Y') }}
+                                Deadline: {{ $task->deadline->timezone('Asia/Manila')->format('F j, Y g:i A') }}
                                 @if($task->is_overdue)
                                     <span class="ml-2 px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">Overdue</span>
                                 @endif
@@ -64,10 +64,9 @@
                         </span>
                         <span class="px-3 py-1 text-sm font-semibold rounded-full
                             @if($task->status == 'Completed') bg-green-100 text-green-800
-                            @elseif($task->status == 'Submitted') bg-purple-100 text-purple-800
-                            @elseif($task->status == 'In Progress') bg-yellow-100 text-yellow-800
+                            @elseif($task->status == 'In Progress') bg-blue-100 text-blue-800
                             @elseif($task->status == 'Overdue') bg-red-100 text-red-800
-                            @else bg-blue-100 text-blue-800 @endif">
+                            @else bg-gray-100 text-gray-800 @endif">
                             {{ $task->status }}
                         </span>
                     </div>
@@ -110,7 +109,7 @@
                         <p class="text-blue-900 whitespace-pre-wrap">{{ $task->student_notes }}</p>
                         @if($task->submitted_at)
                             <div class="mt-2 text-xs text-blue-600">
-                                Submitted on: {{ $task->submitted_at->format('M d, Y g:i A') }}
+                                Submitted on: {{ $task->submitted_at->timezone('Asia/Manila')->format('F j, Y g:i A') }}
                             </div>
                         @endif
                     </div>
@@ -142,7 +141,6 @@
                                             class="w-full px-4 py-2.5 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500 bg-white">
                                         <option value="Assigned" {{ $task->status == 'Assigned' ? 'selected' : '' }}>Assigned</option>
                                         <option value="In Progress" {{ $task->status == 'In Progress' ? 'selected' : '' }}>In Progress</option>
-                                        <option value="Submitted" {{ $task->status == 'Submitted' ? 'selected' : '' }}>Submitted</option>
                                         <option value="Completed" {{ $task->status == 'Completed' ? 'selected' : '' }}>Completed</option>
                                         <option value="Overdue" {{ $task->status == 'Overdue' ? 'selected' : '' }}>Overdue</option>
                                     </select>
@@ -169,7 +167,7 @@
                             <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
                             <div class="text-sm">
                                 <span class="font-medium">Task Created</span>
-                                <span class="text-gray-500 ml-2">{{ $task->created_at->format('M d, Y g:i A') }}</span>
+                                <span class="text-gray-500 ml-2">{{ $task->created_at->timezone('Asia/Manila')->format('F j, Y g:i A') }}</span>
                             </div>
                         </div>
                         
@@ -178,7 +176,7 @@
                             <div class="w-3 h-3 bg-purple-500 rounded-full mr-3"></div>
                             <div class="text-sm">
                                 <span class="font-medium">Task Submitted</span>
-                                <span class="text-gray-500 ml-2">{{ $task->submitted_at->format('M d, Y g:i A') }}</span>
+                                <span class="text-gray-500 ml-2">{{ $task->submitted_at->timezone('Asia/Manila')->format('F j, Y g:i A') }}</span>
                             </div>
                         </div>
                         @endif
@@ -188,7 +186,7 @@
                             <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
                             <div class="text-sm">
                                 <span class="font-medium">Task Completed</span>
-                                <span class="text-gray-500 ml-2">{{ $task->completed_at->format('M d, Y g:i A') }}</span>
+                                <span class="text-gray-500 ml-2">{{ $task->completed_at->timezone('Asia/Manila')->format('F j, Y g:i A') }}</span>
                             </div>
                         </div>
                         @endif
@@ -197,7 +195,7 @@
                             <div class="w-3 h-3 {{ $task->is_overdue ? 'bg-red-500' : 'bg-gray-300' }} rounded-full mr-3"></div>
                             <div class="text-sm">
                                 <span class="font-medium">Deadline</span>
-                                <span class="text-gray-500 ml-2">{{ $task->deadline->format('M d, Y') }}</span>
+                                <span class="text-gray-500 ml-2">{{ $task->deadline->timezone('Asia/Manila')->format('F j, Y g:i A') }}</span>
                                 @if($task->is_overdue)
                                     <span class="text-red-600 ml-2 font-medium">(Overdue)</span>
                                 @endif
