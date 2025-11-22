@@ -638,6 +638,8 @@ class AdminController extends Controller
         $query = DB::table('daily_time_records as dtr')
             ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
             ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->leftJoin('offices as o', 'oi.assigned_office', '=', 'o.name')
+            ->leftJoin('users as u', 'o.supervisor_id', '=', 'u.id')
             ->select(
                 'dtr.*',
                 'pi.fname',
@@ -646,7 +648,8 @@ class AdminController extends Controller
                 'oi.assigned_office',
                 'oi.company_institution',
                 'oi.coordinator_fname',
-                'oi.ojt_status'
+                'oi.ojt_status',
+                'u.name as supervisor_fname'
             );
 
         // Apply filters

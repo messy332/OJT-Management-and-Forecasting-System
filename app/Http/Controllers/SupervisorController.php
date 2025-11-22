@@ -1373,6 +1373,7 @@ class SupervisorController extends Controller
             ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
             ->select(
                 'dtr.*',
+                'dtr.id as dtr_id',
                 'pi.fname',
                 'pi.lname',
                 'pi.student_id as student_number',
@@ -1553,6 +1554,39 @@ class SupervisorController extends Controller
         $dtr->save();
 
         return response()->json(['success' => true, 'message' => 'Attendance added successfully.']);
+    }
+
+    /**
+     * Show DTR - Supervisor can view attendance details for their students
+     */
+    public function showDTR($dtrId)
+    {
+        $user = Auth::user();
+
+        $dtr = DailyTimeRecord::findOrFail($dtrId);
+
+        // Verify this student is under this supervisor (unless super admin)
+        $studentQuery = DB::table('ojt_infomation')
+            ->where('student_id', $dtr->student_id);
+        
+        if ($user->role->slug !== 'super_admin') {
+            $studentQuery->where('company_institution', $user->name);
+        }
+        
+        $student = $studentQuery->first();
+
+        if (!$student) {
+            abort(403, 'You can only view attendance for your assigned students.');
+        }
+
+        // Get student information
+        $studentInfo = DB::table('personal_information as pi')
+            ->join('school_information as si', 'pi.student_id', '=', 'si.student_id')
+            ->where('pi.student_id', $dtr->student_id)
+            ->select('pi.*', 'si.student_id', 'si.course', 'si.year_level')
+            ->first();
+
+        return view('supervisor.dtr_show', compact('dtr', 'studentInfo'));
     }
 
     /**

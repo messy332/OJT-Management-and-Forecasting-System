@@ -47,29 +47,30 @@ class ReportController extends Controller
         $student = $bundle['student'];
 
         // Build attendance within OJT window if present
-        $rowsQ = DB::table('attendance as a')
-            ->join('ojt_infomation as oi', 'a.ojt_id', '=', 'oi.ojt_id')
+        $rowsQ = DB::table('daily_time_records as dtr')
+            ->join('ojt_infomation as oi', 'dtr.ojt_id', '=', 'oi.ojt_id')
             ->join('school_information as si', 'oi.school_id', '=', 'si.school_id')
             ->where('si.per_id', $perId)
             ->select(
-                DB::raw('a.date as attendance_date'), 'a.time_in','a.time_out', DB::raw('a.ojt_status as attendance_status'), DB::raw('COALESCE(a.assigned_office, oi.assigned_office) as attendance_office')
+                DB::raw('dtr.date as attendance_date'), 
+                'dtr.am_time_in',
+                'dtr.am_time_out',
+                'dtr.pm_time_in',
+                'dtr.pm_time_out',
+                'dtr.total_hours',
+                DB::raw('dtr.daily_status as attendance_status'), 
+                DB::raw('oi.assigned_office as attendance_office')
             );
-        if ($ojt && $ojt->ojt_start_date) $rowsQ->whereDate('a.date', '>=', $ojt->ojt_start_date);
-        if ($ojt && $ojt->ojt_end_date) $rowsQ->whereDate('a.date', '<=', $ojt->ojt_end_date);
-        $rows = $rowsQ->orderBy('a.date')->get();
+        if ($ojt && $ojt->ojt_start_date) $rowsQ->whereDate('dtr.date', '>=', $ojt->ojt_start_date);
+        if ($ojt && $ojt->ojt_end_date) $rowsQ->whereDate('dtr.date', '<=', $ojt->ojt_end_date);
+        $rows = $rowsQ->orderBy('dtr.date')->get();
 
         // Compute hours and weekly breakdown
         $weeks = [];
         $totalHours = 0;
         foreach ($rows as $r) {
-            $hours = 0;
-            if (!empty($r->time_in) && !empty($r->time_out)) {
-                try {
-                    $in = new \DateTime($r->time_in);
-                    $out = new \DateTime($r->time_out);
-                    $hours = max(0, intval(($out->getTimestamp() - $in->getTimestamp())/3600));
-                } catch (\Exception $e) {}
-            }
+            // Use the pre-calculated total_hours from the model
+            $hours = $r->total_hours ?? 0;
             $r->hours = $hours;
             $totalHours += $hours;
             $week = Carbon::parse($r->attendance_date)->isoWeek();
