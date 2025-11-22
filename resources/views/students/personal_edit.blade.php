@@ -2,6 +2,7 @@
 
 @section('content')
 <script src="{{ asset('js/student-edit-validation.js') }}" defer></script>
+<script src="{{ asset('js/ojt-date-calculator.js') }}" defer></script>
 <div class="py-8" x-data="{ assignedOffice: '{{ old('assigned_office', $ojt->assigned_office ?? '') }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -319,12 +320,13 @@
                   }
                 @endphp
                 <input type="date" name="ojt_start_date" id="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required min="{{ date('Y-m-d') }}" onchange="calculateEndDate()" />
+                <p class="text-xs text-gray-500 mt-1">Cannot select past dates</p>
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">OJT End Date</label>
+                <label class="block text-sm text-gray-700">OJT End Date <span class="text-xs text-gray-500">(Auto-calculated)</span></label>
                 @php
                   $ojtEndDate = old('ojt_end_date', optional($ojt)->ojt_end_date);
                   // Extract just the date part if it has timestamp
@@ -333,6 +335,7 @@
                   }
                 @endphp
                 <input type="date" name="ojt_end_date" id="ojt_end_date" value="{{ $ojtEndDate }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly />
+                <p class="text-xs text-gray-500 mt-1">Calculated based on required hours (8hrs/day, Mon-Fri)</p>
                 @error('ojt_end_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -371,14 +374,20 @@
               <div>
                 <label class="block text-sm text-gray-700">
                     Supervisor Name
+                    @if(auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor')
+                        <span class="text-xs text-gray-500">(Assigned by HTE Admin)</span>
+                    @endif
                 </label>
                 <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" 
-                       class="w-full border rounded px-3 py-2 {{ auth()->user()->role->slug === 'supervisor' ? 'bg-gray-100' : '' }}" 
+                       class="w-full border rounded px-3 py-2 {{ (auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator') ? 'bg-gray-100' : '' }}" 
                        pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
+                       title="{{ (auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'Only HTE Admin and Admin can assign supervisors' : 'Name must be 2-50 letters only' }}" 
                        maxlength="50" 
-                       placeholder="Supervisor Full Name"
-                       @if(auth()->user()->role->slug === 'supervisor') readonly @endif />
+                       placeholder="{{ (auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'To be assigned by HTE Admin' : 'Supervisor Full Name' }}"
+                       @if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator') readonly @endif />
+                @if(auth()->user()->role->slug === 'coordinator')
+                    <p class="text-xs text-gray-500 mt-1">Only HTE Admin and Admin can assign supervisors</p>
+                @endif
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

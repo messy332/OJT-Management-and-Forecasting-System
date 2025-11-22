@@ -533,7 +533,7 @@ class CoordinatorController extends Controller
             'assigned_office' => 'nullable|string|max:255',
             'assigned_office_other' => 'nullable|string|max:50',
             'required_ojt_hours' => 'nullable|integer|min:0',
-            'ojt_start_date' => 'required|date',
+            'ojt_start_date' => 'required|date|after_or_equal:today',
             'ojt_end_date' => 'nullable|date|after:ojt_start_date',
             'hte_name' => 'nullable|string|max:100',
             'hte_admin_fname' => 'required|string|max:255',
@@ -1566,7 +1566,7 @@ class CoordinatorController extends Controller
             'ojt_id' => 'required|exists:ojt_infomation,ojt_id',
             'supervisor_name' => 'required|string',
             'assigned_office' => 'required|string',
-            'ojt_start_date' => 'nullable|date',
+            'ojt_start_date' => 'nullable|date|after_or_equal:today',
             'ojt_end_date' => 'nullable|date|after:ojt_start_date',
         ]);
 
@@ -1778,8 +1778,8 @@ class CoordinatorController extends Controller
             'assigned_office' => 'nullable|string|max:40',
             'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
             'required_ojt_hours' => 'nullable|integer|min:0',
-            'ojt_start_date' => 'nullable|date',
-            'ojt_end_date' => 'nullable|date',
+            'ojt_start_date' => 'nullable|date|after_or_equal:today',
+            'ojt_end_date' => 'nullable|date|after_or_equal:ojt_start_date',
             'ojt_status' => 'nullable|string|in:Pending,Ongoing,Completed',
             'supervisor_fname' => 'nullable|string|max:64',
             'coordinator_fname' => 'nullable|string|max:64',
@@ -2003,11 +2003,25 @@ class CoordinatorController extends Controller
     // ==========================================
 
     /**
-     * Display offices management page (Same as Admin)
+     * Display offices management page (Only offices with coordinator's students)
      */
     public function manageOffices()
     {
-        $offices = Office::with('supervisor')->withCount('students')->paginate(15);
+        $coordinatorName = Auth::user()->name;
+        
+        // Get unique office names where coordinator's students are assigned
+        $assignedOfficeNames = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('assigned_office')
+            ->where('assigned_office', '!=', '')
+            ->distinct()
+            ->pluck('assigned_office');
+        
+        // Get only offices that have coordinator's students
+        $offices = Office::with('supervisor')
+            ->withCount('students')
+            ->whereIn('name', $assignedOfficeNames)
+            ->paginate(15);
+        
         $supervisors = User::whereHas('role', function($q) {
             $q->where('slug', 'supervisor');
         })->get();
@@ -2016,38 +2030,45 @@ class CoordinatorController extends Controller
     }
 
     /**
-     * Store a new office (Same as Admin)
+     * Store a new office (DISABLED - Coordinators have view-only access)
      */
     public function createOffice(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:offices,name',
-            'address' => 'required|string|max:500',
-            'contact_number' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255',
-            'supervisor_id' => 'nullable|exists:users,id',
-            'status' => 'required|in:active,inactive',
-            'description' => 'nullable|string|max:1000',
-            'capacity' => 'required|integer|min:1|max:100'
-        ]);
-
-        Office::create($request->all());
-
         if ($request->expectsJson()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Office created successfully!'
-            ]);
+                'success' => false,
+                'message' => 'Coordinators do not have permission to create offices.'
+            ], 403);
         }
 
-        return redirect()->route('coordinator.offices')->with('success', 'Office created successfully!');
+        return redirect()->route('coordinator.offices')
+            ->with('error', 'Coordinators do not have permission to create offices.');
     }
 
     /**
-     * Show office details (Same as Admin)
+     * Show office details (View-only for coordinators)
      */
     public function showOffice(Office $office)
     {
+        $coordinatorName = Auth::user()->name;
+        
+        // Check if this office has any of the coordinator's students
+        $hasCoordinatorStudents = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->where('assigned_office', $office->name)
+            ->exists();
+        
+        if (!$hasCoordinatorStudents) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You do not have access to view this office.'
+                ], 403);
+            }
+            
+            return redirect()->route('coordinator.offices')
+                ->with('error', 'You do not have access to view this office.');
+        }
+        
         $office->load('supervisor', 'students');
         
         if (request()->expectsJson()) {
@@ -2062,82 +2083,51 @@ class CoordinatorController extends Controller
     }
 
     /**
-     * Show edit form for office (Same as Admin)
+     * Show edit form for office (DISABLED - Coordinators have view-only access)
      */
     public function editOffice(Office $office)
     {
-        $supervisors = User::whereHas('role', function($q) {
-            $q->where('slug', 'supervisor');
-        })->get();
-
         if (request()->expectsJson()) {
             return response()->json([
-                'office' => $office,
-                'supervisors' => $supervisors
-            ]);
+                'success' => false,
+                'message' => 'Coordinators do not have permission to edit offices.'
+            ], 403);
         }
 
-        return view('coordinator.office_edit', compact('office', 'supervisors'));
+        return redirect()->route('coordinator.offices')
+            ->with('error', 'Coordinators do not have permission to edit offices.');
     }
 
     /**
-     * Update office (Same as Admin)
+     * Update office (DISABLED - Coordinators have view-only access)
      */
     public function updateOffice(Request $request, Office $office)
     {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:offices,name,' . $office->id,
-            'address' => 'required|string|max:500',
-            'contact_number' => 'nullable|string|max:20',
-            'email' => 'nullable|email|max:255',
-            'supervisor_id' => 'nullable|exists:users,id',
-            'status' => 'required|in:active,inactive',
-            'description' => 'nullable|string|max:1000',
-            'capacity' => 'required|integer|min:1|max:100'
-        ]);
-
-        $office->update($request->all());
-
         if ($request->expectsJson()) {
             return response()->json([
-                'success' => true,
-                'message' => 'Office updated successfully!',
-                'office' => $office->fresh('supervisor')
-            ]);
+                'success' => false,
+                'message' => 'Coordinators do not have permission to update offices.'
+            ], 403);
         }
 
-        return redirect()->route('coordinator.offices')->with('success', 'Office updated successfully!');
+        return redirect()->route('coordinator.offices')
+            ->with('error', 'Coordinators do not have permission to update offices.');
     }
 
     /**
-     * Delete office (Same as Admin)
+     * Delete office (DISABLED - Coordinators have view-only access)
      */
     public function deleteOffice(Office $office)
     {
-        // Check if office has students assigned
-        if ($office->students()->count() > 0) {
-            if (request()->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Cannot delete office with assigned students. Please reassign students first.'
-                ], 422);
-            }
-
-            return redirect()->route('coordinator.offices')
-                ->with('error', 'Cannot delete office with assigned students. Please reassign students first.');
-        }
-
-        $officeName = $office->name;
-        $office->delete();
-
         if (request()->expectsJson()) {
             return response()->json([
-                'success' => true,
-                'message' => "Office '{$officeName}' deleted successfully!"
-            ]);
+                'success' => false,
+                'message' => 'Coordinators do not have permission to delete offices.'
+            ], 403);
         }
 
-        return redirect()->route('coordinator.offices')->with('success', "Office '{$officeName}' deleted successfully!");
+        return redirect()->route('coordinator.offices')
+            ->with('error', 'Coordinators do not have permission to delete offices.');
     }
 
     /**

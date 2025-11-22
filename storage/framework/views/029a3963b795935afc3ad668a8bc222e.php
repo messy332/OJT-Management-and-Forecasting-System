@@ -2,6 +2,7 @@
 
 <?php $__env->startSection('content'); ?>
 <script src="<?php echo e(asset('js/student-edit-validation.js')); ?>" defer></script>
+<script src="<?php echo e(asset('js/ojt-date-calculator.js')); ?>" defer></script>
 <div class="py-8" x-data="{ assignedOffice: '<?php echo e(old('assigned_office', $student->assigned_office ?? '')); ?>' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -449,7 +450,8 @@ unset($__errorArgs, $__bag); ?>
                     $ojtStartDate = substr($ojtStartDate, 0, 10);
                   }
                 ?>
-                <input type="date" name="ojt_start_date" value="<?php echo e($ojtStartDate); ?>" class="w-full border rounded px-3 py-2" required />
+                <input type="date" name="ojt_start_date" value="<?php echo e($ojtStartDate); ?>" class="w-full border rounded px-3 py-2" required min="<?php echo e(date('Y-m-d')); ?>" />
+                <p class="text-xs text-gray-500 mt-1">Cannot select past dates</p>
                 <?php $__errorArgs = ['ojt_start_date'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -462,7 +464,7 @@ endif;
 unset($__errorArgs, $__bag); ?>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">OJT End Date</label>
+                <label class="block text-sm text-gray-700">OJT End Date <span class="text-xs text-gray-500">(Auto-calculated)</span></label>
                 <?php
                   $ojtEndDate = old('ojt_end_date', optional($student)->ojt_end_date);
                   // Extract just the date part if it has timestamp
@@ -470,7 +472,7 @@ unset($__errorArgs, $__bag); ?>
                     $ojtEndDate = substr($ojtEndDate, 0, 10);
                   }
                 ?>
-                <input type="date" name="ojt_end_date" value="<?php echo e($ojtEndDate); ?>" class="w-full border rounded px-3 py-2" />
+                <input type="date" name="ojt_end_date" value="<?php echo e($ojtEndDate); ?>" class="w-full border rounded px-3 py-2 bg-gray-100" readonly />
                 <?php $__errorArgs = ['ojt_end_date'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -490,7 +492,6 @@ unset($__errorArgs, $__bag); ?>
                 <label class="block text-sm text-gray-700">
                   Assign to HTE Admin <span class="text-red-500">*</span>
                 </label>
-                <p class="text-xs text-gray-500 mb-1">Select which HTE Admin will manage this student</p>
                 <select name="hte_admin_fname" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select HTE Admin</option>
                   <?php $__currentLoopData = $hteAdmins; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $hteAdmin): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -513,11 +514,10 @@ unset($__errorArgs, $__bag); ?>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input name="supervisor_fname" value="<?php echo e(old('supervisor_fname', $student->supervisor_fname ?? '')); ?>" class="w-full border rounded px-3 py-2" 
-                       pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
-                       maxlength="50" 
-                       placeholder="Enter supervisor name" />
+                <input name="supervisor_fname" value="<?php echo e(old('supervisor_fname', $student->supervisor_fname ?? '')); ?>" class="w-full border rounded px-3 py-2 bg-gray-100" 
+                       readonly
+                       title="Only HTE Admin can assign supervisors" 
+                       placeholder="Supervisor" />
                 <?php $__errorArgs = ['supervisor_fname'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

@@ -2,6 +2,7 @@
 
 @section('content')
 <script src="{{ asset('js/student-edit-validation.js') }}" defer></script>
+<script src="{{ asset('js/ojt-date-calculator.js') }}" defer></script>
 <div class="py-8" x-data="{ assignedOffice: '{{ old('assigned_office', $student->assigned_office ?? '') }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -302,13 +303,14 @@
                     $ojtStartDate = substr($ojtStartDate, 0, 10);
                   }
                 @endphp
-                <input type="date" name="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required />
+                <input type="date" name="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required min="{{ date('Y-m-d') }}" />
+                <p class="text-xs text-gray-500 mt-1">Cannot select past dates</p>
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">OJT End Date</label>
+                <label class="block text-sm text-gray-700">OJT End Date <span class="text-xs text-gray-500">(Auto-calculated)</span></label>
                 @php
                   $ojtEndDate = old('ojt_end_date', optional($student)->ojt_end_date);
                   // Extract just the date part if it has timestamp
@@ -316,7 +318,7 @@
                     $ojtEndDate = substr($ojtEndDate, 0, 10);
                   }
                 @endphp
-                <input type="date" name="ojt_end_date" value="{{ $ojtEndDate }}" class="w-full border rounded px-3 py-2" />
+                <input type="date" name="ojt_end_date" value="{{ $ojtEndDate }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly />
                 @error('ojt_end_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -329,7 +331,6 @@
                 <label class="block text-sm text-gray-700">
                   Assign to HTE Admin <span class="text-red-500">*</span>
                 </label>
-                <p class="text-xs text-gray-500 mb-1">Select which HTE Admin will manage this student</p>
                 <select name="hte_admin_fname" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select HTE Admin</option>
                   @foreach($hteAdmins as $hteAdmin)
@@ -344,11 +345,10 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname', $student->supervisor_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
-                       maxlength="50" 
-                       placeholder="Enter supervisor name" />
+                <input name="supervisor_fname" value="{{ old('supervisor_fname', $student->supervisor_fname ?? '') }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
+                       readonly
+                       title="Only HTE Admin can assign supervisors" 
+                       placeholder="Supervisor" />
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
