@@ -1340,7 +1340,7 @@ class StudentsController extends Controller
                 'pi.lname',
                 'pi.student_id as student_number',
                 'oi.assigned_office',
-                'oi.supervisor_fname',
+                'oi.company_institution as supervisor_fname',
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             )

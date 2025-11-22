@@ -150,6 +150,170 @@ class OjtInfomation extends Model
         return $this->ojt_status !== $this->suggested_status;
     }
 
+    /**
+     * Get all expected workdays (Monday-Friday) from start date until today or end date
+     */
+    public function getExpectedWorkdays()
+    {
+        if (!$this->ojt_start_date) {
+            return collect();
+        }
+
+        $startDate = $this->ojt_start_date;
+        $endDate = $this->ojt_end_date ? min(now(), $this->ojt_end_date) : now();
+        
+        // Don't check future dates
+        if ($startDate->isFuture()) {
+            return collect();
+        }
+
+        $workdays = collect();
+        $currentDate = $startDate->copy();
+
+        while ($currentDate->lte($endDate)) {
+            // Only Monday (1) to Friday (5)
+            if ($currentDate->dayOfWeek >= 1 && $currentDate->dayOfWeek <= 5) {
+                $workdays->push($currentDate->copy());
+            }
+            $currentDate->addDay();
+        }
+
+        return $workdays;
+    }
+
+    /**
+     * Get dates where student was expected but has no attendance record
+     */
+    public function getAbsentDays()
+    {
+        $expectedDays = $this->getExpectedWorkdays();
+        $recordedDates = $this->dailyTimeRecords()
+            ->pluck('date')
+            ->map(fn($date) => $date->format('Y-m-d'));
+
+        return $expectedDays->filter(function ($date) use ($recordedDates) {
+            return !$recordedDates->contains($date->format('Y-m-d'));
+        });
+    }
+
+    /**
+     * Get count of absent days
+     */
+    public function getAbsentDaysCountAttribute()
+    {
+        return $this->getAbsentDays()->count();
+    }
+
+    /**
+     * Get count of days with attendance records
+     */
+    public function getAttendedDaysCountAttribute()
+    {
+        if (!$this->ojt_start_date) {
+            return 0;
+        }
+
+        return $this->dailyTimeRecords()
+            ->where('date', '>=', $this->ojt_start_date)
+            ->where('date', '<=', now())
+            ->count();
+    }
+
+    /**
+     * Calculate projected end date based on actual attendance pattern
+     * Accounts for absences and actual hours rendered per day
+     */
+    public function getProjectedEndDateAttribute()
+    {
+        if (!$this->ojt_start_date || !$this->required_ojt_hours) {
+            return $this->ojt_end_date;
+        }
+
+        $remainingHours = max(0, $this->required_ojt_hours - ($this->hours_rendered ?? 0));
+        
+        // If already completed
+        if ($remainingHours <= 0) {
+            return now();
+        }
+
+        // Calculate average hours per attended day
+        $attendedDays = $this->attended_days_count;
+        $averageHoursPerDay = $attendedDays > 0 
+            ? ($this->hours_rendered ?? 0) / $attendedDays 
+            : 8; // Default to 8 hours if no data yet
+
+        // Estimate remaining workdays needed
+        $estimatedDaysNeeded = ceil($remainingHours / $averageHoursPerDay);
+
+        // Start from today and count forward, skipping weekends
+        $projectedDate = now();
+        $daysAdded = 0;
+
+        while ($daysAdded < $estimatedDaysNeeded) {
+            $projectedDate->addDay();
+            
+            // Only count Monday-Friday
+            if ($projectedDate->dayOfWeek >= 1 && $projectedDate->dayOfWeek <= 5) {
+                $daysAdded++;
+            }
+        }
+
+        return $projectedDate;
+    }
+
+    /**
+     * Get the number of days the student is behind schedule
+     */
+    public function getDaysBehindScheduleAttribute()
+    {
+        if (!$this->ojt_end_date || !$this->required_ojt_hours) {
+            return 0;
+        }
+
+        $projected = $this->projected_end_date;
+        $planned = $this->ojt_end_date;
+
+        if ($projected->lte($planned)) {
+            return 0; // On track or ahead
+        }
+
+        // Count workdays between planned and projected end dates
+        $daysBehind = 0;
+        $currentDate = $planned->copy()->addDay();
+
+        while ($currentDate->lte($projected)) {
+            if ($currentDate->dayOfWeek >= 1 && $currentDate->dayOfWeek <= 5) {
+                $daysBehind++;
+            }
+            $currentDate->addDay();
+        }
+
+        return $daysBehind;
+    }
+
+    /**
+     * Check if student is on track to complete on time
+     */
+    public function getIsOnTrackAttribute()
+    {
+        return $this->days_behind_schedule <= 0;
+    }
+
+    /**
+     * Get attendance rate percentage
+     */
+    public function getAttendanceRateAttribute()
+    {
+        $expectedDays = $this->getExpectedWorkdays()->count();
+        
+        if ($expectedDays === 0) {
+            return 100;
+        }
+
+        $attendedDays = $this->attended_days_count;
+        return round(($attendedDays / $expectedDays) * 100, 1);
+    }
+
     protected static function booted()
     {
         // Only auto-update status for new records or when explicitly requested

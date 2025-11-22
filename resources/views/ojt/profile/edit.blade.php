@@ -359,4 +359,180 @@
         </form>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('OJT Profile Edit validation loaded');
+    
+    // Helper function to show error
+    function showError(input, message) {
+        // Remove any existing custom error for this input
+        const existingError = input.parentNode.querySelector('.custom-error');
+        if (existingError) {
+            existingError.remove();
+        }
+        
+        // Create and add new error
+        const error = document.createElement('p');
+        error.className = 'text-red-500 text-sm mt-1 custom-error';
+        error.textContent = message;
+        input.parentNode.appendChild(error);
+        input.classList.add('border-red-500');
+    }
+    
+    // Helper function to clear error
+    function clearError(input) {
+        const existingError = input.parentNode.querySelector('.custom-error');
+        if (existingError) {
+            existingError.remove();
+        }
+        input.classList.remove('border-red-500');
+    }
+    
+    // Email validation
+    const emailInput = document.querySelector('input[name="email"]');
+    if (emailInput) {
+        emailInput.addEventListener('blur', function() {
+            const email = this.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email && !emailRegex.test(email)) {
+                showError(this, 'Invalid email address');
+            } else {
+                clearError(this);
+            }
+        });
+        
+        emailInput.addEventListener('input', function() {
+            if (this.classList.contains('border-red-500')) {
+                const email = this.value.trim();
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email || emailRegex.test(email)) {
+                    clearError(this);
+                }
+            }
+        });
+    }
+    
+    // Phone number validation (contact_number, person_contact_number, coordinator_contact_number)
+    const phoneInputs = document.querySelectorAll('input[name="contact_number"], input[name="person_contact_number"], input[name="coordinator_contact_number"]');
+    phoneInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            const phone = this.value;
+            const hasLetters = /[a-zA-Z]/.test(phone);
+            
+            if (hasLetters) {
+                showError(this, 'Characters are not allowed in phone number');
+            } else {
+                clearError(this);
+            }
+        });
+        
+        // Prevent typing letters
+        input.addEventListener('keypress', function(e) {
+            const char = String.fromCharCode(e.which);
+            if (!/[0-9+\-() ]/.test(char)) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    // Address validation - no numbers, must start with capital letter
+    const addressInput = document.querySelector('textarea[name="address"]');
+    if (addressInput) {
+        addressInput.addEventListener('blur', function() {
+            const address = this.value.trim();
+            
+            if (address) {
+                const hasNumbers = /\d/.test(address);
+                const startsWithCapital = /^[A-Z]/.test(address);
+                
+                if (hasNumbers) {
+                    showError(this, 'Numbers are not allowed in address');
+                } else if (!startsWithCapital) {
+                    showError(this, 'Address must start with a capital letter');
+                } else {
+                    clearError(this);
+                }
+            } else {
+                clearError(this);
+            }
+        });
+        
+        // Auto-capitalize first letter
+        addressInput.addEventListener('input', function() {
+            if (this.value.length === 1) {
+                this.value = this.value.charAt(0).toUpperCase();
+            }
+            
+            // Clear error on input if valid
+            if (this.classList.contains('border-red-500')) {
+                const address = this.value.trim();
+                if (address) {
+                    const hasNumbers = /\d/.test(address);
+                    const startsWithCapital = /^[A-Z]/.test(address);
+                    if (!hasNumbers && startsWithCapital) {
+                        clearError(this);
+                    }
+                }
+            }
+        });
+    }
+    
+    // Age validation
+    const ageInput = document.querySelector('input[name="age"]');
+    if (ageInput) {
+        ageInput.addEventListener('blur', function() {
+            const age = parseInt(this.value);
+            
+            if (age && (age < 16 || age > 65)) {
+                showError(this, 'Age must be between 16 and 65');
+            } else {
+                clearError(this);
+            }
+        });
+        
+        ageInput.addEventListener('input', function() {
+            if (this.classList.contains('border-red-500')) {
+                const age = parseInt(this.value);
+                if (age >= 16 && age <= 65) {
+                    clearError(this);
+                }
+            }
+        });
+    }
+    
+    // Name validation - no numbers or special characters allowed
+    const nameInputs = document.querySelectorAll('input[name="fname"], input[name="lname"], input[name="person_contact"]');
+    nameInputs.forEach(input => {
+        input.addEventListener('input', function() {
+            const name = this.value;
+            const hasNumbers = /\d/.test(name);
+            const hasSpecialChars = /[!@#$%^&*()_+=\[\]{};':"\\|,.<>\/?`~]/.test(name);
+            
+            if (hasNumbers) {
+                showError(this, 'Numbers are not allowed in name');
+            } else if (hasSpecialChars) {
+                showError(this, 'Special characters are not allowed in name');
+            } else {
+                clearError(this);
+            }
+        });
+        
+        // Prevent typing numbers and special characters
+        input.addEventListener('keypress', function(e) {
+            const char = String.fromCharCode(e.which);
+            // Only allow letters, spaces, hyphens, and apostrophes (for names like O'Brien or Mary-Jane)
+            if (!/[a-zA-Z\s\-']/.test(char)) {
+                e.preventDefault();
+            }
+        });
+    });
+    
+    console.log('All validations initialized');
+});
+</script>
+@endpush
+
 @endsection

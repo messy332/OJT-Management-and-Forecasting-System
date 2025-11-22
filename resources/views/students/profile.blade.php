@@ -79,7 +79,30 @@
                             @error('password')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
-                            <p class="mt-1 text-sm text-gray-500">Password must be at least 8 characters long.</p>
+                            
+                            <!-- Password Strength Indicator -->
+                            <div id="passwordStrength" class="mt-2 hidden">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <div class="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
+                                        <div id="strengthBar" class="h-full transition-all duration-300"></div>
+                                    </div>
+                                    <span id="strengthText" class="text-sm font-medium"></span>
+                                </div>
+                                <ul id="strengthRequirements" class="text-xs space-y-1">
+                                    <li id="req-length" class="text-gray-500">
+                                        <span class="inline-block w-4">✗</span> At least 8 characters
+                                    </li>
+                                    <li id="req-letters" class="text-gray-500">
+                                        <span class="inline-block w-4">✗</span> Contains letters
+                                    </li>
+                                    <li id="req-numbers" class="text-gray-500">
+                                        <span class="inline-block w-4">✗</span> Contains numbers (Medium)
+                                    </li>
+                                    <li id="req-special" class="text-gray-500">
+                                        <span class="inline-block w-4">✗</span> Contains special characters (Strong)
+                                    </li>
+                                </ul>
+                            </div>
                         </div>
 
                         <!-- Confirm Password -->
@@ -156,6 +179,7 @@
                             @error('email')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
+                            <p id="emailError" class="mt-1 text-sm text-red-600 hidden"></p>
                         </div>
 
                         <!-- Phone -->
@@ -169,6 +193,7 @@
                             @error('phone')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
+                            <p id="phoneError" class="mt-1 text-sm text-red-600 hidden"></p>
                         </div>
 
                         <!-- Address -->
@@ -181,6 +206,7 @@
                             @error('address')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
+                            <p id="addressError" class="mt-1 text-sm text-red-600 hidden"></p>
                         </div>
 
                         <button type="submit" 
@@ -251,4 +277,186 @@
         @endif
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const strengthIndicator = document.getElementById('passwordStrength');
+    const strengthBar = document.getElementById('strengthBar');
+    const strengthText = document.getElementById('strengthText');
+    
+    // Password strength checker
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        
+        if (password.length === 0) {
+            strengthIndicator.classList.add('hidden');
+            return;
+        }
+        
+        strengthIndicator.classList.remove('hidden');
+        
+        // Check requirements
+        const hasLength = password.length >= 8;
+        const hasLetters = /[a-zA-Z]/.test(password);
+        const hasNumbers = /[0-9]/.test(password);
+        const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+        
+        // Update requirement indicators
+        updateRequirement('req-length', hasLength);
+        updateRequirement('req-letters', hasLetters);
+        updateRequirement('req-numbers', hasNumbers);
+        updateRequirement('req-special', hasSpecial);
+        
+        // Calculate strength
+        let strength = 0;
+        let strengthLabel = '';
+        let strengthColor = '';
+        
+        if (hasLength && hasLetters && !hasNumbers && !hasSpecial) {
+            // Weak: Only letters
+            strength = 33;
+            strengthLabel = 'Weak';
+            strengthColor = 'bg-red-500';
+        } else if (hasLength && hasLetters && hasNumbers && !hasSpecial) {
+            // Medium: Letters + Numbers
+            strength = 66;
+            strengthLabel = 'Medium';
+            strengthColor = 'bg-yellow-500';
+        } else if (hasLength && hasLetters && hasNumbers && hasSpecial) {
+            // Strong: Letters + Numbers + Special
+            strength = 100;
+            strengthLabel = 'Strong';
+            strengthColor = 'bg-green-500';
+        } else if (hasLength) {
+            // Partial progress
+            strength = 20;
+            strengthLabel = 'Too Weak';
+            strengthColor = 'bg-red-400';
+        } else {
+            strength = 10;
+            strengthLabel = 'Too Short';
+            strengthColor = 'bg-red-300';
+        }
+        
+        // Update UI
+        strengthBar.style.width = strength + '%';
+        strengthBar.className = 'h-full transition-all duration-300 ' + strengthColor;
+        strengthText.textContent = strengthLabel;
+        strengthText.className = 'text-sm font-medium ' + getTextColor(strengthLabel);
+    });
+    
+    function updateRequirement(id, met) {
+        const element = document.getElementById(id);
+        if (met) {
+            element.classList.remove('text-gray-500');
+            element.classList.add('text-green-600');
+            element.querySelector('span').textContent = '✓';
+        } else {
+            element.classList.remove('text-green-600');
+            element.classList.add('text-gray-500');
+            element.querySelector('span').textContent = '✗';
+        }
+    }
+    
+    function getTextColor(label) {
+        switch(label) {
+            case 'Strong': return 'text-green-600';
+            case 'Medium': return 'text-yellow-600';
+            case 'Weak': return 'text-red-600';
+            case 'Too Weak': return 'text-red-500';
+            case 'Too Short': return 'text-red-400';
+            default: return 'text-gray-600';
+        }
+    }
+    
+    // Profile Information Validation
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
+    const addressInput = document.getElementById('address');
+    const emailError = document.getElementById('emailError');
+    const phoneError = document.getElementById('phoneError');
+    const addressError = document.getElementById('addressError');
+    
+    // Email validation
+    if (emailInput) {
+        emailInput.addEventListener('blur', function() {
+            const email = this.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email && !emailRegex.test(email)) {
+                emailError.textContent = 'Invalid email address';
+                emailError.classList.remove('hidden');
+                this.classList.add('border-red-500');
+            } else {
+                emailError.classList.add('hidden');
+                this.classList.remove('border-red-500');
+            }
+        });
+    }
+    
+    // Phone validation - only numbers allowed
+    if (phoneInput) {
+        phoneInput.addEventListener('input', function() {
+            const phone = this.value;
+            const hasLetters = /[a-zA-Z]/.test(phone);
+            
+            if (hasLetters) {
+                phoneError.textContent = 'Characters are not allowed in phone number';
+                phoneError.classList.remove('hidden');
+                this.classList.add('border-red-500');
+            } else {
+                phoneError.classList.add('hidden');
+                this.classList.remove('border-red-500');
+            }
+        });
+        
+        // Remove non-numeric characters
+        phoneInput.addEventListener('keypress', function(e) {
+            const char = String.fromCharCode(e.which);
+            if (!/[0-9+\-() ]/.test(char)) {
+                e.preventDefault();
+            }
+        });
+    }
+    
+    // Address validation - no numbers, must start with capital letter
+    if (addressInput) {
+        addressInput.addEventListener('blur', function() {
+            const address = this.value.trim();
+            
+            if (address) {
+                const hasNumbers = /\d/.test(address);
+                const startsWithCapital = /^[A-Z]/.test(address);
+                
+                if (hasNumbers) {
+                    addressError.textContent = 'Numbers are not allowed in address';
+                    addressError.classList.remove('hidden');
+                    this.classList.add('border-red-500');
+                } else if (!startsWithCapital) {
+                    addressError.textContent = 'Address must start with a capital letter';
+                    addressError.classList.remove('hidden');
+                    this.classList.add('border-red-500');
+                } else {
+                    addressError.classList.add('hidden');
+                    this.classList.remove('border-red-500');
+                }
+            } else {
+                addressError.classList.add('hidden');
+                this.classList.remove('border-red-500');
+            }
+        });
+        
+        // Auto-capitalize first letter
+        addressInput.addEventListener('input', function() {
+            if (this.value.length === 1) {
+                this.value = this.value.charAt(0).toUpperCase();
+            }
+        });
+    }
+});
+</script>
+@endpush
+
 @endsection
