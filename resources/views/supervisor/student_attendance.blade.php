@@ -1,101 +1,94 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-8 bg-gray-50 min-h-screen">
+<div class="py-6">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header with Back Button -->
         <div class="mb-6">
-            <a href="{{ route('supervisor.students.show', $student->ojt_id) }}" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+            <a href="{{ route('supervisor.attendance') }}" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
-                Back to Student Profile
+                Back to Attendance
             </a>
         </div>
 
         <!-- Student Info Card -->
-        <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
-            <div class="p-6">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center">
-                        <div class="w-16 h-16 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-4">
-                            <span class="text-white font-bold text-xl">
-                                {{ substr($student->schoolInformation->personalInformation->fname ?? 'S', 0, 1) }}{{ substr($student->schoolInformation->personalInformation->lname ?? '', 0, 1) }}
-                            </span>
-                        </div>
-                        <div>
-                            <h2 class="text-2xl font-bold text-gray-900">
-                                {{ $student->schoolInformation->personalInformation->fname ?? 'Unknown' }} 
-                                {{ $student->schoolInformation->personalInformation->lname ?? '' }}
-                            </h2>
-                            <p class="text-gray-600">{{ $student->student_id }}</p>
-                            <p class="text-sm text-gray-500">{{ $student->assigned_office ?? 'No Office Assigned' }}</p>
-                        </div>
-                    </div>
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div class="flex items-center">
+                <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mr-4">
+                    {{ strtoupper(substr($student->schoolInformation->personalInformation->fname, 0, 1)) }}{{ strtoupper(substr($student->schoolInformation->personalInformation->lname, 0, 1)) }}
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">
+                        {{ $student->schoolInformation->personalInformation->fname }} {{ $student->schoolInformation->personalInformation->lname }}
+                    </h2>
+                    <p class="text-gray-600">{{ $student->schoolInformation->personalInformation->student_id }}</p>
+                    <p class="text-sm text-gray-500">{{ $student->assigned_office ?? 'MIS Office' }}</p>
                 </div>
             </div>
         </div>
 
-        <!-- Summary Statistics -->
+        <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600">Total Days</p>
-                        <p class="text-2xl font-bold text-blue-900">{{ $summary['total_days'] }}</p>
+                        <p class="text-sm text-blue-600 font-medium">Total Days</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['total_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-green-600">Present</p>
-                        <p class="text-2xl font-bold text-green-900">{{ $summary['present_days'] }}</p>
+                        <p class="text-sm text-green-600 font-medium">Present</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['present_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-yellow-600">Late</p>
-                        <p class="text-2xl font-bold text-yellow-900">{{ $summary['late_days'] }}</p>
+                        <p class="text-sm text-yellow-600 font-medium">Late</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['late_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-red-600">Absent</p>
-                        <p class="text-2xl font-bold text-red-900">{{ $summary['absent_days'] }}</p>
+                        <p class="text-sm text-red-600 font-medium">Absent</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['absent_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-4 rounded-lg shadow-sm">
-                <div class="flex items-center">
-                    <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+                <div class="flex items-start">
+                    <svg class="w-10 h-10 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-purple-600">Total Hours</p>
-                        <p class="text-2xl font-bold text-purple-900">{{ number_format($summary['total_hours'], 1) }}</p>
+                        <p class="text-sm text-purple-600 font-medium">Total Hours</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($summary['total_hours'], 1) }}</p>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Weekly Attendance History -->
+        <!-- Weekly Attendance Summary -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
             <div class="p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Weekly Attendance Summary</h3>
@@ -120,7 +113,7 @@
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-medium text-gray-900">Week {{ $week['week_number'] }}</div>
-                                    <div class="text-sm text-gray-500">{{ $week['week_start'] }} - {{ $week['week_end'] }}</div>
+                                    <div class="text-sm text-gray-500">{{ \Carbon\Carbon::parse($week['week_start'])->format('Y-m-d') }} - {{ \Carbon\Carbon::parse($week['week_end'])->format('Y-m-d') }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
                                     <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
@@ -185,7 +178,7 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status PM</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -288,25 +281,8 @@
                                         {{ $record->daily_status }}
                                     </span>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    @if(!$record->supervisor_approved)
-                                        <div class="flex space-x-2">
-                                            <button onclick="approveAttendance({{ $record->id }})" 
-                                                    class="inline-flex items-center px-3 py-1 bg-green-100 text-green-700 rounded-md hover:bg-green-200 transition-colors duration-200">
-                                                <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                                </svg>
-                                                Approve
-                                            </button>
-                                        </div>
-                                    @else
-                                        <span class="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium">
-                                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                            </svg>
-                                            Approved
-                                        </span>
-                                    @endif
+                                <td class="px-6 py-4">
+                                    <div class="text-sm text-gray-600">{{ $record->remarks ?? '—' }}</div>
                                 </td>
                             </tr>
                             @endforeach
@@ -324,39 +300,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                     <h3 class="text-lg font-semibold text-gray-900 mb-2">No Attendance Records Found</h3>
-                    <p class="text-gray-600">This student has no attendance records yet.</p>
+                    <p class="text-gray-600">This student doesn't have any attendance records yet.</p>
                 </div>
                 @endif
             </div>
         </div>
     </div>
 </div>
-
-<!-- CSRF Token for AJAX requests -->
-<meta name="csrf-token" content="{{ csrf_token() }}">
-
-<script>
-function approveAttendance(recordId) {
-    if (confirm('Are you sure you want to approve this attendance record?')) {
-        fetch(`/supervisor/dtr/${recordId}/approve`, {
-            method: 'PATCH',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Content-Type': 'application/json',
-            }
-        })
-        .then(response => {
-            if (response.ok) {
-                location.reload();
-            } else {
-                alert('Error approving attendance');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error approving attendance');
-        });
-    }
-}
-</script>
 @endsection

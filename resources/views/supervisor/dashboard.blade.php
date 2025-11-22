@@ -205,10 +205,60 @@
                     </div>
                 </div>
 
+                <!-- Charts Section -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                    <!-- Bar Chart - Students by Status -->
+                    <div class="bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="px-5 py-4 bg-white border-b border-gray-200 rounded-t-xl">
+                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                                </svg>
+                                OJT Students by Status
+                            </h3>
+                        </div>
+                        <div class="p-5">
+                            <canvas id="studentsBarChart" height="250"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Pie Chart - Most Acquired Skills -->
+                    <div class="bg-gray-50 rounded-xl border border-gray-200">
+                        <div class="px-5 py-4 bg-white border-b border-gray-200 rounded-t-xl">
+                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
+                                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                                </svg>
+                                Most Acquired Skills of OJT Students
+                            </h3>
+                        </div>
+                        <div class="p-5">
+                            <canvas id="skillsPieChart" height="250"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Line Chart - Weekly Attendance -->
+                <div class="bg-gray-50 rounded-xl border border-gray-200 mb-6">
+                    <div class="px-5 py-4 bg-white border-b border-gray-200 rounded-t-xl">
+                        <h3 class="text-base font-semibold text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
+                            </svg>
+                            Weekly Attendance Trend (Last 7 Days)
+                        </h3>
+                    </div>
+                    <div class="p-5">
+                        <canvas id="attendanceLineChart" height="100"></canvas>
+                    </div>
+                </div>
+
                 <!-- Main Content Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <!-- Assigned Students -->
+                <div class="grid grid-cols-1 gap-4">
+                    <!-- Combined Students and Attendance Card -->
                     <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                        <!-- Assigned Students Section -->
+                        <div class="border-b border-gray-200">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -277,10 +327,10 @@
                                 </div>
                             @endif
                         </div>
-                    </div>
+                        </div>
 
-                    <!-- Recent Attendance -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                        <!-- Recent Attendance Section -->
+                        <div>
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -324,11 +374,11 @@
                                         </div>
                                         <div class="text-right">
                                             <span class="px-2.5 py-1 text-xs font-semibold rounded-full
-                                                @if($attendance->ojt_status == 'Present') bg-green-100 text-green-800
-                                                @elseif($attendance->ojt_status == 'Late') bg-yellow-100 text-yellow-800
-                                                @elseif($attendance->ojt_status == 'Absent') bg-red-100 text-red-800
+                                                @if($attendance->daily_status == 'Present') bg-green-100 text-green-800
+                                                @elseif($attendance->daily_status == 'Late') bg-yellow-100 text-yellow-800
+                                                @elseif($attendance->daily_status == 'Absent') bg-red-100 text-red-800
                                                 @else bg-gray-100 text-gray-800 @endif">
-                                                {{ $attendance->ojt_status ?? 'Unknown' }}
+                                                {{ $attendance->daily_status ?? 'Unknown' }}
                                             </span>
                                         </div>
                                     </div>
@@ -345,10 +395,14 @@
                                 </div>
                             @endif
                         </div>
+                        </div>
                     </div>
                 </div>
             </div>
 </div>
+
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
 <script>
     // Update current time every second
@@ -359,8 +413,258 @@
             minute: '2-digit',
             hour12: true 
         });
-        document.getElementById('currentTime').textContent = timeString;
+        const timeElement = document.getElementById('currentTime');
+        if (timeElement) {
+            timeElement.textContent = timeString;
+        }
     }
     setInterval(updateTime, 1000);
+
+    // Chart 1: Bar Chart - Students by Status
+    const studentsBarCtx = document.getElementById('studentsBarChart');
+    if (studentsBarCtx) {
+        const studentsByStatus = @json($studentsByStatus ?? []);
+        const statusLabels = Object.keys(studentsByStatus);
+        const statusData = Object.values(studentsByStatus);
+        
+        new Chart(studentsBarCtx, {
+            type: 'bar',
+            data: {
+                labels: statusLabels,
+                datasets: [{
+                    label: 'Number of Students',
+                    data: statusData,
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.8)',   // Green for Ongoing
+                        'rgba(59, 130, 246, 0.8)',  // Blue for Completed
+                        'rgba(251, 191, 36, 0.8)',  // Yellow for Pending
+                        'rgba(239, 68, 68, 0.8)',   // Red for others
+                    ],
+                    borderColor: [
+                        'rgb(34, 197, 94)',
+                        'rgb(59, 130, 246)',
+                        'rgb(251, 191, 36)',
+                        'rgb(239, 68, 68)',
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        borderColor: 'rgba(255, 255, 255, 0.1)',
+                        borderWidth: 1
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 12
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 12,
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Chart 2: Pie Chart - Most Acquired Skills
+    const skillsPieCtx = document.getElementById('skillsPieChart');
+    if (skillsPieCtx) {
+        const topSkills = @json($topSkills ?? []);
+        const skillNames = topSkills.map(item => item.skills_specialization || 'Unknown');
+        const skillCounts = topSkills.map(item => item.skill_count);
+        
+        new Chart(skillsPieCtx, {
+            type: 'pie',
+            data: {
+                labels: skillNames,
+                datasets: [{
+                    data: skillCounts,
+                    backgroundColor: [
+                        'rgba(34, 197, 94, 0.8)',
+                        'rgba(59, 130, 246, 0.8)',
+                        'rgba(251, 191, 36, 0.8)',
+                        'rgba(168, 85, 247, 0.8)',
+                        'rgba(239, 68, 68, 0.8)',
+                    ],
+                    borderColor: [
+                        'rgb(34, 197, 94)',
+                        'rgb(59, 130, 246)',
+                        'rgb(251, 191, 36)',
+                        'rgb(168, 85, 247)',
+                        'rgb(239, 68, 68)',
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            font: {
+                                size: 12
+                            },
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed || 0;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} students (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Chart 3: Line Chart - Weekly Attendance
+    const attendanceLineCtx = document.getElementById('attendanceLineChart');
+    if (attendanceLineCtx) {
+        const weeklyAttendance = @json($weeklyAttendance ?? []);
+        const dates = Object.keys(weeklyAttendance);
+        const attendanceCounts = Object.values(weeklyAttendance);
+        
+        // Format dates to be more readable
+        const formattedDates = dates.map(date => {
+            const d = new Date(date);
+            return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        });
+        
+        new Chart(attendanceLineCtx, {
+            type: 'line',
+            data: {
+                labels: formattedDates,
+                datasets: [{
+                    label: 'Students Present',
+                    data: attendanceCounts,
+                    borderColor: 'rgb(34, 197, 94)',
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    pointBackgroundColor: 'rgb(34, 197, 94)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointHoverBackgroundColor: 'rgb(34, 197, 94)',
+                    pointHoverBorderColor: '#fff',
+                    pointHoverBorderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: {
+                                size: 13,
+                                weight: 'bold'
+                            },
+                            usePointStyle: true,
+                            pointStyle: 'circle',
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        callbacks: {
+                            label: function(context) {
+                                return `Students Present: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1,
+                            font: {
+                                size: 12
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            font: {
+                                size: 12
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    }
+                }
+            }
+        });
+    }
 </script>
 @endsection

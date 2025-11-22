@@ -19,6 +19,18 @@
             </div>
         </div>
 
+        <!-- Success/Error Messages -->
+        @if(session('success'))
+            <div class="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline">{{ session('success') }}</span>
+            </div>
+        @endif
+        @if(session('error'))
+            <div class="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
+                <span class="block sm:inline">{{ session('error') }}</span>
+            </div>
+        @endif
+
         <!-- Filters -->
         <div class="mb-6">
             <form method="GET" action="{{ route('supervisor.attendance') }}" id="filterForm">
@@ -224,9 +236,9 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm">
                                     <div class="flex items-center gap-2">
-                                        <a href="{{ route('supervisor.dtr.show', $record->dtr_id) }}" 
+                                        <a href="{{ route('supervisor.attendance.student', $record->ojt_id) }}" 
                                            class="text-gray-600 hover:text-gray-800" 
-                                           title="View">
+                                           title="View Student Attendance">
                                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                                 <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
                                                 <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
@@ -306,11 +318,183 @@
     </div>
 </div>
 
-<!-- Add Attendance Modal (placeholder - implement as needed) -->
+<!-- Add Attendance Modal -->
+<div id="addAttendanceModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+    <div class="relative top-20 mx-auto p-5 border w-full max-w-lg shadow-lg rounded-lg bg-white">
+        <div class="mt-3">
+            <!-- Modal Header -->
+            <h3 class="text-xl font-semibold text-gray-900 mb-6">Add Attendance Record</h3>
+            
+            <!-- Form -->
+            <form action="{{ route('supervisor.attendance.manual.store') }}" method="POST" id="addAttendanceForm">
+                @csrf
+                
+                <!-- Select Student -->
+                <div class="mb-4">
+                    <label for="student_id" class="block text-sm font-medium text-gray-700 mb-2">Select Student</label>
+                    <select id="student_id" 
+                            name="student_id" 
+                            required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">-- Select Student --</option>
+                        @foreach($allStudents ?? [] as $student)
+                            <option value="{{ $student->student_id }}">{{ $student->fname }} {{ $student->lname }} ({{ $student->student_number }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Date -->
+                <div class="mb-4">
+                    <label for="attendance_date" class="block text-sm font-medium text-gray-700 mb-2">Date</label>
+                    <input type="date" 
+                           id="attendance_date" 
+                           name="attendance_date" 
+                           required
+                           value="{{ date('Y-m-d') }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                </div>
+
+                <!-- AM Time In & Out -->
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="am_time_in" class="block text-sm font-medium text-gray-700 mb-2">AM Time In</label>
+                        <input type="time" 
+                               id="am_time_in" 
+                               name="am_time_in"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="am_time_out" class="block text-sm font-medium text-gray-700 mb-2">AM Time Out</label>
+                        <input type="time" 
+                               id="am_time_out" 
+                               name="am_time_out"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- PM Time In & Out -->
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label for="pm_time_in" class="block text-sm font-medium text-gray-700 mb-2">PM Time In</label>
+                        <input type="time" 
+                               id="pm_time_in" 
+                               name="pm_time_in"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label for="pm_time_out" class="block text-sm font-medium text-gray-700 mb-2">PM Time Out</label>
+                        <input type="time" 
+                               id="pm_time_out" 
+                               name="pm_time_out"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+                </div>
+
+                <!-- Status -->
+                <div class="mb-4">
+                    <label for="daily_status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                    <select id="daily_status" 
+                            name="daily_status" 
+                            required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="Present">Present</option>
+                        <option value="Late">Late</option>
+                        <option value="Absent">Absent</option>
+                        <option value="Excused">Excused</option>
+                    </select>
+                </div>
+
+                <!-- Remarks -->
+                <div class="mb-6">
+                    <label for="remarks" class="block text-sm font-medium text-gray-700 mb-2">Remarks (Optional)</label>
+                    <textarea id="remarks" 
+                              name="remarks" 
+                              rows="4"
+                              placeholder="Add any notes or remarks..."
+                              class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"></textarea>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center justify-end gap-3">
+                    <button type="button" 
+                            onclick="closeAddAttendanceModal()"
+                            class="px-6 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors duration-200">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                        Add Attendance
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
 function openAddAttendanceModal() {
-    alert('Add Attendance Modal - To be implemented');
-    // Implement modal functionality here
+    document.getElementById('addAttendanceModal').classList.remove('hidden');
 }
+
+function closeAddAttendanceModal() {
+    document.getElementById('addAttendanceModal').classList.add('hidden');
+    document.getElementById('addAttendanceForm').reset();
+}
+
+// Close modal when clicking outside
+document.getElementById('addAttendanceModal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeAddAttendanceModal();
+    }
+});
+
+// Close modal on Escape key
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        closeAddAttendanceModal();
+    }
+});
+
+// Handle form submission
+document.getElementById('addAttendanceForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const submitButton = this.querySelector('button[type="submit"]');
+    const originalText = submitButton.textContent;
+    
+    // Disable submit button
+    submitButton.disabled = true;
+    submitButton.textContent = 'Adding...';
+    
+    fetch(this.action, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'Accept': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Show success message
+            alert(data.message || 'Attendance added successfully!');
+            // Reload page to show new record
+            window.location.reload();
+        } else {
+            // Show error message
+            alert(data.message || 'Failed to add attendance.');
+            submitButton.disabled = false;
+            submitButton.textContent = originalText;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while adding attendance.');
+        submitButton.disabled = false;
+        submitButton.textContent = originalText;
+    });
+});
 </script>
 @endsection

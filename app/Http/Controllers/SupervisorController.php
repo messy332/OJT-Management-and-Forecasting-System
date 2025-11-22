@@ -122,6 +122,65 @@ class SupervisorController extends Controller
             ];
         }
 
+        // Chart Data: Bar Graph - Students by Status
+        $studentsByStatus = [];
+        if ($user->role->slug === 'super_admin') {
+            $studentsByStatus = OjtInfomation::select('ojt_status', DB::raw('count(*) as count'))
+                ->groupBy('ojt_status')
+                ->pluck('count', 'ojt_status')
+                ->toArray();
+        } else {
+            $supervisorName = $user->name;
+            $studentsByStatus = OjtInfomation::where('company_institution', $supervisorName)
+                ->select('ojt_status', DB::raw('count(*) as count'))
+                ->groupBy('ojt_status')
+                ->pluck('count', 'ojt_status')
+                ->toArray();
+        }
+
+        // Chart Data: Pie Chart - Most Acquired Skills
+        if ($user->role->slug === 'super_admin') {
+            $topSkills = OjtInfomation::select('skills_specialization', DB::raw('count(*) as skill_count'))
+                ->whereNotNull('skills_specialization')
+                ->where('skills_specialization', '!=', '')
+                ->groupBy('skills_specialization')
+                ->orderBy('skill_count', 'desc')
+                ->limit(5)
+                ->get();
+        } else {
+            $supervisorName = $user->name;
+            $topSkills = OjtInfomation::where('company_institution', $supervisorName)
+                ->select('skills_specialization', DB::raw('count(*) as skill_count'))
+                ->whereNotNull('skills_specialization')
+                ->where('skills_specialization', '!=', '')
+                ->groupBy('skills_specialization')
+                ->orderBy('skill_count', 'desc')
+                ->limit(5)
+                ->get();
+        }
+
+        // Chart Data: Line Graph - Weekly Attendance (last 7 days)
+        $weeklyAttendance = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = Carbon::now()->subDays($i)->format('Y-m-d');
+            
+            if ($user->role->slug === 'super_admin') {
+                $count = DailyTimeRecord::whereDate('date', $date)
+                    ->whereIn('daily_status', ['Present', 'Late'])
+                    ->count();
+            } else {
+                $supervisorName = $user->name;
+                $count = DailyTimeRecord::whereDate('date', $date)
+                    ->whereIn('daily_status', ['Present', 'Late'])
+                    ->whereHas('ojtInformation', function($query) use ($supervisorName) {
+                        $query->where('company_institution', $supervisorName);
+                    })
+                    ->count();
+            }
+            
+            $weeklyAttendance[$date] = $count;
+        }
+
         return view('supervisor.dashboard', [
             'metrics' => [
                 'total_assigned' => $totalAssigned,
@@ -134,6 +193,9 @@ class SupervisorController extends Controller
             'pendingApprovals' => $pendingApprovals,
             'taskStats' => $taskStats,
             'evaluationStats' => $evaluationStats,
+            'studentsByStatus' => $studentsByStatus,
+            'topSkills' => $topSkills,
+            'weeklyAttendance' => $weeklyAttendance,
         ]);
     }
 
