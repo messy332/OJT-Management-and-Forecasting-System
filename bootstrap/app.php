@@ -23,6 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'student-manager' => \App\Http\Middleware\StudentManagerMiddleware::class,
             'prevent-back-history' => \App\Http\Middleware\PreventBackHistory::class,
             'check-password-change' => \App\Http\Middleware\CheckPasswordChange::class,
+            'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

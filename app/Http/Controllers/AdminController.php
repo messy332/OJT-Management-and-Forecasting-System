@@ -1677,7 +1677,7 @@ class AdminController extends Controller
                     }
                 },
             ],
-            'deadline' => 'required|date',
+            'deadline' => 'required|date|after_or_equal:today',
             'deadline_time' => 'required|date_format:H:i',
             'priority' => 'required|in:Low,Medium,High',
             'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',

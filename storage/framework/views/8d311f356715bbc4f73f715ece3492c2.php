@@ -21,13 +21,6 @@
                     placeholder="Search dashboard (try: users, students, tasks, attendance)..." 
                     class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black hover:border-black transition-all"
                 >
-                
-                <!-- Microphone Icon - Right -->
-                <button type="button" id="voiceSearchBtn" class="ml-[1050px] mt-[-35px] absolute inset-y-0 right-0 pr-4 flex items-center hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5 text-gray-400 hover:text-gray-900 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
-                    </svg>
-                </button>
             </form>
         </div>
         
@@ -96,7 +89,7 @@
                                 </svg>
                             </div>
                         </div>
-                    </div>
+                    </a>
         </div>
 
                 </div>

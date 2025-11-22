@@ -357,22 +357,13 @@
     </div>
 
     <!-- HTE Information -->
-    @if(!empty($ojt->hte_admin_fname) || !empty($ojt->hte_name))
-      <div class="supervisors-grid">
-        @if(!empty($ojt->hte_admin_fname))
-          <div class="info-item">
-            <div class="info-label">HTE Admin</div>
-            <div class="info-value">{{ $ojt->hte_admin_fname }}</div>
-          </div>
-        @endif
-        @if(!empty($ojt->hte_name))
-          <div class="info-item">
-            <div class="info-label">HTE Organization</div>
-            <div class="info-value">{{ $ojt->hte_name }}</div>
-          </div>
-        @endif
+    @if(!empty($ojt->hte_admin_fname))
+      <div class="info-item">
+        <div class="info-label">HTE Admin</div>
+        <div class="info-value">{{ $ojt->hte_admin_fname }}</div>
       </div>
     @endif
+
 
     <!-- Skills -->
     @if($ojt->skills_specialization ?? false)

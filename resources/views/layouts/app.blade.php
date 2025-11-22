@@ -435,5 +435,14 @@
             </footer>
         </div>
         <script src="{{ asset('js/animations.js') }}"></script>
+        <script>
+            // Prevent back navigation to cached pages after logout
+            (function() {
+                window.history.pushState(null, "", window.location.href);
+                window.onpopstate = function() {
+                    window.history.pushState(null, "", window.location.href);
+                };
+            })();
+        </script>
     </body>
 </html>

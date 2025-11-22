@@ -440,12 +440,32 @@ class CoordinatorController extends Controller
     {
         $coordinatorName = Auth::user()->name;
         
-        $ojt = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
+        $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
             ->where('ojt_id', $ojtId)
             ->where('coordinator_fname', $coordinatorName)
             ->firstOrFail();
         
-        return view('coordinator.students.show', compact('ojt'));
+        // Fetch recent tasks
+        $tasks = \App\Models\Task::where('ojt_id', $ojtId)
+            ->latest()
+            ->take(5)
+            ->get();
+
+        // Calculate attendance stats
+        $totalRecords = $student->dailyTimeRecords->count();
+        $present = $student->dailyTimeRecords->where('daily_status', 'Present')->count();
+        $late = $student->dailyTimeRecords->where('daily_status', 'Late')->count();
+        $absent = $student->dailyTimeRecords->where('daily_status', 'Absent')->count();
+        
+        $attendanceStats = [
+            'total_records' => $totalRecords,
+            'present' => $present,
+            'late' => $late,
+            'absent' => $absent,
+            'attendance_rate' => $totalRecords > 0 ? round(($present + $late) / $totalRecords * 100, 1) : 0
+        ];
+        
+        return view('coordinator.students.show', compact('student', 'tasks', 'attendanceStats'));
     }
 
     /**
@@ -480,21 +500,121 @@ class CoordinatorController extends Controller
     {
         $coordinatorName = Auth::user()->name;
         
-        $ojt = OjtInfomation::where('ojt_id', $ojtId)
+        $ojt = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->where('ojt_id', $ojtId)
             ->where('coordinator_fname', $coordinatorName)
             ->firstOrFail();
         
+        // Validate all form fields
         $validated = $request->validate([
+            // Personal Information
+            'fname' => 'required|string|max:255',
+            'lname' => 'required|string|max:255',
+            'date_of_birth' => 'required|date',
+            'age' => 'required|integer|min:16|max:65',
+            'gender' => 'required|in:Male,Female,Other',
+            'address' => 'required|string',
+            'contact_number' => 'required|string',
+            'email' => 'nullable|email',
+            'person_contact' => 'nullable|string',
+            'person_contact_number' => 'nullable|string',
+            
+            // School Information
+            'school_name' => 'required|string|max:255',
+            'department' => 'required|string|max:255',
+            'course' => 'required|string|max:255',
+            'year_level' => 'required|string',
+            'semester' => 'required|string',
+            'section' => 'required|string',
+            'student_type' => 'required|string',
+            'academic_year' => 'required|string',
+            
+            // OJT Information
             'assigned_office' => 'nullable|string|max:255',
-            'hte_admin_fname' => 'required|string|max:255',
-            'ojt_status' => 'required|in:Pending,Ongoing,Completed',
+            'assigned_office_other' => 'nullable|string|max:50',
             'required_ojt_hours' => 'nullable|integer|min:0',
+            'ojt_start_date' => 'required|date',
+            'ojt_end_date' => 'nullable|date|after:ojt_start_date',
+            'hte_name' => 'nullable|string|max:100',
+            'hte_admin_fname' => 'required|string|max:255',
+            'supervisor_fname' => 'nullable|string|max:50',
+            'coordinator_fname' => 'nullable|string|max:50',
+            'coordinator_contact_number' => 'nullable|string|max:11',
+            'skills_specialization' => 'nullable|string|max:100',
+            'ojt_status' => 'required|in:Pending,Ongoing,Completed',
         ]);
         
-        $ojt->update($validated);
-        
-        return redirect()->route('coordinator.students')
-            ->with('success', 'Student information updated successfully.');
+        try {
+            DB::beginTransaction();
+            
+            // Handle "Other" office option
+            if ($validated['assigned_office'] === 'Other' && !empty($validated['assigned_office_other'])) {
+                $validated['assigned_office'] = $validated['assigned_office_other'];
+            }
+            unset($validated['assigned_office_other']);
+            
+            // Update Personal Information
+            $personal = $ojt->schoolInformation->personalInformation;
+            $personal->update([
+                'fname' => $validated['fname'],
+                'lname' => $validated['lname'],
+                'date_of_birth' => $validated['date_of_birth'],
+                'age' => $validated['age'],
+                'gender' => $validated['gender'],
+                'address' => $validated['address'],
+                'contact_number' => $validated['contact_number'],
+                'email' => $validated['email'] ?? null,
+                'person_contact' => $validated['person_contact'] ?? null,
+                'person_contact_number' => $validated['person_contact_number'] ?? null,
+            ]);
+            
+            // Update School Information
+            $school = $ojt->schoolInformation;
+            $school->update([
+                'school_name' => $validated['school_name'],
+                'department' => $validated['department'],
+                'course' => $validated['course'],
+                'year_level' => $validated['year_level'],
+                'semester' => $validated['semester'],
+                'section' => $validated['section'],
+                'student_type' => $validated['student_type'],
+                'academic_year' => $validated['academic_year'],
+            ]);
+            
+            // Update OJT Information
+            $ojt->update([
+                'assigned_office' => $validated['assigned_office'] ?? null,
+                'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
+                'ojt_start_date' => $validated['ojt_start_date'],
+                'ojt_end_date' => $validated['ojt_end_date'] ?? null,
+                'hte_name' => $validated['hte_name'] ?? null,
+                'hte_admin_fname' => $validated['hte_admin_fname'],
+                'supervisor_fname' => $validated['supervisor_fname'] ?? null,
+                'coordinator_fname' => $validated['coordinator_fname'] ?? $coordinatorName,
+                'coordinator_contact_number' => $validated['coordinator_contact_number'] ?? null,
+                'skills_specialization' => $validated['skills_specialization'] ?? null,
+                'ojt_status' => $validated['ojt_status'],
+            ]);
+            
+            // Update User record name and email if they changed
+            $fullName = $validated['fname'] . ' ' . $validated['lname'];
+            $user = User::where('email', $personal->email)->first();
+            if ($user) {
+                $user->update([
+                    'name' => $fullName,
+                    'email' => $validated['email'] ?? $personal->email,
+                ]);
+            }
+            
+            DB::commit();
+            
+            return redirect()->route('coordinator.students')
+                ->with('success', 'Student information updated successfully.');
+                
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withInput()->withErrors(['error' => 'Failed to update student: ' . $e->getMessage()]);
+        }
     }
 
     /**
@@ -1613,7 +1733,12 @@ class CoordinatorController extends Controller
         $school = $personal->schoolInformation;
         $ojt = $school && $school->ojtInfomation ? $school->ojtInfomation->sortByDesc('ojt_start_date')->first() : null;
         
-        return view('students.personal_edit', compact('personal', 'school', 'ojt'));
+        // Get HTE Admins for assignment
+        $hteAdmins = User::whereHas('role', function($q) {
+            $q->where('slug', 'hte_admin');
+        })->where('is_active', true)->get();
+        
+        return view('students.personal_edit', compact('personal', 'school', 'ojt', 'hteAdmins'));
     }
 
     /**

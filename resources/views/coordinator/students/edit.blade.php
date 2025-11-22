@@ -322,17 +322,14 @@
                 @enderror
               </div>
 
+              <!-- HTE Organization field hidden - not used in this system -->
+              <input type="hidden" name="hte_name" value="{{ old('hte_name', optional($student)->hte_name) }}" />
+              
               <div>
-                <label class="block text-sm text-gray-700">HTE</label>
-                <input name="hte_name" value="{{ old('hte_name', optional($student)->hte_name) }}" class="w-full border rounded px-3 py-2" 
-                       maxlength="100" 
-                       placeholder="HTE Name" />
-                @error('hte_name')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-              </div>
-              <div>
-                <label class="block text-sm text-gray-700">HTE Admin <span class="text-red-500">*</span></label>
+                <label class="block text-sm text-gray-700">
+                  Assign to HTE Admin <span class="text-red-500">*</span>
+                </label>
+                <p class="text-xs text-gray-500 mb-1">Select which HTE Admin will manage this student</p>
                 <select name="hte_admin_fname" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select HTE Admin</option>
                   @foreach($hteAdmins as $hteAdmin)
@@ -347,10 +344,14 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input value="{{ $student->supervisor_fname ?? 'Not Assigned' }}" class="w-full border rounded px-3 py-2 bg-gray-100" disabled 
-                       title="Supervisor is assigned by HTE" 
-                       placeholder="Assigned by HTE" />
-                <p class="text-xs text-gray-500 mt-1">Assigned by HTE</p>
+                <input name="supervisor_fname" value="{{ old('supervisor_fname', $student->supervisor_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
+                       pattern="[A-Za-z\s]{2,50}" 
+                       title="Name must be 2-50 letters only" 
+                       maxlength="50" 
+                       placeholder="Enter supervisor name" />
+                @error('supervisor_fname')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Coordinator Name</label>

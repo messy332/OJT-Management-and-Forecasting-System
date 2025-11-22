@@ -39,7 +39,7 @@ class StudentsController extends Controller
         
         // HTE Admin can only see OJT records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
-            $query->where('hte_name', $currentUser->name);
+            $query->where('hte_admin_fname', $currentUser->name);
         }
         
         $ojts = $query->orderByDesc('ojt_start_date')
@@ -52,7 +52,7 @@ class StudentsController extends Controller
         // HTE Admin can only see their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
         }
@@ -81,7 +81,7 @@ class StudentsController extends Controller
         // HTE Admin can only see students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
             
             $query->whereIn('student_id', $assignedStudentIds);
@@ -184,7 +184,7 @@ class StudentsController extends Controller
         // HTE Admin can only see school records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
             
             $query->whereHas('personalInformation', function($q) use ($assignedStudentIds) {
@@ -481,7 +481,7 @@ class StudentsController extends Controller
         // HTE Admin can only delete school records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $isAssigned = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $school->personalInformation->student_id)
                 ->exists();
             
@@ -503,7 +503,7 @@ class StudentsController extends Controller
         
         // HTE Admin can only delete OJT records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
-            if ($ojt->hte_name !== $currentUser->name) {
+            if ($ojt->hte_admin_fname !== $currentUser->name) {
                 return redirect()->route('students.ojt.index')
                     ->with('error', 'You do not have permission to delete this OJT record.');
             }
@@ -521,7 +521,7 @@ class StudentsController extends Controller
         // HTE Admin can only edit students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $isAssigned = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
             
@@ -532,7 +532,13 @@ class StudentsController extends Controller
         
         $school = $personal->schoolInformation;
         $ojt = $school && $school->ojtInfomation ? $school->ojtInfomation->sortByDesc('ojt_start_date')->first() : null;
-        return view('students.personal_edit', compact('personal', 'school', 'ojt'));
+        
+        // Get HTE Admins for assignment
+        $hteAdmins = \App\Models\User::whereHas('role', function($q) {
+            $q->where('slug', 'hte_admin');
+        })->where('is_active', true)->get();
+        
+        return view('students.personal_edit', compact('personal', 'school', 'ojt', 'hteAdmins'));
     }
 
     public function update(Request $request, $perId)
@@ -543,7 +549,7 @@ class StudentsController extends Controller
         // HTE Admin can only update students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $isAssigned = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
             
@@ -707,7 +713,7 @@ class StudentsController extends Controller
         // HTE Admin can only delete students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $isAssigned = \DB::table('ojt_infomation')
-                ->where('hte_name', $currentUser->name)
+                ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
             

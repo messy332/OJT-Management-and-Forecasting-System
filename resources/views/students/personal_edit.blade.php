@@ -261,30 +261,45 @@
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
-                <select name="assigned_office" x-model="assignedOffice" class="w-full border rounded px-3 py-2" required>
-                  <option value="">Select office</option>
-                  <option value="MIS Office">MIS Office</option>
-                  <option value="HR Office">HR Office</option>
-                  <option value="Finance Office">Finance Office</option>
-                  <option value="Academic Office">Academic Office</option>
-                  <option value="Registrar Office">Registrar Office</option>
-                  <option value="Library">Library</option>
-                  <option value="IT Department">IT Department</option>
-                  <option value="Other">Other</option>
-                </select>
-                @error('assigned_office')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other') }}" maxlength="50" />
-                @error('assigned_office_other')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                @php
+                  $standardOffices = ['MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'];
+                  $currentOffice = old('assigned_office', $ojt->assigned_office ?? '');
+                  // Check if current office is one of the standard options
+                  $isStandard = in_array($currentOffice, $standardOffices);
+                  // If it has a value but not standard, it's 'Other'
+                  $selectValue = ($currentOffice && !$isStandard) ? 'Other' : $currentOffice;
+                  $customValue = ($currentOffice && !$isStandard) ? $currentOffice : old('assigned_office_other');
+                @endphp
+                <div x-data="{ assignedOffice: '{{ $selectValue }}' }">
+                    <select name="assigned_office" x-model="assignedOffice" class="w-full border rounded px-3 py-2" required>
+                      <option value="">Select office</option>
+                      @foreach($standardOffices as $office)
+                        <option value="{{ $office }}" {{ $selectValue === $office ? 'selected' : '' }}>{{ $office }}</option>
+                      @endforeach
+                      <option value="Other" {{ $selectValue === 'Other' ? 'selected' : '' }}>Other</option>
+                    </select>
+                    @error('assigned_office')
+                      <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                    
+                    <input x-show="assignedOffice === 'Other'" 
+                           x-transition 
+                           name="assigned_office_other" 
+                           x-bind:disabled="assignedOffice !== 'Other'" 
+                           placeholder="Enter custom office" 
+                           class="mt-2 w-full border rounded px-3 py-2" 
+                           value="{{ $customValue }}" 
+                           maxlength="50" />
+                    @error('assigned_office_other')
+                      <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
-                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours', $ojt->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2" 
+                <input type="number" min="1" max="2000" name="required_ojt_hours" id="required_ojt_hours" value="{{ old('required_ojt_hours', $ojt->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
                        title="Required hours must be between 1-2000" 
-                       placeholder="486 hours (standard)" />
+                       placeholder="486 hours (standard)" readonly />
                 @error('required_ojt_hours')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -303,7 +318,7 @@
                     $ojtStartDate = substr($ojtStartDate, 0, 10);
                   }
                 @endphp
-                <input type="date" name="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required />
+                <input type="date" name="ojt_start_date" id="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required min="{{ date('Y-m-d') }}" onchange="calculateEndDate()" />
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -317,28 +332,53 @@
                     $ojtEndDate = substr($ojtEndDate, 0, 10);
                   }
                 @endphp
-                <input type="date" name="ojt_end_date" value="{{ $ojtEndDate }}" class="w-full border rounded px-3 py-2" />
+                <input type="date" name="ojt_end_date" id="ojt_end_date" value="{{ $ojtEndDate }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly />
                 @error('ojt_end_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
 
+              <!-- HTE Organization field hidden - not used in this system -->
+              <input type="hidden" name="hte_name" value="{{ old('hte_name', optional($ojt)->hte_name) }}" />
+              
               <div>
-                <label class="block text-sm text-gray-700">HTE</label>
-                <input name="hte_name" value="{{ old('hte_name', optional($ojt)->hte_name) }}" class="w-full border rounded px-3 py-2" 
-                       maxlength="100" 
-                       placeholder="HTE Name" />
-                @error('hte_name')
+                <label class="block text-sm text-gray-700">
+                  Assign to HTE Admin <span class="text-red-500">*</span>
+                </label>
+                <select name="hte_admin_fname" class="w-full border rounded px-3 py-2 bg-gray-50" required 
+                        @if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'hte_admin') disabled @endif>
+                  <option value="">Select HTE Admin</option>
+                  @if(isset($hteAdmins))
+                    @foreach($hteAdmins as $hteAdmin)
+                      <option value="{{ $hteAdmin->name }}" {{ old('hte_admin_fname', optional($ojt)->hte_admin_fname ?? '') === $hteAdmin->name ? 'selected' : '' }}>
+                        {{ $hteAdmin->name }}
+                      </option>
+                    @endforeach
+                  @endif
+                </select>
+                @if(auth()->user()->role->slug !== 'supervisor' && auth()->user()->role->slug !== 'hte_admin')
+                    <p class="text-xs text-gray-500 mt-1">Select which HTE Admin will manage this student</p>
+                @endif
+                @if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'hte_admin')
+                    {{-- Add hidden input to retain value --}}
+                    <input type="hidden" name="hte_admin_fname" value="{{ optional($ojt)->hte_admin_fname }}">
+                @endif
+                @error('hte_admin_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
+              
               <div>
-                <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" class="w-full border rounded px-3 py-2" 
+                <label class="block text-sm text-gray-700">
+                    Supervisor Name
+                </label>
+                <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" 
+                       class="w-full border rounded px-3 py-2 {{ auth()->user()->role->slug === 'supervisor' ? 'bg-gray-100' : '' }}" 
                        pattern="[A-Za-z\s]{2,50}" 
                        title="Name must be 2-50 letters only" 
                        maxlength="50" 
-                       placeholder="Supervisor Full Name" />
+                       placeholder="Supervisor Full Name"
+                       @if(auth()->user()->role->slug === 'supervisor') readonly @endif />
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -519,7 +559,48 @@ document.addEventListener('DOMContentLoaded', function() {
     if (dobInput && dobInput.value) {
         updateAgeFromDOB(dobInput);
     }
+    
+    // Initial calculation if start date exists
+    if (document.getElementById('ojt_start_date').value) {
+        calculateEndDate();
+    }
 });
+
+function calculateEndDate() {
+    const startDateInput = document.getElementById('ojt_start_date');
+    const endDateInput = document.getElementById('ojt_end_date');
+    const hoursInput = document.getElementById('required_ojt_hours');
+    
+    if (!startDateInput.value || !hoursInput.value) return;
+    
+    const startDate = new Date(startDateInput.value);
+    const hours = parseInt(hoursInput.value);
+    const hoursPerDay = 8;
+    
+    // Calculate working days needed
+    let workingDaysNeeded = Math.ceil(hours / hoursPerDay);
+    
+    let currentDate = new Date(startDate);
+    let addedDays = 0;
+    
+    // Add days, skipping weekends (Sat=6, Sun=0)
+    while (addedDays < workingDaysNeeded) {
+        currentDate.setDate(currentDate.getDate() + 1);
+        const dayOfWeek = currentDate.getDay();
+        
+        // If it's a weekday (1-5), count it
+        if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+            addedDays++;
+        }
+    }
+    
+    // Format date as YYYY-MM-DD
+    const year = currentDate.getFullYear();
+    const month = String(currentDate.getMonth() + 1).padStart(2, '0');
+    const day = String(currentDate.getDate()).padStart(2, '0');
+    
+    endDateInput.value = `${year}-${month}-${day}`;
+}
 
 document.addEventListener('DOMContentLoaded', function () {
   const form = document.getElementById('edit-student-form');

@@ -515,4 +515,5 @@ Route::middleware(['auth', 'student-manager', 'prevent-back-history', 'check-pas
     Route::post('/students/{perId}/dtr/manual', [StudentsController::class, 'dtrManual'])->name('students.dtr.manual');
     Route::get('/students/{perId}/dtr/print', [StudentsController::class, 'dtrPrint'])->name('students.dtr.print');
 });
+
 require __DIR__.'/auth.php';

@@ -123,8 +123,10 @@
                                        name="deadline" 
                                        id="deadline" 
                                        value="{{ old('deadline', $task->deadline instanceof \Carbon\Carbon ? $task->deadline->format('Y-m-d') : $task->deadline) }}"
+                                       min="{{ date('Y-m-d') }}"
                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-amber-500 focus:ring-amber-500 sm:text-sm"
                                        required>
+                                <p id="deadline_error" class="mt-1 text-sm text-red-600 hidden"></p>
                                 @error('deadline')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
@@ -217,4 +219,52 @@
 </div>
 
 <script src="{{ asset('js/task-validation.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action="{{ route('hte.tasks.update', $task->id) }}"]');
+    const deadlineInput = document.getElementById('deadline');
+    const deadlineError = document.getElementById('deadline_error');
+    
+    // Validate deadline on change
+    if (deadlineInput) {
+        deadlineInput.addEventListener('change', function() {
+            validateDeadline();
+        });
+    }
+    
+    function validateDeadline() {
+        const selectedDate = new Date(deadlineInput.value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Reset time to start of day
+        
+        if (selectedDate < today) {
+            deadlineInput.classList.add('border-red-500');
+            if (deadlineError) {
+                deadlineError.textContent = 'Deadline cannot be a previous date. Please select today or a future date.';
+                deadlineError.classList.remove('hidden');
+            }
+            return false;
+        } else {
+            deadlineInput.classList.remove('border-red-500');
+            if (deadlineError) {
+                deadlineError.textContent = '';
+                deadlineError.classList.add('hidden');
+            }
+            return true;
+        }
+    }
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const deadlineValid = validateDeadline();
+            
+            if (!deadlineValid) {
+                e.preventDefault();
+                deadlineInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                deadlineInput.focus();
+            }
+        });
+    }
+});
+</script>
 @endsection

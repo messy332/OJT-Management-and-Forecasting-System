@@ -111,8 +111,10 @@
                                        name="deadline" 
                                        id="deadline" 
                                        value="{{ old('deadline', $task->deadline->format('Y-m-d')) }}"
+                                       min="{{ date('Y-m-d') }}"
                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-teal-500 focus:ring-teal-500 sm:text-sm"
                                        required>
+                                <p id="deadline_error" class="mt-1 text-sm text-red-600 hidden"></p>
                                 @error('deadline')
                                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                                 @enderror
@@ -185,14 +187,43 @@
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.querySelector('form[action="{{ route('supervisor.tasks.update', $task->id) }}"]');
+    const deadlineInput = document.getElementById('deadline');
+    const deadlineError = document.getElementById('deadline_error');
+    
+    // Validate deadline on change
+    if (deadlineInput) {
+        deadlineInput.addEventListener('change', function() {
+            validateDeadline();
+        });
+    }
+    
+    function validateDeadline() {
+        const selectedDate = new Date(deadlineInput.value);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0); // Reset time to start of day
+        
+        if (selectedDate < today) {
+            deadlineInput.classList.add('border-red-500');
+            deadlineError.textContent = 'Deadline cannot be a previous date. Please select today or a future date.';
+            deadlineError.classList.remove('hidden');
+            return false;
+        } else {
+            deadlineInput.classList.remove('border-red-500');
+            deadlineError.textContent = '';
+            deadlineError.classList.add('hidden');
+            return true;
+        }
+    }
+    
     if (form) {
         setupTaskValidation(null, 'title', 'description');
         
         form.addEventListener('submit', function(e) {
             const titleValid = validateTitle('title');
             const descValid = validateDescription('description');
+            const deadlineValid = validateDeadline();
             
-            if (!titleValid || !descValid) {
+            if (!titleValid || !descValid || !deadlineValid) {
                 e.preventDefault();
                 const firstError = form.querySelector('.border-red-500');
                 if (firstError) {

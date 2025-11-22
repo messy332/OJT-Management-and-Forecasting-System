@@ -357,22 +357,13 @@
     </div>
 
     <!-- HTE Information -->
-    <?php if(!empty($ojt->hte_admin_fname) || !empty($ojt->hte_name)): ?>
-      <div class="supervisors-grid">
-        <?php if(!empty($ojt->hte_admin_fname)): ?>
-          <div class="info-item">
-            <div class="info-label">HTE Admin</div>
-            <div class="info-value"><?php echo e($ojt->hte_admin_fname); ?></div>
-          </div>
-        <?php endif; ?>
-        <?php if(!empty($ojt->hte_name)): ?>
-          <div class="info-item">
-            <div class="info-label">HTE Organization</div>
-            <div class="info-value"><?php echo e($ojt->hte_name); ?></div>
-          </div>
-        <?php endif; ?>
+    <?php if(!empty($ojt->hte_admin_fname)): ?>
+      <div class="info-item">
+        <div class="info-label">HTE Admin</div>
+        <div class="info-value"><?php echo e($ojt->hte_admin_fname); ?></div>
       </div>
     <?php endif; ?>
+
 
     <!-- Skills -->
     <?php if($ojt->skills_specialization ?? false): ?>

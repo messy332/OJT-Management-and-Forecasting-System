@@ -184,11 +184,31 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                     {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $record->time_in ? \Carbon\Carbon::parse($record->time_in)->format('h:i A') : '-' }}
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <div class="text-xs">
+                                        @if($record->am_time_in)
+                                            <div><span class="font-medium">AM:</span> {{ \Carbon\Carbon::parse($record->am_time_in)->format('h:i A') }}</div>
+                                        @endif
+                                        @if($record->pm_time_in)
+                                            <div><span class="font-medium">PM:</span> {{ \Carbon\Carbon::parse($record->pm_time_in)->format('h:i A') }}</div>
+                                        @endif
+                                        @if(!$record->am_time_in && !$record->pm_time_in)
+                                            <div class="text-gray-400">-</div>
+                                        @endif
+                                    </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $record->time_out ? \Carbon\Carbon::parse($record->time_out)->format('h:i A') : '-' }}
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                    <div class="text-xs">
+                                        @if($record->am_time_out)
+                                            <div><span class="font-medium">AM:</span> {{ \Carbon\Carbon::parse($record->am_time_out)->format('h:i A') }}</div>
+                                        @endif
+                                        @if($record->pm_time_out)
+                                            <div><span class="font-medium">PM:</span> {{ \Carbon\Carbon::parse($record->pm_time_out)->format('h:i A') }}</div>
+                                        @endif
+                                        @if(!$record->am_time_out && !$record->pm_time_out)
+                                            <div class="text-gray-400">-</div>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                     {{ $record->total_hours ?? '0' }}h

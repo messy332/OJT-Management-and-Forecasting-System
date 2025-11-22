@@ -198,7 +198,7 @@ class HteController extends Controller
             // Get student IDs for this HTE admin
             $studentIds = DB::table('ojt_infomation')
                 ->where(function($q) use ($currentUser, $coordinatorName) {
-                    $q->where('hte_name', $currentUser->name);
+                    $q->where('hte_admin_fname', $currentUser->name);
                     if ($coordinatorName) {
                         $q->orWhere('coordinator_fname', $coordinatorName);
                     }
@@ -263,7 +263,7 @@ class HteController extends Controller
             $totalStudents = DB::table('ojt_infomation')
                 ->where('ojt_status', 'Ongoing')
                 ->where(function($q) use ($currentUser, $coordinatorName) {
-                    $q->where('hte_name', $currentUser->name);
+                    $q->where('hte_admin_fname', $currentUser->name);
                     if ($coordinatorName) {
                         $q->orWhere('coordinator_fname', $coordinatorName);
                     }
@@ -1417,7 +1417,7 @@ class HteController extends Controller
                 // For HTE Admin, get the OJT record assigned to them
                 if ($currentUser->isHteAdmin()) {
                     $latestOjt = $student->schoolInformation->ojtInfomation
-                        ->where('hte_name', $currentUser->name)
+                        ->where('hte_admin_fname', $currentUser->name)
                         ->sortByDesc('ojt_start_date')
                         ->first();
                 } else {
@@ -1995,7 +1995,7 @@ class HteController extends Controller
             'student_id' => 'required|exists:ojt_infomation,student_id',
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'deadline' => 'required|date',
+            'deadline' => 'required|date|after_or_equal:today',
             'priority' => 'required|in:Low,Medium,High',
             'status' => 'required|in:Assigned,In Progress,Submitted,Completed,Overdue',
         ]);
