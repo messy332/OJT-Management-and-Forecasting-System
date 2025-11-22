@@ -409,6 +409,7 @@ function openAddTaskModal(studentId, studentName) {
     document.getElementById('task_title').value = '';
     document.getElementById('task_description').value = '';
     document.getElementById('task_deadline').value = '';
+    document.getElementById('task_deadline_time').value = '17:00';
     document.getElementById('task_priority').value = '';
     openModal('addTaskModal');
 }

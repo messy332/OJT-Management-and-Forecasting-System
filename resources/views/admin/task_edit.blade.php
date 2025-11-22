@@ -123,6 +123,7 @@
                                        name="deadline" 
                                        id="deadline" 
                                        value="{{ old('deadline', $task->deadline instanceof \Carbon\Carbon ? $task->deadline->format('Y-m-d') : $task->deadline) }}"
+                                       min="{{ date('Y-m-d') }}"
                                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
                                        required>
                                 @error('deadline')
@@ -170,19 +171,6 @@
                                   required>{{ old('description', $task->description) }}</textarea>
                         <div id="description_error" class="hidden"></div>
                         @error('description')
-                            <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <!-- Supervisor Feedback -->
-                    <div>
-                        <label for="supervisor_feedback" class="block text-sm font-medium text-gray-700">Supervisor Feedback</label>
-                        <textarea name="supervisor_feedback" 
-                                  id="supervisor_feedback" 
-                                  rows="3" 
-                                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 sm:text-sm"
-                                  placeholder="Optional feedback from supervisor...">{{ old('supervisor_feedback', $task->supervisor_feedback) }}</textarea>
-                        @error('supervisor_feedback')
                             <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                         @enderror
                     </div>

@@ -364,6 +364,7 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     Route::get('/supervisor/tasks', [SupervisorController::class, 'tasks'])->name('supervisor.tasks');
     Route::get('/supervisor/tasks/create', [SupervisorController::class, 'createTask'])->name('supervisor.tasks.create');
     Route::post('/supervisor/tasks', [SupervisorController::class, 'storeTask'])->name('supervisor.tasks.store');
+    Route::get('/supervisor/tasks/student/{studentId}', [SupervisorController::class, 'viewStudentTasks'])->name('supervisor.tasks.student.view');
     Route::get('/supervisor/tasks/{taskId}', [SupervisorController::class, 'showTask'])->name('supervisor.tasks.show');
     Route::get('/supervisor/tasks/{taskId}/edit', [SupervisorController::class, 'editTask'])->name('supervisor.tasks.edit');
     Route::put('/supervisor/tasks/{taskId}', [SupervisorController::class, 'updateTask'])->name('supervisor.tasks.update');

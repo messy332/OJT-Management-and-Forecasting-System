@@ -1029,6 +1029,7 @@ class AdminController extends Controller
             $student->assigned_office = $latestOjt->assigned_office ?? 'Not Assigned';
             $student->ojt_status = $latestOjt->ojt_status ?? 'No OJT';
             $student->company_institution = $latestOjt->company_institution ?? null;
+            $student->supervisor_fname = $latestOjt->company_institution ?? null; // Add supervisor_fname for the view
             $student->ojt_id = $latestOjt->ojt_id ?? null;
             $student->hours_rendered = $latestOjt->hours_rendered ?? 0;
             $student->required_ojt_hours = $latestOjt->required_ojt_hours ?? 480;
@@ -1787,14 +1788,18 @@ class AdminController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'deadline' => 'required|date|after:today',
+            'deadline_time' => 'required|date_format:H:i',
             'priority' => 'required|in:Low,Medium,High',
         ]);
+
+        // Combine date and time for deadline
+        $deadline = $request->deadline . ' ' . $request->deadline_time . ':00';
 
         Task::create([
             'student_id' => $studentId,
             'title' => $request->title,
             'description' => $request->description,
-            'deadline' => $request->deadline,
+            'deadline' => $deadline,
             'priority' => $request->priority,
             'status' => 'Assigned',
             'assigned_by' => auth()->user()->name,

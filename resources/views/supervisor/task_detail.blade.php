@@ -116,23 +116,12 @@
                 </div>
                 @endif
 
-                <!-- Supervisor Feedback & Status Update -->
+                <!-- Status Update -->
                 <div class="mb-6">
-                    <h3 class="text-sm font-medium text-gray-700 mb-3">Supervisor Feedback & Status Update</h3>
+                    <h3 class="text-sm font-medium text-gray-700 mb-3">Status Update</h3>
                     <form method="POST" action="{{ route('supervisor.tasks.status', $task->id) }}">
                         @csrf
-                        <div class="bg-gray-50 rounded-lg p-4 space-y-4">
-                            <!-- Feedback Textarea -->
-                            <div>
-                                <label for="supervisor_feedback" class="block text-sm font-medium text-gray-700 mb-2">Feedback:</label>
-                                <textarea name="supervisor_feedback" 
-                                          id="supervisor_feedback"
-                                          rows="4" 
-                                          class="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-teal-500 focus:border-teal-500"
-                                          placeholder="Provide feedback, comments, or additional instructions...">{{ $task->supervisor_feedback }}</textarea>
-                            </div>
-                            
-                            <!-- Status Update Section -->
+                        <div class="bg-gray-50 rounded-lg p-4">
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                                 <div>
                                     <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Update Status:</label>

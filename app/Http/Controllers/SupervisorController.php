@@ -598,6 +598,44 @@ class SupervisorController extends Controller
         return view('supervisor.task_detail', compact('task'));
     }
 
+    /**
+     * View all tasks for a specific student
+     */
+    public function viewStudentTasks($studentId)
+    {
+        $user = Auth::user();
+        
+        // Get student information
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+        
+        // Build tasks query
+        if ($user->role->slug === 'super_admin') {
+            // Super Admin can view all tasks for any student
+            $tasks = Task::where('student_id', $studentId)
+                ->orderBy('created_at', 'desc')
+                ->get();
+        } else {
+            // Regular supervisor can only view tasks they assigned to their students
+            $supervisorName = $user->name;
+            
+            // First verify this student is assigned to this supervisor
+            $ojt = OjtInfomation::whereHas('schoolInformation.personalInformation', function($query) use ($studentId) {
+                $query->where('student_id', $studentId);
+            })->first();
+            
+            if (!$ojt || $ojt->company_institution !== $supervisorName) {
+                abort(403, 'You can only view tasks for your assigned students.');
+            }
+            
+            $tasks = Task::where('student_id', $studentId)
+                ->assignedBy($supervisorName)
+                ->orderBy('created_at', 'desc')
+                ->get();
+        }
+        
+        return view('supervisor.student_tasks_view', compact('student', 'tasks'));
+    }
+
     public function updateTaskStatus(Request $request, $taskId)
     {
         $user = Auth::user();
@@ -792,7 +830,7 @@ class SupervisorController extends Controller
             $task = Task::findOrFail($taskId);
         } else {
             $supervisorName = $user->name;
-            $task = Task::assignedBy($supervisorName)->findOrFail($taskId);
+            $task = Task::assignedBy($supervisorName)->where('id', $taskId)->firstOrFail();
         }
 
         $task->delete();

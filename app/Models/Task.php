@@ -24,7 +24,7 @@ class Task extends Model
     ];
 
     protected $casts = [
-        'deadline' => 'date',
+        'deadline' => 'datetime',
         'submitted_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
@@ -50,7 +50,7 @@ class Task extends Model
      */
     public function getIsOverdueAttribute(): bool
     {
-        return $this->deadline < now()->toDateString() && 
+        return $this->deadline < now() && 
                !in_array($this->status, ['Completed', 'Submitted']);
     }
 
@@ -111,7 +111,7 @@ class Task extends Model
      */
     public function scopeOverdue($query)
     {
-        return $query->where('deadline', '<', now()->toDateString())
+        return $query->where('deadline', '<', now())
                     ->whereNotIn('status', ['Completed', 'Submitted']);
     }
 

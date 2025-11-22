@@ -40,10 +40,10 @@ class CoordinatorController extends Controller
             'pending_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Pending')->count(),
             'completed_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Completed')->count(),
             'active_supervisors' => OjtInfomation::where('coordinator_fname', $coordinatorName)
-                ->whereNotNull('supervisor_fname')
-                ->where('supervisor_fname', '!=', '')
-                ->where('supervisor_fname', '!=', 'To be assigned by HTE')
-                ->distinct('supervisor_fname')->count('supervisor_fname'),
+                ->whereNotNull('company_institution')
+                ->where('company_institution', '!=', '')
+                ->where('company_institution', '!=', 'To be assigned by HTE')
+                ->distinct('company_institution')->count('company_institution'),
             'partner_companies' => Office::where('status', 'active')->count(),
         ];
 
@@ -52,7 +52,7 @@ class CoordinatorController extends Controller
             ->with(['schoolInformation.personalInformation'])
             ->where(function($query) {
                 $query->whereNotNull('assigned_office')
-                      ->orWhereNotNull('supervisor_fname');
+                      ->orWhereNotNull('company_institution');
             })
             ->orderBy('updated_at', 'desc')
             ->limit(10)
@@ -700,7 +700,7 @@ class CoordinatorController extends Controller
                 'pi.email',
                 'oi.ojt_status',
                 'oi.assigned_office',
-                'oi.supervisor_fname'
+                'oi.company_institution as supervisor_fname'
             )
             ->whereNotNull('oi.ojt_status');
 
@@ -767,7 +767,7 @@ class CoordinatorController extends Controller
                     'id' => $task->id,
                     'title' => $task->title,
                     'description' => $task->description,
-                    'deadline' => $task->deadline,
+                    'deadline' => $task->deadline ? \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A') : 'No deadline',
                     'priority' => $task->priority,
                     'status' => $task->status,
                     'created_at' => $task->created_at->format('Y-m-d'),
@@ -813,7 +813,7 @@ class CoordinatorController extends Controller
 
         if ($request->filled('supervisor')) {
             $query->whereHas('schoolInformation.ojtInfomation', function($q) use ($request) {
-                $q->where('supervisor_fname', $request->supervisor);
+                $q->where('company_institution', $request->supervisor);
             });
         }
 
@@ -839,10 +839,10 @@ class CoordinatorController extends Controller
 
         // Get filter options (coordinator's data only)
         $supervisors = OjtInfomation::where('coordinator_fname', $coordinatorName)
-            ->whereNotNull('supervisor_fname')
-            ->where('supervisor_fname', '!=', 'Not Assigned')
-            ->distinct('supervisor_fname')
-            ->pluck('supervisor_fname');
+            ->whereNotNull('company_institution')
+            ->where('company_institution', '!=', 'Not Assigned')
+            ->distinct('company_institution')
+            ->pluck('company_institution');
 
         $offices = OjtInfomation::where('coordinator_fname', $coordinatorName)
             ->whereNotNull('assigned_office')
@@ -943,7 +943,7 @@ class CoordinatorController extends Controller
                 'pi.lname',
                 'pi.student_id as student_number',
                 'oi.assigned_office',
-                'oi.supervisor_fname',
+                'oi.company_institution as supervisor_fname',
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
@@ -2096,7 +2096,7 @@ class CoordinatorController extends Controller
                 'pi.student_id as student_number',
                 'o.name as office_name',
                 'o.address as office_address',
-                'oi.supervisor_fname',
+                'oi.company_institution as supervisor_fname',
                 'oi.ojt_status',
                 'u.name as reviewer_name'
             )

@@ -182,4 +182,26 @@
 </div>
 
 <script src="{{ asset('js/task-validation.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form[action="{{ route('supervisor.tasks.update', $task->id) }}"]');
+    if (form) {
+        setupTaskValidation(null, 'title', 'description');
+        
+        form.addEventListener('submit', function(e) {
+            const titleValid = validateTitle('title');
+            const descValid = validateDescription('description');
+            
+            if (!titleValid || !descValid) {
+                e.preventDefault();
+                const firstError = form.querySelector('.border-red-500');
+                if (firstError) {
+                    firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    firstError.focus();
+                }
+            }
+        });
+    }
+});
+</script>
 @endsection
