@@ -14,13 +14,13 @@ def get_current_session():
     now = get_philippine_time()
     current_time = now.time()
     
-    # AM session: 7:00 AM - 12:00 PM
+    # AM session: 7:00 AM - 1:00 PM
     am_start = dt_time(7, 0)
-    am_end = dt_time(12, 0)
+    am_end = dt_time(13, 0)
     
-    # PM session: 12:00 PM - 6:00 PM
-    pm_start = dt_time(12, 0)
-    pm_end = dt_time(18, 0)
+    # PM session: 1:00 PM - 7:00 PM
+    pm_start = dt_time(13, 0)
+    pm_end = dt_time(19, 0)
     
     print(f"Current Philippine Time: {now.strftime('%Y-%m-%d %I:%M:%S %p')}")
     print(f"Current time (24h): {current_time.strftime('%H:%M:%S')}")

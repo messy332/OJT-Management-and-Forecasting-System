@@ -81,13 +81,13 @@ def get_current_session():
     now = get_philippine_time()
     current_time = now.time()
     
-    # AM session: 7:00 AM - 12:00 PM (extended for testing)
+    # AM session: 7:00 AM - 1:00 PM
     am_start = dt_time(7, 0)
-    am_end = dt_time(12, 0)
+    am_end = dt_time(13, 0)
     
-    # PM session: 12:00 PM - 6:00 PM (extended for testing)
-    pm_start = dt_time(12, 0)
-    pm_end = dt_time(18, 0)
+    # PM session: 1:00 PM - 7:00 PM
+    pm_start = dt_time(13, 0)
+    pm_end = dt_time(19, 0)
     
     print(f"Current time: {current_time.strftime('%I:%M %p')}")
     
@@ -535,7 +535,7 @@ class QRApp:
                 print("Outside working hours - buttons disabled")
                 self.btn_time_in.config(state=tk.DISABLED)
                 self.btn_time_out.config(state=tk.DISABLED)
-                self.btn_instruction.config(text="Outside working hours (7AM-12PM, 12PM-6PM)", foreground="orange")
+                self.btn_instruction.config(text="Outside working hours (7AM-1PM, 1PM-7PM)", foreground="orange")
         else:
             # Display AM session
             am_in = record.get('am_time_in')
@@ -582,7 +582,7 @@ class QRApp:
             else:
                 self.btn_time_in.config(state=tk.DISABLED)
                 self.btn_time_out.config(state=tk.DISABLED)
-                self.btn_instruction.config(text="Outside working hours (8AM-12PM, 1PM-5PM)", foreground="orange")
+                self.btn_instruction.config(text="Outside working hours (7AM-1PM, 1PM-7PM)", foreground="orange")
     
     def _get_status_color(self, status):
         """Get color for status"""
