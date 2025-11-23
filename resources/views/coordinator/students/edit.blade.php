@@ -393,11 +393,23 @@
 
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
+                @php
+                  $autoStatus = $student->auto_ojt_status ?? 'Pending';
+                  $currentStatus = old('ojt_status', $student->ojt_status ?? $autoStatus);
+                @endphp
                 <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
-                  <option value="Pending" {{ old('ojt_status', $student->ojt_status ?? 'Pending') == 'Pending' ? 'selected' : '' }}>Pending</option>
-                  <option value="Ongoing" {{ old('ojt_status', $student->ojt_status ?? '') == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
-                  <option value="Completed" {{ old('ojt_status', $student->ojt_status ?? '') == 'Completed' ? 'selected' : '' }}>Completed</option>
+                  <option value="Pending" {{ $currentStatus == 'Pending' ? 'selected' : '' }}>Pending</option>
+                  <option value="Ongoing" {{ $currentStatus == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
+                  <option value="Completed" {{ $currentStatus == 'Completed' ? 'selected' : '' }}>Completed</option>
                 </select>
+                @if($autoStatus !== $student->ojt_status)
+                  <p class="mt-1 text-xs text-blue-600">
+                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Auto-detected status: <strong>{{ $autoStatus }}</strong> (based on dates)
+                  </p>
+                @endif
                 @error('ojt_status')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

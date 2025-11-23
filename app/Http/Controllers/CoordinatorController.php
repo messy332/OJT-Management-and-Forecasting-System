@@ -308,6 +308,20 @@ class CoordinatorController extends Controller
     {
         $coordinatorName = Auth::user()->name;
         
+        // Log the incoming request for debugging
+        \Log::info('=== COORDINATOR ADD STUDENT START ===');
+        \Log::info('Coordinator attempting to add student', [
+            'coordinator' => $coordinatorName,
+            'all_request_data' => $request->all()
+        ]);
+        
+        // Check if HTE Admin field is present
+        if (!$request->has('hte_admin_fname')) {
+            \Log::error('HTE Admin field is missing from request!');
+        } else {
+            \Log::info('HTE Admin field value: ' . $request->input('hte_admin_fname'));
+        }
+        
         // Validate the request
         $validated = $request->validate([
             // Personal Information
@@ -328,18 +342,32 @@ class CoordinatorController extends Controller
             'department' => 'required|string|max:255',
             'course' => 'required|string|max:255',
             'year_level' => 'required|string',
+            'semester' => 'nullable|string',
+            'section' => 'nullable|string',
+            'student_type' => 'nullable|string',
+            'academic_year' => 'nullable|string',
             
             // OJT Information
             'assigned_office' => 'nullable|string|max:255',
+            'assigned_office_other' => 'nullable|string|max:255',
             'hte_name' => 'required|string|max:100',
             'hte_admin_fname' => 'required|string|max:255',
+            'coordinator_fname' => 'nullable|string|max:255',
+            'coordinator_contact_number' => 'nullable|string',
             'ojt_status' => 'required|in:Pending,Ongoing,Completed',
+            'ojt_start_date' => 'nullable|date',
+            'ojt_end_date' => 'nullable|date',
             'required_ojt_hours' => 'nullable|integer|min:0',
             'skills_specialization' => 'nullable|string',
         ]);
         
         try {
             DB::beginTransaction();
+            
+            // Handle "Other" office option
+            if ($validated['assigned_office'] === 'Other' && !empty($validated['assigned_office_other'])) {
+                $validated['assigned_office'] = $validated['assigned_office_other'];
+            }
             
             // Coordinators now assign students to HTE Admin
             // HTE Admin will then assign to supervisors
@@ -385,6 +413,10 @@ class CoordinatorController extends Controller
                 'department' => $validated['department'],
                 'course' => $validated['course'],
                 'year_level' => $validated['year_level'],
+                'semester' => $validated['semester'] ?? null,
+                'section' => $validated['section'] ?? null,
+                'student_type' => $validated['student_type'] ?? null,
+                'academic_year' => $validated['academic_year'] ?? null,
             ]);
             
             // Create OJT Information
@@ -394,7 +426,8 @@ class CoordinatorController extends Controller
                 'ojt_id' => $nextOjtId,
                 'student_id' => $validated['student_id'],
                 'school_id' => $nextSchoolId,
-                'coordinator_fname' => $coordinatorName,
+                'coordinator_fname' => $validated['coordinator_fname'] ?? $coordinatorName,
+                'coordinator_contact_number' => $validated['coordinator_contact_number'] ?? null,
                 'hte_admin_fname' => $validated['hte_admin_fname'],
                 'assigned_office' => $validated['assigned_office'] ?? null,
                 'hte_name' => $validated['hte_name'],
@@ -402,7 +435,8 @@ class CoordinatorController extends Controller
                 'ojt_status' => $validated['ojt_status'],
                 'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
                 'skills_specialization' => $validated['skills_specialization'] ?? null,
-                'ojt_start_date' => now(),
+                'ojt_start_date' => $validated['ojt_start_date'] ?? now(),
+                'ojt_end_date' => $validated['ojt_end_date'] ?? null,
             ]);
             
             // Create User Account for student
@@ -424,11 +458,22 @@ class CoordinatorController extends Controller
             
             DB::commit();
             
+            \Log::info('=== STUDENT CREATED SUCCESSFULLY ===', [
+                'student_id' => $validated['student_id'],
+                'name' => $validated['fname'] . ' ' . $validated['lname'],
+                'coordinator' => $coordinatorName
+            ]);
+            
             return redirect()->route('coordinator.students.personal.index')
                 ->with('status', 'Student added successfully! Default password: 12345678');
                 
         } catch (\Exception $e) {
             DB::rollBack();
+            \Log::error('Failed to create student', [
+                'coordinator' => $coordinatorName,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             return back()->withInput()->withErrors(['error' => 'Failed to create student: ' . $e->getMessage()]);
         }
     }

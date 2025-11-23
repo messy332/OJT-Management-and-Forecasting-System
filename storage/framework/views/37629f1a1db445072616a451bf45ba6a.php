@@ -221,6 +221,25 @@
                 </svg>
               </button>
             </div>
+            
+            <!-- Display Validation Errors -->
+            <?php if($errors->any()): ?>
+              <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                <div class="flex items-start">
+                  <svg class="w-5 h-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  <div class="flex-1">
+                    <h4 class="text-sm font-semibold text-red-800 mb-1">Please fix the following errors:</h4>
+                    <ul class="list-disc list-inside text-sm text-red-700 space-y-1">
+                      <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                        <li><?php echo e($error); ?></li>
+                      <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            <?php endif; ?>
           </div>
 
           <!-- Modal Body -->
@@ -455,6 +474,24 @@
                          placeholder="HTE Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
+                <?php if(request()->routeIs('coordinator.*')): ?>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Assign to HTE Admin <span class="text-red-500">*</span></label>
+                  <select name="hte_admin_fname" required 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    <option value="">Select HTE Admin</option>
+                    <?php
+                      $hteAdmins = \App\Models\User::whereHas('role', function($q) {
+                          $q->where('slug', 'hte_admin');
+                      })->where('is_active', true)->get();
+                    ?>
+                    <?php $__currentLoopData = $hteAdmins; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $hteAdmin): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                      <option value="<?php echo e($hteAdmin->name); ?>"><?php echo e($hteAdmin->name); ?></option>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                  </select>
+                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                </div>
+                <?php endif; ?>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name <span class="text-red-500">*</span></label>
                   <?php if(request()->routeIs('coordinator.*')): ?>
@@ -526,16 +563,21 @@
 </div>
 
 <script>
-// Auto-open modal if URL has #add-student hash
+// Auto-open modal if URL has #add-student hash OR if there are validation errors
 document.addEventListener('DOMContentLoaded', function() {
-    if (window.location.hash === '#add-student') {
+    const hasErrors = <?php echo e($errors->any() ? 'true' : 'false'); ?>;
+    const shouldOpenModal = window.location.hash === '#add-student' || hasErrors;
+    
+    if (shouldOpenModal) {
         // Trigger Alpine.js to show modal
         const element = document.querySelector('[x-data]');
         if (element && element._x_dataStack) {
             element._x_dataStack[0].showAddModal = true;
         }
         // Remove hash from URL
-        history.replaceState(null, null, window.location.pathname + window.location.search);
+        if (window.location.hash === '#add-student') {
+            history.replaceState(null, null, window.location.pathname + window.location.search);
+        }
     }
 });
 

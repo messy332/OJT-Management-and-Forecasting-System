@@ -316,10 +316,21 @@ class OjtInfomation extends Model
 
     protected static function booted()
     {
-        // Only auto-update status for new records or when explicitly requested
+        // Auto-update status when creating new records
         static::creating(function (self $model) {
             if (empty($model->ojt_status)) {
                 $model->ojt_status = $model->auto_ojt_status;
+            }
+        });
+        
+        // Auto-update status when retrieving records (if status is outdated)
+        static::retrieved(function (self $model) {
+            $autoStatus = $model->auto_ojt_status;
+            
+            // Silently update if status has changed
+            if ($model->ojt_status !== $autoStatus) {
+                $model->ojt_status = $autoStatus;
+                $model->saveQuietly(); // Save without triggering events
             }
         });
     }

@@ -588,11 +588,23 @@ unset($__errorArgs, $__bag); ?>
 
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
+                <?php
+                  $autoStatus = $student->auto_ojt_status ?? 'Pending';
+                  $currentStatus = old('ojt_status', $student->ojt_status ?? $autoStatus);
+                ?>
                 <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
-                  <option value="Pending" <?php echo e(old('ojt_status', $student->ojt_status ?? 'Pending') == 'Pending' ? 'selected' : ''); ?>>Pending</option>
-                  <option value="Ongoing" <?php echo e(old('ojt_status', $student->ojt_status ?? '') == 'Ongoing' ? 'selected' : ''); ?>>Ongoing</option>
-                  <option value="Completed" <?php echo e(old('ojt_status', $student->ojt_status ?? '') == 'Completed' ? 'selected' : ''); ?>>Completed</option>
+                  <option value="Pending" <?php echo e($currentStatus == 'Pending' ? 'selected' : ''); ?>>Pending</option>
+                  <option value="Ongoing" <?php echo e($currentStatus == 'Ongoing' ? 'selected' : ''); ?>>Ongoing</option>
+                  <option value="Completed" <?php echo e($currentStatus == 'Completed' ? 'selected' : ''); ?>>Completed</option>
                 </select>
+                <?php if($autoStatus !== $student->ojt_status): ?>
+                  <p class="mt-1 text-xs text-blue-600">
+                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Auto-detected status: <strong><?php echo e($autoStatus); ?></strong> (based on dates)
+                  </p>
+                <?php endif; ?>
                 <?php $__errorArgs = ['ojt_status'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

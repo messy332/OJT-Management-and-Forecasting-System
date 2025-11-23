@@ -1,5 +1,6 @@
 <?php $__env->startSection('content'); ?>
 <script src="<?php echo e(asset('js/student-edit-validation.js')); ?>" defer></script>
+<script src="<?php echo e(asset('js/ojt-date-calculator.js')); ?>" defer></script>
 <div class="py-8" x-data="{ assignedOffice: '<?php echo e(old('assigned_office', $ojt->assigned_office ?? '')); ?>' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
@@ -464,6 +465,7 @@ unset($__errorArgs, $__bag); ?>
                   }
                 ?>
                 <input type="date" name="ojt_start_date" id="ojt_start_date" value="<?php echo e($ojtStartDate); ?>" class="w-full border rounded px-3 py-2" required min="<?php echo e(date('Y-m-d')); ?>" onchange="calculateEndDate()" />
+                <p class="text-xs text-gray-500 mt-1">Cannot select past dates</p>
                 <?php $__errorArgs = ['ojt_start_date'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -476,7 +478,7 @@ endif;
 unset($__errorArgs, $__bag); ?>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">OJT End Date</label>
+                <label class="block text-sm text-gray-700">OJT End Date <span class="text-xs text-gray-500">(Auto-calculated)</span></label>
                 <?php
                   $ojtEndDate = old('ojt_end_date', optional($ojt)->ojt_end_date);
                   // Extract just the date part if it has timestamp
@@ -485,6 +487,7 @@ unset($__errorArgs, $__bag); ?>
                   }
                 ?>
                 <input type="date" name="ojt_end_date" id="ojt_end_date" value="<?php echo e($ojtEndDate); ?>" class="w-full border rounded px-3 py-2 bg-gray-100" readonly />
+                <p class="text-xs text-gray-500 mt-1">Calculated based on required hours (8hrs/day, Mon-Fri)</p>
                 <?php $__errorArgs = ['ojt_end_date'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -538,14 +541,20 @@ unset($__errorArgs, $__bag); ?>
               <div>
                 <label class="block text-sm text-gray-700">
                     Supervisor Name
+                    <?php if(auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor'): ?>
+                        <span class="text-xs text-gray-500">(Assigned by HTE Admin)</span>
+                    <?php endif; ?>
                 </label>
                 <input name="supervisor_fname" value="<?php echo e(old('supervisor_fname', optional($ojt)->supervisor_fname)); ?>" 
-                       class="w-full border rounded px-3 py-2 <?php echo e(auth()->user()->role->slug === 'supervisor' ? 'bg-gray-100' : ''); ?>" 
+                       class="w-full border rounded px-3 py-2 <?php echo e((auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator') ? 'bg-gray-100' : ''); ?>" 
                        pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
+                       title="<?php echo e((auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'Only HTE Admin and Admin can assign supervisors' : 'Name must be 2-50 letters only'); ?>" 
                        maxlength="50" 
-                       placeholder="Supervisor Full Name"
-                       <?php if(auth()->user()->role->slug === 'supervisor'): ?> readonly <?php endif; ?> />
+                       placeholder="<?php echo e((auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'To be assigned by HTE Admin' : 'Supervisor Full Name'); ?>"
+                       <?php if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator'): ?> readonly <?php endif; ?> />
+                <?php if(auth()->user()->role->slug === 'coordinator'): ?>
+                    <p class="text-xs text-gray-500 mt-1">Only HTE Admin and Admin can assign supervisors</p>
+                <?php endif; ?>
                 <?php $__errorArgs = ['supervisor_fname'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -612,11 +621,23 @@ unset($__errorArgs, $__bag); ?>
 
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
+                <?php
+                  $autoStatus = $ojt->auto_ojt_status ?? 'Pending';
+                  $currentStatus = old('ojt_status', $ojt->ojt_status ?? $autoStatus);
+                ?>
                 <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
-                  <option value="Pending" <?php echo e(old('ojt_status', $ojt->ojt_status ?? 'Pending') == 'Pending' ? 'selected' : ''); ?>>Pending</option>
-                  <option value="Ongoing" <?php echo e(old('ojt_status', $ojt->ojt_status ?? '') == 'Ongoing' ? 'selected' : ''); ?>>Ongoing</option>
-                  <option value="Completed" <?php echo e(old('ojt_status', $ojt->ojt_status ?? '') == 'Completed' ? 'selected' : ''); ?>>Completed</option>
+                  <option value="Pending" <?php echo e($currentStatus == 'Pending' ? 'selected' : ''); ?>>Pending</option>
+                  <option value="Ongoing" <?php echo e($currentStatus == 'Ongoing' ? 'selected' : ''); ?>>Ongoing</option>
+                  <option value="Completed" <?php echo e($currentStatus == 'Completed' ? 'selected' : ''); ?>>Completed</option>
                 </select>
+                <?php if($autoStatus !== $ojt->ojt_status): ?>
+                  <p class="mt-1 text-xs text-blue-600">
+                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Auto-detected status: <strong><?php echo e($autoStatus); ?></strong> (based on dates)
+                  </p>
+                <?php endif; ?>
                 <?php $__errorArgs = ['ojt_status'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

@@ -315,11 +315,9 @@
 
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">Coordinator Contact Number</label>
-                            <input type="text" name="coordinator_contact_number" value="{{ old('coordinator_contact_number', $ojt->coordinator_contact_number ?? '') }}"
-                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                            @error('coordinator_contact_number')
-                                <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                            @enderror
+                            <input type="text" value="{{ $ojt->coordinator_contact_number ?? '' }}" disabled
+                                   class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 text-gray-600">
+                            <p class="text-xs text-gray-500 mt-1">Contact your coordinator to change</p>
                         </div>
                         @else
                         <div class="md:col-span-2">

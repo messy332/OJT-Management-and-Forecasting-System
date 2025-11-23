@@ -261,11 +261,14 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="supervisor_name" class="block text-sm font-medium text-gray-700">Supervisor</label>
-                        <input type="text" id="supervisor_name" name="supervisor_name" placeholder="Enter supervisor name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <label for="supervisor_name" class="block text-sm font-medium text-gray-700">
+                            Supervisor <span class="text-red-600">*</span>
+                        </label>
+                        <input type="text" id="supervisor_name" name="supervisor_name" required placeholder="Enter supervisor name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        <p id="supervisor_name_error" class="mt-1 text-sm text-red-600 hidden"></p>
                     </div>
                     <div>
-                        <label for="capacity" class="block text-sm font-medium text-gray-700">Capacity *</label>
+                        <label for="capacity" class="block text-sm font-medium text-gray-700">Capacity <span class="text-red-600">*</span></label>
                         <input type="number" id="capacity" name="capacity" min="1" max="100" value="10" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     </div>
                 </div>
@@ -389,7 +392,7 @@ function viewOffice(officeId) {
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Supervisor</label>
-                    <p class="mt-1 text-sm text-gray-900">${office.supervisor ? office.supervisor.name : 'Not assigned'}</p>
+                    <p class="mt-1 text-sm text-gray-900">${office.supervisor_name || 'Not assigned'}</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Capacity</label>
@@ -445,9 +448,57 @@ function closeViewModal() {
     document.getElementById('viewModal').classList.add('hidden');
 }
 
+// Validate supervisor name
+function validateSupervisorName(name) {
+    const errorElement = document.getElementById('supervisor_name_error');
+    
+    // Check if empty
+    if (!name || name.trim() === '') {
+        errorElement.textContent = 'Supervisor name is required.';
+        errorElement.classList.remove('hidden');
+        return false;
+    }
+    
+    // Check if starts with capital letter
+    if (!/^[A-Z]/.test(name)) {
+        errorElement.textContent = 'Supervisor name must start with a capital letter.';
+        errorElement.classList.remove('hidden');
+        return false;
+    }
+    
+    // Check for numbers
+    if (/\d/.test(name)) {
+        errorElement.textContent = 'Numbers are not allowed in supervisor name.';
+        errorElement.classList.remove('hidden');
+        return false;
+    }
+    
+    // Check for special characters (allow only letters, spaces, periods, and hyphens)
+    if (!/^[A-Za-z\s.\-]+$/.test(name)) {
+        errorElement.textContent = 'Special characters are not allowed in supervisor name.';
+        errorElement.classList.remove('hidden');
+        return false;
+    }
+    
+    // Valid
+    errorElement.classList.add('hidden');
+    return true;
+}
+
+// Real-time validation on input
+document.getElementById('supervisor_name').addEventListener('input', function() {
+    validateSupervisorName(this.value);
+});
+
 // Handle form submission
 document.getElementById('officeForm').addEventListener('submit', function(e) {
     e.preventDefault();
+    
+    // Validate supervisor name before submission
+    const supervisorName = document.getElementById('supervisor_name').value;
+    if (!validateSupervisorName(supervisorName)) {
+        return;
+    }
     
     const formData = new FormData(this);
     const officeId = document.getElementById('officeId').value;

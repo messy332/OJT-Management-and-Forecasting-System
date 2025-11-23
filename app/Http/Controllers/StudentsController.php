@@ -2041,10 +2041,9 @@ class StudentsController extends Controller
             
             // OJT Information (limited fields students can edit)
             'skills_specialization' => 'nullable|string|max:255',
-            'coordinator_contact_number' => 'nullable|string|max:25',
         ]);
         
-        DB::transaction(function () use ($student, $validated) {
+        DB::transaction(function () use ($student, $validated, $user) {
             // Update Personal Information
             $student->fname = $validated['fname'];
             $student->lname = $validated['lname'];
@@ -2057,6 +2056,17 @@ class StudentsController extends Controller
             $student->person_contact = $validated['person_contact'] ?? null;
             $student->person_contact_number = $validated['person_contact_number'] ?? null;
             $student->save();
+            
+            // Update the user's name in the users table for display in logout dropdown
+            $fullName = trim($validated['fname'] . ' ' . $validated['lname']);
+            \Log::info('Updating user name', [
+                'user_id' => $user->id,
+                'old_name' => $user->name,
+                'new_name' => $fullName
+            ]);
+            $user->name = $fullName;
+            $user->save();
+            \Log::info('User name updated', ['current_name' => $user->fresh()->name]);
             
             // Update or Create School Information
             $school = $student->schoolInformation;
@@ -2093,12 +2103,12 @@ class StudentsController extends Controller
                 if (isset($validated['skills_specialization'])) {
                     $ojt->skills_specialization = $validated['skills_specialization'];
                 }
-                if (isset($validated['coordinator_contact_number'])) {
-                    $ojt->coordinator_contact_number = $validated['coordinator_contact_number'];
-                }
                 $ojt->save();
             }
         });
+        
+        // Refresh the authenticated user to reflect the name change immediately
+        Auth::setUser($user->fresh());
         
         return redirect()->route('ojt.profile.show')->with('success', 'Profile updated successfully!');
     }
