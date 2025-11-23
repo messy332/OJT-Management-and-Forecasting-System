@@ -205,8 +205,8 @@
                 <label class="text-sm text-gray-600">Sort by:</label>
                 <select id="sortBy" onchange="window.location.href='<?php echo e(route('coordinator.attendance.student', $student->student_id)); ?>?sort=' + this.value" 
                         class="border border-gray-300 rounded-md px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                    <option value="date_desc" <?php echo e(request('sort', 'date_desc') == 'date_desc' ? 'selected' : ''); ?>>Date (Newest First)</option>
-                    <option value="date_asc" <?php echo e(request('sort') == 'date_asc' ? 'selected' : ''); ?>>Date (Oldest First)</option>
+                    <option value="date_desc" <?php echo e(request('sort', 'date_desc') == 'date_desc' ? 'selected' : ''); ?>>Date</option>
+                    <option value="date_asc" <?php echo e(request('sort') == 'date_asc' ? 'selected' : ''); ?>>Date</option>
                     <option value="hours_desc" <?php echo e(request('sort') == 'hours_desc' ? 'selected' : ''); ?>>Hours (High to Low)</option>
                     <option value="hours_asc" <?php echo e(request('sort') == 'hours_asc' ? 'selected' : ''); ?>>Hours (Low to High)</option>
                     <option value="status" <?php echo e(request('sort') == 'status' ? 'selected' : ''); ?>>Status</option>
