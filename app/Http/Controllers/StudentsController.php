@@ -723,8 +723,18 @@ class StudentsController extends Controller
             }
         }
         
+        // Delete associated user account first (if exists)
+        if ($personal->email) {
+            $studentRole = \App\Models\Role::where('slug', 'ojt_student')->first();
+            if ($studentRole) {
+                \App\Models\User::where('email', $personal->email)
+                    ->where('role_id', $studentRole->id)
+                    ->delete();
+            }
+        }
+        
         $personal->delete(); // Cascades via DB FKs down the chain
-        return redirect()->route('students.personal.index')->with('status', 'Student deleted.');
+        return redirect()->route('students.personal.index')->with('status', 'Student and associated account deleted successfully.');
     }
 
     /**

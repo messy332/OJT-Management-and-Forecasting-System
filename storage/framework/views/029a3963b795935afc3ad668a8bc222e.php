@@ -1,7 +1,13 @@
 <?php $__env->startSection('content'); ?>
 <script src="<?php echo e(asset('js/student-edit-validation.js')); ?>" defer></script>
 <script src="<?php echo e(asset('js/ojt-date-calculator.js')); ?>" defer></script>
-<div class="py-8" x-data="{ assignedOffice: '<?php echo e(old('assigned_office', $student->assigned_office ?? '')); ?>' }">
+<?php
+  $currentOffice = old('assigned_office', $student->assigned_office ?? '');
+  $predefinedOffices = ['MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'];
+  $isOtherOffice = $currentOffice && !in_array($currentOffice, $predefinedOffices);
+  $assignedOfficeValue = $isOtherOffice ? 'Other' : $currentOffice;
+?>
+<div class="py-8" x-data="{ assignedOffice: '<?php echo e($assignedOfficeValue); ?>' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
@@ -387,14 +393,14 @@ unset($__errorArgs, $__bag); ?>
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
                 <select name="assigned_office" x-model="assignedOffice" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select office</option>
-                  <option value="MIS Office">MIS Office</option>
-                  <option value="HR Office">HR Office</option>
-                  <option value="Finance Office">Finance Office</option>
-                  <option value="Academic Office">Academic Office</option>
-                  <option value="Registrar Office">Registrar Office</option>
-                  <option value="Library">Library</option>
-                  <option value="IT Department">IT Department</option>
-                  <option value="Other">Other</option>
+                  <option value="MIS Office" <?php echo e($assignedOfficeValue === 'MIS Office' ? 'selected' : ''); ?>>MIS Office</option>
+                  <option value="HR Office" <?php echo e($assignedOfficeValue === 'HR Office' ? 'selected' : ''); ?>>HR Office</option>
+                  <option value="Finance Office" <?php echo e($assignedOfficeValue === 'Finance Office' ? 'selected' : ''); ?>>Finance Office</option>
+                  <option value="Academic Office" <?php echo e($assignedOfficeValue === 'Academic Office' ? 'selected' : ''); ?>>Academic Office</option>
+                  <option value="Registrar Office" <?php echo e($assignedOfficeValue === 'Registrar Office' ? 'selected' : ''); ?>>Registrar Office</option>
+                  <option value="Library" <?php echo e($assignedOfficeValue === 'Library' ? 'selected' : ''); ?>>Library</option>
+                  <option value="IT Department" <?php echo e($assignedOfficeValue === 'IT Department' ? 'selected' : ''); ?>>IT Department</option>
+                  <option value="Other" <?php echo e($assignedOfficeValue === 'Other' ? 'selected' : ''); ?>>Other</option>
                 </select>
                 <?php $__errorArgs = ['assigned_office'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
@@ -406,7 +412,7 @@ $message = $__bag->first($__errorArgs[0]); ?>
 if (isset($__messageOriginal)) { $message = $__messageOriginal; }
 endif;
 unset($__errorArgs, $__bag); ?>
-                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="<?php echo e(old('assigned_office_other')); ?>" maxlength="50" />
+                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="<?php echo e(old('assigned_office_other', $isOtherOffice ? $currentOffice : '')); ?>" maxlength="50" />
                 <?php $__errorArgs = ['assigned_office_other'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -420,9 +426,9 @@ unset($__errorArgs, $__bag); ?>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
-                <input type="number" min="1" max="2000" name="required_ojt_hours" value="<?php echo e(old('required_ojt_hours', $student->required_ojt_hours ?? 486)); ?>" class="w-full border rounded px-3 py-2" 
-                       title="Required hours must be between 1-2000" 
-                       placeholder="486 hours (standard)" />
+                <input type="number" min="1" max="2000" name="required_ojt_hours" value="<?php echo e(old('required_ojt_hours', $student->required_ojt_hours ?? 486)); ?>" class="w-full border rounded px-3 py-2 bg-gray-100" 
+                       title="Required hours cannot be modified" 
+                       placeholder="486 hours (standard)" readonly />
                 <?php $__errorArgs = ['required_ojt_hours'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :

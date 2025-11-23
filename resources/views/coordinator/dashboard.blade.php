@@ -5,7 +5,7 @@
     <!-- Main Dashboard Container -->
     <div class="bg-white overflow-hidden">
         <!-- Dashboard Header with Search -->
-        <div class="px-6 pt-6 pb-4">
+        <div class="px-6 pt-6 pb-4 max-w-7xl mx-auto">
             <h1 class="text-2xl font-bold text-black mb-4">Coordinator Dashboard</h1>
             
             <!-- Search Bar -->

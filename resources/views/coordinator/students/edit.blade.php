@@ -3,7 +3,13 @@
 @section('content')
 <script src="{{ asset('js/student-edit-validation.js') }}" defer></script>
 <script src="{{ asset('js/ojt-date-calculator.js') }}" defer></script>
-<div class="py-8" x-data="{ assignedOffice: '{{ old('assigned_office', $student->assigned_office ?? '') }}' }">
+@php
+  $currentOffice = old('assigned_office', $student->assigned_office ?? '');
+  $predefinedOffices = ['MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'];
+  $isOtherOffice = $currentOffice && !in_array($currentOffice, $predefinedOffices);
+  $assignedOfficeValue = $isOtherOffice ? 'Other' : $currentOffice;
+@endphp
+<div class="py-8" x-data="{ assignedOffice: '{{ $assignedOfficeValue }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
@@ -263,28 +269,28 @@
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
                 <select name="assigned_office" x-model="assignedOffice" class="w-full border rounded px-3 py-2" required>
                   <option value="">Select office</option>
-                  <option value="MIS Office">MIS Office</option>
-                  <option value="HR Office">HR Office</option>
-                  <option value="Finance Office">Finance Office</option>
-                  <option value="Academic Office">Academic Office</option>
-                  <option value="Registrar Office">Registrar Office</option>
-                  <option value="Library">Library</option>
-                  <option value="IT Department">IT Department</option>
-                  <option value="Other">Other</option>
+                  <option value="MIS Office" {{ $assignedOfficeValue === 'MIS Office' ? 'selected' : '' }}>MIS Office</option>
+                  <option value="HR Office" {{ $assignedOfficeValue === 'HR Office' ? 'selected' : '' }}>HR Office</option>
+                  <option value="Finance Office" {{ $assignedOfficeValue === 'Finance Office' ? 'selected' : '' }}>Finance Office</option>
+                  <option value="Academic Office" {{ $assignedOfficeValue === 'Academic Office' ? 'selected' : '' }}>Academic Office</option>
+                  <option value="Registrar Office" {{ $assignedOfficeValue === 'Registrar Office' ? 'selected' : '' }}>Registrar Office</option>
+                  <option value="Library" {{ $assignedOfficeValue === 'Library' ? 'selected' : '' }}>Library</option>
+                  <option value="IT Department" {{ $assignedOfficeValue === 'IT Department' ? 'selected' : '' }}>IT Department</option>
+                  <option value="Other" {{ $assignedOfficeValue === 'Other' ? 'selected' : '' }}>Other</option>
                 </select>
                 @error('assigned_office')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
-                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other') }}" maxlength="50" />
+                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other', $isOtherOffice ? $currentOffice : '') }}" maxlength="50" />
                 @error('assigned_office_other')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
-                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours', $student->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2" 
-                       title="Required hours must be between 1-2000" 
-                       placeholder="486 hours (standard)" />
+                <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours', $student->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
+                       title="Required hours cannot be modified" 
+                       placeholder="486 hours (standard)" readonly />
                 @error('required_ojt_hours')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

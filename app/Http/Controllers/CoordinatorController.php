@@ -628,10 +628,29 @@ class CoordinatorController extends Controller
             ->where('coordinator_fname', $coordinatorName)
             ->firstOrFail();
         
-        $ojt->delete();
+        // Get student's personal information to find associated user account
+        $personal = PersonalInformation::where('student_id', $ojt->student_id)->first();
+        
+        // Delete associated user account first (if exists)
+        if ($personal && $personal->email) {
+            $studentRole = \App\Models\Role::where('slug', 'ojt_student')->first();
+            if ($studentRole) {
+                \App\Models\User::where('email', $personal->email)
+                    ->where('role_id', $studentRole->id)
+                    ->delete();
+            }
+        }
+        
+        // Delete personal information (which cascades to school, ojt, etc.)
+        if ($personal) {
+            $personal->delete();
+        } else {
+            // If no personal info, just delete the OJT record
+            $ojt->delete();
+        }
         
         return redirect()->route('coordinator.students')
-            ->with('success', 'Student removed successfully.');
+            ->with('success', 'Student and associated account removed successfully.');
     }
 
     /**
