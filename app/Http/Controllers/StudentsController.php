@@ -1075,10 +1075,14 @@ class StudentsController extends Controller
      */
     public function studentTasks()
     {
+        $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
         
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get all student's tasks
@@ -1094,10 +1098,14 @@ class StudentsController extends Controller
      */
     public function studentEvaluation()
     {
+        $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
         
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get OJT information
@@ -1121,10 +1129,14 @@ class StudentsController extends Controller
      */
     public function updateStudentTask(Request $request, $taskId)
     {
+        $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
         
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. Please contact your administrator to link your account.'
+            ]);
         }
 
         $validated = $request->validate([
@@ -1155,13 +1167,15 @@ class StudentsController extends Controller
      */
     public function showProfile()
     {
+        $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
         
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found. Please contact your administrator.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. Please contact your administrator to link your account.'
+            ]);
         }
-        
-        $user = Auth::user();
 
         // Get school and OJT information
         $schoolInfo = SchoolInformation::where('per_id', $student->per_id)->first();
@@ -1185,7 +1199,10 @@ class StudentsController extends Controller
             ->first();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. Please contact your administrator to link your account.'
+            ]);
         }
 
         $validated = $request->validate([
@@ -1331,7 +1348,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get OJT information - prioritize Ongoing status
@@ -1442,7 +1462,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get attendance records for the student
@@ -1538,7 +1561,10 @@ class StudentsController extends Controller
         $personal = $this->getAuthenticatedStudent();
             
         if (!$personal) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
         
         // Get DTR records for the student
@@ -1553,12 +1579,16 @@ class StudentsController extends Controller
                 WHEN ojt_status = 'Ongoing' THEN 1 
                 WHEN ojt_status = 'Pending' THEN 2 
                 WHEN ojt_status = 'Completed' THEN 3 
-                ELSE 4 
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
 
-        return view('students.dtr_print', compact('personal', 'records', 'ojtInfo'));
+        // Group records by month for the multi-page printing
+        $recordsByMonth = $records->groupBy(function($record) {
+            return \Carbon\Carbon::parse($record->date)->format('Y-m');
+        });
+
+        return view('students.dtr_print', compact('personal', 'records', 'ojtInfo', 'recordsByMonth'));
     }
 
     /**
@@ -1580,7 +1610,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get today's attendance record
@@ -1613,7 +1646,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         // Check if already checked in today
@@ -1663,7 +1699,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         // Get today's record
@@ -1702,7 +1741,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         $validated = $request->validate([
@@ -1749,7 +1791,10 @@ class StudentsController extends Controller
         $student = $this->getAuthenticatedStudent();
             
         if (!$student) {
-            return redirect()->route('login')->with('error', 'Student profile not found.');
+            return view('errors.student-not-found', [
+                'user' => $user,
+                'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
+            ]);
         }
 
         $validated = $request->validate([
