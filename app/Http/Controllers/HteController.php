@@ -2198,9 +2198,16 @@ class HteController extends Controller
             return redirect()->back()->with('error', 'Attendance record already exists for this date.');
         }
 
+        // Get the ojt_id for this student
+        $ojtInfo = DB::table('ojt_infomation')
+            ->where('student_id', $request->student_id)
+            ->orderBy('ojt_start_date', 'desc')
+            ->first();
+
         // Create attendance record
         $attendanceData = [
             'student_id' => $request->student_id,
+            'ojt_id' => $ojtInfo ? $ojtInfo->ojt_id : null,
             'date' => $request->attendance_date,
             'daily_status' => $request->daily_status,
             'remarks' => $request->remarks,

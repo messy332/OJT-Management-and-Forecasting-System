@@ -625,7 +625,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide1.jpg') }}" alt="Startech Computer Sales Center"
+                                    <img src="{{ asset('images/startech.png') }}" alt="Startech Computer Sales Center"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -670,7 +670,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide2.jpg') }}" alt="Sto. Domingo Associates Agency"
+                                    <img src="{{ asset('images/aia.png') }}" alt="Sto. Domingo Associates Agency"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -715,7 +715,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide3.jpg') }}" alt="Radisson Blu Cebu"
+                                    <img src="{{ asset('images/blu.png') }}" alt="Radisson Blu Cebu"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -759,7 +759,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide1.jpg') }}"
+                                    <img src="{{ asset('images/provincial.png') }}"
                                         alt="Provincial Government of Agusan del Norte"
                                         class="w-full h-full object-cover">
                                     <div
@@ -804,7 +804,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide2.jpg') }}" alt="Pacific Cebu Resort"
+                                    <img src="{{ asset('images/pacific.png') }}" alt="Pacific Cebu Resort"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -847,7 +847,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide3.jpg') }}" alt="Mevec Corporation"
+                                    <img src="{{ asset('images/mevec.png') }}" alt="Mevec Corporation"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -891,7 +891,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide1.jpg') }}" alt="Hezron Computer Store"
+                                    <img src="{{ asset('images/hezron.png') }}" alt="Hezron Computer Store"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -934,7 +934,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide2.jpg') }}" alt="DPWH Agusan del Norte"
+                                    <img src="{{ asset('images/dpwh.png') }}" alt="DPWH Agusan del Norte"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">

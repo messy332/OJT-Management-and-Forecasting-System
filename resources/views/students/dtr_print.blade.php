@@ -173,349 +173,195 @@
 <body>
     <button class="print-button no-print" onclick="window.print()">Print DTR</button>
     
+    @php
+        // If no records, show current month
+        $monthsToShow = $recordsByMonth->isEmpty() 
+            ? collect([now()->format('Y-m') => collect()]) 
+            : $recordsByMonth;
+    @endphp
 
-    
-    <div class="page">
-        <!-- Left DTR Form -->
-        <div class="dtr-form">
-            <div class="header">
-                <h1>Daily Time Record</h1>
-            </div>
-            
-            <div class="name-section">
-                <div class="label">(Name)</div>
-                <div class="name-line">{{ strtoupper($personal->fname . ' ' . $personal->lname) }}</div>
-            </div>
-            
-            <div class="month-info">
-                <div><strong>For the month of</strong> {{ now()->format('F Y') }}</div>
-            </div>
-            
-            <div class="month-info">
-                <div><strong>Official hours for<br>arrival and departure</strong></div>
-                <div><strong>Regular days<br>Saturdays</strong></div>
-            </div>
-            
-            <table class="dtr-table">
-                <thead>
-                    <tr>
-                        <th rowspan="2" class="day-col">Day</th>
-                        <th colspan="2">A.M.</th>
-                        <th colspan="2">P.M.</th>
-                        <th colspan="2">Undertime</th>
-                    </tr>
-                    <tr>
-                        <th class="time-col">Arrival</th>
-                        <th class="time-col">Departure</th>
-                        <th class="time-col">Arrival</th>
-                        <th class="time-col">Departure</th>
-                        <th class="undertime-col">Hours</th>
-                        <th class="undertime-col">Minutes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @php
-                        $recordsByDate = collect($records)->keyBy('date');
-                        $totalUndertimeHours = 0;
-                        $totalUndertimeMinutes = 0;
-                    @endphp
-                    
-                    @for($day = 1; $day <= 31; $day++)
-                        @php
-                            $currentDate = now()->startOfMonth()->addDays($day - 1)->format('Y-m-d');
-                            $record = $recordsByDate->get($currentDate);
-                            
-                            // Calculate undertime for this day
-                            $dayUndertimeHours = 0;
-                            $dayUndertimeMinutes = 0;
-                            $hasAttendance = false;
-                            $showUndertime = false;
-                            
-                            // Check if there's any attendance record
-                            if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
-                                $hasAttendance = true;
-                                
-                                // Calculate actual hours worked by manually calculating from time records
-                                $actualMinutes = 0;
-                                
-                                // Calculate AM hours if both in and out exist
-                                if($record->am_time_in && $record->am_time_out) {
-                                    try {
-                                        $amIn = \Carbon\Carbon::parse($record->am_time_in);
-                                        $amOut = \Carbon\Carbon::parse($record->am_time_out);
-                                        // Use absolute value to handle any time issues
-                                        $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
-                                    } catch (\Exception $e) {
-                                        // Skip if there's a parsing error
-                                    }
-                                }
-                                
-                                // Calculate PM hours if both in and out exist
-                                if($record->pm_time_in && $record->pm_time_out) {
-                                    try {
-                                        $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
-                                        $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                        // Use absolute value to handle any time issues
-                                        $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
-                                    } catch (\Exception $e) {
-                                        // Skip if there's a parsing error
-                                    }
-                                }
-                                
-                                // Convert to hours
-                                $actualHours = $actualMinutes / 60;
-                                
-                                // Required hours per day
-                                $requiredHours = 8;
-                                
-                                // Always show undertime column if there's attendance
-                                $showUndertime = true;
-                                
-                                // Calculate undertime if actual hours is less than required
-                                if($actualHours < $requiredHours) {
-                                    $undertimeMinutesTotal = ($requiredHours * 60) - $actualMinutes;
-                                    $dayUndertimeHours = floor($undertimeMinutesTotal / 60);
-                                    $dayUndertimeMinutes = $undertimeMinutesTotal % 60;
-                                    
-                                    $totalUndertimeHours += $dayUndertimeHours;
-                                    $totalUndertimeMinutes += $dayUndertimeMinutes;
-                                } else {
-                                    // No undertime if worked 8 hours or more
-                                    $dayUndertimeHours = 0;
-                                    $dayUndertimeMinutes = 0;
-                                }
-                            }
-                        @endphp
-                        
-                        <tr>
-                            <td class="day-col">{{ $day }}</td>
-                            <td class="time-col">
-                                @if($record && $record->am_time_in)
-                                    {{ \Carbon\Carbon::parse($record->am_time_in)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="time-col">
-                                @if($record && $record->am_time_out)
-                                    {{ \Carbon\Carbon::parse($record->am_time_out)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="time-col">
-                                @if($record && $record->pm_time_in)
-                                    {{ \Carbon\Carbon::parse($record->pm_time_in)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="time-col">
-                                @if($record && $record->pm_time_out)
-                                    {{ \Carbon\Carbon::parse($record->pm_time_out)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="undertime-col">
-                                @if($showUndertime)
-                                    {{ $dayUndertimeHours }}h
-                                @elseif($hasAttendance)
-                                    -
-                                @endif
-                            </td>
-                            <td class="undertime-col">
-                                @if($showUndertime)
-                                    {{ $dayUndertimeMinutes }}m
-                                @elseif($hasAttendance)
-                                    -
-                                @endif
-                            </td>
-                        </tr>
-                    @endfor
-                    
-                    <tr class="total-row">
-                        <td class="day-col"></td>
-                        <td colspan="4" style="text-align: center; font-weight: bold;">Total</td>
-                        <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}h</td>
-                        <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}m</td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <div class="certification">
-                I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.
-            </div>
-            
-            <div class="signature-section">
-                <div class="signature-line"></div>
-                <div style="text-align: center; margin-bottom: 15px;">
-                    <strong>VERIFIED</strong> as to the prescribed office hours:
-                </div>
-                <div class="signature-line"></div>
-                <div style="text-align: center;">
-                    <strong>In Charge</strong>
-                </div>
-            </div>
-        </div>
+    @foreach($monthsToShow as $yearMonth => $monthRecords)
+        @php
+            $monthDate = \Carbon\Carbon::parse($yearMonth . '-01');
+            $daysInMonth = $monthDate->daysInMonth;
+            $recordsByDate = $monthRecords->keyBy('date');
+        @endphp
         
-        <!-- Right DTR Form (Duplicate) -->
-        <div class="dtr-form">
-            <div class="header">
-                <h1>Daily Time Record</h1>
-            </div>
-            
-            <div class="name-section">
-                <div class="label">(Name)</div>
-                <div class="name-line">{{ strtoupper($personal->fname . ' ' . $personal->lname) }}</div>
-            </div>
-            
-            <div class="month-info">
-                <div><strong>For the month of</strong> {{ now()->format('F Y') }}</div>
-            </div>
-            
-            <div class="month-info">
-                <div><strong>Official hours for<br>arrival and departure</strong></div>
-                <div><strong>Regular days<br>Saturdays</strong></div>
-            </div>
-            
-            <table class="dtr-table">
-                <thead>
-                    <tr>
-                        <th rowspan="2" class="day-col">Day</th>
-                        <th colspan="2">A.M.</th>
-                        <th colspan="2">P.M.</th>
-                        <th colspan="2">Undertime</th>
-                    </tr>
-                    <tr>
-                        <th class="time-col">Arrival</th>
-                        <th class="time-col">Departure</th>
-                        <th class="time-col">Arrival</th>
-                        <th class="time-col">Departure</th>
-                        <th class="undertime-col">Hours</th>
-                        <th class="undertime-col">Minutes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @for($day = 1; $day <= 31; $day++)
-                        @php
-                            $currentDate = now()->startOfMonth()->addDays($day - 1)->format('Y-m-d');
-                            $record = $recordsByDate->get($currentDate);
+        <div class="page">
+            @for($copy = 1; $copy <= 2; $copy++)
+                <!-- DTR Form (2 copies per page) -->
+                <div class="dtr-form">
+                    <div class="header">
+                        <h1>Daily Time Record</h1>
+                    </div>
+                    
+                    <div class="name-section">
+                        <div class="label">(Name)</div>
+                        <div class="name-line">{{ strtoupper($personal->fname . ' ' . $personal->lname) }}</div>
+                    </div>
+                    
+                    <div class="month-info">
+                        <div><strong>For the month of</strong> {{ $monthDate->format('F Y') }}</div>
+                    </div>
+                    
+                    <div class="month-info">
+                        <div><strong>Official hours for<br>arrival and departure</strong></div>
+                        <div><strong>Regular days<br>Saturdays</strong></div>
+                    </div>
+                    
+                    <table class="dtr-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="day-col">Day</th>
+                                <th colspan="2">A.M.</th>
+                                <th colspan="2">P.M.</th>
+                                <th colspan="2">Undertime</th>
+                            </tr>
+                            <tr>
+                                <th class="time-col">Arrival</th>
+                                <th class="time-col">Departure</th>
+                                <th class="time-col">Arrival</th>
+                                <th class="time-col">Departure</th>
+                                <th class="undertime-col">Hours</th>
+                                <th class="undertime-col">Minutes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $totalUndertimeHours = 0;
+                                $totalUndertimeMinutes = 0;
+                            @endphp
                             
-                            // Calculate undertime for this day
-                            $dayUndertimeHours = 0;
-                            $dayUndertimeMinutes = 0;
-                            $hasAttendance = false;
-                            $showUndertime = false;
-                            
-                            // Check if there's any attendance record
-                            if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
-                                $hasAttendance = true;
-                                
-                                // Calculate actual hours worked by manually calculating from time records
-                                $actualMinutes = 0;
-                                
-                                // Calculate AM hours if both in and out exist
-                                if($record->am_time_in && $record->am_time_out) {
-                                    try {
-                                        $amIn = \Carbon\Carbon::parse($record->am_time_in);
-                                        $amOut = \Carbon\Carbon::parse($record->am_time_out);
-                                        // Use absolute value to handle any time issues
-                                        $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
-                                    } catch (\Exception $e) {
-                                        // Skip if there's a parsing error
-                                    }
-                                }
-                                
-                                // Calculate PM hours if both in and out exist
-                                if($record->pm_time_in && $record->pm_time_out) {
-                                    try {
-                                        $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
-                                        $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                        // Use absolute value to handle any time issues
-                                        $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
-                                    } catch (\Exception $e) {
-                                        // Skip if there's a parsing error
-                                    }
-                                }
-                                
-                                // Convert to hours
-                                $actualHours = $actualMinutes / 60;
-                                
-                                // Required hours per day
-                                $requiredHours = 8;
-                                
-                                // Always show undertime column if there's attendance
-                                $showUndertime = true;
-                                
-                                // Calculate undertime if actual hours is less than required
-                                if($actualHours < $requiredHours) {
-                                    $undertimeMinutesTotal = ($requiredHours * 60) - $actualMinutes;
-                                    $dayUndertimeHours = floor($undertimeMinutesTotal / 60);
-                                    $dayUndertimeMinutes = $undertimeMinutesTotal % 60;
-                                } else {
-                                    // No undertime if worked 8 hours or more
+                            @for($day = 1; $day <= $daysInMonth; $day++)
+                                @php
+                                    $currentDate = $monthDate->copy()->addDays($day - 1)->format('Y-m-d');
+                                    $record = $recordsByDate->get($currentDate);
+                                    
+                                    // Calculate undertime for this day
                                     $dayUndertimeHours = 0;
                                     $dayUndertimeMinutes = 0;
-                                }
-                            }
-                        @endphp
-                        
-                        <tr>
-                            <td class="day-col">{{ $day }}</td>
-                            <td class="time-col">
-                                @if($record && $record->am_time_in)
-                                    {{ \Carbon\Carbon::parse($record->am_time_in)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="time-col">
-                                @if($record && $record->am_time_out)
-                                    {{ \Carbon\Carbon::parse($record->am_time_out)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="time-col">
-                                @if($record && $record->pm_time_in)
-                                    {{ \Carbon\Carbon::parse($record->pm_time_in)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="time-col">
-                                @if($record && $record->pm_time_out)
-                                    {{ \Carbon\Carbon::parse($record->pm_time_out)->format('g:i') }}
-                                @endif
-                            </td>
-                            <td class="undertime-col">
-                                @if($showUndertime)
-                                    {{ $dayUndertimeHours }}h
-                                @elseif($hasAttendance)
-                                    -
-                                @endif
-                            </td>
-                            <td class="undertime-col">
-                                @if($showUndertime)
-                                    {{ $dayUndertimeMinutes }}m
-                                @elseif($hasAttendance)
-                                    -
-                                @endif
-                            </td>
-                        </tr>
-                    @endfor
+                                    $hasAttendance = false;
+                                    $showUndertime = false;
+                                    
+                                    // Check if there's any attendance record
+                                    if($record && ($record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out)) {
+                                        $hasAttendance = true;
+                                        
+                                        // Calculate actual hours worked
+                                        $actualMinutes = 0;
+                                        
+                                        // Calculate AM hours if both in and out exist
+                                        if($record->am_time_in && $record->am_time_out) {
+                                            try {
+                                                $amIn = \Carbon\Carbon::parse($record->am_time_in);
+                                                $amOut = \Carbon\Carbon::parse($record->am_time_out);
+                                                $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
+                                            } catch (\Exception $e) {
+                                                // Skip if there's a parsing error
+                                            }
+                                        }
+                                        
+                                        // Calculate PM hours if both in and out exist
+                                        if($record->pm_time_in && $record->pm_time_out) {
+                                            try {
+                                                $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
+                                                $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
+                                                $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
+                                            } catch (\Exception $e) {
+                                                // Skip if there's a parsing error
+                                            }
+                                        }
+                                        
+                                        // Convert to hours
+                                        $actualHours = $actualMinutes / 60;
+                                        
+                                        // Required hours per day
+                                        $requiredHours = 8;
+                                        
+                                        // Always show undertime column if there's attendance
+                                        $showUndertime = true;
+                                        
+                                        // Calculate undertime if actual hours is less than required
+                                        if($actualHours < $requiredHours) {
+                                            $undertimeMinutesTotal = ($requiredHours * 60) - $actualMinutes;
+                                            $dayUndertimeHours = floor($undertimeMinutesTotal / 60);
+                                            $dayUndertimeMinutes = $undertimeMinutesTotal % 60;
+                                            
+                                            $totalUndertimeHours += $dayUndertimeHours;
+                                            $totalUndertimeMinutes += $dayUndertimeMinutes;
+                                        } else {
+                                            // No undertime if worked 8 hours or more
+                                            $dayUndertimeHours = 0;
+                                            $dayUndertimeMinutes = 0;
+                                        }
+                                    }
+                                @endphp
+                                
+                                <tr>
+                                    <td class="day-col">{{ $day }}</td>
+                                    <td class="time-col">
+                                        @if($record && $record->am_time_in)
+                                            {{ \Carbon\Carbon::parse($record->am_time_in)->format('g:i') }}
+                                        @endif
+                                    </td>
+                                    <td class="time-col">
+                                        @if($record && $record->am_time_out)
+                                            {{ \Carbon\Carbon::parse($record->am_time_out)->format('g:i') }}
+                                        @endif
+                                    </td>
+                                    <td class="time-col">
+                                        @if($record && $record->pm_time_in)
+                                            {{ \Carbon\Carbon::parse($record->pm_time_in)->format('g:i') }}
+                                        @endif
+                                    </td>
+                                    <td class="time-col">
+                                        @if($record && $record->pm_time_out)
+                                            {{ \Carbon\Carbon::parse($record->pm_time_out)->format('g:i') }}
+                                        @endif
+                                    </td>
+                                    <td class="undertime-col">
+                                        @if($showUndertime)
+                                            {{ $dayUndertimeHours }}h
+                                        @elseif($hasAttendance)
+                                            -
+                                        @endif
+                                    </td>
+                                    <td class="undertime-col">
+                                        @if($showUndertime)
+                                            {{ $dayUndertimeMinutes }}m
+                                        @elseif($hasAttendance)
+                                            -
+                                        @endif
+                                    </td>
+                                </tr>
+                            @endfor
+                            
+                            <tr class="total-row">
+                                <td class="day-col"></td>
+                                <td colspan="4" style="text-align: center; font-weight: bold;">Total</td>
+                                <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}h</td>
+                                <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}m</td>
+                            </tr>
+                        </tbody>
+                    </table>
                     
-                    <tr class="total-row">
-                        <td class="day-col"></td>
-                        <td colspan="4" style="text-align: center; font-weight: bold;">Total</td>
-                        <td class="undertime-col">{{ floor($totalUndertimeMinutes / 60) + $totalUndertimeHours }}h</td>
-                        <td class="undertime-col">{{ $totalUndertimeMinutes % 60 }}m</td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <div class="certification">
-                I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.
-            </div>
-            
-            <div class="signature-section">
-                <div class="signature-line"></div>
-                <div style="text-align: center; margin-bottom: 15px;">
-                    <strong>VERIFIED</strong> as to the prescribed office hours:
+                    <div class="certification">
+                        I certify on my honor that the above is a true and correct report of the hours of work performed, record of which was made daily at the time of arrival and departure from office.
+                    </div>
+                    
+                    <div class="signature-section">
+                        <div class="signature-line"></div>
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <strong>VERIFIED</strong> as to the prescribed office hours:
+                        </div>
+                        <div class="signature-line"></div>
+                        <div style="text-align: center;">
+                            <strong>In Charge</strong>
+                        </div>
+                    </div>
                 </div>
-                <div class="signature-line"></div>
-                <div style="text-align: center;">
-                    <strong>In Charge</strong>
-                </div>
-            </div>
+            @endfor
         </div>
-    </div>
+    @endforeach
 </body>
 </html>

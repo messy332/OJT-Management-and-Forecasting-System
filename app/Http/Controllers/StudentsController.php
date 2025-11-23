@@ -987,7 +987,12 @@ class StudentsController extends Controller
             ->where('student_id', $personal->student_id)
             ->first();
 
-        return view('students.dtr_print', compact('personal', 'records', 'ojtInfo'));
+        // Group records by month and year
+        $recordsByMonth = $records->groupBy(function($record) {
+            return \Carbon\Carbon::parse($record->date)->format('Y-m');
+        })->sortKeys();
+
+        return view('students.dtr_print', compact('personal', 'recordsByMonth', 'ojtInfo'));
     }
 
     /**
