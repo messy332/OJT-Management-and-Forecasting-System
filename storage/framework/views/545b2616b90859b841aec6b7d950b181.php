@@ -261,13 +261,8 @@
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                        <label for="supervisor_id" class="block text-sm font-medium text-gray-700">Supervisor</label>
-                        <select id="supervisor_id" name="supervisor_id" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
-                            <option value="">Select Supervisor</option>
-                            <?php $__currentLoopData = $supervisors; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $supervisor): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($supervisor->id); ?>"><?php echo e($supervisor->name); ?></option>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </select>
+                        <label for="supervisor_name" class="block text-sm font-medium text-gray-700">Supervisor</label>
+                        <input type="text" id="supervisor_name" name="supervisor_name" placeholder="Enter supervisor name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label for="capacity" class="block text-sm font-medium text-gray-700">Capacity *</label>
@@ -345,7 +340,7 @@ function editOffice(officeId) {
         document.getElementById('address').value = data.office.address;
         document.getElementById('contact_number').value = data.office.contact_number || '';
         document.getElementById('email').value = data.office.email || '';
-        document.getElementById('supervisor_id').value = data.office.supervisor_id || '';
+        document.getElementById('supervisor_name').value = data.office.supervisor_name || '';
         document.getElementById('status').value = data.office.status;
         document.getElementById('capacity').value = data.office.capacity;
         document.getElementById('description').value = data.office.description || '';

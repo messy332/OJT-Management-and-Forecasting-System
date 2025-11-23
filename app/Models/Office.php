@@ -15,6 +15,7 @@ class Office extends Model
         'contact_number',
         'email',
         'supervisor_id',
+        'supervisor_name',
         'status',
         'description',
         'capacity',

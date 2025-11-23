@@ -796,10 +796,18 @@ class HteController extends Controller
             'address' => 'required|string|max:500',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
-            'supervisor_id' => 'nullable|exists:users,id',
+            'supervisor_name' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[A-Z][A-Za-z\s.\-]*$/'
+            ],
             'status' => 'required|in:active,inactive',
             'description' => 'nullable|string|max:1000',
             'capacity' => 'required|integer|min:1|max:100'
+        ], [
+            'supervisor_name.required' => 'Supervisor name is required.',
+            'supervisor_name.regex' => 'Supervisor name must start with a capital letter and contain only letters, spaces, periods, and hyphens. Numbers and special characters are not allowed.'
         ]);
 
         // Create office with HTE admin tracking
@@ -913,10 +921,18 @@ class HteController extends Controller
             'address' => 'required|string|max:500',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
-            'supervisor_id' => 'nullable|exists:users,id',
+            'supervisor_name' => [
+                'required',
+                'string',
+                'max:255',
+                'regex:/^[A-Z][A-Za-z\s.\-]*$/'
+            ],
             'status' => 'required|in:active,inactive',
             'description' => 'nullable|string|max:1000',
             'capacity' => 'required|integer|min:1|max:100'
+        ], [
+            'supervisor_name.required' => 'Supervisor name is required.',
+            'supervisor_name.regex' => 'Supervisor name must start with a capital letter and contain only letters, spaces, periods, and hyphens. Numbers and special characters are not allowed.'
         ]);
 
         $office->update($request->all());
