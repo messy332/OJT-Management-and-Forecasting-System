@@ -31,6 +31,14 @@ class ReportController extends Controller
             ->orderByDesc('oi.ojt_start_date')
             ->first();
 
+        // Calculate actual hours from daily_time_records
+        if ($ojt && $student->student_id) {
+            $totalHours = DB::table('daily_time_records')
+                ->where('student_id', $student->student_id)
+                ->sum('total_hours');
+            $ojt->hours_rendered = round($totalHours, 2);
+        }
+
         return compact('student','ojt');
     }
 

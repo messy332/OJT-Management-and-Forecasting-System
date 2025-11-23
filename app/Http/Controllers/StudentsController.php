@@ -1908,6 +1908,23 @@ class StudentsController extends Controller
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
+
+        // Recalculate hours to ensure sync with DTR
+        if ($ojt) {
+            // Try to match by OJT ID first
+            $dtrHours = \App\Models\DailyTimeRecord::where('ojt_id', $ojt->ojt_id)->sum('total_hours');
+            
+            // If 0, maybe DTRs don't have OJT ID, so sum by student ID
+            if ($dtrHours == 0) {
+                $dtrHours = \App\Models\DailyTimeRecord::where('student_id', $student->student_id)->sum('total_hours');
+            }
+            
+            // Update if different
+            if (abs($ojt->hours_rendered - $dtrHours) > 0.01) {
+                $ojt->hours_rendered = round($dtrHours, 2);
+                $ojt->save();
+            }
+        }
         
         // Debug: Check all OJT records for this student
         $allOjtRecords = OjtInfomation::where('student_id', $student->student_id)->get();

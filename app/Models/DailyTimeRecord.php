@@ -170,22 +170,37 @@ class DailyTimeRecord extends Model
      */
     public function updateOjtHours()
     {
-        if (!$this->ojt_id) {
-            return;
+        // Try to find OJT by ojt_id first
+        if ($this->ojt_id) {
+            $ojt = OjtInfomation::find($this->ojt_id);
+            if ($ojt) {
+                // Calculate total hours from all DTR records for this OJT
+                $totalHours = static::where('ojt_id', $this->ojt_id)
+                    ->sum('total_hours');
+                
+                // Update OJT hours_rendered
+                $ojt->hours_rendered = round($totalHours, 2);
+                $ojt->save();
+                return;
+            }
         }
-
-        $ojt = OjtInfomation::find($this->ojt_id);
-        if (!$ojt) {
-            return;
+        
+        // Fallback: Find OJT by student_id if ojt_id is not set or not found
+        if ($this->student_id) {
+            $ojt = OjtInfomation::where('student_id', $this->student_id)
+                ->orderBy('ojt_start_date', 'desc')
+                ->first();
+            
+            if ($ojt) {
+                // Calculate total hours from all DTR records for this student
+                $totalHours = static::where('student_id', $this->student_id)
+                    ->sum('total_hours');
+                
+                // Update OJT hours_rendered
+                $ojt->hours_rendered = round($totalHours, 2);
+                $ojt->save();
+            }
         }
-
-        // Calculate total hours from all DTR records for this OJT
-        $totalHours = static::where('ojt_id', $this->ojt_id)
-            ->sum('total_hours');
-
-        // Update OJT hours_rendered
-        $ojt->hours_rendered = round($totalHours, 2);
-        $ojt->save();
     }
 
     /**

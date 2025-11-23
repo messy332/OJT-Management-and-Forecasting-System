@@ -41,8 +41,17 @@
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Hours Completed</p>
-                        <p class="text-3xl font-bold text-gray-900"><?php echo e($hoursRendered); ?></p>
-                        <p class="text-xs text-gray-500 mt-1">of <?php echo e($requiredHours); ?> required</p>
+                        <?php
+                            $hours = floor($hoursRendered);
+                            $minutes = round(($hoursRendered - $hours) * 60);
+                        ?>
+                        <p class="text-3xl font-bold text-gray-900">
+                            <?php echo e($hours); ?><span class="text-xl">h</span> 
+                            <?php if($minutes > 0): ?>
+                                <?php echo e($minutes); ?><span class="text-xl">m</span>
+                            <?php endif; ?>
+                        </p>
+                        <p class="text-xs text-gray-500 mt-1">of <?php echo e($requiredHours); ?> hours required</p>
                     </div>
                     <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                         <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
