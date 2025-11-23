@@ -68,14 +68,16 @@ class DailyTimeRecord extends Model
         if ($this->am_time_in && $this->am_time_out) {
             $amIn = Carbon::parse($this->am_time_in);
             $amOut = Carbon::parse($this->am_time_out);
-            $totalMinutes += $amOut->diffInMinutes($amIn);
+            // Use absolute value to ensure positive result
+            $totalMinutes += abs($amIn->diffInMinutes($amOut));
         }
 
         // Calculate PM hours
         if ($this->pm_time_in && $this->pm_time_out) {
             $pmIn = Carbon::parse($this->pm_time_in);
             $pmOut = Carbon::parse($this->pm_time_out);
-            $totalMinutes += $pmOut->diffInMinutes($pmIn);
+            // Use absolute value to ensure positive result
+            $totalMinutes += abs($pmIn->diffInMinutes($pmOut));
         }
 
         return round($totalMinutes / 60, 2);

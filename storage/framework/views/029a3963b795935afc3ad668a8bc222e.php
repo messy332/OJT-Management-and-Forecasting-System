@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('content'); ?>
 <script src="<?php echo e(asset('js/student-edit-validation.js')); ?>" defer></script>
 <script src="<?php echo e(asset('js/ojt-date-calculator.js')); ?>" defer></script>
