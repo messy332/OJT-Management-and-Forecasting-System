@@ -25,9 +25,9 @@
         <form action="{{ route('crops.store') }}" method="POST">
             @csrf
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Farmer Selection -->
-                <div class="md:col-span-2">
+                <div class="md:col-span-4">
                     <label for="farmer_id" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
                     <select name="farmer_id" id="farmer_id" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farmer_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
@@ -45,40 +45,85 @@
                 </div>
 
                 <!-- Crop Information -->
-                <div class="md:col-span-2">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Crop Information</h3>
+                <div class="md:col-span-4">
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Crop Information</h3>
                 </div>
                 
                 <div>
                     <label for="crop_name" class="block text-sm font-medium text-gray-700 mb-2">Crop Name</label>
-                    <input type="text" name="crop_name" id="crop_name" value="{{ old('crop_name') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('crop_name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           @if($errors->has('crop_name')) aria-invalid="true" @endif required>
+                    <input type="text" id="crop_name_display" value="Rice" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
+                           readonly disabled>
+                    <input type="hidden" name="crop_name" id="crop_name" value="Rice">
                     @error('crop_name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p>
+                    {{-- <p class="text-gray-500 text-xs mt-1">Crop type is set to Rice</p> --}}
                 </div>
 
                 <div>
-                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Variety</label>
-                    <input type="text" name="variety" id="variety" value="{{ old('variety') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}"
-                           @if($errors->has('variety')) aria-invalid="true" @endif>
+                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Rice Variety</label>
+                    <select name="variety" id="variety" 
+                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                            @if($errors->has('variety')) aria-invalid="true" @endif required>
+                        <option value="">Select Rice Variety</option>
+                        
+                        <optgroup label="A. Premium / Aromatic Market Varieties">
+                            <option value="Princess Bea" {{ old('variety') === 'Princess Bea' ? 'selected' : '' }}>Princess Bea</option>
+                            <option value="Dinorado" {{ old('variety') === 'Dinorado' ? 'selected' : '' }}>Dinorado</option>
+                            <option value="Super Dinorado" {{ old('variety') === 'Super Dinorado' ? 'selected' : '' }}>Super Dinorado</option>
+                            <option value="Angelica" {{ old('variety') === 'Angelica' ? 'selected' : '' }}>Angelica</option>
+                            <option value="Super Angelica" {{ old('variety') === 'Super Angelica' ? 'selected' : '' }}>Super Angelica</option>
+                            <option value="Milagrosa" {{ old('variety') === 'Milagrosa' ? 'selected' : '' }}>Milagrosa</option>
+                            <option value="Harvester" {{ old('variety') === 'Harvester' ? 'selected' : '' }}>Harvester</option>
+                            <option value="Sinandomeng" {{ old('variety') === 'Sinandomeng' ? 'selected' : '' }}>Sinandomeng</option>
+                            <option value="Sinandomeng Special" {{ old('variety') === 'Sinandomeng Special' ? 'selected' : '' }}>Sinandomeng Special</option>
+                            <option value="Hasmine" {{ old('variety') === 'Hasmine' ? 'selected' : '' }}>Hasmine (PhilRice aromatic)</option>
+                            <option value="Jasmine" {{ old('variety') === 'Jasmine' ? 'selected' : '' }}>Jasmine / Thai Jasmine</option>
+                        </optgroup>
+                        
+                        <optgroup label="B. Regular Milled / Well-Milled Categories">
+                            <option value="Regular Rice" {{ old('variety') === 'Regular Rice' ? 'selected' : '' }}>Regular Rice</option>
+                            <option value="Well-Milled Rice" {{ old('variety') === 'Well-Milled Rice' ? 'selected' : '' }}>Well-Milled Rice</option>
+                            <option value="Premium Rice" {{ old('variety') === 'Premium Rice' ? 'selected' : '' }}>Premium Rice</option>
+                            <option value="Blue Label" {{ old('variety') === 'Blue Label' ? 'selected' : '' }}>Blue Label</option>
+                            <option value="Red Label" {{ old('variety') === 'Red Label' ? 'selected' : '' }}>Red Label</option>
+                            <option value="Gold Label" {{ old('variety') === 'Gold Label' ? 'selected' : '' }}>Gold Label</option>
+                            <option value="Diamond Rice" {{ old('variety') === 'Diamond Rice' ? 'selected' : '' }}>Diamond Rice</option>
+                        </optgroup>
+                        
+                        <optgroup label="C. Glutinous / Sticky Rice (Malagkit)">
+                            <option value="Malagkit White" {{ old('variety') === 'Malagkit White' ? 'selected' : '' }}>Malagkit White</option>
+                            <option value="Malagkit Black" {{ old('variety') === 'Malagkit Black' ? 'selected' : '' }}>Malagkit Black</option>
+                            <option value="Ominio" {{ old('variety') === 'Ominio' ? 'selected' : '' }}>Ominio (Purple sticky rice)</option>
+                            <option value="Diket" {{ old('variety') === 'Diket' ? 'selected' : '' }}>Diket (Cordillera sticky rice)</option>
+                        </optgroup>
+                        
+                        <optgroup label="D. Heirloom / Native Varieties">
+                            <option value="Tinawon White" {{ old('variety') === 'Tinawon White' ? 'selected' : '' }}>Tinawon (white)</option>
+                            <option value="Tinawon Red" {{ old('variety') === 'Tinawon Red' ? 'selected' : '' }}>Tinawon (red)</option>
+                            <option value="Tinawon Pink" {{ old('variety') === 'Tinawon Pink' ? 'selected' : '' }}>Tinawon (pink)</option>
+                            <option value="Unoy" {{ old('variety') === 'Unoy' ? 'selected' : '' }}>Unoy</option>
+                            <option value="Unoy Red Rice" {{ old('variety') === 'Unoy Red Rice' ? 'selected' : '' }}>Unoy red rice</option>
+                            <option value="Balatinaw" {{ old('variety') === 'Balatinaw' ? 'selected' : '' }}>Balatinaw (black)</option>
+                            <option value="Kintoman" {{ old('variety') === 'Kintoman' ? 'selected' : '' }}>Kintoman</option>
+                        </optgroup>
+                    </select>
                     @error('variety')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p>
                 </div>
 
                 <div>
                     <label for="area_planted" class="block text-sm font-medium text-gray-700 mb-2">Area Planted (hectares)</label>
-                    <input type="number" name="area_planted" id="area_planted" value="{{ old('area_planted') }}" step="0.01" min="0.01"
+                    <input type="text" name="area_planted" id="area_planted" value="{{ old('area_planted') }}" 
                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('area_planted') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                           inputmode="decimal" placeholder="e.g. 2.50"
                            @if($errors->has('area_planted')) aria-invalid="true" @endif required>
                     @error('area_planted')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Numbers only, up to 2 decimal places</p> --}}
                 </div>
 
                 <div>
@@ -97,8 +142,8 @@
                 </div>
 
                 <!-- Dates -->
-                <div class="md:col-span-2 mt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Planting Schedule</h3>
+                <div class="md:col-span-4 mt-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Planting Schedule</h3>
                 </div>
 
                 <div>
@@ -115,40 +160,26 @@
                 <div>
                     <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date</label>
                     <input type="date" name="expected_harvest_date" id="expected_harvest_date" value="{{ old('expected_harvest_date') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('expected_harvest_date') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}"
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
+                           readonly
                            @if($errors->has('expected_harvest_date')) aria-invalid="true" @endif>
                     @error('expected_harvest_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p id="harvestHint" class="text-red-500 text-sm mt-1 hidden"></p>
-                    <div id="harvestSuggestWrap" class="text-gray-500 text-xs mt-1 hidden">
-                        <span id="harvestSuggest"></span>
-                        <button type="button" id="applyHarvestSuggest" class="ml-2 inline-flex items-center px-2 py-0.5 border border-blue-300 text-blue-700 rounded hover:bg-blue-50">Apply</button>
-                    </div>
+                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on planting date and variety</p> --}}
                 </div>
 
                 <!-- Yield Expectations -->
                 <div>
                     <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg)</label>
-                    <input type="number" name="expected_yield" id="expected_yield" value="{{ old('expected_yield') }}" step="0.01" min="0"
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('expected_yield') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}"
+                    <input type="text" name="expected_yield" id="expected_yield" value="{{ old('expected_yield') }}" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
+                           readonly
                            @if($errors->has('expected_yield')) aria-invalid="true" @endif>
                     @error('expected_yield')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                </div>
-
-                <div class="md:col-span-2">
-                    <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
-                    <textarea name="notes" id="notes" rows="3" 
-                              class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('notes') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" @if($errors->has('notes')) aria-invalid="true" @endif>{{ old('notes') }}</textarea>
-                    @error('notes')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                    <div class="flex items-center justify-between mt-1">
-                        <p class="text-gray-500 text-xs">Optional</p>
-                        <p class="text-gray-500 text-xs"><span id="notesCount">0</span>/1000</p>
-                    </div>
+                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on area planted and variety</p> --}}
                 </div>
             </div>
 

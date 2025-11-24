@@ -4,7 +4,21 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="mb-6">
         <h1 class="text-3xl font-bold text-gray-900">Farm Monitoring Dashboard</h1>
-        <p class="text-gray-600 mt-2">Overview of all farming activities and progress</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="mb-8">
+        <div class="relative">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </div>
+            <input type="text" id="dashboardSearch" 
+                   class="block w-full pl-10 pr-3 py-3 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:text-sm" 
+                   placeholder="Search farmers, crops, varieties, or activities...">
+        </div>
+        <div id="searchResults" class="hidden mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto"></div>
     </div>
 
     <!-- Statistics Cards -->
@@ -66,22 +80,24 @@
         </div>
     </div>
 
-    <!-- Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-        <!-- Area Chart -->
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">Activity (last 6 months)</h2>
-            </div>
-            <canvas id="areaChart" height="140"></canvas>
-        </div>
 
+    <!-- Charts -->
+    <!-- Activity Chart - Full Width -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Activity (last 6 months)</h2>
+        </div>
+        <canvas id="areaChart" height="100"></canvas>
+    </div>
+
+    <!-- Other Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <!-- Bar Chart -->
         <div class="bg-white rounded-lg shadow p-6">
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-semibold text-gray-900">Key Metrics</h2>
             </div>
-            <canvas id="barChart" height="140"></canvas>
+            <canvas id="barChart" height="160"></canvas>
         </div>
 
         <!-- Pie Chart -->
@@ -89,11 +105,32 @@
             <div class="flex items-center justify-between mb-4">
                 <h2 class="text-lg font-semibold text-gray-900">Composition</h2>
             </div>
-            <canvas id="pieChart" height="140"></canvas>
+            <canvas id="pieChart" height="160"></canvas>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- New Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Pie Chart - Gender Distribution -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Farmer Gender Distribution</h2>
+            </div>
+            <div class="flex justify-center">
+                <canvas id="genderPieChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Bar Chart - Crop Hectares -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Total Hectares per Rice Variety</h2>
+            </div>
+            <canvas id="cropHectaresBarChart" height="200"></canvas>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Recent Activities -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -101,7 +138,7 @@
             </div>
             <div class="p-6">
                 <div class="space-y-4">
-                    @forelse($recentLogs as $log)
+                    @forelse($recentLogs->take(5) as $log)
                         <div class="flex items-start space-x-3">
                             <div class="flex-shrink-0">
                                 <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
@@ -114,7 +151,7 @@
                                 <p class="text-sm font-medium text-gray-900">
                                     {{ $log->crop->farmer->name }} - {{ $log->crop->crop_name }}
                                 </p>
-                                <p class="text-sm text-gray-500">{{ $log->description }}</p>
+                                <p class="text-sm text-gray-500 truncate">{{ Str::limit($log->description, 40) }}</p>
                                 <p class="text-xs text-gray-400">{{ $log->log_date->format('M j, Y') }}</p>
                             </div>
                         </div>
@@ -156,56 +193,53 @@
                 </div>
             </div>
         </div>
-    </div>
 
-    <!-- Upcoming Harvests -->
-    @if($upcomingHarvests->count() > 0)
-        <div class="mt-6 bg-white rounded-lg shadow">
+        <!-- Upcoming Harvests -->
+        <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
-                <h2 class="text-lg font-semibold text-gray-900">Upcoming Harvests (Next 30 Days)</h2>
+                <h2 class="text-lg font-semibold text-gray-900">Upcoming Harvests</h2>
+                <p class="text-xs text-gray-500">Next 30 Days</p>
             </div>
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Farmer</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Crop</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Expected Date</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Days Left</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-200">
-                        @foreach($upcomingHarvests as $crop)
-                            <tr>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                                    {{ $crop->farmer->name }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $crop->crop_name }} ({{ $crop->variety }})
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $crop->expected_harvest_date->format('M j, Y') }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ abs($crop->days_to_harvest) }} days
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                    <a href="{{ route('crops.show', $crop) }}" class="text-green-600 hover:text-green-900">View</a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
+            <div class="p-6">
+                <div class="space-y-4">
+                    @forelse($upcomingHarvests as $crop)
+                        <div class="flex items-center justify-between p-3 bg-green-50 rounded-lg">
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">{{ $crop->farmer->name }}</p>
+                                <p class="text-xs text-gray-500">{{ $crop->crop_name }} ({{ $crop->variety }})</p>
+                                <p class="text-xs text-green-600 mt-1">{{ $crop->expected_harvest_date->format('M j, Y') }}</p>
+                                <p class="text-xs text-gray-400">{{ abs($crop->days_to_harvest) }} days left</p>
+                            </div>
+                            <a href="{{ route('crops.show', $crop) }}" class="text-green-600 hover:text-green-900">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    @empty
+                        <p class="text-gray-500 text-center py-4">No harvests in next 30 days</p>
+                    @endforelse
+                </div>
+                @if($upcomingHarvests->count() > 0)
+                    <div class="mt-4">
+                        <a href="{{ route('crops.index') }}" class="text-green-600 hover:text-green-900 text-sm font-medium">
+                            View all crops →
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
-    @endif
+    </div>
 </div>
 @push('scripts')
-<script type="application/json" id="dashboard-stats-json">@json([
+<script type="application/json" id="dashboard-stats-json">
+{!! json_encode([
   'stats' => $stats,
-  'recentMonths' => $recentLogs->map(fn($l)=>$l->log_date->format('Y-m'))->values(),
-])</script>
+  'genderStats' => $genderStats,
+  'cropHectares' => $cropHectares,
+  'recentMonths' => $recentMonths,
+]) !!}
+</script>
 @vite('resources/js/dashboard.js')
 @endpush
 @endsection

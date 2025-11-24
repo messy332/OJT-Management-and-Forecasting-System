@@ -45,11 +45,39 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        // Gender distribution for pie chart
+        $genderStats = [
+            'female' => Farmer::where('gender', 'female')->count(),
+            'male' => Farmer::where('gender', 'male')->count(),
+        ];
+
+        // Crop hectares by variety for bar chart
+        $cropHectares = Crop::selectRaw('variety, SUM(area_planted) as total_hectares')
+            ->groupBy('variety')
+            ->orderBy('total_hectares', 'desc')
+            ->get()
+            ->map(function($item) {
+                return [
+                    'variety' => $item->variety,
+                    'hectares' => round($item->total_hectares, 2)
+                ];
+            })
+            ->values()
+            ->toArray();
+
+        // Prepare recent months data for charts
+        $recentMonths = $recentLogs->map(function($log) {
+            return $log->log_date->format('Y-m');
+        })->values()->toArray();
+
         return view('dashboard', compact(
             'stats', 
             'recentLogs', 
             'cropsNeedingAttention', 
-            'upcomingHarvests'
+            'upcomingHarvests',
+            'genderStats',
+            'cropHectares',
+            'recentMonths'
         ));
     }
 }

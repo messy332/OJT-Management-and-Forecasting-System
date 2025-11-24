@@ -36,14 +36,16 @@ class ProgressLog extends Model
     public static function getActivityTypes(): array
     {
         return [
-            'watering' => 'Watering',
-            'fertilizing' => 'Fertilizing',
+            'land_preparation' => 'Land Preparation',
+            'seed_preparation_nursery' => 'Seed Preparation & Nursery',
+            'transplanting_seeding' => 'Transplanting or Direct Seeding',
+            'watering_irrigation' => 'Watering / Irrigation Management',
+            'fertilization' => 'Fertilization',
             'weeding' => 'Weeding',
-            'pest_control' => 'Pest Control',
+            'pest_disease_management' => 'Pest & Disease Management',
+            'panicle_flowering_care' => 'Panicle Initiation / Flowering Care',
+            'preharvest_drainage' => 'Pre-Harvest Drainage / Sanitation',
             'harvesting' => 'Harvesting',
-            'planting' => 'Planting',
-            'pruning' => 'Pruning',
-            'inspection' => 'Inspection',
         ];
     }
 
