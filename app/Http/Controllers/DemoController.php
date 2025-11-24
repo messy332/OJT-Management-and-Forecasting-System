@@ -151,7 +151,8 @@ class DemoController extends Controller
                     ['title' => 'Dashboard', 'description' => 'Comprehensive overview of all students and activities', 'route' => 'coordinator.dashboard'],
                     ['title' => 'Student Management', 'description' => 'Full CRUD operations for student records', 'route' => 'coordinator.students'],
                     ['title' => 'Office Management', 'description' => 'Manage partner offices and companies', 'route' => 'coordinator.offices'],
-                    ['title' => 'Reports', 'description' => 'Generate and export comprehensive reports', 'route' => 'coordinator.reports.index']
+                    ['title' => 'Manage Tasks', 'description' => 'Create, assign, and monitor student tasks', 'route' => 'coordinator.tasks'],
+                    ['title' => 'Attendance Monitoring', 'description' => 'Track and manage student attendance records', 'route' => 'coordinator.attendance']
                 ]
             ],
             'supervisor' => [
