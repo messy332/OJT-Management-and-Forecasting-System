@@ -1353,9 +1353,11 @@
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 <option value="">Select a role</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" data-slug="{{ $role->slug }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
-                                        {{ $role->name }}
-                                    </option>
+                                    @if ($role->slug !== 'ojt_student' && $role->slug !== 'super_admin')
+                                        <option value="{{ $role->id }}" data-slug="{{ $role->slug }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
+                                            {{ $role->name }}
+                                        </option>
+                                    @endif
                                 @endforeach
                             </select>
                             <div id="roleDescription" class="mt-2 text-sm text-slate-600 hidden"></div>
