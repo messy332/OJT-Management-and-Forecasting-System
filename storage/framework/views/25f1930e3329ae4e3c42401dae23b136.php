@@ -121,6 +121,9 @@
                 <?php
                   $pi = $o->schoolInformation->personalInformation ?? null;
                   $progress = $o->required_ojt_hours > 0 ? round(($o->hours_rendered / $o->required_ojt_hours) * 100, 1) : 0;
+                  // Auto-detect status based on dates
+                  $autoStatus = $o->auto_ojt_status;
+                  $displayStatus = $autoStatus; // Use auto-detected status
                 ?>
                 <tr class="hover:bg-gray-50 transition-colors">
                   <td class="px-6 py-4 whitespace-nowrap">
@@ -139,11 +142,11 @@
                   </td>
                   <td class="px-6 py-4 whitespace-nowrap">
                     <span class="text-xs font-medium rounded-full px-2.5 py-0.5
-                      <?php if($o->ojt_status == 'Ongoing'): ?> bg-blue-100 text-blue-800
-                      <?php elseif($o->ojt_status == 'Pending'): ?> bg-yellow-100 text-yellow-800
-                      <?php elseif($o->ojt_status == 'Completed'): ?> bg-green-100 text-green-800
+                      <?php if($displayStatus == 'Ongoing'): ?> bg-blue-100 text-blue-800
+                      <?php elseif($displayStatus == 'Pending'): ?> bg-yellow-100 text-yellow-800
+                      <?php elseif($displayStatus == 'Completed'): ?> bg-green-100 text-green-800
                       <?php else: ?> bg-gray-100 text-gray-800 <?php endif; ?>">
-                      <?php echo e($o->ojt_status); ?>
+                      <?php echo e($displayStatus); ?>
 
                     </span>
                   </td>

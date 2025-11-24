@@ -1486,12 +1486,10 @@
                         '🥇 <strong>Super Admin:</strong> Complete system oversight - manage all users, data, and configurations. Full access to analytics, reports, and system settings.';
                     break;
                 case 'supervisor':
-                    descriptionText =
-                        '🧑‍🏫 <strong>Supervisor:</strong> Monitor and evaluate assigned OJT students. Approve attendance, assign tasks, and generate progress reports.';
+                    descriptionText = '';
                     break;
                 case 'coordinator':
-                    descriptionText =
-                        '🧑‍💼 <strong>Coordinator:</strong> Manage internship coordination between schools and companies. Handle student assignments and company partnerships.';
+                    descriptionText = '';
                     break;
                 case 'ojt_student':
                     descriptionText =

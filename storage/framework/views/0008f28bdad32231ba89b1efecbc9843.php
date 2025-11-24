@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('content'); ?>
 <div class="py-6">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -81,18 +79,15 @@
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
           <?php $__empty_1 = true; $__currentLoopData = $schools; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $s): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-            <?php
-              $pi = $s->personalInformation ?? null;
-            ?>
             <tr class="hover:bg-gray-50 transition-colors">
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center">
                   <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center mr-3">
-                    <span class="text-green-600 font-semibold text-sm"><?php echo e(substr($pi?->fname ?? 'N', 0, 1)); ?></span>
+                    <span class="text-green-600 font-semibold text-sm"><?php echo e(substr($s->fname ?? 'N', 0, 1)); ?></span>
                   </div>
                   <div>
-                    <div class="text-sm font-medium text-gray-900"><?php echo e($pi?->fname); ?> <?php echo e($pi?->lname); ?></div>
-                    <div class="text-sm text-gray-500"><?php echo e($pi?->student_id ?? 'No ID'); ?></div>
+                    <div class="text-sm font-medium text-gray-900"><?php echo e($s->fname); ?> <?php echo e($s->lname); ?></div>
+                    <div class="text-sm text-gray-500"><?php echo e($s->student_id ?? 'No ID'); ?></div>
                   </div>
                 </div>
               </td>
@@ -115,17 +110,17 @@
                 <div class="text-sm text-gray-500"><?php echo e($s->student_type); ?></div>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm">
-                <?php if($pi): ?>
+                <?php if($s->per_id): ?>
                   <div class="flex items-center gap-2">
-                    <a href="<?php echo e(route('reports.profile', $pi->per_id)); ?>" class="text-blue-600 hover:text-blue-800" title="School Report" target="_blank">
+                    <a href="<?php echo e(route('reports.profile', $s->per_id)); ?>" class="text-blue-600 hover:text-blue-800" title="School Report" target="_blank">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/><path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/></svg>
                       <span class="sr-only">Report</span>
                     </a>
-                    <a href="<?php echo e(route('students.edit', $pi->per_id)); ?>?focus=school" class="text-yellow-600 hover:text-yellow-800" title="Edit (School Section)">
+                    <a href="<?php echo e(route('students.edit', $s->per_id)); ?>?focus=school" class="text-yellow-600 hover:text-yellow-800" title="Edit (School Section)">
                       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                       <span class="sr-only">Edit</span>
                     </a>
-                    <form action="<?php echo e(route('students.destroy', $pi->per_id)); ?>" method="POST" class="inline" onsubmit="return confirm('Delete this student? This will remove related records.')">
+                    <form action="<?php echo e(route('students.destroy', $s->per_id)); ?>" method="POST" class="inline" onsubmit="return confirm('Delete this student? This will remove related records.')">
                       <?php echo csrf_field(); ?>
                       <?php echo method_field('DELETE'); ?>
                       <button type="submit" class="text-red-600 hover:text-red-700" title="Delete">
