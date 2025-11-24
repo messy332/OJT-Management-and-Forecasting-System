@@ -141,6 +141,7 @@ class DemoController extends Controller
                     ['title' => 'Dashboard', 'description' => 'Your personalized dashboard showing attendance, tasks, and evaluations', 'route' => 'ojt.dashboard'],
                     ['title' => 'Attendance', 'description' => 'Check-in and check-out with real-time tracking', 'route' => 'ojt.attendance'],
                     ['title' => 'Tasks', 'description' => 'View and complete assigned tasks', 'route' => 'ojt.tasks'],
+                    ['title' => 'Print DTR', 'description' => 'Generate and print your Daily Time Record for submission', 'route' => 'reports.profile'],
                     ['title' => 'Evaluations', 'description' => 'Access your performance evaluations', 'route' => 'ojt.evaluation']
                 ]
             ],
