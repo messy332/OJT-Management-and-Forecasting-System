@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('content'); ?>
 <div class="py-8 bg-gray-50 min-h-screen">
     <!-- Search and Filter Bar -->

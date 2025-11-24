@@ -92,29 +92,6 @@ class DemoController extends Controller
                     ['title' => 'Coordinator Assignment', 'description' => 'Assign and manage coordinators for offices'],
                     ['title' => 'Progress Monitoring', 'description' => 'Track student progress and generate reports']
                 ]
-            ],
-            [
-                'name' => 'Super Admin',
-                'icon' => 'user-shield',
-                'color' => 'red',
-                'description' => 'Complete system control with all administrative privileges',
-                'features' => [
-                    'User management (all roles)',
-                    'Full access to all features',
-                    'System-wide attendance management',
-                    'Override capabilities',
-                    'Manage all tasks and evaluations',
-                    'Office and company management',
-                    'Announcement management',
-                    'View override history',
-                    'Export all data'
-                ],
-                'demo_steps' => [
-                    ['title' => 'User Management', 'description' => 'Create and manage users with different roles'],
-                    ['title' => 'System Overview', 'description' => 'Monitor all activities across the entire system'],
-                    ['title' => 'Administrative Controls', 'description' => 'Access advanced features and override capabilities'],
-                    ['title' => 'Data Management', 'description' => 'Export and analyze system-wide data']
-                ]
             ]
         ];
 
@@ -141,8 +118,7 @@ class DemoController extends Controller
                     ['title' => 'Dashboard', 'description' => 'Your personalized dashboard showing attendance, tasks, and evaluations', 'route' => 'ojt.dashboard'],
                     ['title' => 'Attendance', 'description' => 'Check-in and check-out with real-time tracking', 'route' => 'ojt.attendance'],
                     ['title' => 'Tasks', 'description' => 'View and complete assigned tasks', 'route' => 'ojt.tasks'],
-                    ['title' => 'Print DTR', 'description' => 'Generate and print your Daily Time Record for submission', 'route' => 'reports.profile'],
-                    ['title' => 'Evaluations', 'description' => 'Access your performance evaluations', 'route' => 'ojt.evaluation']
+                    ['title' => 'Print DTR', 'description' => 'Generate and print your Daily Time Record for submission', 'route' => 'reports.profile']
                 ]
             ],
             'coordinator' => [
@@ -162,7 +138,7 @@ class DemoController extends Controller
                     ['title' => 'Students', 'description' => 'View and manage assigned students', 'route' => 'supervisor.students'],
                     ['title' => 'Attendance', 'description' => 'Approve and manage attendance records', 'route' => 'supervisor.attendance'],
                     ['title' => 'Tasks', 'description' => 'Create and assign tasks to students', 'route' => 'supervisor.tasks'],
-                    ['title' => 'Evaluations', 'description' => 'Conduct performance evaluations', 'route' => 'supervisor.evaluations']
+                    ['title' => 'Manage Offices', 'description' => 'Manage office information and settings', 'route' => 'supervisor.offices']
                 ]
             ],
             'hte' => [
@@ -175,14 +151,13 @@ class DemoController extends Controller
                 ]
             ],
             'admin' => [
-                'name' => 'Super Admin',
+                'name' => 'HTEs',
                 'screenshots' => [
                     ['title' => 'Dashboard', 'description' => 'System-wide overview and statistics', 'route' => 'admin.dashboard'],
-                    ['title' => 'User Management', 'description' => 'Create and manage all system users', 'route' => 'admin.users'],
+                    ['title' => 'Office Management', 'description' => 'Manage all offices and companies in the system', 'route' => 'admin.offices'],
                     ['title' => 'Students', 'description' => 'Complete student management', 'route' => 'students.personal.index'],
                     ['title' => 'Attendance', 'description' => 'System-wide attendance management', 'route' => 'admin.attendance'],
-                    ['title' => 'Tasks', 'description' => 'View and manage all tasks', 'route' => 'admin.tasks'],
-                    ['title' => 'Evaluations', 'description' => 'Access all evaluations', 'route' => 'admin.evaluations']
+                    ['title' => 'Tasks', 'description' => 'View and manage all tasks', 'route' => 'admin.tasks']
                 ]
             ]
         ];
