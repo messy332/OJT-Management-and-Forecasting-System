@@ -78,7 +78,7 @@
                     </h2>
                     <p class="text-xl text-slate-600 leading-relaxed mb-8">
                         Revolutionize internship management with advanced progress tracking, automated assessments, and
-                        real-time analytics. Empower supervisors and interns with cutting-edge tools for excellence.
+                        real-time analytics. Empower Host Training Establishments and interns with cutting-edge tools for excellence.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4 relative z-10">
                         <?php if(auth()->guard()->guest()): ?>
@@ -260,7 +260,7 @@
                         </div>
                         <h3 class="text-2xl font-bold text-slate-900 mb-3">Multi-Level Access</h3>
                         <p class="text-slate-600 leading-relaxed">
-                            Granular permissions for administrators, supervisors, mentors, and interns with role-based
+                            Granular permissions for administrators,coordinators, HTEs, supervisors and interns with role-based
                             controls.
                         </p>
                     </div>
@@ -584,7 +584,7 @@
                     Ready to Transform Your Internship Program?
                 </h2>
                 <p class="text-xl text-blue-100 mb-10 max-w-3xl mx-auto">
-                    Join hundreds of universities and companies already using NGIPA to create exceptional internship
+                    Join NGIPA to create exceptional internship
                     experiences.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
@@ -601,10 +601,10 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-12">
                     <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-                        Trusted by <span class="text-blue-600">Leading Organizations</span>
+                        Host Training <span class="text-blue-600">Establishments</span>
                     </h2>
                     <p class="text-xl text-slate-600 max-w-3xl mx-auto">
-                        Join hundreds of companies and institutions partnering with us to deliver exceptional internship
+                        Join to deliver exceptional internship
                         experiences.
                     </p>
                 </div>
@@ -1019,7 +1019,7 @@
                         <h3 class="text-xl font-bold">NGIPA</h3>
                     </div>
                     <p class="text-slate-600 text-sm mb-4">
-                        NextGen Internship Progress and Assessment System - Empowering institutions with intelligent
+                        <i>NextGen Internship Progress and Assessment System</i> Empowering institutions with intelligent
                         internship management.
                     </p>
                 </div>
@@ -1062,7 +1062,7 @@
             <div class="border-t border-slate-200 pt-8 mt-8">
                 <div class="flex flex-col md:flex-row justify-between items-center">
                     <p class="text-slate-600 text-sm">
-                        © 2024 NGIPA. All rights reserved.
+                        © 2025 NGIPA. All rights reserved.
                     </p>
                     <div class="flex space-x-6 mt-4 md:mt-0">
                         <a href="https://www.facebook.com" target="_blank"

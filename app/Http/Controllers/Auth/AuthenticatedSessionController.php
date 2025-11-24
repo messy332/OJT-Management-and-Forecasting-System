@@ -65,19 +65,11 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
-        $user = Auth::user();
-        $isCoordinator = $user && $user->role === 'coordinator';
-        
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
-
-        // Redirect coordinators to main system
-        if ($isCoordinator) {
-            return redirect('http://127.0.0.1:8000');
-        }
 
         return redirect('/');
     }
