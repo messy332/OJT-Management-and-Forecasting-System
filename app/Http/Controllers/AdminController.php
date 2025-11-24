@@ -644,18 +644,15 @@ class AdminController extends Controller
         $query = DB::table('daily_time_records as dtr')
             ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
             ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->leftJoin('offices as o', 'oi.assigned_office', '=', 'o.name')
-            ->leftJoin('users as u', 'o.supervisor_id', '=', 'u.id')
             ->select(
                 'dtr.*',
                 'pi.fname',
                 'pi.lname',
                 'pi.student_id as student_number',
                 'oi.assigned_office',
-                'oi.company_institution',
+                'oi.company_institution as supervisor_fname',
                 'oi.coordinator_fname',
-                'oi.ojt_status',
-                'u.name as supervisor_fname'
+                'oi.ojt_status'
             );
 
         // Apply filters
@@ -731,8 +728,8 @@ class AdminController extends Controller
         $absentCount = DB::table('daily_time_records')->where('daily_status', 'Absent')->count();
         $excusedCount = DB::table('daily_time_records')->where('daily_status', 'Excused')->count();
 
-        $stats = [
-            'total' => $totalRecords,
+        $attendanceStats = [
+            'total_records' => $totalRecords,
             'present' => $presentCount,
             'late' => $lateCount,
             'absent' => $absentCount,
@@ -749,7 +746,7 @@ class AdminController extends Controller
             ->orderBy('pi.fname')
             ->get();
 
-        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
+        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats', 'allStudents'));
     }
 
     /**

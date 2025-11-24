@@ -487,11 +487,11 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $school = SchoolInformation::where('school_id', $schoolId)->firstOrFail();
         
-        // Only Coordinators can delete school records
-        // Super Admins, HTE Admins and Supervisors are NOT allowed
-        if ($currentUser && !$currentUser->isCoordinator()) {
+        // Only Coordinators and Super Admins can delete school records
+        // HTE Admins and Supervisors are NOT allowed
+        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
             return redirect()->route('students.school.index')
-                ->with('error', 'You do not have permission to delete school records. Only coordinators can delete student data.');
+                ->with('error', 'You do not have permission to delete school records. Only coordinators and super admins can delete student data.');
         }
         
         $school->delete();
@@ -504,11 +504,11 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->firstOrFail();
         
-        // Only Coordinators can delete OJT records
-        // Super Admins, HTE Admins and Supervisors are NOT allowed
-        if ($currentUser && !$currentUser->isCoordinator()) {
+        // Only Coordinators and Super Admins can delete OJT records
+        // HTE Admins and Supervisors are NOT allowed
+        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
             return redirect()->route('students.ojt.index')
-                ->with('error', 'You do not have permission to delete OJT records. Only coordinators can delete student data.');
+                ->with('error', 'You do not have permission to delete OJT records. Only coordinators and super admins can delete student data.');
         }
         
         $ojt->delete();
@@ -716,11 +716,11 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
         
-        // Only Coordinators can delete students
-        // Super Admins, HTE Admins and Supervisors are NOT allowed to delete students
-        if ($currentUser && !$currentUser->isCoordinator()) {
+        // Only Coordinators and Super Admins can delete students
+        // HTE Admins and Supervisors are NOT allowed to delete students
+        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
             return redirect()->route('students.personal.index')
-                ->with('error', 'You do not have permission to delete students. Only coordinators can delete students.');
+                ->with('error', 'You do not have permission to delete students. Only coordinators and super admins can delete students.');
         }
         
         // Delete associated user account first (if exists)

@@ -234,13 +234,25 @@
                             </svg>
                             <span class="sr-only">Edit</span>
                           </a>
-                        @endif
-                              <span class="sr-only">Delete</span>
-                            </button>
-                          </form>
+                          @if(auth()->user()->isAdmin())
+                            <form action="{{ route('students.destroyOjt', $ojt->ojt_id) }}" 
+                                  method="POST" 
+                                  class="inline" 
+                                  onsubmit="return confirm('Delete this OJT record? This action cannot be undone.')">
+                              @csrf
+                              @method('DELETE')
+                              <button type="submit" 
+                                      class="text-red-600 hover:text-red-800 transition-colors" 
+                                      title="Delete">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                  <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
+                                </svg>
+                                <span class="sr-only">Delete</span>
+                              </button>
+                            </form>
+                          @endif
                         @endif
                       </div>
-                    @endif
                   </td>
                 </tr>
               @empty

@@ -93,7 +93,7 @@
                     </svg>
                     <div>
                         <p class="text-sm text-blue-600">Total Records</p>
-                        <p class="text-2xl font-bold text-blue-900">{{ number_format($stats['total']) }}</p>
+                        <p class="text-2xl font-bold text-blue-900">{{ number_format($attendanceStats['total_records']) }}</p>
                     </div>
                 </div>
             </div>
@@ -104,7 +104,7 @@
                     </svg>
                     <div>
                         <p class="text-sm text-green-600">Present</p>
-                        <p class="text-2xl font-bold text-green-900">{{ number_format($stats['present']) }}</p>
+                        <p class="text-2xl font-bold text-green-900">{{ number_format($attendanceStats['present']) }}</p>
                     </div>
                 </div>
             </div>
@@ -115,7 +115,7 @@
                     </svg>
                     <div>
                         <p class="text-sm text-yellow-600">Late</p>
-                        <p class="text-2xl font-bold text-yellow-900">{{ number_format($stats['late']) }}</p>
+                        <p class="text-2xl font-bold text-yellow-900">{{ number_format($attendanceStats['late']) }}</p>
                     </div>
                 </div>
             </div>
@@ -126,7 +126,7 @@
                     </svg>
                     <div>
                         <p class="text-sm text-red-600">Absent</p>
-                        <p class="text-2xl font-bold text-red-900">{{ number_format($stats['absent']) }}</p>
+                        <p class="text-2xl font-bold text-red-900">{{ number_format($attendanceStats['absent']) }}</p>
                     </div>
                 </div>
             </div>
@@ -137,7 +137,7 @@
                     </svg>
                     <div>
                         <p class="text-sm text-purple-600">Attendance Rate</p>
-                        <p class="text-2xl font-bold text-purple-900">{{ $stats['attendance_rate'] }}%</p>
+                        <p class="text-2xl font-bold text-purple-900">{{ $attendanceStats['attendance_rate'] }}%</p>
                     </div>
                 </div>
             </div>
@@ -565,10 +565,20 @@ function submitManualAttendance(form) {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
         },
         body: formData
     })
-    .then(response => response.json())
+    .then(async response => {
+        const contentType = response.headers.get("content-type");
+        if (contentType && contentType.indexOf("application/json") !== -1) {
+            return response.json();
+        } else {
+            const text = await response.text();
+            console.error('Non-JSON response:', text);
+            throw new Error('Server returned non-JSON response. Check console for details.');
+        }
+    })
     .then(data => {
         if (data.success) {
             closeManualAttendanceModal();
@@ -580,7 +590,7 @@ function submitManualAttendance(form) {
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error adding attendance');
+        alert('Error adding attendance: ' + error.message);
     });
 }
 
