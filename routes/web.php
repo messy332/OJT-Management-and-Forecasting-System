@@ -371,6 +371,11 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     Route::put('/supervisor/tasks/{taskId}', [SupervisorController::class, 'updateTask'])->name('supervisor.tasks.update');
     Route::delete('/supervisor/tasks/{taskId}', [SupervisorController::class, 'deleteTask'])->name('supervisor.tasks.delete');
     Route::post('/supervisor/tasks/{taskId}/status', [SupervisorController::class, 'updateTaskStatus'])->name('supervisor.tasks.status');
+    
+    // Office Management - View only for supervisors
+    Route::get('/supervisor/office', [SupervisorController::class, 'manageOffice'])->name('supervisor.office');
+    Route::get('/supervisor/office/{office}', [SupervisorController::class, 'showOffice'])->name('supervisor.office.show');
+    
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
     

@@ -10,6 +10,7 @@ use App\Models\Evaluation;
 use App\Models\PersonalInformation;
 use App\Models\Task;
 use App\Models\DailyTimeRecord;
+use App\Models\Office;
 use Carbon\Carbon;
 
 class SupervisorController extends Controller
@@ -1888,6 +1889,68 @@ class SupervisorController extends Controller
         }
 
         return view('supervisor.feedback_view', compact('feedback'));
+    }
+
+    /**
+     * Display office information for supervisor (View Only)
+     * Shows the office assigned to the supervisor and student statistics
+     */
+    public function manageOffice()
+    {
+        $supervisorId = auth()->id();
+        $supervisorName = auth()->user()->name;
+        
+        // Get offices assigned to this supervisor (both by ID and name)
+        $query = Office::with('supervisor')
+            ->withCount('students')
+            ->where(function($q) use ($supervisorId, $supervisorName) {
+                $q->where('supervisor_id', $supervisorId)
+                  ->orWhere('supervisor_name', $supervisorName);
+            });
+        
+        $offices = $query->paginate(15);
+        
+        // Add available_slots attribute to each office
+        foreach ($offices as $office) {
+            $office->available_slots = max(0, $office->capacity - $office->students_count);
+        }
+        
+        return view('supervisor.office', compact('offices'));
+    }
+
+    /**
+     * Show office details for supervisor (View Only)
+     * Only shows offices that the supervisor is assigned to
+     */
+    public function showOffice(Office $office)
+    {
+        $supervisorId = auth()->id();
+        $supervisorName = auth()->user()->name;
+        
+        // Check if this supervisor has access to this office
+        if ($office->supervisor_id !== $supervisorId && $office->supervisor_name !== $supervisorName) {
+            if (request()->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'You do not have access to view this office.'
+                ], 403);
+            }
+            
+            return redirect()->route('supervisor.office')
+                ->with('error', 'You do not have access to view this office.');
+        }
+        
+        $office->load('supervisor', 'students');
+        
+        if (request()->expectsJson()) {
+            return response()->json([
+                'office' => $office,
+                'students_count' => $office->students->count(),
+                'available_slots' => max(0, $office->capacity - $office->students->count())
+            ]);
+        }
+
+        return view('supervisor.office_show', compact('office'));
     }
 }
 
