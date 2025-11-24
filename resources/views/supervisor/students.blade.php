@@ -231,15 +231,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H8v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
                                                 </svg>
                                             </button>
-                                            
-                                            <!-- Delete Icon -->
-                                            <button onclick="deleteStudent('{{ $student->schoolInformation->personalInformation->per_id ?? $student->ojt_id }}', '{{ $student->schoolInformation->personalInformation->fname ?? 'Student' }} {{ $student->schoolInformation->personalInformation->lname ?? '' }}')" 
-                                                    class="text-red-600 hover:text-red-800 transition-colors duration-200"
-                                                    title="Delete Student">
-                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
-                                                </svg>
-                                            </button>
+
                                         </div>
                                     </td>
                                 </tr>
@@ -484,42 +476,6 @@ function editStudent(perId) {
         button.classList.remove('opacity-50', 'cursor-not-allowed');
         button.disabled = false;
         button.innerHTML = originalContent;
-    }
-}
-
-// Delete student function with confirmation
-function deleteStudent(perId, studentName) {
-    // Create a more user-friendly confirmation dialog
-    const confirmMessage = `⚠️ Delete Student Confirmation\n\nAre you sure you want to delete "${studentName}"?\n\nThis will permanently remove:\n• Personal information\n• Academic records\n• Attendance history\n• All related data\n\nThis action cannot be undone!`;
-    
-    if (confirm(confirmMessage)) {
-        // Show loading state on button
-        const button = event.target.closest('button');
-        const originalContent = button.innerHTML;
-        button.classList.add('loading');
-        button.innerHTML = '<svg class="w-5 h-5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>';
-        
-        // Create a form to submit DELETE request
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = `{{ route('students.destroy', ':id') }}`.replace(':id', perId);
-        
-        // Add CSRF token
-        const csrfToken = document.createElement('input');
-        csrfToken.type = 'hidden';
-        csrfToken.name = '_token';
-        csrfToken.value = '{{ csrf_token() }}';
-        form.appendChild(csrfToken);
-        
-        // Add method spoofing for DELETE
-        const methodInput = document.createElement('input');
-        methodInput.type = 'hidden';
-        methodInput.name = '_method';
-        methodInput.value = 'DELETE';
-        form.appendChild(methodInput);
-        
-        document.body.appendChild(form);
-        form.submit();
     }
 }
 

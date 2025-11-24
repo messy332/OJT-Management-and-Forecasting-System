@@ -478,17 +478,11 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $school = SchoolInformation::where('school_id', $schoolId)->firstOrFail();
         
-        // HTE Admin can only delete school records for students assigned to them
-        if ($currentUser && $currentUser->isHteAdmin()) {
-            $isAssigned = \DB::table('ojt_infomation')
-                ->where('hte_admin_fname', $currentUser->name)
-                ->where('student_id', $school->personalInformation->student_id)
-                ->exists();
-            
-            if (!$isAssigned) {
-                return redirect()->route('students.school.index')
-                    ->with('error', 'You do not have permission to delete this school record.');
-            }
+        // Only Coordinators and Super Admins can delete school records
+        // HTE Admins and Supervisors are NOT allowed
+        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
+            return redirect()->route('students.school.index')
+                ->with('error', 'You do not have permission to delete school records. Only coordinators can delete student data.');
         }
         
         $school->delete();
@@ -501,12 +495,11 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->firstOrFail();
         
-        // HTE Admin can only delete OJT records for students assigned to them
-        if ($currentUser && $currentUser->isHteAdmin()) {
-            if ($ojt->hte_admin_fname !== $currentUser->name) {
-                return redirect()->route('students.ojt.index')
-                    ->with('error', 'You do not have permission to delete this OJT record.');
-            }
+        // Only Coordinators and Super Admins can delete OJT records
+        // HTE Admins and Supervisors are NOT allowed
+        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
+            return redirect()->route('students.ojt.index')
+                ->with('error', 'You do not have permission to delete OJT records. Only coordinators can delete student data.');
         }
         
         $ojt->delete();
@@ -714,17 +707,11 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
         
-        // HTE Admin can only delete students assigned to them
-        if ($currentUser && $currentUser->isHteAdmin()) {
-            $isAssigned = \DB::table('ojt_infomation')
-                ->where('hte_admin_fname', $currentUser->name)
-                ->where('student_id', $personal->student_id)
-                ->exists();
-            
-            if (!$isAssigned) {
-                return redirect()->route('students.personal.index')
-                    ->with('error', 'You do not have permission to delete this student.');
-            }
+        // Only Coordinators and Super Admins can delete students
+        // HTE Admins and Supervisors are NOT allowed to delete students
+        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
+            return redirect()->route('students.personal.index')
+                ->with('error', 'You do not have permission to delete students. Only coordinators can delete students.');
         }
         
         // Delete associated user account first (if exists)
