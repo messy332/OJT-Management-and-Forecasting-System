@@ -69,6 +69,38 @@
                             <p class="text-slate-600 mb-4">{{ $screenshot['description'] }}</p>
                             
                             <!-- Screenshot Placeholder -->
+                            @php
+                                $imagePath = 'images/demo/' . $role . '-' . ($index + 1) . '.png';
+                                $imageExists = file_exists(public_path($imagePath));
+                            @endphp
+                            
+                            @if($imageExists)
+                            <div class="rounded-lg overflow-hidden border-2 {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }} hover-lift transition-smooth shadow-lg">
+                                <img src="{{ asset($imagePath) }}" alt="{{ $screenshot['title'] }}" class="w-full h-auto">
+                                <div class="bg-white p-4 border-t {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }}">
+                                    <p class="text-sm {{ in_array($role, ['coordinator', 'supervisor']) ? 'text-green-600' : 'text-slate-600' }}">
+                                        <i class="fas fa-route mr-2"></i>Route: {{ $screenshot['route'] }}
+                                    </p>
+                                    @auth
+                                        @if(auth()->user()->hasRole($role) || auth()->user()->hasRole('admin'))
+                                        @php
+                                            $btnColorClass = match($role) {
+                                                'student' => 'bg-blue-600 hover:bg-blue-700',
+                                                'coordinator' => 'bg-green-600 hover:bg-green-700',
+                                                'supervisor' => 'bg-purple-600 hover:bg-purple-700',
+                                                'admin' => 'bg-red-600 hover:bg-red-700',
+                                                default => 'bg-slate-900 hover:bg-slate-800'
+                                            };
+                                        @endphp
+                                        <a href="{{ route($screenshot['route']) }}" 
+                                           class="inline-block mt-3 px-6 py-2 {{ $btnColorClass }} text-white rounded-lg font-medium transition text-sm btn-animate hover-scale">
+                                            <i class="fas fa-external-link-alt mr-2"></i>View Live
+                                        </a>
+                                        @endif
+                                    @endauth
+                                </div>
+                            </div>
+                            @else
                             <div class="{{ in_array($role, ['coordinator', 'supervisor']) ? 'bg-green-50' : 'bg-slate-50' }} rounded-lg p-8 border {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }} hover-lift transition-smooth">
                                 <div class="text-center">
                                     <i class="fas fa-image text-4xl {{ in_array($role, ['coordinator', 'supervisor']) ? 'text-green-300' : 'text-slate-300' }} mb-3"></i>
@@ -93,6 +125,7 @@
                                     @endauth
                                 </div>
                             </div>
+                            @endif
 
                             <!-- Feature Highlights -->
                             @if($index === 0)

@@ -199,21 +199,43 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Office</label>
-                <input type="text" name="assigned_office" value="{{ old('assigned_office') }}"
-                       class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                       placeholder="Office name">
+                <input type="text" name="assigned_office" value="To be assigned by Admin" readonly
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-100 cursor-not-allowed"
+                       title="Only Admin can assign offices to students">
+                <p class="mt-1 text-xs text-gray-500">
+                  <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                  </svg>
+                  Only Admin can assign offices to students
+                </p>
                 @error('assigned_office')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
 
               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor <span class="text-red-500">*</span></label>
-                <input type="text" name="supervisor_fname" value="{{ old('supervisor_fname') }}" required
+                <label class="block text-sm font-medium text-gray-700 mb-1">HTE Organization <span class="text-red-500">*</span></label>
+                <input type="text" name="hte_name" value="{{ old('hte_name', 'Provincial Government of Bataan') }}" required
                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                       placeholder="Supervisor name (required for visibility)">
-                <p class="mt-1 text-xs text-gray-500">Required: Student will be visible to this supervisor</p>
-                @error('supervisor_fname')
+                       placeholder="Organization name">
+                @error('hte_name')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Assign to HTE Admin <span class="text-red-500">*</span></label>
+                <select name="hte_admin_fname" required
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                  <option value="">Select HTE Admin</option>
+                  @foreach($hteAdmins as $hteAdmin)
+                    <option value="{{ $hteAdmin->name }}" {{ old('hte_admin_fname') === $hteAdmin->name ? 'selected' : '' }}>
+                      {{ $hteAdmin->name }}
+                    </option>
+                  @endforeach
+                </select>
+                <p class="mt-1 text-xs text-gray-500">HTE Admin will assign supervisor to this student</p>
+                @error('hte_admin_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>

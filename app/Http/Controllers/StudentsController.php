@@ -639,7 +639,10 @@ class StudentsController extends Controller
                 $ojt->ojt_id = $nextOjtId;
                 $ojt->student_id = $personal->student_id;
                 $ojt->school_id = $school->school_id;
-                $ojt->assigned_office = $validated['assigned_office'] ?? 'Not Assigned';
+                // Only Admin and HTE Admin can set assigned_office
+                $ojt->assigned_office = ($currentUser->isAdmin() || $currentUser->isHteAdmin()) 
+                    ? ($validated['assigned_office'] ?? 'Not Assigned')
+                    : 'Not Assigned';
                 $ojt->required_ojt_hours = $validated['required_ojt_hours'] ?? 486;
                 $ojt->hours_rendered = 0;
                 $ojt->ojt_start_date = $validated['ojt_start_date'] ?? now();
@@ -661,7 +664,8 @@ class StudentsController extends Controller
                 ]);
             } elseif ($ojt) {
                 // Update existing OJT record
-                if (array_key_exists('assigned_office', $validated)) {
+                // Only Admin and HTE Admin can modify assigned_office
+                if (array_key_exists('assigned_office', $validated) && ($currentUser->isAdmin() || $currentUser->isHteAdmin())) {
                     $ojt->assigned_office = ($validated['assigned_office'] === 'Other')
                         ? ($validated['assigned_office_other'] ?? $ojt->assigned_office)
                         : ($validated['assigned_office'] ?: $ojt->assigned_office);

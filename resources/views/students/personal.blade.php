@@ -416,22 +416,36 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div class="md:col-span-2">
                   <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Office <span class="text-red-500">*</span></label>
-                  <select name="assigned_office" x-model="assignedOffice" required 
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">Select Office</option>
-                    <option value="IT Department">IT Department</option>
-                    <option value="HR Department">HR Department</option>
-                    <option value="Finance Department">Finance Department</option>
-                    <option value="Marketing Department">Marketing Department</option>
-                    <option value="Operations Department">Operations Department</option>
-                    <option value="Other">Other</option>
-                  </select>
-                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
-                  <div x-show="assignedOffice === 'Other'" x-transition class="mt-2">
-                    <input name="assigned_office_other" type="text" 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  @if(request()->routeIs('coordinator.*'))
+                    {{-- Coordinators cannot assign offices - locked field --}}
+                    <input type="text" value="To be assigned by Admin" readonly
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none">
+                    <input type="hidden" name="assigned_office" value="To be assigned by Admin">
+                    <p class="mt-1 text-xs text-gray-500">
+                      <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                      </svg>
+                      Only Admin can assign offices to students
+                    </p>
+                  @else
+                    {{-- Admins can assign offices - editable field --}}
+                    <select name="assigned_office" x-model="assignedOffice" required 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                      <option value="">Select Office</option>
+                      <option value="IT Department">IT Department</option>
+                      <option value="HR Department">HR Department</option>
+                      <option value="Finance Department">Finance Department</option>
+                      <option value="Marketing Department">Marketing Department</option>
+                      <option value="Operations Department">Operations Department</option>
+                      <option value="Other">Other</option>
+                    </select>
                     <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
-                  </div>
+                    <div x-show="assignedOffice === 'Other'" x-transition class="mt-2">
+                      <input name="assigned_office_other" type="text" 
+                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                      <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                    </div>
+                  @endif
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Skills Specialization <span class="text-red-500">*</span></label>

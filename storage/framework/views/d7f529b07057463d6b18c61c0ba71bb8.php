@@ -70,6 +70,39 @@
                             <p class="text-slate-600 mb-4"><?php echo e($screenshot['description']); ?></p>
                             
                             <!-- Screenshot Placeholder -->
+                            <?php
+                                $imagePath = 'images/demo/' . $role . '-' . ($index + 1) . '.png';
+                                $imageExists = file_exists(public_path($imagePath));
+                            ?>
+                            
+                            <?php if($imageExists): ?>
+                            <div class="rounded-lg overflow-hidden border-2 <?php echo e(in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200'); ?> hover-lift transition-smooth shadow-lg">
+                                <img src="<?php echo e(asset($imagePath)); ?>" alt="<?php echo e($screenshot['title']); ?>" class="w-full h-auto">
+                                <div class="bg-white p-4 border-t <?php echo e(in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200'); ?>">
+                                    <p class="text-sm <?php echo e(in_array($role, ['coordinator', 'supervisor']) ? 'text-green-600' : 'text-slate-600'); ?>">
+                                        <i class="fas fa-route mr-2"></i>Route: <?php echo e($screenshot['route']); ?>
+
+                                    </p>
+                                    <?php if(auth()->guard()->check()): ?>
+                                        <?php if(auth()->user()->hasRole($role) || auth()->user()->hasRole('admin')): ?>
+                                        <?php
+                                            $btnColorClass = match($role) {
+                                                'student' => 'bg-blue-600 hover:bg-blue-700',
+                                                'coordinator' => 'bg-green-600 hover:bg-green-700',
+                                                'supervisor' => 'bg-purple-600 hover:bg-purple-700',
+                                                'admin' => 'bg-red-600 hover:bg-red-700',
+                                                default => 'bg-slate-900 hover:bg-slate-800'
+                                            };
+                                        ?>
+                                        <a href="<?php echo e(route($screenshot['route'])); ?>" 
+                                           class="inline-block mt-3 px-6 py-2 <?php echo e($btnColorClass); ?> text-white rounded-lg font-medium transition text-sm btn-animate hover-scale">
+                                            <i class="fas fa-external-link-alt mr-2"></i>View Live
+                                        </a>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <?php else: ?>
                             <div class="<?php echo e(in_array($role, ['coordinator', 'supervisor']) ? 'bg-green-50' : 'bg-slate-50'); ?> rounded-lg p-8 border <?php echo e(in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200'); ?> hover-lift transition-smooth">
                                 <div class="text-center">
                                     <i class="fas fa-image text-4xl <?php echo e(in_array($role, ['coordinator', 'supervisor']) ? 'text-green-300' : 'text-slate-300'); ?> mb-3"></i>
@@ -94,6 +127,7 @@
                                     <?php endif; ?>
                                 </div>
                             </div>
+                            <?php endif; ?>
 
                             <!-- Feature Highlights -->
                             <?php if($index === 0): ?>

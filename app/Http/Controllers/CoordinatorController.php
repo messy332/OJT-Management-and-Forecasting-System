@@ -364,10 +364,9 @@ class CoordinatorController extends Controller
         try {
             DB::beginTransaction();
             
-            // Handle "Other" office option
-            if ($validated['assigned_office'] === 'Other' && !empty($validated['assigned_office_other'])) {
-                $validated['assigned_office'] = $validated['assigned_office_other'];
-            }
+            // Coordinators cannot assign offices - only Admin can
+            // Set default value for new students
+            $validated['assigned_office'] = 'To be assigned by Admin';
             
             // Coordinators now assign students to HTE Admin
             // HTE Admin will then assign to supervisors
@@ -592,11 +591,9 @@ class CoordinatorController extends Controller
         try {
             DB::beginTransaction();
             
-            // Handle "Other" office option
-            if ($validated['assigned_office'] === 'Other' && !empty($validated['assigned_office_other'])) {
-                $validated['assigned_office'] = $validated['assigned_office_other'];
-            }
-            unset($validated['assigned_office_other']);
+            // Coordinators cannot modify assigned_office - only Admin can
+            // Keep the existing value from database
+            $validated['assigned_office'] = $ojt->assigned_office;
             
             // Update Personal Information
             $personal = $ojt->schoolInformation->personalInformation;

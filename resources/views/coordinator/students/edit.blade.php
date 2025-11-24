@@ -267,24 +267,15 @@
             <div class="grid grid-cols-4 gap-4">
               <div class="col-span-2">
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
-                <select name="assigned_office" x-model="assignedOffice" class="w-full border rounded px-3 py-2" required>
-                  <option value="">Select office</option>
-                  <option value="MIS Office" {{ $assignedOfficeValue === 'MIS Office' ? 'selected' : '' }}>MIS Office</option>
-                  <option value="HR Office" {{ $assignedOfficeValue === 'HR Office' ? 'selected' : '' }}>HR Office</option>
-                  <option value="Finance Office" {{ $assignedOfficeValue === 'Finance Office' ? 'selected' : '' }}>Finance Office</option>
-                  <option value="Academic Office" {{ $assignedOfficeValue === 'Academic Office' ? 'selected' : '' }}>Academic Office</option>
-                  <option value="Registrar Office" {{ $assignedOfficeValue === 'Registrar Office' ? 'selected' : '' }}>Registrar Office</option>
-                  <option value="Library" {{ $assignedOfficeValue === 'Library' ? 'selected' : '' }}>Library</option>
-                  <option value="IT Department" {{ $assignedOfficeValue === 'IT Department' ? 'selected' : '' }}>IT Department</option>
-                  <option value="Other" {{ $assignedOfficeValue === 'Other' ? 'selected' : '' }}>Other</option>
-                </select>
-                @error('assigned_office')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-                <input x-show="assignedOffice === 'Other'" x-transition name="assigned_office_other" x-bind:disabled="assignedOffice !== 'Other'" placeholder="Enter custom office" class="mt-2 w-full border rounded px-3 py-2" value="{{ old('assigned_office_other', $isOtherOffice ? $currentOffice : '') }}" maxlength="50" />
-                @error('assigned_office_other')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
+                <input type="text" name="assigned_office_display" value="{{ $currentOffice }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly 
+                       title="Only Admin can assign offices to students" />
+                <input type="hidden" name="assigned_office" value="{{ $currentOffice }}" />
+                <p class="mt-1 text-xs text-gray-500">
+                  <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                  </svg>
+                  Only Admin can assign/change student offices
+                </p>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>

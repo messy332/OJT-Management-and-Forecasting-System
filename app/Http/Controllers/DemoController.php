@@ -73,6 +73,27 @@ class DemoController extends Controller
                 ]
             ],
             [
+                'name' => 'HTE Admin',
+                'icon' => 'building',
+                'color' => 'indigo',
+                'description' => 'Manage offices, students, and coordinators for your institution',
+                'features' => [
+                    'Manage institution offices',
+                    'View and manage students',
+                    'Assign coordinators',
+                    'Monitor office capacity',
+                    'Track student progress',
+                    'Generate institution reports',
+                    'Manage tasks and evaluations'
+                ],
+                'demo_steps' => [
+                    ['title' => 'Office Management', 'description' => 'Create and manage offices within your institution'],
+                    ['title' => 'Student Overview', 'description' => 'View all students assigned to your institution'],
+                    ['title' => 'Coordinator Assignment', 'description' => 'Assign and manage coordinators for offices'],
+                    ['title' => 'Progress Monitoring', 'description' => 'Track student progress and generate reports']
+                ]
+            ],
+            [
                 'name' => 'Super Admin',
                 'icon' => 'user-shield',
                 'color' => 'red',
@@ -140,6 +161,15 @@ class DemoController extends Controller
                     ['title' => 'Attendance', 'description' => 'Approve and manage attendance records', 'route' => 'supervisor.attendance'],
                     ['title' => 'Tasks', 'description' => 'Create and assign tasks to students', 'route' => 'supervisor.tasks'],
                     ['title' => 'Evaluations', 'description' => 'Conduct performance evaluations', 'route' => 'supervisor.evaluations']
+                ]
+            ],
+            'hte' => [
+                'name' => 'HTE Admin',
+                'screenshots' => [
+                    ['title' => 'Dashboard', 'description' => 'Overview of your institution activities', 'route' => 'hte.dashboard'],
+                    ['title' => 'Office Management', 'description' => 'Manage offices within your institution', 'route' => 'hte.offices'],
+                    ['title' => 'Students', 'description' => 'View and manage institution students', 'route' => 'hte.students'],
+                    ['title' => 'Tasks', 'description' => 'Monitor and manage student tasks', 'route' => 'hte.tasks']
                 ]
             ],
             'admin' => [
