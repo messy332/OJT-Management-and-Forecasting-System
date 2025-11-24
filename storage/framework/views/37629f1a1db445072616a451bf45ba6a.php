@@ -1,5 +1,5 @@
 <?php $__env->startSection('content'); ?>
-<div class="py-6" x-data="{ showAddModal: false }">
+<div class="py-6" x-data="{ showAddModal: false, showErrorModal: <?php echo e($errors->any() ? 'true' : 'false'); ?> }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <!-- Navigation Tabs -->
     <div class="mb-2">
@@ -213,25 +213,6 @@
                 </svg>
               </button>
             </div>
-            
-            <!-- Display Validation Errors -->
-            <?php if($errors->any()): ?>
-              <div class="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-                <div class="flex items-start">
-                  <svg class="w-5 h-5 text-red-500 mr-2 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                  </svg>
-                  <div class="flex-1">
-                    <h4 class="text-sm font-semibold text-red-800 mb-1">Please fix the following errors:</h4>
-                    <ul class="list-disc list-inside text-sm text-red-700 space-y-1">
-                      <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                        <li><?php echo e($error); ?></li>
-                      <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            <?php endif; ?>
           </div>
 
           <!-- Modal Body -->
@@ -306,10 +287,19 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Email <span class="text-red-500">*</span></label>
-                  <input name="email" type="email" required
-                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                  <input name="email" type="email" required value="<?php echo e(old('email')); ?>"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent <?php echo e($errors->has('email') ? 'border-red-500' : ''); ?>"
                          placeholder="xxxxx@gmail.com">
-                  <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
+                  <?php $__errorArgs = ['email'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                    <p class="text-red-500 text-xs mt-1"><?php echo e($message); ?></p>
+                  <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
                 </div>
 
 
@@ -1003,5 +993,54 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 </script>
+
+<!-- Error Popup Modal -->
+<div x-show="showErrorModal" 
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="fixed inset-0 z-50 overflow-y-auto" 
+     style="display: none;">
+  <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+    <!-- Background overlay -->
+    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showErrorModal = false"></div>
+
+    <!-- Modal panel -->
+    <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+      <div class="bg-white px-6 py-5">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <svg class="h-10 w-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+            </svg>
+          </div>
+          <div class="ml-4 flex-1">
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Validation Error</h3>
+            <div class="text-sm text-gray-700">
+              <?php if($errors->any()): ?>
+                <p class="mb-2 font-medium">Please fix the following errors:</p>
+                <ul class="list-disc list-inside space-y-1">
+                  <?php $__currentLoopData = $errors->all(); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $error): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                    <li><?php echo e($error); ?></li>
+                  <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                </ul>
+              <?php endif; ?>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-gray-50 px-6 py-3 flex justify-end">
+        <button type="button" @click="showErrorModal = false; showAddModal = true" 
+                class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
+          OK, Fix Errors
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\ngipa\resources\views/students/personal.blade.php ENDPATH**/ ?>

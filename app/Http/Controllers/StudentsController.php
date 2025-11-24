@@ -368,7 +368,7 @@ class StudentsController extends Controller
             'gender' => ['required','string', Rule::in(['Male','Female','Other'])],
             'address' => 'nullable|string|max:64',
             'contact_number' => 'nullable|string|max:64',
-            'email' => 'nullable|email|max:64',
+            'email' => ['nullable','email','max:64','unique:users,email'],
             'person_contact' => 'nullable|string|max:64',
             'person_contact_number' => 'nullable|string|max:25',
 
@@ -397,8 +397,9 @@ class StudentsController extends Controller
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
         ]);
 
-        DB::transaction(function () use ($validated) {
-            $user = Auth::user();
+        try {
+            DB::transaction(function () use ($validated) {
+                $user = Auth::user();
             
             // If a supervisor is creating the student, use the provided supervisor name
             // (they can set their preferred name in the form)
@@ -465,11 +466,19 @@ class StudentsController extends Controller
             $oi->school_id = $nextSchoolId;
             $oi->save();
 
-            // Create user account with default credentials
-            $this->createStudentUserAccount($pi);
-        });
+                // Create user account with default credentials
+                $this->createStudentUserAccount($pi);
+            });
 
-        return redirect()->route('students.personal.index')->with('status', 'Student added.');
+            return redirect()->route('students.personal.index')->with('status', 'Student added.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Check if it's a duplicate email error
+            if ($e->getCode() == 23000 && strpos($e->getMessage(), 'users_email_unique') !== false) {
+                return back()->withInput()->withErrors(['email' => 'This email address is already registered in the system. Please use a different email.']);
+            }
+            // Re-throw other database exceptions
+            throw $e;
+        }
     }
 
     // Delete School Information by school_id
@@ -478,9 +487,9 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $school = SchoolInformation::where('school_id', $schoolId)->firstOrFail();
         
-        // Only Coordinators and Super Admins can delete school records
-        // HTE Admins and Supervisors are NOT allowed
-        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
+        // Only Coordinators can delete school records
+        // Super Admins, HTE Admins and Supervisors are NOT allowed
+        if ($currentUser && !$currentUser->isCoordinator()) {
             return redirect()->route('students.school.index')
                 ->with('error', 'You do not have permission to delete school records. Only coordinators can delete student data.');
         }
@@ -495,9 +504,9 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->firstOrFail();
         
-        // Only Coordinators and Super Admins can delete OJT records
-        // HTE Admins and Supervisors are NOT allowed
-        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
+        // Only Coordinators can delete OJT records
+        // Super Admins, HTE Admins and Supervisors are NOT allowed
+        if ($currentUser && !$currentUser->isCoordinator()) {
             return redirect()->route('students.ojt.index')
                 ->with('error', 'You do not have permission to delete OJT records. Only coordinators can delete student data.');
         }
@@ -707,9 +716,9 @@ class StudentsController extends Controller
         $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
         
-        // Only Coordinators and Super Admins can delete students
-        // HTE Admins and Supervisors are NOT allowed to delete students
-        if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
+        // Only Coordinators can delete students
+        // Super Admins, HTE Admins and Supervisors are NOT allowed to delete students
+        if ($currentUser && !$currentUser->isCoordinator()) {
             return redirect()->route('students.personal.index')
                 ->with('error', 'You do not have permission to delete students. Only coordinators can delete students.');
         }
