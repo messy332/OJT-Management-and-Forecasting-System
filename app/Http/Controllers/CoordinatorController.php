@@ -552,6 +552,7 @@ class CoordinatorController extends Controller
         // Validate all form fields
         $validated = $request->validate([
             // Personal Information
+            'student_id' => 'required|string|max:20',
             'fname' => 'required|string|max:255',
             'lname' => 'required|string|max:255',
             'date_of_birth' => 'required|date',
@@ -598,6 +599,7 @@ class CoordinatorController extends Controller
             // Update Personal Information
             $personal = $ojt->schoolInformation->personalInformation;
             $personal->update([
+                'student_id' => $validated['student_id'],
                 'fname' => $validated['fname'],
                 'lname' => $validated['lname'],
                 'date_of_birth' => $validated['date_of_birth'],
@@ -613,6 +615,7 @@ class CoordinatorController extends Controller
             // Update School Information
             $school = $ojt->schoolInformation;
             $school->update([
+                'student_id' => $validated['student_id'],
                 'school_name' => $validated['school_name'],
                 'department' => $validated['department'],
                 'course' => $validated['course'],
@@ -625,6 +628,7 @@ class CoordinatorController extends Controller
             
             // Update OJT Information
             $ojt->update([
+                'student_id' => $validated['student_id'],
                 'assigned_office' => $validated['assigned_office'] ?? null,
                 'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
                 'ojt_start_date' => $validated['ojt_start_date'],

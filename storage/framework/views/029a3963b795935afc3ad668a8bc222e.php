@@ -52,8 +52,22 @@
             <h3 class="text-lg font-semibold mb-3">Personal Information</h3>
             <div class="grid grid-cols-4 gap-4">
               <div>
-                <label class="block text-sm text-gray-700">Student ID</label>
-                <input value="<?php echo e($student->schoolInformation->personalInformation->student_id); ?>" class="w-full border rounded px-3 py-2 bg-gray-100" disabled />
+                <label class="block text-sm text-gray-700">Student ID <span class="text-red-500">*</span></label>
+                <input name="student_id" value="<?php echo e(old('student_id', $student->schoolInformation->personalInformation->student_id)); ?>" class="w-full border rounded px-3 py-2" required 
+                       pattern="[0-9A-Za-z\-]{5,20}" 
+                       title="Student ID must be 5-20 characters (letters, numbers, hyphens)" 
+                       maxlength="20" 
+                       placeholder="Enter student ID" />
+                <?php $__errorArgs = ['student_id'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                  <p class="mt-1 text-sm text-red-600"><?php echo e($message); ?></p>
+                <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">First Name <span class="text-red-500">*</span></label>
@@ -676,6 +690,7 @@ function showFieldError(field, message) {
 
 function getFieldLabel(fieldName) {
     const labels = {
+        'student_id': 'Student ID',
         'fname': 'First Name',
         'lname': 'Last Name',
         'age': 'Age',
