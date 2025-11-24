@@ -151,6 +151,17 @@
                                                 <?php echo e($office->supervisor->name); ?>
 
                                             </div>
+                                        <?php elseif($office->supervisor_name): ?>
+                                            <div class="flex items-center">
+                                                <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-2">
+                                                    <span class="text-blue-600 text-xs font-semibold">
+                                                        <?php echo e(substr($office->supervisor_name, 0, 1)); ?>
+
+                                                    </span>
+                                                </div>
+                                                <?php echo e($office->supervisor_name); ?>
+
+                                            </div>
                                         <?php else: ?>
                                             <span class="text-gray-400">Not Assigned</span>
                                         <?php endif; ?>
@@ -271,7 +282,7 @@ function viewOffice(officeId) {
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Supervisor</label>
-                    <p class="mt-1 text-sm text-gray-900">${office.supervisor ? office.supervisor.name : 'Not assigned'}</p>
+                    <p class="mt-1 text-sm text-gray-900">${office.supervisor ? office.supervisor.name : (office.supervisor_name || 'Not assigned')}</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700">Capacity</label>

@@ -122,14 +122,14 @@
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        @if($office->supervisor)
+                                        @if($office->supervisor_name)
                                             <div class="flex items-center">
                                                 <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-2">
                                                     <span class="text-blue-600 text-xs font-semibold">
-                                                        {{ substr($office->supervisor->name, 0, 1) }}
+                                                        {{ substr($office->supervisor_name, 0, 1) }}
                                                     </span>
                                                 </div>
-                                                {{ $office->supervisor->name }}
+                                                {{ $office->supervisor_name }}
                                             </div>
                                         @else
                                             <span class="text-gray-400">Not Assigned</span>

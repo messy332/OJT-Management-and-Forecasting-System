@@ -123,15 +123,15 @@
                                         <?php endif; ?>
                                     </td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        <?php if($office->supervisor): ?>
+                                        <?php if($office->supervisor_name): ?>
                                             <div class="flex items-center">
                                                 <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-2">
                                                     <span class="text-blue-600 text-xs font-semibold">
-                                                        <?php echo e(substr($office->supervisor->name, 0, 1)); ?>
+                                                        <?php echo e(substr($office->supervisor_name, 0, 1)); ?>
 
                                                     </span>
                                                 </div>
-                                                <?php echo e($office->supervisor->name); ?>
+                                                <?php echo e($office->supervisor_name); ?>
 
                                             </div>
                                         <?php else: ?>

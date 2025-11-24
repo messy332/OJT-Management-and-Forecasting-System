@@ -519,7 +519,13 @@ class AdminController extends Controller
             'capacity' => 'required|integer|min:1|max:100'
         ]);
 
-        Office::create($request->all());
+        // Debug: Log the request data
+        \Log::info('Creating office with data:', $request->all());
+        
+        $office = Office::create($request->all());
+        
+        // Debug: Log the created office
+        \Log::info('Created office:', $office->toArray());
 
         if ($request->expectsJson()) {
             return response()->json([
