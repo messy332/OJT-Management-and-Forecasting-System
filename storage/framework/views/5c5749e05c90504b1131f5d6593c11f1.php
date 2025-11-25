@@ -78,7 +78,7 @@
                     </h2>
                     <p class="text-xl text-slate-600 leading-relaxed mb-8">
                         Revolutionize internship management with advanced progress tracking, automated assessments, and
-                        real-time analytics. Empower Host Training Establishments and interns with cutting-edge tools for excellence.
+                        real-time analytics. Empower supervisors and interns with cutting-edge tools for excellence.
                     </p>
                     <div class="flex flex-col sm:flex-row gap-4 relative z-10">
                         <?php if(auth()->guard()->guest()): ?>
@@ -260,7 +260,7 @@
                         </div>
                         <h3 class="text-2xl font-bold text-slate-900 mb-3">Multi-Level Access</h3>
                         <p class="text-slate-600 leading-relaxed">
-                            Granular permissions for administrators,coordinators, HTEs, supervisors and interns with role-based
+                            Granular permissions for administrators, supervisors, mentors, and interns with role-based
                             controls.
                         </p>
                     </div>
@@ -584,7 +584,7 @@
                     Ready to Transform Your Internship Program?
                 </h2>
                 <p class="text-xl text-blue-100 mb-10 max-w-3xl mx-auto">
-                    Join NGIPA to create exceptional internship
+                    Join hundreds of universities and companies already using NGIPA to create exceptional internship
                     experiences.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
@@ -601,10 +601,10 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-12">
                     <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-4">
-                        Host Training <span class="text-blue-600">Establishments</span>
+                        Trusted by <span class="text-blue-600">Leading Organizations</span>
                     </h2>
                     <p class="text-xl text-slate-600 max-w-3xl mx-auto">
-                        Join to deliver exceptional internship
+                        Join hundreds of companies and institutions partnering with us to deliver exceptional internship
                         experiences.
                     </p>
                 </div>
@@ -623,7 +623,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/startech.png')); ?>" alt="Startech Computer Sales Center"
+                                    <img src="<?php echo e(asset('images/slide1.jpg')); ?>" alt="Startech Computer Sales Center"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -668,7 +668,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/aia.png')); ?>" alt="Sto. Domingo Associates Agency"
+                                    <img src="<?php echo e(asset('images/slide2.jpg')); ?>" alt="Sto. Domingo Associates Agency"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -713,7 +713,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/blu.png')); ?>" alt="Radisson Blu Cebu"
+                                    <img src="<?php echo e(asset('images/slide3.jpg')); ?>" alt="Radisson Blu Cebu"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -757,7 +757,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/provincial.png')); ?>"
+                                    <img src="<?php echo e(asset('images/slide1.jpg')); ?>"
                                         alt="Provincial Government of Agusan del Norte"
                                         class="w-full h-full object-cover">
                                     <div
@@ -802,7 +802,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/pacific.png')); ?>" alt="Pacific Cebu Resort"
+                                    <img src="<?php echo e(asset('images/slide2.jpg')); ?>" alt="Pacific Cebu Resort"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -845,7 +845,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/mevec.png')); ?>" alt="Mevec Corporation"
+                                    <img src="<?php echo e(asset('images/slide3.jpg')); ?>" alt="Mevec Corporation"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -889,7 +889,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/hezron.png')); ?>" alt="Hezron Computer Store"
+                                    <img src="<?php echo e(asset('images/slide1.jpg')); ?>" alt="Hezron Computer Store"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -932,7 +932,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/dpwh.png')); ?>" alt="DPWH Agusan del Norte"
+                                    <img src="<?php echo e(asset('images/slide2.jpg')); ?>" alt="DPWH Agusan del Norte"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -1019,7 +1019,7 @@
                         <h3 class="text-xl font-bold">NGIPA</h3>
                     </div>
                     <p class="text-slate-600 text-sm mb-4">
-                        <i>NextGen Internship Progress and Assessment System</i> Empowering institutions with intelligent
+                        NextGen Internship Progress and Assessment System - Empowering institutions with intelligent
                         internship management.
                     </p>
                 </div>
@@ -1062,7 +1062,7 @@
             <div class="border-t border-slate-200 pt-8 mt-8">
                 <div class="flex flex-col md:flex-row justify-between items-center">
                     <p class="text-slate-600 text-sm">
-                        © 2025 NGIPA. All rights reserved.
+                        © 2024 NGIPA. All rights reserved.
                     </p>
                     <div class="flex space-x-6 mt-4 md:mt-0">
                         <a href="https://www.facebook.com" target="_blank"
@@ -1351,12 +1351,10 @@
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 <option value="">Select a role</option>
                                 <?php $__currentLoopData = $roles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $role): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                    <?php if($role->slug !== 'ojt_student' && $role->slug !== 'super_admin'): ?>
-                                        <option value="<?php echo e($role->id); ?>" data-slug="<?php echo e($role->slug); ?>" <?php echo e(old('role_id') == $role->id ? 'selected' : ''); ?>>
-                                            <?php echo e($role->name); ?>
+                                    <option value="<?php echo e($role->id); ?>" data-slug="<?php echo e($role->slug); ?>" <?php echo e(old('role_id') == $role->id ? 'selected' : ''); ?>>
+                                        <?php echo e($role->name); ?>
 
-                                        </option>
-                                    <?php endif; ?>
+                                    </option>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </select>
                             <div id="roleDescription" class="mt-2 text-sm text-slate-600 hidden"></div>
@@ -1485,10 +1483,12 @@
                         '🥇 <strong>Super Admin:</strong> Complete system oversight - manage all users, data, and configurations. Full access to analytics, reports, and system settings.';
                     break;
                 case 'supervisor':
-                    descriptionText = '';
+                    descriptionText =
+                        '🧑‍🏫 <strong>Supervisor:</strong> Monitor and evaluate assigned OJT students. Approve attendance, assign tasks, and generate progress reports.';
                     break;
                 case 'coordinator':
-                    descriptionText = '';
+                    descriptionText =
+                        '🧑‍💼 <strong>Coordinator:</strong> Manage internship coordination between schools and companies. Handle student assignments and company partnerships.';
                     break;
                 case 'ojt_student':
                     descriptionText =
@@ -1782,10 +1782,7 @@
         // Clear session storage when landing on welcome page (after logout)
         (function() {
             'use strict';
-            
-            // Clear all session storage to remove any authentication data
             sessionStorage.clear();
-            
         })();
     </script>
 </body>
