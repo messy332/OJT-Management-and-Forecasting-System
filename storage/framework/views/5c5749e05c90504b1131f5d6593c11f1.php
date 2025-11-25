@@ -1347,18 +1347,19 @@
 
                         <div>
                             <label for="role_id" class="block text-sm font-medium text-slate-700 mb-2">Role</label>
-                            <select id="role_id" name="role_id" required
+                            <select id="role_id" name="role_id" required onchange="showRoleDescription()"
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 <option value="">Select a role</option>
                                 <?php $__currentLoopData = $roles; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $role): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                     <?php if($role->slug !== 'super_admin' && $role->slug !== 'ojt_student'): ?>
-                                        <option value="<?php echo e($role->id); ?>" <?php echo e(old('role_id') == $role->id ? 'selected' : ''); ?>>
+                                        <option value="<?php echo e($role->id); ?>" data-slug="<?php echo e($role->slug); ?>" <?php echo e(old('role_id') == $role->id ? 'selected' : ''); ?>>
                                             <?php echo e($role->name); ?>
 
                                         </option>
                                     <?php endif; ?>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                             </select>
+                            <div id="roleDescription" class="mt-2 text-sm text-slate-600 hidden"></div>
                         </div>
 
                         <div class="flex items-center">
@@ -1464,7 +1465,44 @@
             <?php endif; ?>
         });
 
+        // Show role descriptions
+        function showRoleDescription() {
+            const select = document.getElementById('role_id');
+            const description = document.getElementById('roleDescription');
+            const selectedOption = select.options[select.selectedIndex];
 
+            if (selectedOption.value === '') {
+                description.classList.add('hidden');
+                return;
+            }
+
+            const roleSlug = selectedOption.getAttribute('data-slug');
+            let descriptionText = '';
+
+            switch (roleSlug) {
+                case 'supervisor':
+                    descriptionText =
+                        '🧑‍🏫 <strong>Supervisor:</strong> Monitor and evaluate assigned OJT students. Approve attendance, assign tasks, and generate progress reports.';
+                    break;
+                case 'coordinator':
+                    descriptionText =
+                        '🧑‍💼 <strong>Coordinator:</strong> Manage internship coordination between schools and companies. Handle student assignments and company partnerships.';
+                    break;
+                case 'hte_admin':
+                    descriptionText =
+                        '🏢 <strong>HTE Admin:</strong> Manage host training establishment operations. Oversee student placements, office management, and attendance monitoring.';
+                    break;
+                default:
+                    descriptionText = '';
+            }
+
+            if (descriptionText) {
+                description.innerHTML = descriptionText;
+                description.classList.remove('hidden');
+            } else {
+                description.classList.add('hidden');
+            }
+        }
 
         // Slideshow functionality
         let currentSlide = 0;

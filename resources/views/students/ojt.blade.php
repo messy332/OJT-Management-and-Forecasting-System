@@ -235,7 +235,7 @@
                             <span class="sr-only">Edit</span>
                           </a>
                           @if(auth()->user()->isAdmin())
-                            <form action="{{ route('students.destroyOjt', $ojt->ojt_id) }}" 
+                            <form action="{{ route('students.ojt.destroy', $o->ojt_id) }}" 
                                   method="POST" 
                                   class="inline" 
                                   onsubmit="return confirm('Delete this OJT record? This action cannot be undone.')">
@@ -253,6 +253,7 @@
                           @endif
                         @endif
                       </div>
+                    @endif
                   </td>
                 </tr>
               @empty

@@ -180,7 +180,7 @@
                             <span class="sr-only">Edit</span>
                           </a>
                           @if(auth()->user()->isAdmin())
-                            <form action="{{ route('students.destroySchool', $school->school_id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this school record? This action cannot be undone.')">
+                            <form action="{{ route('students.school.destroy', $s->school_id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this school record? This action cannot be undone.')">
                               @csrf
                               @method('DELETE')
                               <button type="submit" class="text-red-600 hover:text-red-700" title="Delete">
