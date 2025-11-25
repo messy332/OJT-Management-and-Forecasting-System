@@ -375,6 +375,11 @@ class CoordinatorController extends Controller
             'skills_specialization' => 'nullable|string',
         ]);
         
+        \Log::info('Validation passed, creating student', [
+            'student_id' => $validated['student_id'],
+            'coordinator' => $coordinatorName
+        ]);
+        
         try {
             DB::beginTransaction();
             
@@ -439,7 +444,7 @@ class CoordinatorController extends Controller
                 'ojt_id' => $nextOjtId,
                 'student_id' => $validated['student_id'],
                 'school_id' => $nextSchoolId,
-                'coordinator_fname' => $validated['coordinator_fname'] ?? $coordinatorName,
+                'coordinator_fname' => $coordinatorName, // Always use the authenticated coordinator's name
                 'coordinator_contact_number' => $validated['coordinator_contact_number'] ?? null,
                 'hte_admin_fname' => $validated['hte_admin_fname'],
                 'assigned_office' => $validated['assigned_office'] ?? null,
@@ -484,6 +489,7 @@ class CoordinatorController extends Controller
             DB::rollBack();
             \Log::error('Failed to create student', [
                 'coordinator' => $coordinatorName,
+                'student_id' => $validated['student_id'] ?? 'unknown',
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -810,7 +816,7 @@ class CoordinatorController extends Controller
         
         $schools = SchoolInformation::with(['personalInformation', 'ojtInfomation'])
             ->whereHas('ojtInfomation', function($query) use ($coordinatorName) {
-                $query->where('coordinator_fname', $coordinatorName);
+                $query->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
             })
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
@@ -829,7 +835,7 @@ class CoordinatorController extends Controller
             ->appends(['q' => $q]);
 
         $totalStudents = SchoolInformation::whereHas('ojtInfomation', function($query) use ($coordinatorName) {
-            $query->where('coordinator_fname', $coordinatorName);
+            $query->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
         })->count();
 
         // Use the same admin view but with coordinator data
@@ -845,7 +851,7 @@ class CoordinatorController extends Controller
         $q = trim((string) request('q', ''));
         
         $ojts = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
-            ->where('coordinator_fname', $coordinatorName) // Only coordinator's students
+            ->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]) // Case-insensitive comparison
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
                     $w->where('assigned_office', 'like', "%$q%")
@@ -863,7 +869,7 @@ class CoordinatorController extends Controller
             ->paginate(15)
             ->appends(['q' => $q]);
 
-        $totalStudents = OjtInfomation::where('coordinator_fname', $coordinatorName)->count();
+        $totalStudents = OjtInfomation::whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))])->count();
 
         // Use the same admin view but with coordinator data
         return view('students.ojt', compact('ojts', 'totalStudents'));

@@ -227,7 +227,7 @@
           </div>
 
           <!-- Modal Body -->
-          <div class="bg-white px-6 py-4 max-h-96 overflow-y-auto" x-data="{ 
+          <div class="bg-white px-6 py-4 max-h-[70vh] overflow-y-auto" x-data="{ 
             assignedOffice: '', 
             dobAge: { dob: '', age: '' },
             ojtDates: { startDate: '', endDate: '', requiredHours: 486 }

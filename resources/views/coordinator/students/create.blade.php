@@ -22,6 +22,9 @@
 
         <form method="POST" action="{{ route('coordinator.students.store') }}" class="space-y-8">
           @csrf
+          
+          <!-- Hidden field for coordinator name -->
+          <input type="hidden" name="coordinator_fname" value="{{ Auth::user()->name }}">
 
           <!-- Personal Information -->
           <div>
