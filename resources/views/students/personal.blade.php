@@ -82,7 +82,7 @@
             </svg>
             Add Student
           </button>
-        @elseif(auth()->user()->role->name !== 'HTE Admin')
+        @elseif(!auth()->user()->isHteAdmin())
           <button @click="showAddModal = true" class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors flex items-center gap-1.5 whitespace-nowrap">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
@@ -475,10 +475,9 @@
                          placeholder="HTE Name">
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
-                @if(request()->routeIs('coordinator.*'))
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Assign to HTE Admin <span class="text-red-500">*</span></label>
-                  <select name="hte_admin_fname" required 
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Assign to HTE Admin <span class="text-gray-400 text-xs">(Optional)</span></label>
+                  <select name="hte_admin_fname" 
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                     <option value="">Select HTE Admin</option>
                     @php
@@ -492,7 +491,6 @@
                   </select>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
-                @endif
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor Name <span class="text-red-500">*</span></label>
                   @if(request()->routeIs('coordinator.*'))
@@ -503,7 +501,7 @@
                   @else
                     {{-- Admin can set any supervisor name --}}
                     <input name="supervisor_fname" type="text" required 
-                           pattern="^[A-Za-z\s]{2,50}$"
+                           pattern="^[A-Za-z0-9\s\.\-\,]+$"
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                            placeholder="Full Name">
                   @endif
@@ -519,7 +517,7 @@
                   @else
                     {{-- Admin can set any coordinator name --}}
                     <input name="coordinator_fname" type="text" required 
-                           pattern="^[A-Za-z\s]{2,50}$"
+                           pattern="^[A-Za-z0-9\s\.\-\,]+$"
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                            placeholder="Full Name">
                   @endif
@@ -877,31 +875,17 @@ document.addEventListener('DOMContentLoaded', function() {
                 isValid = false;
             }
         }
-        // Company/Institution - capitalize each word, no numbers, no special characters
+        // Company/Institution - allow letters, numbers, spaces, dots, dashes, commas
         else if (field.name === 'supervisor_fname') {
-            if (/\d/.test(value)) {
-                errorMessage = 'Numbers not allowed';
-                isValid = false;
-            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
-                errorMessage = 'Special characters not allowed';
-                isValid = false;
-            } else if (value && !isProperlyCapitalized(value)) {
-                errorMessage = 'Each word must be capitalized';
-                field.value = capitalizeWords(value);
+            if (value && !/^[a-zA-Z0-9\s\.\-\,]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed (except dot, dash, comma)';
                 isValid = false;
             }
         }
-        // Coordinator Name - capitalize each word, no numbers, no special characters (for admin only)
+        // Coordinator Name - allow letters, numbers, spaces, dots, dashes, commas (for admin only)
         else if (field.name === 'coordinator_fname' && !field.readOnly) {
-            if (/\d/.test(value)) {
-                errorMessage = 'Numbers not allowed';
-                isValid = false;
-            } else if (value && !/^[a-zA-Z\s]+$/.test(value)) {
-                errorMessage = 'Special characters not allowed';
-                isValid = false;
-            } else if (value && !isProperlyCapitalized(value)) {
-                errorMessage = 'Each word must be capitalized';
-                field.value = capitalizeWords(value);
+            if (value && !/^[a-zA-Z0-9\s\.\-\,]+$/.test(value)) {
+                errorMessage = 'Special characters not allowed (except dot, dash, comma)';
                 isValid = false;
             }
         }

@@ -18,7 +18,7 @@ Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
 Route::get('/demo/{role}', [DemoController::class, 'roleDemo'])->name('demo.role');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'verified'])
+    ->middleware(['auth', 'verified', 'prevent-back-history'])
     ->name('dashboard');
 
 Route::middleware(['auth', 'prevent-back-history'])->group(function () {

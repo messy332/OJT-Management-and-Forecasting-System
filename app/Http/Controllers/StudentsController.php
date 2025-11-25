@@ -5,13 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\PersonalInformation;
 use App\Models\SchoolInformation;
 use App\Models\OjtInfomation;
-
 use App\Models\DailyTimeRecord;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
@@ -358,6 +358,12 @@ class StudentsController extends Controller
 
     public function personalStore(Request $request)
     {
+        \Log::info('Student Creation Attempt', [
+            'user_id' => auth()->id(),
+            'role' => auth()->user()->role->slug ?? 'unknown',
+            'request_data' => $request->except(['password', 'password_confirmation'])
+        ]);
+
         $validated = $request->validate([
             // personal_information
             'student_id' => ['required','string','max:64','regex:/^\d{4}-\d{4}$/','unique:personal_information,student_id'],
@@ -391,10 +397,11 @@ class StudentsController extends Controller
             'ojt_start_date' => 'required|date|after_or_equal:today',
             'ojt_end_date' => 'required|date|after_or_equal:ojt_start_date',
             'hte_name' => 'required|string|max:100',
-            'supervisor_fname' => ['required','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
-            'coordinator_fname' => ['required','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
+            'supervisor_fname' => ['required','string','max:64','regex:/^[A-Za-z0-9\s\.\-\,]+$/'],
+            'coordinator_fname' => ['required','string','max:64','regex:/^[A-Za-z0-9\s\.\-\,]+$/'],
             'coordinator_contact_number' => 'nullable|string|max:25',
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
+            'hte_admin_fname' => 'nullable|string|max:100',
         ]);
 
         try {
@@ -405,7 +412,7 @@ class StudentsController extends Controller
             // (they can set their preferred name in the form)
             if ($user->role && $user->role->slug === 'supervisor') {
                 // Use the supervisor name from the form, but ensure it's valid
-                if (empty($validated['supervisor_fname']) || !preg_match('/^[A-Za-z\s]{2,50}$/', $validated['supervisor_fname'])) {
+                if (empty($validated['supervisor_fname'])) {
                     $validated['supervisor_fname'] = 'Supervisor'; // Default fallback
                 }
             }
@@ -459,6 +466,7 @@ class StudentsController extends Controller
             $oi->hte_name = $validated['hte_name'];
             $oi->supervisor_fname = $validated['supervisor_fname'];
             $oi->coordinator_fname = $validated['coordinator_fname'];
+            $oi->hte_admin_fname = $validated['hte_admin_fname'] ?? null;
             $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
             $oi->skills_specialization = $validated['skills_specialization'];
             $oi->ojt_status = $validated['ojt_status'];
@@ -472,11 +480,23 @@ class StudentsController extends Controller
 
             return redirect()->route('students.personal.index')->with('status', 'Student added.');
         } catch (\Illuminate\Database\QueryException $e) {
+            \Log::error('Student Creation Query Error', [
+                'error' => $e->getMessage(),
+                'code' => $e->getCode(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine()
+            ]);
             // Check if it's a duplicate email error
             if ($e->getCode() == 23000 && strpos($e->getMessage(), 'users_email_unique') !== false) {
                 return back()->withInput()->withErrors(['email' => 'This email address is already registered in the system. Please use a different email.']);
             }
             // Re-throw other database exceptions
+            throw $e;
+        } catch (\Exception $e) {
+            \Log::error('Student Creation General Error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
             throw $e;
         }
     }

@@ -74,15 +74,29 @@ class CoordinatorController extends Controller
         $statusData = $this->getStatusDistribution($coordinatorName);
 
         // Task statistics for coordinator's students
-        $studentIds = OjtInfomation::where('coordinator_fname', $coordinatorName)->pluck('student_id');
+        $studentIds = OjtInfomation::where('coordinator_fname', $coordinatorName)
+            ->whereNotNull('student_id')
+            ->pluck('student_id')
+            ->filter()
+            ->unique();
         
         // Only query tasks if there are students
-        if ($studentIds->isNotEmpty()) {
+        if ($studentIds->isNotEmpty() && $studentIds->count() > 0) {
             $taskStats = [
-                'pending' => Task::whereIn('student_id', $studentIds)->where('status', 'Assigned')->count(),
-                'in_progress' => Task::whereIn('student_id', $studentIds)->where('status', 'In Progress')->count(),
-                'completed' => Task::whereIn('student_id', $studentIds)->where('status', 'Completed')->count(),
+                'pending' => Task::whereIn('student_id', $studentIds)
+                    ->whereNotNull('student_id')
+                    ->where('status', 'Assigned')
+                    ->count(),
+                'in_progress' => Task::whereIn('student_id', $studentIds)
+                    ->whereNotNull('student_id')
+                    ->where('status', 'In Progress')
+                    ->count(),
+                'completed' => Task::whereIn('student_id', $studentIds)
+                    ->whereNotNull('student_id')
+                    ->where('status', 'Completed')
+                    ->count(),
                 'overdue' => Task::whereIn('student_id', $studentIds)
+                    ->whereNotNull('student_id')
                     ->where('status', 'Assigned')
                     ->where('deadline', '<', now())
                     ->count(),
@@ -708,10 +722,17 @@ class CoordinatorController extends Controller
         $coordinatorName = Auth::user()->name;
         $q = trim((string) request('q', ''));
         
+        // Debug: Log the coordinator name for troubleshooting
+        \Log::info('Coordinator viewing students', [
+            'coordinator_name' => $coordinatorName,
+            'user_id' => Auth::id()
+        ]);
+        
         // Get students under this coordinator (added by coordinator or supervisors under coordination)
+        // Use case-insensitive and trimmed comparison
         $people = PersonalInformation::with(['schoolInformation.ojtInfomation'])
             ->whereHas('schoolInformation.ojtInfomation', function($query) use ($coordinatorName) {
-                $query->where('coordinator_fname', $coordinatorName);
+                $query->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
             })
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
@@ -727,7 +748,7 @@ class CoordinatorController extends Controller
 
         // Calculate statistics for coordinator's students only
         $totalStudents = PersonalInformation::whereHas('schoolInformation.ojtInfomation', function($query) use ($coordinatorName) {
-            $query->where('coordinator_fname', $coordinatorName);
+            $query->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
         })->count();
 
         // Calculate statistics to match admin view expectations
@@ -739,7 +760,7 @@ class CoordinatorController extends Controller
         // Get all coordinator's students with OJT info
         $allStudents = PersonalInformation::with(['schoolInformation.ojtInfomation'])
             ->whereHas('schoolInformation.ojtInfomation', function($query) use ($coordinatorName) {
-                $query->where('coordinator_fname', $coordinatorName);
+                $query->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
             })->get();
 
         foreach ($allStudents as $student) {
@@ -750,7 +771,8 @@ class CoordinatorController extends Controller
 
             // Count OJT statuses
             foreach ($student->schoolInformation->ojtInfomation as $ojt) {
-                if ($ojt->coordinator_fname === $coordinatorName) {
+                // Case-insensitive and trimmed comparison
+                if (strtolower(trim($ojt->coordinator_fname)) === strtolower(trim($coordinatorName))) {
                     switch ($ojt->ojt_status) {
                         case 'Pending':
                             $pendingOJT++;

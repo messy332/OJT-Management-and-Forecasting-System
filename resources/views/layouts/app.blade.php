@@ -444,12 +444,43 @@
         </div>
         <script src="{{ asset('js/animations.js') }}"></script>
         <script>
-            // Prevent back navigation to cached pages after logout
+            // BACK NAVIGATION PREVENTION - NO INFINITE RELOAD
             (function() {
-                window.history.pushState(null, "", window.location.href);
-                window.onpopstate = function() {
-                    window.history.pushState(null, "", window.location.href);
-                };
+                'use strict';
+                
+                // Prevent back navigation by manipulating history
+                function preventBack() {
+                    window.history.pushState(null, document.title, window.location.href);
+                }
+                
+                // Execute on load
+                preventBack();
+                
+                // Intercept popstate (back/forward button)
+                window.addEventListener('popstate', function(event) {
+                    preventBack();
+                    // Stay on current page - do NOT reload
+                });
+                
+                // Prevent keyboard shortcuts for navigation
+                document.addEventListener('keydown', function(event) {
+                    // Alt+Left Arrow (back) or Alt+Right Arrow (forward)
+                    if (event.altKey && (event.keyCode === 37 || event.keyCode === 39)) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        return false;
+                    }
+                    // Backspace (except in input fields)
+                    if (event.keyCode === 8 && 
+                        event.target.tagName !== 'INPUT' && 
+                        event.target.tagName !== 'TEXTAREA' && 
+                        !event.target.isContentEditable) {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        return false;
+                    }
+                }, true);
+                
             })();
         </script>
         

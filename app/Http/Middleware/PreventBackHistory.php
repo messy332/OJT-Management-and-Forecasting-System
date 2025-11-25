@@ -15,11 +15,21 @@ class PreventBackHistory
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Check if user is authenticated
+        if (!auth()->check()) {
+            return redirect()->route('login');
+        }
+        
         $response = $next($request);
 
-        return $response
-            ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate')
-            ->header('Pragma', 'no-cache')
-            ->header('Expires', 'Sat, 01 Jan 2000 00:00:00 GMT');
+        // Add MAXIMUM STRENGTH headers to prevent browser caching and force reload
+        return $response->header('Cache-Control', 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0, max-age=0, private')
+                        ->header('Pragma', 'no-cache')
+                        ->header('Expires', 'Mon, 01 Jan 1990 00:00:00 GMT')
+                        ->header('Last-Modified', gmdate('D, d M Y H:i:s') . ' GMT')
+                        ->header('X-Frame-Options', 'DENY')
+                        ->header('X-Content-Type-Options', 'nosniff')
+                        ->header('Clear-Site-Data', '"cache"')
+                        ->header('X-Accel-Expires', '0');
     }
 }

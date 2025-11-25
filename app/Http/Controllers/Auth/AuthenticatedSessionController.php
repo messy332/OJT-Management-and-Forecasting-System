@@ -71,7 +71,15 @@ class AuthenticatedSessionController extends Controller
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
-
-        return redirect('/');
+        
+        // Clear all session data including prevent_back flag
+        $request->session()->flush();
+        
+        // Force browser to not cache the logout response
+        return redirect('/')
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache')
+            ->header('Expires', 'Mon, 01 Jan 1990 00:00:00 GMT')
+            ->header('Clear-Site-Data', '"cache", "cookies", "storage"');
     }
 }

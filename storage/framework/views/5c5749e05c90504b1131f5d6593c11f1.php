@@ -1777,6 +1777,17 @@
             }
         });
     </script>
+    
+    <script>
+        // Clear session storage when landing on welcome page (after logout)
+        (function() {
+            'use strict';
+            
+            // Clear all session storage to remove any authentication data
+            sessionStorage.clear();
+            
+        })();
+    </script>
 </body>
 
 </html>
