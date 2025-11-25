@@ -45,10 +45,9 @@
 
             <select id="role_id" name="role_id" class="block mt-1 w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
                 <option value="">Select a role</option>
-                <option value="1">Super Admin</option>
                 <option value="2">Supervisor</option>
                 <option value="3">Coordinator</option>
-                <option value="4">OJT Student</option>
+                <option value="5">HTE Admin</option>
             </select>
 
             <x-input-error :messages="$errors->get('role_id')" class="mt-2" />

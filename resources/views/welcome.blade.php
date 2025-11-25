@@ -625,7 +625,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide1.jpg') }}" alt="Startech Computer Sales Center"
+                                    <img src="{{ asset('images/startech.png') }}" alt="Startech Computer Sales Center"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -670,7 +670,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide2.jpg') }}" alt="Sto. Domingo Associates Agency"
+                                    <img src="{{ asset('images/aia.png') }}" alt="Sto. Domingo Associates Agency"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -715,7 +715,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide3.jpg') }}" alt="Radisson Blu Cebu"
+                                    <img src="{{ asset('images/blu.png') }}" alt="Radisson Blu Cebu"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -759,7 +759,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide1.jpg') }}"
+                                    <img src="{{ asset('images/provincial.png') }}"
                                         alt="Provincial Government of Agusan del Norte"
                                         class="w-full h-full object-cover">
                                     <div
@@ -804,7 +804,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide2.jpg') }}" alt="Pacific Cebu Resort"
+                                    <img src="{{ asset('images/pacific.png') }}" alt="Pacific Cebu Resort"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -847,7 +847,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide3.jpg') }}" alt="Mevec Corporation"
+                                    <img src="{{ asset('images/mevec.png') }}" alt="Mevec Corporation"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -891,7 +891,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide1.jpg') }}" alt="Hezron Computer Store"
+                                    <img src="{{ asset('images/hezron.png') }}" alt="Hezron Computer Store"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -934,7 +934,7 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="{{ asset('images/slide2.jpg') }}" alt="DPWH Agusan del Norte"
+                                    <img src="{{ asset('images/dpwh.png') }}" alt="DPWH Agusan del Norte"
                                         class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
@@ -1349,16 +1349,17 @@
 
                         <div>
                             <label for="role_id" class="block text-sm font-medium text-slate-700 mb-2">Role</label>
-                            <select id="role_id" name="role_id" required onchange="showRoleDescription()"
+                            <select id="role_id" name="role_id" required
                                 class="w-full px-4 py-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
                                 <option value="">Select a role</option>
                                 @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" data-slug="{{ $role->slug }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
-                                        {{ $role->name }}
-                                    </option>
+                                    @if($role->slug !== 'super_admin' && $role->slug !== 'ojt_student')
+                                        <option value="{{ $role->id }}" {{ old('role_id') == $role->id ? 'selected' : '' }}>
+                                            {{ $role->name }}
+                                        </option>
+                                    @endif
                                 @endforeach
                             </select>
-                            <div id="roleDescription" class="mt-2 text-sm text-slate-600 hidden"></div>
                         </div>
 
                         <div class="flex items-center">
@@ -1464,48 +1465,7 @@
             @endif
         });
 
-        // Show role descriptions
-        function showRoleDescription() {
-            const select = document.getElementById('role_id');
-            const description = document.getElementById('roleDescription');
-            const selectedOption = select.options[select.selectedIndex];
 
-            if (selectedOption.value === '') {
-                description.classList.add('hidden');
-                return;
-            }
-
-            const roleSlug = selectedOption.getAttribute('data-slug');
-            let descriptionText = '';
-
-            switch (roleSlug) {
-                case 'super_admin':
-                    descriptionText =
-                        '🥇 <strong>Super Admin:</strong> Complete system oversight - manage all users, data, and configurations. Full access to analytics, reports, and system settings.';
-                    break;
-                case 'supervisor':
-                    descriptionText =
-                        '🧑‍🏫 <strong>Supervisor:</strong> Monitor and evaluate assigned OJT students. Approve attendance, assign tasks, and generate progress reports.';
-                    break;
-                case 'coordinator':
-                    descriptionText =
-                        '🧑‍💼 <strong>Coordinator:</strong> Manage internship coordination between schools and companies. Handle student assignments and company partnerships.';
-                    break;
-                case 'ojt_student':
-                    descriptionText =
-                        '🧑‍🎓 <strong>OJT Student:</strong> Access personal information, log daily attendance, and track internship progress.';
-                    break;
-                default:
-                    descriptionText = '';
-            }
-
-            if (descriptionText) {
-                description.innerHTML = descriptionText;
-                description.classList.remove('hidden');
-            } else {
-                description.classList.add('hidden');
-            }
-        }
 
         // Slideshow functionality
         let currentSlide = 0;
