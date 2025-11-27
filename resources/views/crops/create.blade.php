@@ -2,10 +2,8 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Add New Crop</h1>
-        <p class="text-gray-600 mt-2">Register a new crop for monitoring</p>
-    </div>
+
+    
 
     <div class="bg-white rounded-lg shadow p-6">
         @if(session('error'))
@@ -24,7 +22,9 @@
         @endif
         <form action="{{ route('crops.store') }}" method="POST">
             @csrf
-            
+            <div class="mb-6 flex justify-center">
+                <h1 class="text-3xl font-bold text-gray-900">CROP</h1>
+            </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Farmer Selection -->
                 <div class="md:col-span-4">
@@ -46,7 +46,7 @@
 
                 <!-- Crop Information -->
                 <div class="md:col-span-4">
-                    <h3 class="text-lg font-medium text-gray-900 mb-0">Crop Information</h3>
+                    <h3 class="text-lg font-bold text-gray-900 mb-0">Crop Information</h3>
                 </div>
                 
                 <div>
@@ -143,7 +143,7 @@
 
                 <!-- Dates -->
                 <div class="md:col-span-4 mt-2">
-                    <h3 class="text-lg font-medium text-gray-900 mb-0">Planting Schedule</h3>
+                    <h3 class="text-lg font-bold text-gray-900 mb-0">Planting Schedule</h3>
                 </div>
 
                 <div>
