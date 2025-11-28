@@ -41,7 +41,22 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/profile/edit', [FarmerProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [FarmerProfileController::class, 'update'])->name('profile.update');
         Route::delete('/profile', [FarmerProfileController::class, 'destroy'])->name('profile.destroy');
+        
+        // Farmer's own crops management
         Route::get('/crops', [FarmerProfileController::class, 'myCrops'])->name('crops.index');
+        Route::get('/crops/create', [FarmerProfileController::class, 'createCrop'])->name('crops.create');
+        Route::post('/crops', [FarmerProfileController::class, 'storeCrop'])->name('crops.store');
+        Route::get('/crops/{crop}/edit', [FarmerProfileController::class, 'editCrop'])->name('crops.edit');
+        Route::put('/crops/{crop}', [FarmerProfileController::class, 'updateCrop'])->name('crops.update');
+        Route::delete('/crops/{crop}', [FarmerProfileController::class, 'destroyCrop'])->name('crops.destroy');
+        
+        // Farmer's own progress logs management
+        Route::get('/progress-logs', [FarmerProfileController::class, 'myProgressLogs'])->name('progress-logs.index');
+        Route::get('/progress-logs/create', [FarmerProfileController::class, 'createProgressLog'])->name('progress-logs.create');
+        Route::post('/progress-logs', [FarmerProfileController::class, 'storeProgressLog'])->name('progress-logs.store');
+        Route::get('/progress-logs/{progressLog}/edit', [FarmerProfileController::class, 'editProgressLog'])->name('progress-logs.edit');
+        Route::put('/progress-logs/{progressLog}', [FarmerProfileController::class, 'updateProgressLog'])->name('progress-logs.update');
+        Route::delete('/progress-logs/{progressLog}', [FarmerProfileController::class, 'destroyProgressLog'])->name('progress-logs.destroy');
     });
 
     // Static pages

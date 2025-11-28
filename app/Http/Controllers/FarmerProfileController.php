@@ -190,4 +190,220 @@ class FarmerProfileController extends Controller
 
         return redirect('/')->with('success', 'Your account has been deleted successfully.');
     }
+
+    // Crop Management Methods
+    public function createCrop()
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        return view('farmer.crops.create', compact('farmer'));
+    }
+
+    public function storeCrop(Request $request)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        $validated = $request->validate([
+            'crop_name' => 'required|string|max:255',
+            'variety' => 'required|string|max:255',
+            'area_planted' => 'required|numeric|min:0|max:999999.99',
+            'planting_date' => 'required|date',
+            'expected_harvest_date' => 'nullable|date|after:planting_date',
+            'season' => 'required|in:wet,dry',
+            'status' => 'required|in:planned,planted,growing,harvested,failed',
+            'expected_yield' => 'nullable|numeric|min:0|max:999999.99',
+            'notes' => 'nullable|string',
+        ]);
+
+        $validated['farmer_id'] = $farmer->id;
+
+        \App\Models\Crop::create($validated);
+
+        return redirect()->route('farmer.crops.index')->with('success', 'Crop added successfully!');
+    }
+
+    public function editCrop(\App\Models\Crop $crop)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        return view('farmer.crops.edit', compact('crop', 'farmer'));
+    }
+
+    public function updateCrop(Request $request, \App\Models\Crop $crop)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $validated = $request->validate([
+            'crop_name' => 'required|string|max:255',
+            'variety' => 'required|string|max:255',
+            'area_planted' => 'required|numeric|min:0|max:999999.99',
+            'planting_date' => 'required|date',
+            'expected_harvest_date' => 'nullable|date|after:planting_date',
+            'actual_harvest_date' => 'nullable|date',
+            'season' => 'required|in:wet,dry',
+            'status' => 'required|in:planned,planted,growing,harvested,failed',
+            'expected_yield' => 'nullable|numeric|min:0|max:999999.99',
+            'actual_yield' => 'nullable|numeric|min:0|max:999999.99',
+            'notes' => 'nullable|string',
+        ]);
+
+        $crop->update($validated);
+
+        return redirect()->route('farmer.crops.index')->with('success', 'Crop updated successfully!');
+    }
+
+    public function destroyCrop(\App\Models\Crop $crop)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $crop->delete();
+
+        return redirect()->route('farmer.crops.index')->with('success', 'Crop deleted successfully!');
+    }
+
+    // Progress Log Management Methods
+    public function myProgressLogs()
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        $progressLogs = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+            $query->where('farmer_id', $farmer->id);
+        })->with('crop')->latest('log_date')->paginate(15);
+
+        return view('farmer.progress-logs.index', compact('progressLogs', 'farmer'));
+    }
+
+    public function createProgressLog()
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        $crops = $farmer->crops()->whereIn('status', ['planted', 'growing'])->get();
+
+        return view('farmer.progress-logs.create', compact('farmer', 'crops'));
+    }
+
+    public function storeProgressLog(Request $request)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        $validated = $request->validate([
+            'crop_id' => 'required|exists:crops,id',
+            'log_date' => 'required|date',
+            'activity_type' => 'required|string',
+            'description' => 'required|string',
+            'cost' => 'nullable|numeric|min:0|max:999999.99',
+            'weather_condition' => 'nullable|string',
+            'growth_stage' => 'required|integer|min:1|max:10',
+            'observations' => 'nullable|string',
+        ]);
+
+        // Verify the crop belongs to this farmer
+        $crop = \App\Models\Crop::findOrFail($validated['crop_id']);
+        if ($crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        \App\Models\ProgressLog::create($validated);
+
+        return redirect()->route('farmer.progress-logs.index')->with('success', 'Progress log added successfully!');
+    }
+
+    public function editProgressLog(\App\Models\ProgressLog $progressLog)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $progressLog->crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $crops = $farmer->crops()->whereIn('status', ['planted', 'growing'])->get();
+
+        return view('farmer.progress-logs.edit', compact('progressLog', 'farmer', 'crops'));
+    }
+
+    public function updateProgressLog(Request $request, \App\Models\ProgressLog $progressLog)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $progressLog->crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $validated = $request->validate([
+            'crop_id' => 'required|exists:crops,id',
+            'log_date' => 'required|date',
+            'activity_type' => 'required|string',
+            'description' => 'required|string',
+            'cost' => 'nullable|numeric|min:0|max:999999.99',
+            'weather_condition' => 'nullable|string',
+            'growth_stage' => 'required|integer|min:1|max:10',
+            'observations' => 'nullable|string',
+        ]);
+
+        // Verify the crop belongs to this farmer
+        $crop = \App\Models\Crop::findOrFail($validated['crop_id']);
+        if ($crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $progressLog->update($validated);
+
+        return redirect()->route('farmer.progress-logs.index')->with('success', 'Progress log updated successfully!');
+    }
+
+    public function destroyProgressLog(\App\Models\ProgressLog $progressLog)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $progressLog->crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $progressLog->delete();
+
+        return redirect()->route('farmer.progress-logs.index')->with('success', 'Progress log deleted successfully!');
+    }
 }
