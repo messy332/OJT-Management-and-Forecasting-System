@@ -183,6 +183,24 @@
                 </div>
             </div>
 
+            <!-- Crop Information Section -->
+            <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <h3 class="text-lg font-semibold text-blue-900 mb-3">📋 Crop Information</h3>
+                <div class="text-sm text-gray-700 space-y-2">
+                    <p><strong>Rice Growing Cycle:</strong> Typically 90-150 days depending on variety</p>
+                    <p><strong>Expected Yield:</strong> Average 3-5 tons per hectare for most varieties</p>
+                    <p><strong>Season Guide:</strong></p>
+                    <ul class="list-disc list-inside ml-4 space-y-1">
+                        <li><strong>Wet Season:</strong> June to November (monsoon period)</li>
+                        <li><strong>Dry Season:</strong> December to May (irrigation required)</li>
+                        <li><strong>Year-round:</strong> Continuous planting with proper irrigation</li>
+                    </ul>
+                    <p class="mt-3 text-xs text-gray-600">
+                        <strong>Note:</strong> Expected harvest date and yield are automatically calculated based on your selected variety and area planted.
+                    </p>
+                </div>
+            </div>
+
             <div class="flex justify-end space-x-4 mt-8">
                 <a href="{{ route('crops.index') }}" 
                    class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">

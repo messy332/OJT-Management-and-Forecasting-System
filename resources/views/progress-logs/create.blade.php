@@ -2,16 +2,13 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Add Progress Log</h1>
-        <p class="text-gray-600 mt-2">Record farming activity and observations</p>
-    </div>
-
     <div class="bg-white rounded-lg shadow p-6">
         <form action="{{ route('progress-logs.store') }}" method="POST">
             @csrf
-            
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">PROGRESS LOG</h1>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Farmer Selection -->
                 <div class="md:col-span-4">
                     <label for="farmer_filter" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
@@ -108,12 +105,11 @@
                     @error('crop_id')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p id="cropHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <!-- Log Information -->
                 <div class="md:col-span-4">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Activity Information</h3>
+                    <h3 class="text-lg font-bold text-gray-900 mb-0">Activity Information</h3>
                 </div>
                 
                 <div>
@@ -124,7 +120,7 @@
                     @error('log_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Activity date is set to today</p>
+                    {{-- <p class="text-gray-500 text-xs mt-1">Activity date is set to today</p> --}}
                 </div>
 
                 <div>
@@ -140,27 +136,6 @@
                     @error('activity_type')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p id="activityHint" class="text-red-500 text-sm mt-1 hidden"></p>
-                </div>
-
-                <div class="md:col-span-4">
-                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
-                    <textarea name="description" id="description" rows="3" 
-                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                              required>{{ old('description') }}</textarea>
-                    @error('description')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                    <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
-                        <span>Letters only, no numbers or special characters</span>
-                        <span><span id="descCount">0</span>/1000</span>
-                    </div>
-                    <p id="descHint" class="text-red-500 text-sm mt-1 hidden"></p>
-                </div>
-
-                <!-- Additional Information -->
-                <div class="md:col-span-4 mt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Additional Details</h3>
                 </div>
 
                 <div>
@@ -171,7 +146,7 @@
                     @error('cost')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Numbers only, up to 2 decimal places</p>
+                    {{-- <p class="text-gray-500 text-xs mt-1">Numbers only, up to 2 decimal places</p> --}}
                 </div>
 
                 <div>
@@ -186,7 +161,21 @@
                     @error('weather_condition')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p id="weatherHint" class="text-red-500 text-sm mt-1 hidden"></p>
+                </div>
+
+                <div class="md:col-span-4">
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea name="description" id="description" rows="3" 
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                              required>{{ old('description') }}</textarea>
+                    @error('description')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Additional Information -->
+                <div class="md:col-span-4 mt-2">
+                    <h3 class="text-lg font-bold text-gray-900 mb-0">Additional Details</h3>
                 </div>
 
                 <div>
@@ -194,24 +183,19 @@
                     <input type="number" name="growth_stage" id="growth_stage" value="{{ old('growth_stage') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly min="1" max="10">
-                    <p class="text-gray-500 text-xs mt-1">Auto-calculated based on activity type (1=Seedling, 10=Ready for harvest)</p>
+                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on activity type (1=Seedling, 10=Ready for harvest)</p> --}}
                     @error('growth_stage')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div class="md:col-span-4">
+                <div class="md:col-span-3">
                     <label for="observations" class="block text-sm font-medium text-gray-700 mb-2">Observations</label>
-                    <textarea name="observations" id="observations" rows="3" 
+                    <textarea name="observations" id="observations" rows="1" 
                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">{{ old('observations') }}</textarea>
                     @error('observations')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <div class="flex items-center justify-between text-xs text-gray-500 mt-1">
-                        <span>Letters only, no numbers or special characters</span>
-                        <span><span id="obsCount">0</span>/1000</span>
-                    </div>
-                    <p id="obsHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
             </div>
 

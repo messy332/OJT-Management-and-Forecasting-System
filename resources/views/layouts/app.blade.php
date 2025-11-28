@@ -74,7 +74,7 @@
                 {{ $slot ?? '' }}
             </main>
 
-            <footer class="fixed bottom-0 inset-x-0 z-40 bg-blue-600 md:pl-56 text-white">
+            <footer class="border-t border-black bg-white fixed bottom-0 inset-x-0 z-40 md:pl-56 text-black">
               <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-sm">
                 © 2025. All rights reserved in Farm Track System.
               </div>
