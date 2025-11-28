@@ -20,23 +20,21 @@ document.addEventListener('DOMContentLoaded', function () {
   function updateAge() {
     const a = calcAge(birthdateInput.value);
     if (a !== '' && a >= 0) ageInput.value = a;
-    ageHint?.classList.add('hidden');
     birthdateHint?.classList.add('hidden');
     if (birthdateHint) birthdateHint.textContent = '';
-    if (ageHint) ageHint.textContent = '';
     if (birthdateInput.value) {
       const dob = new Date(birthdateInput.value);
       const today = new Date();
       if (dob > today) {
         if (birthdateHint) birthdateHint.textContent = 'Birth date must be in the past.';
         birthdateHint?.classList.remove('hidden');
+        return;
       }
     }
-    if (a !== '' && (a < 0 || a < 18 || a > 100)) {
-      if (a < 0 && ageHint) ageHint.textContent = 'Age is negative due to a future birth date and will not be accepted.';
-      else if (a < 18 && ageHint) ageHint.textContent = 'Age must be at least 18 years old.';
-      else if (a > 100 && ageHint) ageHint.textContent = 'Age cannot exceed 100 years.';
-      ageHint?.classList.remove('hidden');
+    if (a !== '' && (a < 18 || a > 75)) {
+      if (a < 18 && birthdateHint) birthdateHint.textContent = 'Age must be at least 18 years old.';
+      else if (a > 75 && birthdateHint) birthdateHint.textContent = 'Age cannot exceed 75 years.';
+      birthdateHint?.classList.remove('hidden');
     }
   }
   birthdateInput?.addEventListener('change', updateAge);
@@ -61,12 +59,22 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   function sanitizeFarmSize(v){
+    // Remove everything except digits and decimal point
     v = v.replace(/[^\d.]/g, '');
+    
+    // Allow only one decimal point
     const parts = v.split('.');
     if (parts.length > 2) {
       v = parts[0] + '.' + parts.slice(1).join('');
     }
-    v = v.replace(/^(\d{0,6})(?:\.(\d{0,2})?)?.*$/, (m, a, b) => b !== undefined ? (a + '.' + b) : a);
+    
+    // Limit to 6 digits before decimal and 2 after
+    if (parts.length === 2) {
+      v = parts[0].slice(0, 6) + '.' + parts[1].slice(0, 2);
+    } else if (parts.length === 1) {
+      v = parts[0].slice(0, 6);
+    }
+    
     return v;
   }
   farmSizeInput?.addEventListener('input', () => {

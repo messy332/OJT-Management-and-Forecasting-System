@@ -18,28 +18,27 @@
                 </ul>
             </div>
         @endif
-        <form action="{{ route('farmers.update', $farmer) }}" method="POST">
+        <form action="{{ route('farmers.update', $farmer) }}" method="POST" class="">
             @csrf
             @method('PUT')
-            <div class="mb-6 ">
-                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">Edit Farmer Profile</h1>
-                <p class="text-gray-600 mt-2 flex justify-center">Update {{ $farmer->name }}'s information</p>
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">FARMER PROFILE</h1>
             </div>
-        
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Personal Information -->
-                <div class="md:col-span-2">
-                    <h3 class="text-lg font-medium text-gray-900">Personal Information</h3>
+                <div class="md:col-span-4">
+                    <h3 class="text-lg font-bold text-gray-900 mb-[-10px]">Personal Information</h3>
                 </div>
                 
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2 ">Full Name</label>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
                     <input type="text" name="name" id="name" value="{{ old('name', $farmer->name) }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
                            autocomplete="name" spellcheck="false" required>
                     @error('name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p id="nameHint" class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p> --}}
                 </div>
 
                 <div>
@@ -59,6 +58,7 @@
                     @error('phone')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Digits only, 10–15 digits.</p> --}}
                 </div>
 
                 <div>
@@ -69,28 +69,27 @@
                     @error('birthdate')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    @error('age')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
                     <p id="birthdateHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
                     <label for="age" class="block text-sm font-medium text-gray-700 mb-2">Age</label>
-                    <input type="number" name="age" id="age" value="{{ old('age', $farmer->age) }}" min="18" max="100" readonly
+                    <input type="number" name="age" id="age" value="{{ old('age', $farmer->age) }}" min="18" max="75" readonly
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 bg-gray-50" 
                            required>
-                    @error('age')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                    <p id="ageHint" class="text-red-500 text-sm mt-1 hidden"></p>
                 </div>
 
                 <div>
-                    <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                    <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">Sex</label>
                     <select name="gender" id="gender" 
                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
                             required>
-                        <option value="">Select Gender</option>
-                        <option value="male" {{ old('gender', $farmer->gender) === 'male' ? 'selected' : '' }}>Male</option>
+                        <option value="">Select Sex</option>
                         <option value="female" {{ old('gender', $farmer->gender) === 'female' ? 'selected' : '' }}>Female</option>
+                        <option value="male" {{ old('gender', $farmer->gender) === 'male' ? 'selected' : '' }}>Male</option>
                     </select>
                     @error('gender')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -99,7 +98,7 @@
 
                 <div class="md:col-span-2">
                     <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
-                    <textarea name="address" id="address" rows="3" 
+                    <textarea name="address" id="address" rows="1" 
                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">{{ old('address', $farmer->address) }}</textarea>
                     @error('address')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -107,55 +106,43 @@
                 </div>
 
                 <!-- Farm Information -->
-                <div class="md:col-span-2 mt-2">
-                    <h3 class="text-lg font-medium text-gray-900 mb-0">Farm Information</h3>
+                <div class="md:col-span-4 mt-0">
+                    <h3 class="text-lg font-bold text-black mb-[-10px]">Farm Information</h3>
                 </div>
 
                 <div>
                     <label for="farm_size" class="block text-sm font-medium text-gray-700 mb-2">Farm Size (hectares)</label>
-                    <input type="text" name="farm_size" id="farm_size" value="{{ old('farm_size', $farmer->farm_size) }}"
+                    <input type="text" name="farm_size" id="farm_size" value="{{ old('farm_size', $farmer->farm_size) }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" inputmode="decimal" placeholder="e.g. 2.50">
                     @error('farm_size')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Number between 0.01 and 10000, up to 2 decimals.</p> --}}
                 </div>
 
                 <div>
                     <label for="farm_type" class="block text-sm font-medium text-gray-700 mb-2">Farm Type</label>
                     <select name="farm_type" id="farm_type" 
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                        <option value="">Select Farm Type</option>
-                        <option value="crop" {{ old('farm_type', $farmer->farm_type) === 'crop' ? 'selected' : '' }}>Crop</option>
-                        <option value="livestock" {{ old('farm_type', $farmer->farm_type) === 'livestock' ? 'selected' : '' }}>Livestock</option>
-                        <option value="mixed" {{ old('farm_type', $farmer->farm_type) === 'mixed' ? 'selected' : '' }}>Mixed</option>
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
+                            readonly disabled>
+                        <option value="crop" selected>Crop</option>
                     </select>
+                    <input type="hidden" name="farm_type" value="crop">
                     @error('farm_type')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                </div>
-
-                <div>
-                    <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                    <select name="status" id="status" 
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
-                            required>
-                        <option value="active" {{ old('status', $farmer->status) === 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="inactive" {{ old('status', $farmer->status) === 'inactive' ? 'selected' : '' }}>Inactive</option>
-                    </select>
-                    @error('status')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
+                    <p class="text-gray-500 text-xs mt-1">Farm type is set to Crop (Rice focus)</p>
                 </div>
             </div>
 
             <div class="flex justify-end space-x-4 mt-8">
-                <a href="{{ route('farmers.show', $farmer) }}" 
+                <a href="{{ route('farmers.index') }}" 
                    class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
                     Cancel
                 </a>
                 <button type="submit" 
                         class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
-                    Update Profile
+                    Update Farmer
                 </button>
             </div>
         </form>
