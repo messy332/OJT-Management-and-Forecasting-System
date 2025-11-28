@@ -2,17 +2,18 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Edit Progress Log</h1>
-        <p class="text-gray-600 mt-2">Update activity record for {{ $progressLog->crop->crop_name }}</p>
-    </div>
+   
 
     <div class="bg-white rounded-lg shadow p-6">
         <form action="{{ route('progress-logs.update', $progressLog) }}" method="POST">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">Edit Progress Log</h1>
+                <p class="text-gray-600 mt-2 flex justify-center">Update activity record for {{ $progressLog->crop->crop_name }}</p>
+            </div>
             @csrf
             @method('PUT')
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <!-- Crop Selection -->
                 <div class="md:col-span-2">
                     <label for="crop_id" class="block text-sm font-medium text-gray-700 mb-2">Select Crop</label>
@@ -39,7 +40,7 @@
 
                 <!-- Log Information -->
                 <div class="md:col-span-2">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Activity Information</h3>
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Activity Information</h3>
                 </div>
                 
                 <div>
@@ -85,8 +86,8 @@
                 </div>
 
                 <!-- Additional Information -->
-                <div class="md:col-span-2 mt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Additional Details</h3>
+                <div class="md:col-span-2 mt-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Additional Details</h3>
                 </div>
 
                 <div>

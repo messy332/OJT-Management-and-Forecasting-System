@@ -2,11 +2,6 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Edit Crop</h1>
-        <p class="text-gray-600 mt-2">Update {{ $crop->crop_name }} information</p>
-    </div>
-
     <div class="bg-white rounded-lg shadow p-6">
         @if(session('error'))
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
@@ -23,10 +18,15 @@
             </div>
         @endif
         <form action="{{ route('crops.update', $crop) }}" method="POST">
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">Edit Crop</h1>
+                <p class="text-gray-600 mt-2 flex justify-center">Update {{ $crop->crop_name }} information</p>
+            </div>
+        
             @csrf
             @method('PUT')
             
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <!-- Farmer Selection -->
                 <div class="md:col-span-2">
                     <label for="farmer_id" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
@@ -47,7 +47,7 @@
 
                 <!-- Crop Information -->
                 <div class="md:col-span-2">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Crop Information</h3>
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Crop Information</h3>
                 </div>
                 
                 <div>
@@ -58,7 +58,6 @@
                     @error('crop_name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p>
                 </div>
 
                 <div>
@@ -68,7 +67,6 @@
                     @error('variety')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p>
                 </div>
 
                 <div>
@@ -112,8 +110,8 @@
                 </div>
 
                 <!-- Dates -->
-                <div class="md:col-span-2 mt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Planting Schedule</h3>
+                <div class="md:col-span-2 mt-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Planting Schedule</h3>
                 </div>
 
                 <div>
@@ -151,12 +149,11 @@
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                     <p id="actualHarvestHint" class="text-red-500 text-sm mt-1 hidden"></p>
-                    <p class="text-gray-500 text-xs mt-1">Must be today or later, after the planting date, and at least 3 months after planting.</p>
                 </div>
 
                 <!-- Yield Information -->
-                <div class="md:col-span-2 mt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Yield Information</h3>
+                <div class="md:col-span-2 mt-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Yield Information</h3>
                 </div>
 
                 <div>
@@ -178,14 +175,13 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">Notes</label>
+                    <label for="notes" class="block text-sm font-medium text-gray-700 mb-2">Notes<span>(Optional)</span></label>
                     <textarea name="notes" id="notes" rows="3" 
                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">{{ old('notes', $crop->notes) }}</textarea>
                     @error('notes')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                     <div class="flex items-center justify-between mt-1">
-                        <p class="text-gray-500 text-xs">Optional</p>
                         <p class="text-gray-500 text-xs"><span id="notesCount">0</span>/1000</p>
                     </div>
                 </div>
