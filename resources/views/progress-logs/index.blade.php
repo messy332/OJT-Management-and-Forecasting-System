@@ -1,19 +1,45 @@
 @extends('layouts.app')
 
 @section('content')
+
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Progress Logs</h1>
-        <div class="flex items-center gap-3 w-full md:w-auto">
-            <form method="GET" action="{{ route('progress-logs.index') }}" class="flex-1 md:flex-none">
-                <div class="relative">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search logs..." class="w-full md:w-72 pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+    <h1 class="text-3xl font-bold text-gray-900 mb-4">Progress Logs</h1>
+    <div class="mb-6 space-y-3">
+        <form method="GET" action="{{ route('progress-logs.index') }}">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search logs..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
                     <span class="absolute left-3 top-2.5 text-gray-400">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
                     </span>
                 </div>
-            </form>
-            <a href="{{ route('progress-logs.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium whitespace-nowrap">
+                
+                <select name="growth_stage" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:w-48">
+                    <option value="">All Growth Stages</option>
+                    @for($i = 1; $i <= 10; $i++)
+                        <option value="{{ $i }}" {{ request('growth_stage') == $i ? 'selected' : '' }}>Stage {{ $i }}/10</option>
+                    @endfor
+                </select>
+
+                <select name="variety" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:w-40">
+                    <option value="">All Varieties</option>
+                    @foreach($varieties as $variety)
+                        <option value="{{ $variety }}" {{ request('variety') == $variety ? 'selected' : '' }}>{{ $variety }}</option>
+                    @endforeach
+                </select>
+            </div>
+        </form>
+
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" form="{{ 'progress-logs-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+                Apply Filters
+            </button>
+            @if(request()->hasAny(['q', 'growth_stage', 'variety']))
+                <a href="{{ route('progress-logs.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Clear
+                </a>
+            @endif
+            <a href="{{ route('progress-logs.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Add New Log
             </a>
         </div>
@@ -32,7 +58,7 @@
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Farmer</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Crop</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Varieties</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Growth Stage</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>
@@ -137,7 +163,7 @@
         
         @if($logs->hasPages())
             <div class="px-6 py-3 border-t border-gray-200">
-                {{ $logs->appends(['q' => request('q')])->links() }}
+                {{ $logs->appends(['q' => request('q'), 'growth_stage' => request('growth_stage'), 'variety' => request('variety')])->links() }}
             </div>
         @endif
     </div>

@@ -1,19 +1,53 @@
 @extends('layouts.app')
 
 @section('content')
+
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Farmers Management</h1>
-        <div class="flex items-center gap-3 w-full md:w-auto">
-            <form method="GET" action="{{ route('farmers.index') }}" class="flex-1 md:flex-none">
-                <div class="relative">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search farmers..." class="w-full md:w-72 pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+    <h1 class="text-3xl font-bold text-gray-900 mb-4">Farmers Management</h1>
+    <div class="mb-6 space-y-3">
+        <form method="GET" action="{{ route('farmers.index') }}">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search farmers..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
                     <span class="absolute left-3 top-2.5 text-gray-400">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
                     </span>
                 </div>
-            </form>
-            <a href="{{ route('farmers.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium whitespace-nowrap">
+                
+                <select name="gender" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-40">
+                    <option value="">All Genders</option>
+                    <option value="male" {{ request('gender') === 'male' ? 'selected' : '' }}>Male</option>
+                    <option value="female" {{ request('gender') === 'female' ? 'selected' : '' }}>Female</option>
+                </select>
+
+                <select name="age_range" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-40">
+                    <option value="">All Ages</option>
+                    <option value="18-30" {{ request('age_range') === '18-30' ? 'selected' : '' }}>18-30 years</option>
+                    <option value="31-45" {{ request('age_range') === '31-45' ? 'selected' : '' }}>31-45 years</option>
+                    <option value="46-60" {{ request('age_range') === '46-60' ? 'selected' : '' }}>46-60 years</option>
+                    <option value="60+" {{ request('age_range') === '60+' ? 'selected' : '' }}>60+ years</option>
+                </select>
+
+                <select name="farm_size_range" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-44">
+                    <option value="">All Farm Sizes</option>
+                    <option value="0-1" {{ request('farm_size_range') === '0-1' ? 'selected' : '' }}>0-1 hectares</option>
+                    <option value="1-3" {{ request('farm_size_range') === '1-3' ? 'selected' : '' }}>1-3 hectares</option>
+                    <option value="3-5" {{ request('farm_size_range') === '3-5' ? 'selected' : '' }}>3-5 hectares</option>
+                    <option value="5+" {{ request('farm_size_range') === '5+' ? 'selected' : '' }}>5+ hectares</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" form="{{ 'farmers-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+                Apply Filters
+            </button>
+            @if(request()->hasAny(['q', 'gender', 'age_range', 'farm_size_range']))
+                <a href="{{ route('farmers.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Clear
+                </a>
+            @endif
+            <a href="{{ route('farmers.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Add New Farmer
             </a>
         </div>
@@ -31,7 +65,7 @@
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age/Gender</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Age/Sex</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Farm Info</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Crops</th>

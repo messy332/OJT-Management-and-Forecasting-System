@@ -14,6 +14,11 @@ class CropController extends Controller
     public function index(): View
     {
         $q = request('q');
+        $progressMin = request('progress_min');
+        $progressMax = request('progress_max');
+        $yieldMin = request('yield_min');
+        $yieldMax = request('yield_max');
+
         $crops = Crop::with(['farmer', 'latestProgressLog'])
             ->withCount('progressLogs')
             ->when($q, function ($query) use ($q) {
@@ -28,9 +33,27 @@ class CropController extends Controller
                         });
                 });
             })
+            ->when($progressMin !== null, function ($query) use ($progressMin) {
+                $query->where('progress_percentage', '>=', $progressMin);
+            })
+            ->when($progressMax !== null, function ($query) use ($progressMax) {
+                $query->where('progress_percentage', '<=', $progressMax);
+            })
+            ->when($yieldMin !== null, function ($query) use ($yieldMin) {
+                $query->where('actual_yield', '>=', $yieldMin);
+            })
+            ->when($yieldMax !== null, function ($query) use ($yieldMax) {
+                $query->where('actual_yield', '<=', $yieldMax);
+            })
             ->orderBy('crop_name')
             ->paginate(15)
-            ->appends(['q' => $q]);
+            ->appends([
+                'q' => $q,
+                'progress_min' => $progressMin,
+                'progress_max' => $progressMax,
+                'yield_min' => $yieldMin,
+                'yield_max' => $yieldMax
+            ]);
 
         return view('crops.index', compact('crops'));
     }

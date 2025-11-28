@@ -13,6 +13,9 @@ class ProgressLogController extends Controller
     public function index(): View
     {
         $q = request('q');
+        $growthStageFilter = request('growth_stage');
+        $varietyFilter = request('variety');
+        
         $logs = ProgressLog::with(['crop.farmer'])
             ->when($q, function ($query) use ($q) {
                 $query->where(function ($sub) use ($q) {
@@ -29,11 +32,26 @@ class ProgressLogController extends Controller
                         });
                 });
             })
+            ->when($growthStageFilter, function ($query) use ($growthStageFilter) {
+                $query->where('growth_stage', $growthStageFilter);
+            })
+            ->when($varietyFilter, function ($query) use ($varietyFilter) {
+                $query->whereHas('crop', function ($q) use ($varietyFilter) {
+                    $q->where('variety', $varietyFilter);
+                });
+            })
             ->orderBy('log_date', 'desc')
             ->paginate(20)
-            ->appends(['q' => $q]);
+            ->appends([
+                'q' => $q,
+                'growth_stage' => $growthStageFilter,
+                'variety' => $varietyFilter
+            ]);
 
-        return view('progress-logs.index', compact('logs'));
+        // Get distinct varieties for filter dropdown
+        $varieties = Crop::distinct()->pluck('variety')->filter()->sort()->values();
+
+        return view('progress-logs.index', compact('logs', 'varieties'));
     }
 
     public function show(ProgressLog $progressLog): View

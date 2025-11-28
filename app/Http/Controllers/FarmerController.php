@@ -12,6 +12,10 @@ class FarmerController extends Controller
     public function index(): View
     {
         $q = request('q');
+        $gender = request('gender');
+        $ageRange = request('age_range');
+        $farmSizeRange = request('farm_size_range');
+
         $farmers = Farmer::with(['crops', 'activeCrops'])
             ->withCount(['crops', 'activeCrops'])
             ->when($q, function ($query) use ($q) {
@@ -23,9 +27,49 @@ class FarmerController extends Controller
                         ->orWhere('farm_type', 'like', "%$q%");
                 });
             })
+            ->when($gender, function ($query) use ($gender) {
+                $query->where('gender', $gender);
+            })
+            ->when($ageRange, function ($query) use ($ageRange) {
+                switch ($ageRange) {
+                    case '18-30':
+                        $query->whereBetween('age', [18, 30]);
+                        break;
+                    case '31-45':
+                        $query->whereBetween('age', [31, 45]);
+                        break;
+                    case '46-60':
+                        $query->whereBetween('age', [46, 60]);
+                        break;
+                    case '60+':
+                        $query->where('age', '>=', 60);
+                        break;
+                }
+            })
+            ->when($farmSizeRange, function ($query) use ($farmSizeRange) {
+                switch ($farmSizeRange) {
+                    case '0-1':
+                        $query->whereBetween('farm_size', [0, 1]);
+                        break;
+                    case '1-3':
+                        $query->whereBetween('farm_size', [1, 3]);
+                        break;
+                    case '3-5':
+                        $query->whereBetween('farm_size', [3, 5]);
+                        break;
+                    case '5+':
+                        $query->where('farm_size', '>=', 5);
+                        break;
+                }
+            })
             ->orderBy('name')
             ->paginate(10)
-            ->appends(['q' => $q]);
+            ->appends([
+                'q' => $q,
+                'gender' => $gender,
+                'age_range' => $ageRange,
+                'farm_size_range' => $farmSizeRange
+            ]);
 
         return view('farmers.index', compact('farmers'));
     }
