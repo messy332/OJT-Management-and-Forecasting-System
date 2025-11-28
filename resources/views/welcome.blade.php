@@ -226,10 +226,6 @@
                         </svg>
                     </button>
                 @endauth
-                <button
-                    class="bg-transparent border-2 border-white text-white hover:bg-white hover:text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold transition">
-                    Watch Demo
-                </button>
             </div>
         </div>
     </section>

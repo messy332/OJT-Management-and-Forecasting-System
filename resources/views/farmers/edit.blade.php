@@ -2,11 +2,7 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-6">
-        <h1 class="text-3xl font-bold text-gray-900">Edit Farmer Profile</h1>
-        <p class="text-gray-600 mt-2">Update {{ $farmer->name }}'s information</p>
-    </div>
-
+    
     <div class="bg-white rounded-lg shadow p-6">
         @if(session('error'))
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
@@ -25,22 +21,25 @@
         <form action="{{ route('farmers.update', $farmer) }}" method="POST">
             @csrf
             @method('PUT')
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="mb-6 ">
+                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">Edit Farmer Profile</h1>
+                <p class="text-gray-600 mt-2 flex justify-center">Update {{ $farmer->name }}'s information</p>
+            </div>
+        
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
                 <!-- Personal Information -->
                 <div class="md:col-span-2">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Personal Information</h3>
+                    <h3 class="text-lg font-medium text-gray-900">Personal Information</h3>
                 </div>
                 
                 <div>
-                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2 ">Full Name</label>
                     <input type="text" name="name" id="name" value="{{ old('name', $farmer->name) }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
                            autocomplete="name" spellcheck="false" required>
                     @error('name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p id="nameHint" class="text-gray-500 text-xs mt-1">Letters only. Words separated by a single space. Each word capitalized.</p>
                 </div>
 
                 <div>
@@ -60,7 +59,6 @@
                     @error('phone')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Digits only, 10–15 digits.</p>
                 </div>
 
                 <div>
@@ -109,8 +107,8 @@
                 </div>
 
                 <!-- Farm Information -->
-                <div class="md:col-span-2 mt-6">
-                    <h3 class="text-lg font-medium text-gray-900 mb-4">Farm Information</h3>
+                <div class="md:col-span-2 mt-2">
+                    <h3 class="text-lg font-medium text-gray-900 mb-0">Farm Information</h3>
                 </div>
 
                 <div>
@@ -120,7 +118,6 @@
                     @error('farm_size')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Number between 0.01 and 10000, up to 2 decimals.</p>
                 </div>
 
                 <div>
