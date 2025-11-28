@@ -539,6 +539,22 @@
                 </div>
 
                 <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">Register as</label>
+                    <select name="role_id" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('role_id') border-red-500 @enderror">
+                        <option value="">Select Role</option>
+                        @foreach(\App\Models\Role::whereIn('slug', ['farmer'])->get() as $role)
+                            <option value="{{ $role->id }}" {{ old('role_id', 3) == $role->id ? 'selected' : '' }}>
+                                {{ ucfirst($role->name) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('role_id')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Password</label>
                     <input type="password" name="password" required
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('password') border-red-500 @enderror">

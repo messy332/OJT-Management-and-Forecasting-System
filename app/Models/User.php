@@ -56,4 +56,16 @@ class User extends Authenticatable
     {
         return $this->role && $this->role->slug === 'admin';
     }
+
+    // Add this method to check if user is farmer
+    public function isFarmer()
+    {
+        return $this->role && $this->role->slug === 'farmer';
+    }
+
+    // Relationship with farmer
+    public function farmer()
+    {
+        return $this->hasOne(Farmer::class);
+    }
 }

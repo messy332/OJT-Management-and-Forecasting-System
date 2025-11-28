@@ -11,6 +11,7 @@ class Farmer extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'name',
         'email',
         'phone',
@@ -27,6 +28,11 @@ class Farmer extends Model
         'birthdate' => 'date',
         'farm_size' => 'decimal:2',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function crops(): HasMany
     {

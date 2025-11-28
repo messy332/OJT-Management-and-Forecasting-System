@@ -9,8 +9,12 @@ use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
-    public function index(): View
+    public function index()
     {
+        // Redirect farmers to their profile
+        if (auth()->user()->isFarmer()) {
+            return redirect()->route('farmer.profile.show');
+        }
         $stats = [
             'total_farmers' => Farmer::count(),
             'active_farmers' => Farmer::where('status', 'active')->count(),

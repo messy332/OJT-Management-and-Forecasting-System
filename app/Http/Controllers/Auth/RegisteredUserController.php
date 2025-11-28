@@ -33,18 +33,24 @@ class RegisteredUserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'role_id' => ['required', 'exists:roles,id'],
         ]);
 
         $user = new User();
         $user->name = (string) $request->input('name');
         $user->email = strtolower((string) $request->input('email'));
         $user->password = Hash::make((string) $request->input('password'));
-        $user->role_id = 2; // Default to user role
+        $user->role_id = $request->input('role_id', 3); // Default to farmer role (id: 3)
         $user->save();
 
         event(new Registered($user));
 
         Auth::login($user);
+
+        // Redirect based on role
+        if ($user->isFarmer()) {
+            return redirect()->route('farmer.profile.create');
+        }
 
         return redirect(route('dashboard', absolute: false));
     }

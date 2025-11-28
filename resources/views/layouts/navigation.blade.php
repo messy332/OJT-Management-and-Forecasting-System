@@ -12,9 +12,30 @@
 
                 <!-- Navigation Links -->
                 <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                        {{ __('Dashboard') }}
-                    </x-nav-link>
+                    @if(Auth::user()->isAdmin())
+                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                            {{ __('Dashboard') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('farmers.index')" :active="request()->routeIs('farmers.*')">
+                            {{ __('Farmers') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('crops.index')" :active="request()->routeIs('crops.*')">
+                            {{ __('Crops') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('progress-logs.index')" :active="request()->routeIs('progress-logs.*')">
+                            {{ __('Progress Logs') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                            {{ __('Manage Users') }}
+                        </x-nav-link>
+                    @elseif(Auth::user()->isFarmer())
+                        <x-nav-link :href="route('farmer.profile.show')" :active="request()->routeIs('farmer.profile.*')">
+                            {{ __('My Profile') }}
+                        </x-nav-link>
+                        <x-nav-link :href="route('farmer.crops.index')" :active="request()->routeIs('farmer.crops.*')">
+                            {{ __('My Crops') }}
+                        </x-nav-link>
+                    @endif
                 </div>
             </div>
 
@@ -34,14 +55,21 @@
                     </x-slot>
 
                     <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
-
-                        <!-- App Sections -->
-                        <x-dropdown-link :href="route('dashboard')">
-                            {{ __('Dashboard – overview') }}
-                        </x-dropdown-link>
+                        @if(Auth::user()->isFarmer())
+                            <x-dropdown-link :href="route('farmer.profile.show')">
+                                {{ __('My Profile') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('farmer.crops.index')">
+                                {{ __('My Crops') }}
+                            </x-dropdown-link>
+                        @else
+                            <x-dropdown-link :href="route('profile.edit')">
+                                {{ __('Profile') }}
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('dashboard')">
+                                {{ __('Dashboard') }}
+                            </x-dropdown-link>
+                        @endif
 
                         <!-- Authentication -->
                         <form method="POST" action="{{ route('logout') }}">
@@ -72,9 +100,30 @@
     <!-- Responsive Navigation Menu -->
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden">
         <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Dashboard') }}
-            </x-responsive-nav-link>
+            @if(Auth::user()->isAdmin())
+                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
+                    {{ __('Dashboard') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('farmers.index')" :active="request()->routeIs('farmers.*')">
+                    {{ __('Farmers') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('crops.index')" :active="request()->routeIs('crops.*')">
+                    {{ __('Crops') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('progress-logs.index')" :active="request()->routeIs('progress-logs.*')">
+                    {{ __('Progress Logs') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                    {{ __('Manage Users') }}
+                </x-responsive-nav-link>
+            @elseif(Auth::user()->isFarmer())
+                <x-responsive-nav-link :href="route('farmer.profile.show')" :active="request()->routeIs('farmer.profile.*')">
+                    {{ __('My Profile') }}
+                </x-responsive-nav-link>
+                <x-responsive-nav-link :href="route('farmer.crops.index')" :active="request()->routeIs('farmer.crops.*')">
+                    {{ __('My Crops') }}
+                </x-responsive-nav-link>
+            @endif
         </div>
 
         <!-- Responsive Settings Options -->
@@ -85,9 +134,15 @@
             </div>
 
             <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
+                @if(Auth::user()->isFarmer())
+                    <x-responsive-nav-link :href="route('farmer.profile.show')">
+                        {{ __('My Profile') }}
+                    </x-responsive-nav-link>
+                @else
+                    <x-responsive-nav-link :href="route('profile.edit')">
+                        {{ __('Profile') }}
+                    </x-responsive-nav-link>
+                @endif
 
                 <!-- Authentication -->
                 <form method="POST" action="{{ route('logout') }}">

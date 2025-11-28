@@ -17,6 +17,11 @@ class RolesTableSeeder extends Seeder
         );
 
         DB::table('roles')->updateOrInsert(
+            ['slug' => 'farmer'],
+            ['name' => 'Farmer', 'slug' => 'farmer', 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        DB::table('roles')->updateOrInsert(
             ['slug' => 'user'],
             ['name' => 'User', 'slug' => 'user', 'created_at' => now(), 'updated_at' => now()]
         );
