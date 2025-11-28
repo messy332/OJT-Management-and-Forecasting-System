@@ -29,8 +29,8 @@
                             {{ __('Manage Users') }}
                         </x-nav-link>
                     @elseif(Auth::user()->isFarmer())
-                        <x-nav-link :href="route('farmer.profile.show')" :active="request()->routeIs('farmer.profile.*')">
-                            {{ __('My Profile') }}
+                        <x-nav-link :href="route('dashboard')" :active="request()->routeIs('farmer.profile.show')">
+                            {{ __('Dashboard') }}
                         </x-nav-link>
                         <x-nav-link :href="route('farmer.crops.index')" :active="request()->routeIs('farmer.crops.*')">
                             {{ __('My Crops') }}
@@ -56,11 +56,8 @@
 
                     <x-slot name="content">
                         @if(Auth::user()->isFarmer())
-                            <x-dropdown-link :href="route('farmer.profile.show')">
-                                {{ __('My Profile') }}
-                            </x-dropdown-link>
-                            <x-dropdown-link :href="route('farmer.crops.index')">
-                                {{ __('My Crops') }}
+                            <x-dropdown-link :href="route('farmer.profile.edit')">
+                                {{ __('Edit Profile') }}
                             </x-dropdown-link>
                         @else
                             <x-dropdown-link :href="route('profile.edit')">
@@ -117,8 +114,8 @@
                     {{ __('Manage Users') }}
                 </x-responsive-nav-link>
             @elseif(Auth::user()->isFarmer())
-                <x-responsive-nav-link :href="route('farmer.profile.show')" :active="request()->routeIs('farmer.profile.*')">
-                    {{ __('My Profile') }}
+                <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('farmer.profile.show')">
+                    {{ __('Dashboard') }}
                 </x-responsive-nav-link>
                 <x-responsive-nav-link :href="route('farmer.crops.index')" :active="request()->routeIs('farmer.crops.*')">
                     {{ __('My Crops') }}
@@ -135,8 +132,8 @@
 
             <div class="mt-3 space-y-1">
                 @if(Auth::user()->isFarmer())
-                    <x-responsive-nav-link :href="route('farmer.profile.show')">
-                        {{ __('My Profile') }}
+                    <x-responsive-nav-link :href="route('farmer.profile.edit')">
+                        {{ __('Edit Profile') }}
                     </x-responsive-nav-link>
                 @else
                     <x-responsive-nav-link :href="route('profile.edit')">

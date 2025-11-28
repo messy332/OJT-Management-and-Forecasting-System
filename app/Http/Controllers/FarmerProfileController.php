@@ -17,9 +17,52 @@ class FarmerProfileController extends Controller
             return redirect()->route('farmer.profile.create');
         }
 
-        $crops = $farmer->crops()->with('progressLogs')->latest()->get();
+        // Get all crops with their latest progress log
+        $crops = $farmer->crops()->with(['progressLogs' => function($query) {
+            $query->orderBy('log_date', 'desc');
+        }, 'latestProgressLog'])->latest()->get();
+
+        // Recent activities (last 10 progress logs)
+        $recentActivities = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+            $query->where('farmer_id', $farmer->id);
+        })->with('crop')->orderBy('log_date', 'desc')->limit(10)->get();
+
+        // Farm status data - growth stages over time (last 6 months)
+        $farmStatusData = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+            $query->where('farmer_id', $farmer->id);
+        })
+        ->where('log_date', '>=', now()->subMonths(6))
+        ->orderBy('log_date')
+        ->get()
+        ->groupBy(function($log) {
+            return $log->log_date->format('Y-m');
+        })
+        ->map(function($logs) {
+            return round($logs->avg('growth_stage'), 1);
+        });
+
+        // Activity types by growth rate (1-10)
+        $activityByGrowth = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+            $query->where('farmer_id', $farmer->id);
+        })
+        ->selectRaw('activity_type, ROUND(AVG(growth_stage), 1) as avg_growth')
+        ->groupBy('activity_type')
+        ->get()
+        ->mapWithKeys(function($item) {
+            $activityTypes = \App\Models\ProgressLog::getActivityTypes();
+            return [$activityTypes[$item->activity_type] ?? $item->activity_type => $item->avg_growth];
+        });
+
+        // Farm statistics
+        $stats = [
+            'total_crops' => $crops->count(),
+            'active_crops' => $crops->whereIn('status', ['planted', 'growing'])->count(),
+            'total_area' => $crops->sum('area_planted'),
+            'total_yield' => $crops->sum('actual_yield'),
+            'avg_growth_stage' => $farmer->average_growth_stage,
+        ];
         
-        return view('farmer.profile.show', compact('farmer', 'crops'));
+        return view('farmer.profile.show', compact('farmer', 'crops', 'recentActivities', 'farmStatusData', 'activityByGrowth', 'stats'));
     }
 
     public function create()
