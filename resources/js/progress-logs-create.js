@@ -188,21 +188,31 @@ document.addEventListener('DOMContentLoaded', function () {
     validateObs();
   });
 
-  // Validate cost - numbers and decimal only
+  // Validate cost - numbers and decimal point only
   function sanitizeCost(v) {
+    // Only allow digits and decimal point
     v = v.replace(/[^\d.]/g, '');
+    
+    // Ensure only one decimal point
     const parts = v.split('.');
     if (parts.length > 2) {
       v = parts[0] + '.' + parts.slice(1).join('');
     }
+    
+    // Limit to 8 digits before decimal and 2 digits after
     v = v.replace(/^(\d{0,8})(?:\.(\d{0,2})?)?.*$/, (m, a, b) => b !== undefined ? (a + '.' + b) : a);
     return v;
   }
 
   cost?.addEventListener('input', () => {
+    const pos = cost.selectionStart;
     const original = cost.value;
     const sanitized = sanitizeCost(original);
     cost.value = sanitized;
+    
+    // Adjust cursor position
+    const diff = original.length - sanitized.length;
+    cost.setSelectionRange(pos - diff, pos - diff);
   });
 
   // Update growth stage when activity type changes

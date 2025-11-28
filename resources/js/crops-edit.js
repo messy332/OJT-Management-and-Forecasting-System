@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', function() {
   const harvestSuggestWrap = document.getElementById('harvestSuggestWrap');
   const harvestSuggest = document.getElementById('harvestSuggest');
   const applyHarvestSuggest = document.getElementById('applyHarvestSuggest');
+  const areaPlanted = document.getElementById('area_planted');
 
   // Use UTC-only dates to avoid timezone off-by-one issues
   const now = new Date();
@@ -159,6 +160,28 @@ document.addEventListener('DOMContentLoaded', function() {
     const formatted = formatWords(variety.value);
     variety.value = formatted;
     variety.setSelectionRange(pos, pos);
+  });
+
+  // Area planted validation - numbers and decimal only
+  function sanitizeArea(v) {
+    v = v.replace(/[^\d.]/g, '');
+    const parts = v.split('.');
+    if (parts.length > 2) {
+      v = parts[0] + '.' + parts.slice(1).join('');
+    }
+    v = v.replace(/^(\d{0,6})(?:\.(\d{0,2})?)?.*$/, (m, a, b) => b !== undefined ? (a + '.' + b) : a);
+    return v;
+  }
+
+  areaPlanted?.addEventListener('input', () => {
+    const pos = areaPlanted.selectionStart;
+    const original = areaPlanted.value;
+    const sanitized = sanitizeArea(original);
+    areaPlanted.value = sanitized;
+    
+    // Adjust cursor position
+    const diff = original.length - sanitized.length;
+    areaPlanted.setSelectionRange(pos - diff, pos - diff);
   });
 
   // Notes: live counter and sentence-case on blur

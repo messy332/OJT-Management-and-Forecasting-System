@@ -9,7 +9,9 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/crops-create.js',
                 'resources/js/crops-edit.js',
-                'resources/js/farmers-create.js'
+                'resources/js/farmers-create.js',
+                'resources/js/progress-logs-create.js',
+                'resources/js/progress-logs-edit.js'
             ],
             refresh: true,
         }),

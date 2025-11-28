@@ -96,6 +96,10 @@
                     @error('description')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="descHint" class="text-red-500 text-sm mt-1 hidden"></p>
+                    <div class="flex items-center justify-between mt-1">
+                        <p class="text-gray-500 text-xs"><span id="descCount">0</span>/1000</p>
+                    </div>
                 </div>
 
                 <!-- Additional Information -->
@@ -121,6 +125,10 @@
                     @error('observations')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="obsHint" class="text-red-500 text-sm mt-1 hidden"></p>
+                    <div class="flex items-center justify-between mt-1">
+                        <p class="text-gray-500 text-xs"><span id="obsCount">0</span>/1000</p>
+                    </div>
                 </div>
             </div>
 

@@ -120,9 +120,15 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   areaPlanted?.addEventListener('input', () => {
+    const pos = areaPlanted.selectionStart;
     const original = areaPlanted.value;
     const sanitized = sanitizeArea(original);
     areaPlanted.value = sanitized;
+    
+    // Adjust cursor position
+    const diff = original.length - sanitized.length;
+    areaPlanted.setSelectionRange(pos - diff, pos - diff);
+    
     calculateYield();
   });
 
