@@ -8,6 +8,10 @@
             <p class="text-gray-600 mt-1">{{ $crop->variety }} - {{ $crop->farmer->name }}</p>
         </div>
         <div class="flex space-x-3">
+            <a href="{{ route('crops.create') }}" 
+               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+                Add Crop
+            </a>
             <a href="{{ route('crops.edit', $crop) }}" 
                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium">
                 Edit Crop
