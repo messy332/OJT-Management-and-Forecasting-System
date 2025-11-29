@@ -1,52 +1,37 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-  <div class="flex items-start justify-between mb-8">
-    <div>
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-green-100 text-green-600 flex items-center justify-center">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c1.657 0 3-1.79 3-4s-1.343-4-3-4-3 1.79-3 4 1.343 4 3 4zm0 0v13m0 0l-4-4m4 4l4-4"/></svg>
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+  <!-- Delete Account Section -->
+  <div class="bg-white shadow rounded-xl p-6 border border-gray-100">
+      <h2 class="text-xl font-bold text-gray-900 mb-4">Delete Account</h2>
+      <div class="bg-red-50 border border-red-200 rounded-md p-4">
+        <div class="flex items-start">
+          <div class="flex-shrink-0">
+            <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+            </svg>
+          </div>
+          <div class="ml-3">
+            <h3 class="text-sm font-medium text-red-800">Warning</h3>
+            <div class="mt-2 text-sm text-red-700">
+              <p>
+                Once you delete your account, all of your data including crops and progress logs will be permanently deleted. This action cannot be undone.
+              </p>
+            </div>
+            <div class="mt-4">
+              <form action="{{ route('farmer.profile.destroy') }}" method="POST" onsubmit="return confirm('Are you sure you want to delete your account? This action cannot be undone and all your data will be permanently deleted.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-red-700 bg-red-100 hover:bg-red-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
+                  Delete Account
+                </button>
+              </form>
+            </div>
+          </div>
         </div>
-        <h1 class="text-3xl font-bold text-gray-900">About / System Info</h1>
       </div>
-      <p class="text-gray-600 mt-3 max-w-3xl">Farm Track System is an internal tool to manage farmers, crops, and field activities. It provides dashboards, data entry, and reporting to help monitor farm operations.</p>
     </div>
-  </div>
-
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-    <section class="bg-white shadow rounded-xl p-6 border border-gray-100">
-      <div class="flex items-center gap-2 mb-2">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-blue-100 text-blue-600">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 1.343-3 3v5h6v-5c0-1.657-1.343-3-3-3z"/></svg>
-        </span>
-        <h2 class="text-lg font-semibold text-gray-900">Purpose</h2>
-      </div>
-      <p class="text-gray-700">Streamline data capture and monitoring for crop cycles, yields, and daily field activities.</p>
-    </section>
-
-    <section class="bg-white shadow rounded-xl p-6 border border-gray-100">
-      <div class="flex items-center gap-2 mb-2">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-purple-100 text-purple-600">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7h18M3 12h18M3 17h18"/></svg>
-        </span>
-        <h2 class="text-lg font-semibold text-gray-900">Technologies</h2>
-      </div>
-      <ul class="space-y-1 text-gray-700 list-disc ml-5">
-        <li>Laravel, Blade, TailwindCSS</li>
-        <li>Chart.js for dashboards</li>
-      </ul>
-    </section>
-
-    <section class="bg-white shadow rounded-xl p-6 border border-gray-100">
-      <div class="flex items-center gap-2 mb-2">
-        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-100 text-amber-600">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-        </span>
-        <h2 class="text-lg font-semibold text-gray-900">Credits</h2>
-      </div>
-      <p class="text-gray-700">Developed as part of an internship portfolio. Include your name and contact details here.</p>
-    </section>
   </div>
 </div>
 @endsection
