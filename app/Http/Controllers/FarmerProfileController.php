@@ -8,6 +8,32 @@ use Illuminate\Support\Facades\Auth;
 
 class FarmerProfileController extends Controller
 {
+    public function index()
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        // Wrap in a paginator-like structure or collection to mimic the admin view if needed, 
+        // but since we are creating a specific view for this, we can just pass the farmer.
+        // However, to make it look like the admin list with one item, we can pass a collection.
+        $farmers = collect([$farmer]);
+        
+        // Mock pagination for the view if it uses links()
+        $farmers = new \Illuminate\Pagination\LengthAwarePaginator(
+            $farmers, 
+            1, 
+            10, 
+            1, 
+            ['path' => route('farmer.profile.index')]
+        );
+
+        return view('farmer.profile.index', compact('farmers'));
+    }
+
     public function show()
     {
         $user = Auth::user();
@@ -79,27 +105,41 @@ class FarmerProfileController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string|max:500',
-            'birthdate' => 'required|date|before:today',
-            'gender' => 'required|in:male,female,other',
-            'farm_size' => 'nullable|numeric|min:0|max:999999.99',
-            'farm_type' => 'nullable|string|max:255',
+            'name' => [
+                'required','string','max:255',
+                'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
+            ],
+            'phone' => 'nullable|string|regex:/^\d{10,15}$/',
+            'address' => 'nullable|string|max:500',
+            'birthdate' => 'required|date|before:today|after:1900-01-01',
+            'gender' => 'required|in:male,female',
+            'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
+            'farm_type' => 'nullable|in:crop,livestock,mixed',
+        ], [
+            'name.required' => 'Name is required.',
+            'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces.',
+            'birthdate.required' => 'Birth date is required.',
+            'birthdate.before' => 'Birth date must be in the past.',
+            'birthdate.after' => 'Birth date must be after 1900.',
+            'phone.regex' => 'Phone must be digits only (10-15 digits).',
+            'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
+            'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
+            'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
         ]);
 
-        $birthdate = new \DateTime($validated['birthdate']);
-        $today = new \DateTime();
-        $age = $today->diff($birthdate)->y;
+        $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
+        if ($calculatedAge < 18 || $calculatedAge > 75) {
+             return back()->withErrors(['birthdate' => 'Age must be between 18 and 75 years old.'])->withInput();
+        }
 
         $farmer = Farmer::create([
             'user_id' => Auth::id(),
             'name' => $validated['name'],
             'email' => Auth::user()->email,
-            'phone' => $validated['phone'],
-            'address' => $validated['address'],
+            'phone' => $validated['phone'] ?? null,
+            'address' => $validated['address'] ?? null,
             'birthdate' => $validated['birthdate'],
-            'age' => $age,
+            'age' => $calculatedAge,
             'gender' => $validated['gender'],
             'farm_size' => $validated['farm_size'] ?? null,
             'farm_type' => $validated['farm_type'] ?? null,
@@ -131,25 +171,39 @@ class FarmerProfileController extends Controller
         }
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'address' => 'required|string|max:500',
-            'birthdate' => 'required|date|before:today',
-            'gender' => 'required|in:male,female,other',
-            'farm_size' => 'nullable|numeric|min:0|max:999999.99',
-            'farm_type' => 'nullable|string|max:255',
+            'name' => [
+                'required','string','max:255',
+                'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
+            ],
+            'phone' => 'nullable|string|regex:/^\d{10,15}$/',
+            'address' => 'nullable|string|max:500',
+            'birthdate' => 'required|date|before:today|after:1900-01-01',
+            'gender' => 'required|in:male,female',
+            'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
+            'farm_type' => 'nullable|in:crop,livestock,mixed',
+        ], [
+            'name.required' => 'Name is required.',
+            'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces.',
+            'birthdate.required' => 'Birth date is required.',
+            'birthdate.before' => 'Birth date must be in the past.',
+            'birthdate.after' => 'Birth date must be after 1900.',
+            'phone.regex' => 'Phone must be digits only (10-15 digits).',
+            'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
+            'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
+            'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
         ]);
 
-        $birthdate = new \DateTime($validated['birthdate']);
-        $today = new \DateTime();
-        $age = $today->diff($birthdate)->y;
+        $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
+        if ($calculatedAge < 18 || $calculatedAge > 75) {
+             return back()->withErrors(['birthdate' => 'Age must be between 18 and 75 years old.'])->withInput();
+        }
 
         $farmer->update([
             'name' => $validated['name'],
-            'phone' => $validated['phone'],
-            'address' => $validated['address'],
+            'phone' => $validated['phone'] ?? null,
+            'address' => $validated['address'] ?? null,
             'birthdate' => $validated['birthdate'],
-            'age' => $age,
+            'age' => $calculatedAge,
             'gender' => $validated['gender'],
             'farm_size' => $validated['farm_size'] ?? null,
             'farm_type' => $validated['farm_type'] ?? null,
@@ -214,22 +268,71 @@ class FarmerProfileController extends Controller
         }
 
         $validated = $request->validate([
-            'crop_name' => 'required|string|max:255',
-            'variety' => 'required|string|max:255',
-            'area_planted' => 'required|numeric|min:0|max:999999.99',
-            'planting_date' => 'required|date',
-            'expected_harvest_date' => 'nullable|date|after:planting_date',
-            'season' => 'required|in:wet,dry',
-            'status' => 'required|in:planned,planted,growing,harvested,failed',
-            'expected_yield' => 'nullable|numeric|min:0|max:999999.99',
-            'notes' => 'nullable|string',
+            'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+            'variety' => 'nullable|string|max:255',
+            'area_planted' => 'required|numeric|min:0.01|max:1000',
+            'planting_date' => 'required|date|after_or_equal:today',
+            'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
+            'season' => 'required|in:wet,dry,year-round',
+            'status' => 'required|in:planted,planned,growing',
+            'expected_yield' => 'nullable|numeric|min:0|max:100000',
+            'notes' => 'nullable|string|max:1000',
+        ], [
+            'crop_name.required' => 'Crop name is required.',
+            'crop_name.regex' => 'Crop name should only contain letters and spaces.',
+            'area_planted.required' => 'Area planted is required.',
+            'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
+            'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
+            'planting_date.required' => 'Planting date is required.',
+            'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
+            'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
+            'expected_harvest_date.before' => 'Expected harvest date must be before 2030.',
+            'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
+            'notes.max' => 'Notes cannot exceed 1,000 characters.',
         ]);
+
+        // Check farm size constraint
+        if ($farmer->farm_size) {
+            $totalCropArea = $farmer->crops()->sum('area_planted') + $validated['area_planted'];
+            if ($totalCropArea > $farmer->farm_size) {
+                return back()->withErrors(['area_planted' => 'Total crop area would exceed your farm size.'])->withInput();
+            }
+        }
+
+        // Enforce harvest at least 3 calendar months after planting (if provided)
+        if (!empty($validated['expected_harvest_date'])) {
+            $p = \Carbon\Carbon::parse($validated['planting_date'])->startOfDay();
+            $h = \Carbon\Carbon::parse($validated['expected_harvest_date'])->startOfDay();
+            if ($h->lessThanOrEqualTo($p)) {
+                return back()->withErrors(['expected_harvest_date' => 'Expected harvest date must be after the planting date.'])->withInput();
+            }
+            $minHarvest = $p->copy()->addMonthsNoOverflow(3);
+            if ($h->lt($minHarvest)) {
+                return back()->withErrors(['expected_harvest_date' => 'Expected harvest date should be at least 3 months after the planting date.'])->withInput();
+            }
+        }
 
         $validated['farmer_id'] = $farmer->id;
 
         \App\Models\Crop::create($validated);
 
         return redirect()->route('farmer.crops.index')->with('success', 'Crop added successfully!');
+    }
+
+    public function showCrop(\App\Models\Crop $crop)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $crop->load(['progressLogs' => function($query) {
+            $query->orderBy('log_date', 'desc');
+        }]);
+
+        return view('farmer.crops.show', compact('crop', 'farmer'));
     }
 
     public function editCrop(\App\Models\Crop $crop)
@@ -254,18 +357,74 @@ class FarmerProfileController extends Controller
         }
 
         $validated = $request->validate([
-            'crop_name' => 'required|string|max:255',
-            'variety' => 'required|string|max:255',
-            'area_planted' => 'required|numeric|min:0|max:999999.99',
-            'planting_date' => 'required|date',
-            'expected_harvest_date' => 'nullable|date|after:planting_date',
-            'actual_harvest_date' => 'nullable|date',
-            'season' => 'required|in:wet,dry',
-            'status' => 'required|in:planned,planted,growing,harvested,failed',
-            'expected_yield' => 'nullable|numeric|min:0|max:999999.99',
-            'actual_yield' => 'nullable|numeric|min:0|max:999999.99',
-            'notes' => 'nullable|string',
+            'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
+            'variety' => 'nullable|string|max:255',
+            'area_planted' => 'required|numeric|min:0.01|max:1000',
+            'planting_date' => 'required|date|after_or_equal:today',
+            'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
+            'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
+            'season' => 'required|in:wet,dry,year-round',
+            'status' => 'required|in:planted,growing,harvested,failed,planned',
+            'expected_yield' => 'nullable|numeric|min:0|max:100000',
+            'actual_yield' => 'nullable|numeric|min:0|max:100000',
+            'notes' => 'nullable|string|max:1000',
+        ], [
+            'crop_name.required' => 'Crop name is required.',
+            'crop_name.regex' => 'Crop name should only contain letters and spaces.',
+            'area_planted.required' => 'Area planted is required.',
+            'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
+            'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
+            'planting_date.required' => 'Planting date is required.',
+            'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
+            'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
+            'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
+            'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
+            'notes.max' => 'Notes cannot exceed 1,000 characters.',
         ]);
+
+        // Validate status transitions
+        if ($validated['status'] === 'harvested' && !$validated['actual_harvest_date']) {
+            return back()->withErrors(['actual_harvest_date' => 'Actual harvest date is required when status is harvested.'])->withInput();
+        }
+
+        if ($validated['status'] === 'harvested' && !$validated['actual_yield']) {
+            return back()->withErrors(['actual_yield' => 'Actual yield is required when status is harvested.'])->withInput();
+        }
+
+        // Check farm size constraint (excluding current crop area)
+        if ($farmer->farm_size) {
+            $otherCropsArea = $farmer->crops()->where('id', '!=', $crop->id)->sum('area_planted');
+            $totalCropArea = $otherCropsArea + $validated['area_planted'];
+            if ($totalCropArea > $farmer->farm_size) {
+                return back()->withErrors(['area_planted' => 'Total crop area would exceed your farm size.'])->withInput();
+            }
+        }
+
+        // Enforce harvest at least 3 calendar months after planting (if provided)
+        if (!empty($validated['expected_harvest_date'])) {
+            $p = \Carbon\Carbon::parse($validated['planting_date'])->startOfDay();
+            $h = \Carbon\Carbon::parse($validated['expected_harvest_date'])->startOfDay();
+            if ($h->lessThanOrEqualTo($p)) {
+                return back()->withErrors(['expected_harvest_date' => 'Expected harvest date must be after the planting date.'])->withInput();
+            }
+            $minHarvest = $p->copy()->addMonthsNoOverflow(3);
+            if ($h->lt($minHarvest)) {
+                return back()->withErrors(['expected_harvest_date' => 'Expected harvest date should be at least 3 months after the planting date.'])->withInput();
+            }
+        }
+
+        // Actual harvest date: must be at least 3 calendar months after planting
+        if (!empty($validated['actual_harvest_date'])) {
+            $p = \Carbon\Carbon::parse($validated['planting_date'])->startOfDay();
+            $a = \Carbon\Carbon::parse($validated['actual_harvest_date'])->startOfDay();
+            if ($a->lessThanOrEqualTo($p)) {
+                return back()->withErrors(['actual_harvest_date' => 'Actual harvest date must be after the planting date.'])->withInput();
+            }
+            $minActual = $p->copy()->addMonthsNoOverflow(3);
+            if ($a->lt($minActual)) {
+                return back()->withErrors(['actual_harvest_date' => 'Actual harvest date should be at least 3 months after the planting date.'])->withInput();
+            }
+        }
 
         $crop->update($validated);
 
@@ -317,6 +476,20 @@ class FarmerProfileController extends Controller
         return view('farmer.progress-logs.create', compact('farmer', 'crops'));
     }
 
+    public function showProgressLog(\App\Models\ProgressLog $progressLog)
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer || $progressLog->crop->farmer_id !== $farmer->id) {
+            abort(403, 'Unauthorized access');
+        }
+
+        $progressLog->load('crop');
+
+        return view('farmer.progress-logs.show', compact('progressLog', 'farmer'));
+    }
+
     public function storeProgressLog(Request $request)
     {
         $user = Auth::user();
@@ -328,19 +501,51 @@ class FarmerProfileController extends Controller
 
         $validated = $request->validate([
             'crop_id' => 'required|exists:crops,id',
-            'log_date' => 'required|date',
-            'activity_type' => 'required|string',
-            'description' => 'required|string',
-            'cost' => 'nullable|numeric|min:0|max:999999.99',
-            'weather_condition' => 'nullable|string',
-            'growth_stage' => 'required|integer|min:1|max:10',
-            'observations' => 'nullable|string',
+            'log_date' => 'required|date|after:2020-01-01',
+            'activity_type' => 'required|string|in:' . implode(',', array_keys(\App\Models\ProgressLog::getActivityTypes())),
+            'description' => 'required|string|min:10|max:1000',
+            'cost' => 'nullable|numeric|min:0|max:100000',
+            'weather_condition' => 'nullable|string|in:' . implode(',', array_keys(\App\Models\ProgressLog::getWeatherConditions())),
+            'growth_stage' => 'nullable|integer|min:1|max:10',
+            'observations' => 'nullable|string|max:1000',
+        ], [
+            'crop_id.required' => 'Please select a crop.',
+            'log_date.required' => 'Activity date is required.',
+            'log_date.after' => 'Activity date must be after 2020.',
+            'activity_type.required' => 'Activity type is required.',
+            'description.required' => 'Description is required.',
+            'description.min' => 'Description must be at least 10 characters.',
+            'description.max' => 'Description cannot exceed 1,000 characters.',
+            'cost.min' => 'Cost cannot be negative.',
+            'cost.max' => 'Cost cannot exceed 100,000.',
+            'growth_stage.min' => 'Growth stage must be between 1 and 10.',
+            'growth_stage.max' => 'Growth stage must be between 1 and 10.',
+            'observations.max' => 'Observations cannot exceed 1,000 characters.',
         ]);
 
         // Verify the crop belongs to this farmer
         $crop = \App\Models\Crop::findOrFail($validated['crop_id']);
         if ($crop->farmer_id !== $farmer->id) {
             abort(403, 'Unauthorized access');
+        }
+
+        // Validate log date against crop dates
+        if ($validated['log_date'] < $crop->planting_date->format('Y-m-d')) {
+            return back()->withErrors(['log_date' => 'Activity date cannot be before the crop planting date.'])->withInput();
+        }
+
+        if ($crop->actual_harvest_date && $validated['log_date'] > $crop->actual_harvest_date->format('Y-m-d')) {
+            return back()->withErrors(['log_date' => 'Activity date cannot be after the crop harvest date.'])->withInput();
+        }
+
+        // Check for duplicate logs
+        $existingLog = \App\Models\ProgressLog::where('crop_id', $validated['crop_id'])
+            ->where('log_date', $validated['log_date'])
+            ->where('activity_type', $validated['activity_type'])
+            ->first();
+
+        if ($existingLog) {
+            return back()->withErrors(['log_date' => 'A log for this activity already exists on this date for this crop.'])->withInput();
         }
 
         \App\Models\ProgressLog::create($validated);
@@ -373,19 +578,52 @@ class FarmerProfileController extends Controller
 
         $validated = $request->validate([
             'crop_id' => 'required|exists:crops,id',
-            'log_date' => 'required|date',
-            'activity_type' => 'required|string',
-            'description' => 'required|string',
-            'cost' => 'nullable|numeric|min:0|max:999999.99',
-            'weather_condition' => 'nullable|string',
-            'growth_stage' => 'required|integer|min:1|max:10',
-            'observations' => 'nullable|string',
+            'log_date' => 'required|date|after:2020-01-01',
+            'activity_type' => 'required|string|in:' . implode(',', array_keys(\App\Models\ProgressLog::getActivityTypes())),
+            'description' => 'required|string|min:10|max:1000',
+            'cost' => 'nullable|numeric|min:0|max:100000',
+            'weather_condition' => 'nullable|string|in:' . implode(',', array_keys(\App\Models\ProgressLog::getWeatherConditions())),
+            'growth_stage' => 'nullable|integer|min:1|max:10',
+            'observations' => 'nullable|string|max:1000',
+        ], [
+            'crop_id.required' => 'Please select a crop.',
+            'log_date.required' => 'Activity date is required.',
+            'log_date.after' => 'Activity date must be after 2020.',
+            'activity_type.required' => 'Activity type is required.',
+            'description.required' => 'Description is required.',
+            'description.min' => 'Description must be at least 10 characters.',
+            'description.max' => 'Description cannot exceed 1,000 characters.',
+            'cost.min' => 'Cost cannot be negative.',
+            'cost.max' => 'Cost cannot exceed 100,000.',
+            'growth_stage.min' => 'Growth stage must be between 1 and 10.',
+            'growth_stage.max' => 'Growth stage must be between 1 and 10.',
+            'observations.max' => 'Observations cannot exceed 1,000 characters.',
         ]);
 
         // Verify the crop belongs to this farmer
         $crop = \App\Models\Crop::findOrFail($validated['crop_id']);
         if ($crop->farmer_id !== $farmer->id) {
             abort(403, 'Unauthorized access');
+        }
+
+        // Validate log date against crop dates
+        if ($validated['log_date'] < $crop->planting_date->format('Y-m-d')) {
+            return back()->withErrors(['log_date' => 'Activity date cannot be before the crop planting date.'])->withInput();
+        }
+
+        if ($crop->actual_harvest_date && $validated['log_date'] > $crop->actual_harvest_date->format('Y-m-d')) {
+            return back()->withErrors(['log_date' => 'Activity date cannot be after the crop harvest date.'])->withInput();
+        }
+
+        // Check for duplicate logs (excluding current)
+        $existingLog = \App\Models\ProgressLog::where('crop_id', $validated['crop_id'])
+            ->where('log_date', $validated['log_date'])
+            ->where('activity_type', $validated['activity_type'])
+            ->where('id', '!=', $progressLog->id)
+            ->first();
+
+        if ($existingLog) {
+            return back()->withErrors(['log_date' => 'A log for this activity already exists on this date for this crop.'])->withInput();
         }
 
         $progressLog->update($validated);

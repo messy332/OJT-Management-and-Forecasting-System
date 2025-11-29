@@ -14,10 +14,7 @@
             <h1 class="text-3xl font-bold text-gray-900">My Farm Dashboard</h1>
             <p class="text-gray-600 mt-1">Welcome back, {{ $farmer->name }}</p>
         </div>
-        <a href="{{ route('farmer.profile.edit') }}" 
-           class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-            Edit Profile
-        </a>
+
     </div>
 
     <!-- Statistics Cards -->

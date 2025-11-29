@@ -2,99 +2,168 @@
 
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="bg-white rounded-lg shadow p-6">
+    <div class="bg-white rounded-lg shadow p-8">
+        <div class="mb-8 text-center">
+            <h1 class="text-3xl font-bold text-gray-900 uppercase">Farmer Profile</h1>
+        </div>
+
         <form action="{{ route('farmer.profile.store') }}" method="POST">
             @csrf
-            <div class="mb-6 flex justify-center">
-                <h1 class="text-3xl font-bold text-gray-900">COMPLETE YOUR PROFILE</h1>
-            </div>
             
-            <p class="text-gray-600 text-center mb-6">Please fill in your information to continue</p>
+            <!-- Personal Information Section -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Personal Information</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <!-- Full Name -->
+                    <div class="md:col-span-2">
+                        <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                        <input type="text" name="name" id="name" value="{{ old('name', auth()->user()->name) }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                               required>
+                        @error('name')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="md:col-span-2">
-                    <label for="name" class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-                    <input type="text" name="name" id="name" value="{{ old('name', auth()->user()->name) }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('name') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           @if($errors->has('name')) aria-invalid="true" @endif required>
-                    @error('name')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                    <!-- Email Address -->
+                    <div class="md:col-span-2">
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email Address</label>
+                        <input type="email" name="email" id="email" value="{{ auth()->user()->email }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-500 cursor-not-allowed" 
+                               readonly>
+                    </div>
 
-                <div>
-                    <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
-                    <input type="text" name="phone" id="phone" value="{{ old('phone') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('phone') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           @if($errors->has('phone')) aria-invalid="true" @endif required>
-                    @error('phone')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                    <!-- Phone Number -->
+                    <div class="md:col-span-2">
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                        <input type="text" name="phone" id="phone" value="{{ old('phone') }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                               required>
+                        @error('phone')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                <div>
-                    <label for="birthdate" class="block text-sm font-medium text-gray-700 mb-2">Birthdate</label>
-                    <input type="date" name="birthdate" id="birthdate" value="{{ old('birthdate') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('birthdate') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           @if($errors->has('birthdate')) aria-invalid="true" @endif required>
-                    @error('birthdate')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                    <!-- Birth Date -->
+                    <div class="md:col-span-2">
+                        <label for="birthdate" class="block text-sm font-medium text-gray-700 mb-1">Birth Date</label>
+                        <input type="date" name="birthdate" id="birthdate" value="{{ old('birthdate') }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                               required>
+                        @error('birthdate')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                <div class="md:col-span-2">
-                    <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
-                    <textarea name="address" id="address" rows="2" 
-                              class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('address') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                              @if($errors->has('address')) aria-invalid="true" @endif required>{{ old('address') }}</textarea>
-                    @error('address')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                    <!-- Age -->
+                    <div class="md:col-span-1">
+                        <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age</label>
+                        <input type="text" id="age" class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-500" readonly>
+                    </div>
 
-                <div>
-                    <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
-                    <select name="gender" id="gender" 
-                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('gender') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('gender')) aria-invalid="true" @endif required>
-                        <option value="">Select Gender</option>
-                        <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>Male</option>
-                        <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>Female</option>
-                        <option value="other" {{ old('gender') === 'other' ? 'selected' : '' }}>Other</option>
-                    </select>
-                    @error('gender')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
+                    <!-- Sex -->
+                    <div class="md:col-span-1">
+                        <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">Sex</label>
+                        <select name="gender" id="gender" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                                required>
+                            <option value="">Select Sex</option>
+                            <option value="male" {{ old('gender') === 'male' ? 'selected' : '' }}>Male</option>
+                            <option value="female" {{ old('gender') === 'female' ? 'selected' : '' }}>Female</option>
+                        </select>
+                        @error('gender')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-                <div>
-                    <label for="farm_size" class="block text-sm font-medium text-gray-700 mb-2">Farm Size (hectares)</label>
-                    <input type="text" name="farm_size" id="farm_size" value="{{ old('farm_size') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farm_size') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           inputmode="decimal" placeholder="e.g. 2.50">
-                    @error('farm_size')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div class="md:col-span-2">
-                    <label for="farm_type" class="block text-sm font-medium text-gray-700 mb-2">Farm Type</label>
-                    <input type="text" name="farm_type" id="farm_type" value="{{ old('farm_type') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farm_type') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           placeholder="e.g. Rice Farm, Mixed Crop Farm">
-                    @error('farm_type')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
+                    <!-- Address -->
+                    <div class="md:col-span-2">
+                        <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                        <input type="text" name="address" id="address" value="{{ old('address') }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                               required>
+                        @error('address')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="flex justify-end space-x-4 mt-8">
-                <button type="submit" 
-                        class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
-                    Save Profile
+            <!-- Farm Information Section -->
+            <div class="mb-8">
+                <h2 class="text-xl font-bold text-gray-900 mb-4">Farm Information</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Farm Size -->
+                    <div>
+                        <label for="farm_size" class="block text-sm font-medium text-gray-700 mb-1">Farm Size (hectares)</label>
+                        <input type="text" name="farm_size" id="farm_size" value="{{ old('farm_size') }}" 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
+                               placeholder="e.g. 2.50" inputmode="decimal">
+                        @error('farm_size')
+                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <!-- Farm Type -->
+                    <div>
+                        <label for="farm_type" class="block text-sm font-medium text-gray-700 mb-1">Farm Type</label>
+                        <select name="farm_type" id="farm_type" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700 cursor-not-allowed" 
+                                readonly onclick="return false;">
+                            <option value="Crop" selected>Crop</option>
+                        </select>
+                        <p class="text-gray-500 text-xs mt-1">Farm type is set to Crop (Rice focus)</p>
+                        <!-- Hidden input to ensure value is sent -->
+                        <input type="hidden" name="farm_type" value="Crop">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="flex justify-end space-x-3">
+                <a href="{{ route('dashboard') }}" class="px-6 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 font-medium">
+                    Cancel
+                </a>
+                <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 font-medium">
+                    Register Farmer
                 </button>
             </div>
         </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const birthdateInput = document.getElementById('birthdate');
+        const ageInput = document.getElementById('age');
+
+        function calculateAge() {
+            const birthdate = new Date(birthdateInput.value);
+            const today = new Date();
+            
+            if (isNaN(birthdate.getTime())) {
+                ageInput.value = '';
+                return;
+            }
+
+            let age = today.getFullYear() - birthdate.getFullYear();
+            const m = today.getMonth() - birthdate.getMonth();
+            
+            if (m < 0 || (m === 0 && today.getDate() < birthdate.getDate())) {
+                age--;
+            }
+
+            ageInput.value = age;
+        }
+
+        birthdateInput.addEventListener('change', calculateAge);
+        
+        // Calculate on load if value exists
+        if (birthdateInput.value) {
+            calculateAge();
+        }
+    });
+</script>
 @endsection

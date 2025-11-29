@@ -35,6 +35,7 @@ Route::middleware(['auth'])->group(function () {
 
     // Farmer Routes - Only accessible by farmer role
     Route::middleware(['role:farmer'])->prefix('farmer')->name('farmer.')->group(function () {
+        Route::get('/profile/index', [FarmerProfileController::class, 'index'])->name('profile.index');
         Route::get('/profile', [FarmerProfileController::class, 'show'])->name('profile.show');
         Route::get('/profile/create', [FarmerProfileController::class, 'create'])->name('profile.create');
         Route::post('/profile', [FarmerProfileController::class, 'store'])->name('profile.store');
@@ -46,6 +47,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/crops', [FarmerProfileController::class, 'myCrops'])->name('crops.index');
         Route::get('/crops/create', [FarmerProfileController::class, 'createCrop'])->name('crops.create');
         Route::post('/crops', [FarmerProfileController::class, 'storeCrop'])->name('crops.store');
+        Route::get('/crops/{crop}', [FarmerProfileController::class, 'showCrop'])->name('crops.show');
         Route::get('/crops/{crop}/edit', [FarmerProfileController::class, 'editCrop'])->name('crops.edit');
         Route::put('/crops/{crop}', [FarmerProfileController::class, 'updateCrop'])->name('crops.update');
         Route::delete('/crops/{crop}', [FarmerProfileController::class, 'destroyCrop'])->name('crops.destroy');
@@ -54,6 +56,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/progress-logs', [FarmerProfileController::class, 'myProgressLogs'])->name('progress-logs.index');
         Route::get('/progress-logs/create', [FarmerProfileController::class, 'createProgressLog'])->name('progress-logs.create');
         Route::post('/progress-logs', [FarmerProfileController::class, 'storeProgressLog'])->name('progress-logs.store');
+        Route::get('/progress-logs/{progressLog}', [FarmerProfileController::class, 'showProgressLog'])->name('progress-logs.show');
         Route::get('/progress-logs/{progressLog}/edit', [FarmerProfileController::class, 'editProgressLog'])->name('progress-logs.edit');
         Route::put('/progress-logs/{progressLog}', [FarmerProfileController::class, 'updateProgressLog'])->name('progress-logs.update');
         Route::delete('/progress-logs/{progressLog}', [FarmerProfileController::class, 'destroyProgressLog'])->name('progress-logs.destroy');
