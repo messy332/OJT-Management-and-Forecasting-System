@@ -11,9 +11,9 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Redirect farmers to their profile
+        // Redirect farmers to their dashboard
         if (auth()->user()->isFarmer()) {
-            return redirect()->route('farmer.profile.show');
+            return redirect()->route('farmer.dashboard');
         }
         $stats = [
             'total_farmers' => Farmer::count(),

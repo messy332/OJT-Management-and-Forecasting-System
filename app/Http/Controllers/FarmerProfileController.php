@@ -17,6 +17,11 @@ class FarmerProfileController extends Controller
             return redirect()->route('farmer.profile.create');
         }
 
+        // Check if essential profile information is complete
+        if (!$farmer->name || !$farmer->phone || !$farmer->address || !$farmer->birthdate || !$farmer->gender) {
+            return redirect()->route('farmer.profile.edit')->with('error', 'Please complete your profile information.');
+        }
+
         // Get statistics
         $stats = [
             'total_crops' => $farmer->crops()->count(),
@@ -538,7 +543,12 @@ class FarmerProfileController extends Controller
             return redirect()->route('farmer.profile.create');
         }
 
-        $crops = $farmer->crops()->whereIn('status', ['planted', 'growing'])->get();
+        // Get all crops (not just planted/growing) so farmers can log activities for any crop
+        $crops = $farmer->crops()->get();
+
+        if ($crops->isEmpty()) {
+            return redirect()->route('farmer.crops.create')->with('error', 'Please add a crop first before creating progress logs.');
+        }
 
         return view('farmer.progress-logs.create', compact('farmer', 'crops'));
     }

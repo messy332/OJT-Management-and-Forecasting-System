@@ -15,7 +15,7 @@
                     <select name="crop_id" id="crop_id" 
                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500" 
                             required>
-                        <option value="">Choose a crop</option>
+                        <option value="">Choose a rice crop</option>
                         @foreach($crops as $crop)
                             <option 
                                 value="{{ $crop->id }}" 
