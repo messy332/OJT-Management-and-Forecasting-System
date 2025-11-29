@@ -8,6 +8,73 @@ use Illuminate\Support\Facades\Auth;
 
 class FarmerProfileController extends Controller
 {
+    public function dashboard()
+    {
+        $user = Auth::user();
+        $farmer = $user->farmer;
+
+        if (!$farmer) {
+            return redirect()->route('farmer.profile.create');
+        }
+
+        // Get statistics
+        $stats = [
+            'total_crops' => $farmer->crops()->count(),
+            'active_crops' => $farmer->crops()->whereIn('status', ['planted', 'growing'])->count(),
+            'total_area' => $farmer->crops()->sum('area_planted'),
+            'avg_growth_stage' => $farmer->average_growth_stage,
+        ];
+
+        // Get recent activities (progress logs)
+        $recentActivities = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+            $query->where('farmer_id', $farmer->id);
+        })->with('crop')->orderBy('log_date', 'desc')->take(10)->get();
+
+        // Get crops
+        $crops = $farmer->crops()->with('latestProgressLog')->latest()->take(6)->get();
+
+        // Farm status data for chart (last 6 months)
+        $farmStatusData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = now()->subMonths($i);
+            $monthKey = $month->format('M Y');
+            
+            $avgGrowth = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+                $query->where('farmer_id', $farmer->id);
+            })
+            ->whereYear('log_date', $month->year)
+            ->whereMonth('log_date', $month->month)
+            ->avg('growth_stage');
+            
+            $farmStatusData[$monthKey] = round($avgGrowth ?? 0, 1);
+        }
+
+        // Activity by growth rate
+        $activityTypes = \App\Models\ProgressLog::getActivityTypes();
+        $activityByGrowth = [];
+        
+        foreach ($activityTypes as $key => $label) {
+            $avgGrowth = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
+                $query->where('farmer_id', $farmer->id);
+            })
+            ->where('activity_type', $key)
+            ->avg('growth_stage');
+            
+            if ($avgGrowth) {
+                $activityByGrowth[$label] = round($avgGrowth, 1);
+            }
+        }
+
+        return view('farmer.dashboard', compact(
+            'farmer',
+            'stats',
+            'recentActivities',
+            'crops',
+            'farmStatusData',
+            'activityByGrowth'
+        ));
+    }
+
     public function index()
     {
         $user = Auth::user();

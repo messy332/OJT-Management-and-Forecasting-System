@@ -35,6 +35,8 @@ Route::middleware(['auth'])->group(function () {
 
     // Farmer Routes - Only accessible by farmer role
     Route::middleware(['role:farmer'])->prefix('farmer')->name('farmer.')->group(function () {
+        Route::get('/dashboard', [FarmerProfileController::class, 'dashboard'])->name('dashboard');
+        
         Route::get('/profile/index', [FarmerProfileController::class, 'index'])->name('profile.index');
         Route::get('/profile', [FarmerProfileController::class, 'show'])->name('profile.show');
         Route::get('/profile/create', [FarmerProfileController::class, 'create'])->name('profile.create');

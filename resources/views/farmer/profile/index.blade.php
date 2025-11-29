@@ -4,6 +4,51 @@
 
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">My Farmer Profile</h1>
+    <div class="mb-6 space-y-3">
+        <form method="GET" action="{{ route('farmer.profile.index') }}">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search farmers..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <span class="absolute left-3 top-2.5 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                    </span>
+                </div>
+                
+                <select name="gender" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-40">
+                    <option value="">All Genders</option>
+                    <option value="male" {{ request('gender') === 'male' ? 'selected' : '' }}>Male</option>
+                    <option value="female" {{ request('gender') === 'female' ? 'selected' : '' }}>Female</option>
+                </select>
+
+                <select name="age_range" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-40">
+                    <option value="">All Ages</option>
+                    <option value="18-30" {{ request('age_range') === '18-30' ? 'selected' : '' }}>18-30 years</option>
+                    <option value="31-45" {{ request('age_range') === '31-45' ? 'selected' : '' }}>31-45 years</option>
+                    <option value="46-60" {{ request('age_range') === '46-60' ? 'selected' : '' }}>46-60 years</option>
+                    <option value="60+" {{ request('age_range') === '60+' ? 'selected' : '' }}>60+ years</option>
+                </select>
+
+                <select name="farm_size_range" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-44">
+                    <option value="">All Farm Sizes</option>
+                    <option value="0-1" {{ request('farm_size_range') === '0-1' ? 'selected' : '' }}>0-1 hectares</option>
+                    <option value="1-3" {{ request('farm_size_range') === '1-3' ? 'selected' : '' }}>1-3 hectares</option>
+                    <option value="3-5" {{ request('farm_size_range') === '3-5' ? 'selected' : '' }}>3-5 hectares</option>
+                    <option value="5+" {{ request('farm_size_range') === '5+' ? 'selected' : '' }}>5+ hectares</option>
+                </select>
+            </div>
+        </form>
+
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" form="{{ 'farmers-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+                Apply Filters
+            </button>
+            @if(request()->hasAny(['q', 'gender', 'age_range', 'farm_size_range']))
+                <a href="{{ route('farmer.profile.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Clear
+                </a>
+            @endif
+        </div>
+    </div>
     
     @if(session('success'))
         <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
@@ -55,12 +100,12 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-                                <button type="button" onclick="openProfileModal({{ json_encode($farmer) }})" class="text-blue-600 hover:text-blue-900 mr-3 inline-block" title="View">
+                                <a href="{{ route('farmer.profile.show') }}" class="text-blue-600 hover:text-blue-900 mr-3 inline-block" title="View">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
-                                </button>
+                                </a>
                                 <a href="{{ route('farmer.profile.edit') }}" class="text-green-600 hover:text-green-900 mr-3 inline-block" title="Edit">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
@@ -90,94 +135,4 @@
         </div>
     </div>
 </div>
-
-<!-- Profile Modal -->
-<div id="profileModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-    <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-        <!-- Background overlay -->
-        <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true" onclick="closeProfileModal()"></div>
-
-        <!-- Modal panel -->
-        <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-        <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-2xl sm:w-full">
-            <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-                <div class="sm:flex sm:items-start">
-                    <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4" id="modal-title">
-                            Farmer Profile Details
-                        </h3>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Full Name</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-name"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Email Address</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-email"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Phone Number</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-phone"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Birth Date</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-birthdate"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Age</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-age"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Sex</label>
-                                <p class="mt-1 text-sm text-gray-900 capitalize" id="modal-gender"></p>
-                            </div>
-                            <div class="md:col-span-2">
-                                <label class="block text-sm font-medium text-gray-500">Address</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-address"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Farm Size</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-farm-size"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Farm Type</label>
-                                <p class="mt-1 text-sm text-gray-900" id="modal-farm-type"></p>
-                            </div>
-                            <div>
-                                <label class="block text-sm font-medium text-gray-500">Status</label>
-                                <p class="mt-1 text-sm text-gray-900 capitalize" id="modal-status"></p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
-                <button type="button" class="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm" onclick="closeProfileModal()">
-                    Close
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    function openProfileModal(data) {
-        document.getElementById('modal-name').textContent = data.name || 'N/A';
-        document.getElementById('modal-email').textContent = data.email || 'N/A';
-        document.getElementById('modal-phone').textContent = data.phone || 'N/A';
-        document.getElementById('modal-birthdate').textContent = data.birthdate ? new Date(data.birthdate).toLocaleDateString() : 'N/A';
-        document.getElementById('modal-age').textContent = (data.age || '0') + ' years old';
-        document.getElementById('modal-gender').textContent = data.gender || 'N/A';
-        document.getElementById('modal-address').textContent = data.address || 'N/A';
-        document.getElementById('modal-farm-size').textContent = (data.farm_size || '0') + ' hectares';
-        document.getElementById('modal-farm-type').textContent = data.farm_type || 'N/A';
-        document.getElementById('modal-status').textContent = data.status || 'N/A';
-        
-        document.getElementById('profileModal').classList.remove('hidden');
-    }
-
-    function closeProfileModal() {
-        document.getElementById('profileModal').classList.add('hidden');
-    }
-</script>
 @endsection
