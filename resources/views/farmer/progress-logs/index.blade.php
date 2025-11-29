@@ -5,7 +5,43 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">My Progress Logs</h1>
     <div class="mb-6 space-y-3">
+        <form method="GET" action="{{ route('farmer.progress-logs.index') }}">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search logs..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
+                    <span class="absolute left-3 top-2.5 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                    </span>
+                </div>
+                
+                <select name="activity_type" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:w-44">
+                    <option value="">All Activities</option>
+                    <option value="planting" {{ request('activity_type') === 'planting' ? 'selected' : '' }}>Planting</option>
+                    <option value="watering" {{ request('activity_type') === 'watering' ? 'selected' : '' }}>Watering</option>
+                    <option value="fertilizing" {{ request('activity_type') === 'fertilizing' ? 'selected' : '' }}>Fertilizing</option>
+                    <option value="weeding" {{ request('activity_type') === 'weeding' ? 'selected' : '' }}>Weeding</option>
+                    <option value="pest_control" {{ request('activity_type') === 'pest_control' ? 'selected' : '' }}>Pest Control</option>
+                    <option value="harvesting" {{ request('activity_type') === 'harvesting' ? 'selected' : '' }}>Harvesting</option>
+                </select>
+
+                <select name="growth_stage" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:w-40">
+                    <option value="">All Stages</option>
+                    @for($i = 1; $i <= 10; $i++)
+                        <option value="{{ $i }}" {{ request('growth_stage') == $i ? 'selected' : '' }}>Stage {{ $i }}</option>
+                    @endfor
+                </select>
+            </div>
+        </form>
+
         <div class="flex flex-wrap gap-2 justify-end">
+            <button type="submit" onclick="document.querySelector('form').submit()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+                Apply Filters
+            </button>
+            @if(request()->hasAny(['q', 'activity_type', 'growth_stage']))
+                <a href="{{ route('farmer.progress-logs.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Clear
+                </a>
+            @endif
             <a href="{{ route('farmer.progress-logs.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Add New Log
             </a>
@@ -24,7 +60,7 @@
                 <thead class="bg-gray-50">
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Varieties</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Crop</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Activity</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Growth Stage</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Cost</th>

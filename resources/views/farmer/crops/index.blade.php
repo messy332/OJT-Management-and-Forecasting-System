@@ -4,7 +4,42 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">My Crops</h1>
     <div class="mb-6 space-y-3">
+        <form method="GET" action="{{ route('farmer.crops.index') }}">
+            <div class="flex flex-col sm:flex-row gap-3">
+                <div class="relative flex-1">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search crops..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <span class="absolute left-3 top-2.5 text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
+                    </span>
+                </div>
+                
+                <select name="status" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-40">
+                    <option value="">All Status</option>
+                    <option value="planned" {{ request('status') === 'planned' ? 'selected' : '' }}>Planned</option>
+                    <option value="planted" {{ request('status') === 'planted' ? 'selected' : '' }}>Planted</option>
+                    <option value="growing" {{ request('status') === 'growing' ? 'selected' : '' }}>Growing</option>
+                    <option value="harvested" {{ request('status') === 'harvested' ? 'selected' : '' }}>Harvested</option>
+                    <option value="failed" {{ request('status') === 'failed' ? 'selected' : '' }}>Failed</option>
+                </select>
+
+                <select name="season" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 sm:w-40">
+                    <option value="">All Seasons</option>
+                    <option value="wet" {{ request('season') === 'wet' ? 'selected' : '' }}>Wet Season</option>
+                    <option value="dry" {{ request('season') === 'dry' ? 'selected' : '' }}>Dry Season</option>
+                    <option value="year-round" {{ request('season') === 'year-round' ? 'selected' : '' }}>Year-round</option>
+                </select>
+            </div>
+        </form>
+
         <div class="flex flex-wrap gap-2 justify-end">
+            <button type="submit" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+                Apply Filters
+            </button>
+            @if(request()->hasAny(['q', 'status', 'season']))
+                <a href="{{ route('farmer.crops.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Clear
+                </a>
+            @endif
             <a href="{{ route('farmer.crops.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Add New Crop
             </a>
@@ -24,6 +59,7 @@
                     <tr>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Crop</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Area</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Season</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Yield</th>
@@ -41,6 +77,9 @@
                             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                                 {{ $crop->area_planted }} ha
                             </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 capitalize">
+                                {{ $crop->season }}
+                            </td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
                                     @switch($crop->status)
@@ -48,6 +87,7 @@
                                         @case('growing') bg-green-100 text-green-800 @break
                                         @case('harvested') bg-gray-100 text-gray-800 @break
                                         @case('failed') bg-red-100 text-red-800 @break
+                                        @case('planned') bg-yellow-100 text-yellow-800 @break
                                     @endswitch">
                                     {{ ucfirst($crop->status) }}
                                 </span>
@@ -90,7 +130,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-6 py-4 text-center text-gray-500">
+                            <td colspan="8" class="px-6 py-4 text-center text-gray-500">
                                 No crops found. <a href="{{ route('farmer.crops.create') }}" class="text-green-600 hover:text-green-900">Add your first crop</a>
                             </td>
                         </tr>
