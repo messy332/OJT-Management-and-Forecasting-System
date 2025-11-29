@@ -55,10 +55,41 @@ class DashboardController extends Controller
             'male' => Farmer::where('gender', 'male')->count(),
         ];
 
-        // Crop hectares by variety for bar chart
+        // Activity type distribution for pie chart
+        $activityStats = ProgressLog::selectRaw('activity_type, COUNT(*) as count')
+            ->groupBy('activity_type')
+            ->get()
+            ->mapWithKeys(function($item) {
+                $activityTypes = ProgressLog::getActivityTypes();
+                $label = $activityTypes[$item->activity_type] ?? $item->activity_type;
+                return [$item->activity_type => [
+                    'label' => $label,
+                    'count' => $item->count
+                ]];
+            })
+            ->toArray();
+
+        // Top 10 most planted rice varieties (by count)
+        $topRiceVarieties = Crop::selectRaw('variety, COUNT(*) as plant_count, SUM(area_planted) as total_hectares')
+            ->groupBy('variety')
+            ->orderBy('plant_count', 'desc')
+            ->limit(10)
+            ->get()
+            ->map(function($item) {
+                return [
+                    'variety' => $item->variety,
+                    'count' => $item->plant_count,
+                    'hectares' => round($item->total_hectares, 2)
+                ];
+            })
+            ->values()
+            ->toArray();
+
+        // Crop hectares by variety for bar chart (keeping for backward compatibility)
         $cropHectares = Crop::selectRaw('variety, SUM(area_planted) as total_hectares')
             ->groupBy('variety')
             ->orderBy('total_hectares', 'desc')
+            ->limit(10)
             ->get()
             ->map(function($item) {
                 return [
@@ -80,7 +111,9 @@ class DashboardController extends Controller
             'cropsNeedingAttention', 
             'upcomingHarvests',
             'genderStats',
+            'activityStats',
             'cropHectares',
+            'topRiceVarieties',
             'recentMonths'
         ));
     }

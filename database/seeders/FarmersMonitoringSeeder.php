@@ -13,6 +13,18 @@ class FarmersMonitoringSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->command->info('Deleting existing data...');
+        
+        // Delete in order: logs -> crops -> farmers (respecting foreign keys)
+        ProgressLog::query()->delete();
+        $this->command->info('Deleted all progress logs');
+        
+        Crop::query()->delete();
+        $this->command->info('Deleted all crops');
+        
+        Farmer::query()->delete();
+        $this->command->info('Deleted all farmers');
+        
         $this->command->info('Creating farmers...');
         
         // Target volume: 10,000 farmers (batched)
@@ -27,7 +39,7 @@ class FarmersMonitoringSeeder extends Seeder
             for ($i = 0; $i < $batchSize; $i++) {
                 $farmerNumber = ($batch * $batchSize) + $i + 1;
                 $gender = collect(['male', 'female'])->random();
-                $age = rand(25, 70); // Farmers typically between 25-70 years old
+                $age = rand(18, 75); // Age range 18-75 as per form validation
                 $birthdate = Carbon::now()->subYears($age)->subDays(rand(0, 365));
                 
                 $name = $this->uniqueFarmerName($faker, $gender, $usedNames);
@@ -39,8 +51,8 @@ class FarmersMonitoringSeeder extends Seeder
                     'birthdate' => $birthdate,
                     'age' => $age,
                     'gender' => $gender,
-                    'farm_size' => round(rand(50, 500) / 100, 2), // 0.5 to 5.0 hectares
-                    'farm_type' => collect(['crop', 'livestock', 'mixed'])->random(),
+                    'farm_size' => round(rand(1, 10000) / 100, 2), // 0.01 to 100.00 hectares
+                    'farm_type' => 'crop', // Fixed to 'crop' as per form
                     'status' => rand(0, 10) > 1 ? 'active' : 'inactive', // 90% active
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -60,18 +72,22 @@ class FarmersMonitoringSeeder extends Seeder
 
     private function createCropsInBatches(): void
     {
-        $cropTypes = [
-            ['name' => 'Rice', 'variety' => 'IR64', 'season' => 'wet'],
-            ['name' => 'Rice', 'variety' => 'PSB Rc82', 'season' => 'wet'],
-            ['name' => 'Corn', 'variety' => 'Yellow Corn', 'season' => 'dry'],
-            ['name' => 'Corn', 'variety' => 'White Corn', 'season' => 'dry'],
-            ['name' => 'Tomato', 'variety' => 'Cherry Tomato', 'season' => 'year-round'],
-            ['name' => 'Tomato', 'variety' => 'Beefsteak', 'season' => 'year-round'],
-            ['name' => 'Eggplant', 'variety' => 'Long Purple', 'season' => 'year-round'],
-            ['name' => 'Cabbage', 'variety' => 'Green Cabbage', 'season' => 'dry'],
-            ['name' => 'Lettuce', 'variety' => 'Iceberg', 'season' => 'year-round'],
-            ['name' => 'Carrot', 'variety' => 'Orange Carrot', 'season' => 'dry'],
+        // Rice varieties from the form dropdown
+        $riceVarieties = [
+            // Premium / Aromatic Market Varieties
+            'Princess Bea', 'Dinorado', 'Super Dinorado', 'Angelica', 'Super Angelica',
+            'Milagrosa', 'Harvester', 'Sinandomeng', 'Sinandomeng Special', 'Hasmine', 'Jasmine',
+            // Regular Milled / Well-Milled Categories
+            'Regular Rice', 'Well-Milled Rice', 'Premium Rice', 'Blue Label', 'Red Label',
+            'Gold Label', 'Diamond Rice',
+            // Glutinous / Sticky Rice
+            'Malagkit White', 'Malagkit Black', 'Ominio', 'Diket',
+            // Heirloom / Native Varieties
+            'Tinawon White', 'Tinawon Red', 'Tinawon Pink', 'Unoy', 'Unoy Red Rice',
+            'Balatinaw', 'Kintoman',
         ];
+
+        $seasons = ['wet', 'dry', 'year-round'];
 
         // Target volume: 10,000 crops (batched)
         $batchSize = 1000;
@@ -82,22 +98,23 @@ class FarmersMonitoringSeeder extends Seeder
             $crops = [];
             
             for ($i = 0; $i < $batchSize; $i++) {
-                $cropType = collect($cropTypes)->random();
+                $variety = collect($riceVarieties)->random();
+                $season = collect($seasons)->random();
                 $plantingDate = Carbon::now()->subDays(rand(30, 365));
-                $expectedHarvestDate = $plantingDate->copy()->addDays(rand(60, 180));
+                $expectedHarvestDate = $plantingDate->copy()->addDays(rand(90, 150)); // Rice cycle 90-150 days
                 
                 $crops[] = [
                     'farmer_id' => collect($farmerIds)->random(),
-                    'crop_name' => $cropType['name'],
-                    'variety' => $cropType['variety'],
-                    'area_planted' => round(rand(10, 200) / 100, 2), // 0.1 to 2.0 hectares
+                    'crop_name' => 'Rice', // Fixed to 'Rice' as per form
+                    'variety' => $variety,
+                    'area_planted' => round(rand(1, 500) / 100, 2), // 0.01 to 5.00 hectares
                     'planting_date' => $plantingDate,
                     'expected_harvest_date' => $expectedHarvestDate,
                     'actual_harvest_date' => rand(0, 10) > 7 ? $expectedHarvestDate->copy()->addDays(rand(-10, 20)) : null,
-                    'season' => $cropType['season'],
+                    'season' => $season,
                     'status' => collect(['planted', 'growing', 'harvested', 'failed'])->random(),
-                    'expected_yield' => rand(300, 3000),
-                    'actual_yield' => rand(0, 10) > 6 ? rand(250, 2800) : null,
+                    'expected_yield' => rand(300, 5000), // 3-5 tons per hectare average
+                    'actual_yield' => rand(0, 10) > 6 ? rand(250, 4800) : null,
                     'notes' => rand(0, 10) > 7 ? 'Good growth conditions observed' : null,
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -111,18 +128,22 @@ class FarmersMonitoringSeeder extends Seeder
 
     private function createProgressLogsInBatches(): void
     {
+        // Activity types from ProgressLog model
         $activities = [
-            'planting' => 'Initial planting and seed preparation',
-            'watering' => 'Regular watering and irrigation maintenance',
-            'fertilizing' => 'Applied organic fertilizer to boost growth',
-            'weeding' => 'Removed weeds around the crop area',
-            'pest_control' => 'Applied organic pesticide for pest management',
-            'inspection' => 'Regular crop health inspection',
-            'pruning' => 'Pruned plants for better growth',
-            'harvesting' => 'Harvesting mature crops',
+            'land_preparation' => 'Prepared the land by plowing and leveling for rice planting',
+            'seed_preparation_nursery' => 'Prepared seeds and set up nursery beds for seedling growth',
+            'transplanting_seeding' => 'Transplanted rice seedlings from nursery to main field',
+            'watering_irrigation' => 'Managed water levels and irrigation system for optimal growth',
+            'fertilization' => 'Applied fertilizer to boost crop nutrition and yield',
+            'weeding' => 'Removed weeds to prevent competition for nutrients',
+            'pest_disease_management' => 'Applied pest control measures and disease prevention',
+            'panicle_flowering_care' => 'Monitored panicle development and flowering stage',
+            'preharvest_drainage' => 'Drained field and prepared for harvest',
+            'harvesting' => 'Harvested mature rice crops',
         ];
 
         $weatherConditions = ['sunny', 'cloudy', 'rainy', 'windy', 'stormy'];
+        
         // Target volume: 10,000 progress logs (batched)
         $batchSize = 1000;
         $totalLogs = 10000;
@@ -140,10 +161,10 @@ class FarmersMonitoringSeeder extends Seeder
                     'log_date' => $logDate,
                     'activity_type' => $activityType,
                     'description' => $activities[$activityType],
-                    'cost' => rand(0, 10) > 5 ? rand(50, 2000) : null,
+                    'cost' => rand(0, 10) > 5 ? round(rand(50, 20000) / 10, 2) : null, // ₱5.00 to ₱2000.00
                     'weather_condition' => collect($weatherConditions)->random(),
                     'growth_stage' => rand(1, 10),
-                    'observations' => rand(0, 10) > 6 ? 'Normal growth progress observed' : null,
+                    'observations' => rand(0, 10) > 6 ? 'Normal growth progress observed. Crop health is good.' : null,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ];

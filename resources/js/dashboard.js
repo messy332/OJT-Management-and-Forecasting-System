@@ -109,7 +109,9 @@ document.addEventListener('DOMContentLoaded', function () {
   let stats = window.__DASHBOARD_STATS__ || {};
   let recentMonths = window.__DASHBOARD_RECENT_MONTHS__ || [];
   let genderStats = window.__GENDER_STATS__ || { female: 0, male: 0 };
+  let activityStats = window.__ACTIVITY_STATS__ || {};
   let cropHectares = window.__CROP_HECTARES__ || [];
+  let topRiceVarieties = window.__TOP_RICE_VARIETIES__ || [];
 
   if (statsEl) {
     try {
@@ -117,7 +119,9 @@ document.addEventListener('DOMContentLoaded', function () {
       stats = payload.stats || stats;
       recentMonths = payload.recentMonths || recentMonths;
       genderStats = payload.genderStats || genderStats;
+      activityStats = payload.activityStats || activityStats;
       cropHectares = payload.cropHectares || cropHectares;
+      topRiceVarieties = payload.topRiceVarieties || topRiceVarieties;
     } catch (_) { }
   }
 
@@ -248,6 +252,79 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
+  // Activity Type Distribution Pie Chart
+  const activityPieCtx = document.getElementById('activityPieChart');
+  if (activityPieCtx) {
+    let activityLabels = [];
+    let activityData = [];
+    
+    if (activityStats && Object.keys(activityStats).length > 0) {
+      // Extract labels and data from activityStats
+      Object.values(activityStats).forEach(item => {
+        activityLabels.push(item.label);
+        activityData.push(Number(item.count));
+      });
+    } else {
+      // Sample data
+      activityLabels = ['Land Preparation', 'Watering', 'Fertilization', 'Weeding', 'Harvesting'];
+      activityData = [150, 280, 220, 180, 120];
+    }
+
+    // Color palette for activities
+    const activityColors = [
+      '#10b981', // Emerald - Land Preparation
+      '#06b6d4', // Cyan - Seed Preparation
+      '#3b82f6', // Blue - Transplanting
+      '#8b5cf6', // Violet - Watering
+      '#f59e0b', // Amber - Fertilization
+      '#ef4444', // Red - Weeding
+      '#ec4899', // Pink - Pest Management
+      '#14b8a6', // Teal - Flowering Care
+      '#f97316', // Orange - Pre-Harvest
+      '#22c55e', // Green - Harvesting
+    ];
+
+    new Chart(activityPieCtx, {
+      type: 'doughnut',
+      data: {
+        labels: activityLabels,
+        datasets: [{
+          data: activityData,
+          backgroundColor: activityColors.slice(0, activityLabels.length),
+          borderWidth: 2,
+          borderColor: '#fff'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              padding: 10,
+              font: {
+                size: 10
+              },
+              boxWidth: 12
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                const label = context.label || '';
+                const value = context.parsed || 0;
+                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
+                return `${label}: ${value} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
   // Crop Hectares Bar Chart
   const cropBarCtx = document.getElementById('cropHectaresBarChart');
   if (cropBarCtx) {
@@ -334,6 +411,112 @@ document.addEventListener('DOMContentLoaded', function () {
               },
               maxRotation: 45,
               minRotation: 45
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Top 10 Most Planted Rice Varieties Bar Chart
+  const topRiceBarCtx = document.getElementById('topRiceVarietiesBarChart');
+  if (topRiceBarCtx) {
+    let riceLabels = [];
+    let riceData = [];
+
+    if (topRiceVarieties && topRiceVarieties.length > 0) {
+      riceLabels = topRiceVarieties.map(item => item.variety);
+      riceData = topRiceVarieties.map(item => Number(item.count));
+    } else {
+      // Sample data
+      riceLabels = ['Sinandomeng', 'Dinorado', 'Jasmine', 'Regular Rice', 'Malagkit White', 'Princess Bea', 'Harvester', 'Angelica', 'Tinawon White', 'Unoy'];
+      riceData = [450, 380, 320, 290, 250, 210, 180, 150, 120, 100];
+    }
+
+    // Generate gradient colors from green to blue
+    const riceColors = [
+      '#059669', // Emerald 600
+      '#10b981', // Emerald 500
+      '#34d399', // Emerald 400
+      '#0891b2', // Cyan 600
+      '#06b6d4', // Cyan 500
+      '#22d3ee', // Cyan 400
+      '#0284c7', // Sky 600
+      '#0ea5e9', // Sky 500
+      '#38bdf8', // Sky 400
+      '#3b82f6', // Blue 500
+    ];
+
+    const backgroundColors = riceLabels.map((_, index) => riceColors[index % riceColors.length]);
+
+    new Chart(topRiceBarCtx, {
+      type: 'bar',
+      data: {
+        labels: riceLabels,
+        datasets: [{
+          label: 'Number of Plantings',
+          data: riceData,
+          backgroundColor: backgroundColors,
+          borderColor: backgroundColors.map(color => color),
+          borderWidth: 1,
+          borderRadius: 4,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                const variety = topRiceVarieties[context.dataIndex];
+                if (variety && variety.hectares) {
+                  return [
+                    `Plantings: ${context.parsed.y}`,
+                    `Total Area: ${variety.hectares} ha`
+                  ];
+                }
+                return `Plantings: ${context.parsed.y}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              precision: 0,
+              callback: function (value) {
+                return value;
+              }
+            },
+            title: {
+              display: true,
+              text: 'Number of Plantings',
+              font: {
+                size: 12,
+                weight: 'bold'
+              }
+            }
+          },
+          x: {
+            ticks: {
+              font: {
+                size: 10
+              },
+              maxRotation: 45,
+              minRotation: 45
+            },
+            title: {
+              display: true,
+              text: 'Rice Variety',
+              font: {
+                size: 12,
+                weight: 'bold'
+              }
             }
           }
         }

@@ -80,57 +80,7 @@
         </div>
     </div>
 
-
-    <!-- Charts -->
-    <!-- Activity Chart - Full Width -->
-    <div class="bg-white rounded-lg shadow p-6 mb-8">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-gray-900">Activity (last 6 months)</h2>
-        </div>
-        <canvas id="areaChart" height="100"></canvas>
-    </div>
-
-    <!-- Other Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Bar Chart -->
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">Key Metrics</h2>
-            </div>
-            <canvas id="barChart" height="160"></canvas>
-        </div>
-
-        <!-- Pie Chart -->
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">Composition</h2>
-            </div>
-            <canvas id="pieChart" height="160"></canvas>
-        </div>
-    </div>
-
-    <!-- New Charts -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-        <!-- Pie Chart - Gender Distribution -->
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">Farmer Gender Distribution</h2>
-            </div>
-            <div class="flex justify-center">
-                <canvas id="genderPieChart" height="200"></canvas>
-            </div>
-        </div>
-
-        <!-- Bar Chart - Crop Hectares -->
-        <div class="bg-white rounded-lg shadow p-6">
-            <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-semibold text-gray-900">Total Hectares per Rice Variety</h2>
-            </div>
-            <canvas id="cropHectaresBarChart" height="200"></canvas>
-        </div>
-    </div>
-
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <!-- Recent Activities -->
         <div class="bg-white rounded-lg shadow">
             <div class="px-6 py-4 border-b border-gray-200">
@@ -230,13 +180,74 @@
             </div>
         </div>
     </div>
+    <!-- Charts -->
+    <!-- Activity Chart - Full Width -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Activity (last 6 months)</h2>
+        </div>
+        <canvas id="areaChart" height="100"></canvas>
+    </div>
+
+    <!-- Other Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Bar Chart -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Key Metrics</h2>
+            </div>
+            <canvas id="barChart" height="160"></canvas>
+        </div>
+
+        <!-- Pie Chart -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Composition</h2>
+            </div>
+            <canvas id="pieChart" height="160"></canvas>
+        </div>
+    </div>
+
+    <!-- New Charts -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        <!-- Pie Chart - Gender Distribution -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Farmer Gender Distribution</h2>
+            </div>
+            <div class="flex justify-center">
+                <canvas id="genderPieChart" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Pie Chart - Activity Type Distribution -->
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">Activity Type Distribution</h2>
+            </div>
+            <div class="flex justify-center">
+                <canvas id="activityPieChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bar Chart - Top 10 Most Planted Rice Varieties (Below Report Cards) -->
+    <div class="bg-white rounded-lg shadow p-6 mt-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Top 10 Most Planted Rice Varieties</h2>
+            <span class="text-xs text-gray-500">By number of plantings</span>
+        </div>
+        <canvas id="topRiceVarietiesBarChart" height="100"></canvas>
+    </div>
 </div>
 @push('scripts')
 <script type="application/json" id="dashboard-stats-json">
 {!! json_encode([
   'stats' => $stats,
   'genderStats' => $genderStats,
+  'activityStats' => $activityStats,
   'cropHectares' => $cropHectares,
+  'topRiceVarieties' => $topRiceVarieties,
   'recentMonths' => $recentMonths,
 ]) !!}
 </script>
