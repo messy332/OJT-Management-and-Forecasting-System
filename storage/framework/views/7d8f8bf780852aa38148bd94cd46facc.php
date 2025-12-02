@@ -116,7 +116,6 @@
             <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="1"></button>
             <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="2"></button>
             <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="3"></button>
-            <button class="dot w-3 h-3 rounded-full bg-slate-300 transition-all hover:scale-125" data-index="4"></button>
         </div>
     </div>
 
