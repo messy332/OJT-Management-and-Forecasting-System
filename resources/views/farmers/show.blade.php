@@ -9,17 +9,17 @@
         </div>
         <div class="flex space-x-3">
             <a href="{{ route('farmers.edit', $farmer) }}" 
-               class=" text-clack px-4 py-2 font-medium">
+               class="text-black px-4 py-2 font-medium hover:underline">
                 Edit Profile
             </a>
             <a href="{{ route('crops.create') }}?farmer_id={{ $farmer->id }}" 
-                class=" text-clack px-4 py-2 font-medium">
+                class="text-black px-4 py-2 font-medium hover:underline">
                 Add Crop
             </a>
             <form action="{{ route('farmers.destroy', $farmer) }}" method="POST" onsubmit="return confirm('Delete this farmer? This cannot be undone.');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class=" text-clack px-4 py-2 font-medium">
+                <button type="submit" class="text-black px-4 py-2 font-medium hover:underline">
                     Delete
                 </button>
             </form>

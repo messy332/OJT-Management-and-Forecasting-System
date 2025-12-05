@@ -183,7 +183,7 @@
                 </div>
             </div>
 
-            <!-- Crop Information Section -->
+            {{-- <!-- Crop Information Section -->
             <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                 <h3 class="text-lg font-semibold text-blue-900 mb-3">📋 Crop Information</h3>
                 <div class="text-sm text-gray-700 space-y-2">
@@ -199,7 +199,7 @@
                         <strong>Note:</strong> Expected harvest date and yield are automatically calculated based on your selected variety and area planted.
                     </p>
                 </div>
-            </div>
+            </div> --}}
 
             <div class="flex justify-end space-x-4 mt-8">
                 <a href="{{ route('crops.index') }}" 

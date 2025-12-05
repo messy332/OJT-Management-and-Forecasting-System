@@ -9,15 +9,15 @@
         </div>
         <div class="flex space-x-3">
             <a href="{{ route('crops.create') }}" 
-            class=" text-clack px-4 py-2 font-medium">
+            class=" text-clack px-4 py-2 font-medium hover:underline">
                 Add Crop
             </a>
             <a href="{{ route('crops.edit', $crop) }}" 
-            class=" text-clack px-4 py-2 font-medium">
+            class=" text-clack px-4 py-2 font-medium hover:underline">
                 Edit Crop
             </a>
             <a href="{{ route('progress-logs.create') }}?crop_id={{ $crop->id }}" 
-                class=" text-clack px-4 py-2 font-medium">
+                class=" text-clack px-4 py-2 font-medium hover:underline">
                 Add Progress Log
             </a>
         </div>

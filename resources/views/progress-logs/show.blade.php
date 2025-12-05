@@ -9,17 +9,17 @@
         </div>
         <div class="flex space-x-3">
             <a href="{{ route('progress-logs.edit', $progressLog) }}" 
-            class=" text-clack px-4 py-2 font-medium">
+            class=" text-clack px-4 py-2 font-medium hover:underline">
                 Edit Log
             </a>
             <a href="{{ route('crops.show', $progressLog->crop) }}" 
-                class=" text-clack px-4 py-2 font-medium">
+                class=" text-clack px-4 py-2 font-medium hover:underline">
                 View Crop
             </a>
             <form action="{{ route('progress-logs.destroy', $progressLog) }}" method="POST" onsubmit="return confirm('Delete the {{ ucfirst(str_replace('_', ' ', $progressLog->activity_type)) }} log dated {{ $progressLog->log_date->format('M j, Y') }}? This action cannot be undone.');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class=" text-clack px-4 py-2 font-medium">
+                <button type="submit" class=" text-clack px-4 py-2 font-medium hover:underline">
                     Delete
                 </button>
             </form>
