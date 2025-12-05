@@ -716,6 +716,8 @@
 
             <form id="resetPasswordForm" onsubmit="submitResetPassword(event)">
                 @csrf
+                <input type="hidden" name="email" id="resetEmail">
+                
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">New Password</label>
                     <input type="password" name="password" id="newPassword" required oninput="checkResetPasswordStrength(); checkResetPasswordMatch();"
@@ -861,6 +863,8 @@
             .then(response => response.json())
             .then(data => {
                 if (data.success) {
+                    // Store email in reset password form
+                    document.getElementById('resetEmail').value = email;
                     closeModal('verifyOtpModal');
                     setTimeout(() => openModal('resetPasswordModal'), 300);
                 } else {
@@ -1200,6 +1204,7 @@
         // AJAX function to submit reset password form
         function submitResetPassword(event) {
             event.preventDefault();
+            const email = document.getElementById('resetEmail').value;
             const password = document.getElementById('newPassword').value;
             const passwordConfirmation = document.getElementById('confirmPassword').value;
             const passwordError = document.getElementById('passwordError');
@@ -1208,6 +1213,13 @@
             // Clear previous errors
             passwordError.style.display = 'none';
             confirmError.style.display = 'none';
+            
+            // Validate email exists
+            if (!email) {
+                passwordError.textContent = 'Session expired. Please start over.';
+                passwordError.style.display = 'block';
+                return;
+            }
             
             if (!password || !passwordConfirmation) {
                 passwordError.textContent = 'Please fill in all fields';
@@ -1244,7 +1256,11 @@
                     'Content-Type': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
                 },
-                body: JSON.stringify({ password: password, password_confirmation: passwordConfirmation })
+                body: JSON.stringify({ 
+                    email: email,
+                    password: password, 
+                    password_confirmation: passwordConfirmation 
+                })
             })
             .then(response => {
                 console.log('Response status:', response.status);

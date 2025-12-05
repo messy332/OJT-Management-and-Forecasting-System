@@ -72,15 +72,23 @@ class OtpPasswordResetController extends Controller
 
     public function resetPassword(Request $request)
     {
-        if (!session('otp_verified_email')) {
-            return response()->json(['success' => false, 'message' => 'Please verify OTP first'], 422);
+        // Get email from session or request body
+        $email = session('otp_verified_email') ?? $request->email;
+        
+        if (!$email) {
+            return response()->json(['success' => false, 'message' => 'Session expired. Please verify OTP again.'], 422);
         }
 
         $request->validate([
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        $user = User::where('email', session('otp_verified_email'))->first();
+        $user = User::where('email', $email)->first();
+        
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'User not found'], 422);
+        }
+        
         $user->update(['password' => Hash::make($request->password)]);
 
         session()->forget('otp_verified_email');

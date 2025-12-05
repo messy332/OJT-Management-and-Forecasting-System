@@ -24,7 +24,7 @@
         </form>
 
         <div class="flex flex-wrap gap-2">
-            <button type="submit" form="{{ 'crops-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+            <button type="submit" form="{{ 'crops-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
                 Apply Filters
             </button>
             @if(request()->hasAny(['q', 'progress_min', 'progress_max', 'yield_min', 'yield_max']))
@@ -32,7 +32,7 @@
                     Clear
                 </a>
             @endif
-            <a href="{{ route('crops.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+            <a href="{{ route('crops.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
                 Add New Crop
             </a>
         </div>
