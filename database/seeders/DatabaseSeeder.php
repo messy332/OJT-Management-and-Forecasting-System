@@ -15,6 +15,8 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             FarmerUserSeeder::class,
             FarmersMonitoringSeeder::class,
+            AssignDoasDocumentSeeder::class,
+            UpdateFarmerEmailsSeeder::class,
         ]);
     }
 

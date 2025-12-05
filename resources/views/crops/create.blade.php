@@ -28,13 +28,15 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Farmer Selection -->
                 <div class="md:col-span-4">
-                    <label for="farmer_id" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
+                    <label for="farmer_search" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer <span class="text-red-500">*</span></label>
+                    <input type="text" id="farmer_search" placeholder="Search farmer by name..." 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 mb-2">
                     <select name="farmer_id" id="farmer_id" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farmer_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
                             @if($errors->has('farmer_id')) aria-invalid="true" @endif required>
                         <option value="">Choose a farmer</option>
                         @foreach($farmers as $farmer)
-                            <option value="{{ $farmer->id }}" {{ old('farmer_id', request('farmer_id')) == $farmer->id ? 'selected' : '' }}>
+                            <option value="{{ $farmer->id }}" data-name="{{ strtolower($farmer->name) }}" data-email="{{ strtolower($farmer->email) }}" {{ old('farmer_id', request('farmer_id')) == $farmer->id ? 'selected' : '' }}>
                                 {{ $farmer->name }} ({{ $farmer->email }})
                             </option>
                         @endforeach
@@ -50,7 +52,7 @@
                 </div>
                 
                 <div>
-                    <label for="crop_name" class="block text-sm font-medium text-gray-700 mb-2">Crop Name</label>
+                    <label for="crop_name" class="block text-sm font-medium text-gray-700 mb-2">Crop Name <span class="text-red-500">*</span></label>
                     <input type="text" id="crop_name_display" value="Rice" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly disabled>
@@ -62,7 +64,7 @@
                 </div>
 
                 <div>
-                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Rice Variety</label>
+                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Rice Variety <span class="text-red-500">*</span></label>
                     <select name="variety" id="variety" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
                             @if($errors->has('variety')) aria-invalid="true" @endif required>
@@ -108,14 +110,30 @@
                             <option value="Balatinaw" {{ old('variety') === 'Balatinaw' ? 'selected' : '' }}>Balatinaw (black)</option>
                             <option value="Kintoman" {{ old('variety') === 'Kintoman' ? 'selected' : '' }}>Kintoman</option>
                         </optgroup>
+                        
+                        <optgroup label="E. Others">
+                            <option value="others" {{ old('variety') === 'others' ? 'selected' : '' }}>Others (Please specify)</option>
+                        </optgroup>
                     </select>
                     @error('variety')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
+                <!-- Custom Variety Input (hidden by default) -->
+                <div id="custom_variety_container" class="hidden">
+                    <label for="custom_variety" class="block text-sm font-medium text-gray-700 mb-2">Specify Rice Variety <span class="text-red-500">*</span></label>
+                    <input type="text" name="custom_variety" id="custom_variety" value="{{ old('custom_variety') }}" 
+                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('custom_variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                           placeholder="Enter the rice variety name"
+                           @if($errors->has('custom_variety')) aria-invalid="true" @endif>
+                    @error('custom_variety')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div>
-                    <label for="area_planted" class="block text-sm font-medium text-gray-700 mb-2">Area Planted (hectares)</label>
+                    <label for="area_planted" class="block text-sm font-medium text-gray-700 mb-2">Area Planted (hectares) <span class="text-red-500">*</span></label>
                     <input type="text" name="area_planted" id="area_planted" value="{{ old('area_planted') }}" 
                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('area_planted') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
                            inputmode="decimal" placeholder="e.g. 2.50"
@@ -127,7 +145,7 @@
                 </div>
 
                 <div>
-                    <label for="season" class="block text-sm font-medium text-gray-700 mb-2">Season</label>
+                    <label for="season" class="block text-sm font-medium text-gray-700 mb-2">Season <span class="text-red-500">*</span></label>
                     <select name="season" id="season" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('season') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
                             @if($errors->has('season')) aria-invalid="true" @endif required>
@@ -147,7 +165,7 @@
                 </div>
 
                 <div>
-                    <label for="planting_date" class="block text-sm font-medium text-gray-700 mb-2">Planting Date</label>
+                    <label for="planting_date" class="block text-sm font-medium text-gray-700 mb-2">Planting Date <span class="text-red-500">*</span></label>
                     <input type="date" name="planting_date" id="planting_date" value="{{ old('planting_date') }}" 
                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('planting_date') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
                            @if($errors->has('planting_date')) aria-invalid="true" @endif required>

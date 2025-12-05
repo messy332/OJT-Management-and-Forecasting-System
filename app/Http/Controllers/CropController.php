@@ -80,6 +80,7 @@ class CropController extends Controller
                 'farmer_id' => 'required|exists:farmers,id',
                 'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
                 'variety' => 'nullable|string|max:255',
+                'custom_variety' => 'nullable|string|max:255',
                 'area_planted' => 'required|numeric|min:0.01|max:1000',
                 'planting_date' => 'required|date|after_or_equal:today',
                 'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
@@ -101,6 +102,15 @@ class CropController extends Controller
                 'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
             ]);
+
+            // Handle custom variety
+            if ($validated['variety'] === 'others') {
+                if (empty($validated['custom_variety'])) {
+                    return back()->withErrors(['custom_variety' => 'Please specify the rice variety.'])->withInput();
+                }
+                $validated['variety'] = $validated['custom_variety'];
+            }
+            unset($validated['custom_variety']);
 
             // Check if farmer exists and is active
             $farmer = Farmer::find($validated['farmer_id']);
@@ -170,6 +180,7 @@ class CropController extends Controller
                 'farmer_id' => 'required|exists:farmers,id',
                 'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
                 'variety' => 'nullable|string|max:255',
+                'custom_variety' => 'nullable|string|max:255',
                 'area_planted' => 'required|numeric|min:0.01|max:1000',
                 'planting_date' => 'required|date|after_or_equal:today',
                 'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
@@ -195,6 +206,15 @@ class CropController extends Controller
                 'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
             ]);
+
+            // Handle custom variety
+            if ($validated['variety'] === 'others') {
+                if (empty($validated['custom_variety'])) {
+                    return back()->withErrors(['custom_variety' => 'Please specify the rice variety.'])->withInput();
+                }
+                $validated['variety'] = $validated['custom_variety'];
+            }
+            unset($validated['custom_variety']);
 
             // Validate status transitions
             if ($validated['status'] === 'harvested' && !$validated['actual_harvest_date']) {

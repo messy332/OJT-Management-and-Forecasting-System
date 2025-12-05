@@ -6,6 +6,64 @@ document.addEventListener('DOMContentLoaded', function () {
   const cropName = document.getElementById('crop_name');
   const areaPlanted = document.getElementById('area_planted');
   const expectedYield = document.getElementById('expected_yield');
+  const farmerSearch = document.getElementById('farmer_search');
+  const farmerSelect = document.getElementById('farmer_id');
+  const customVarietyContainer = document.getElementById('custom_variety_container');
+  const customVariety = document.getElementById('custom_variety');
+
+  // Farmer search functionality
+  if (farmerSearch && farmerSelect) {
+    farmerSearch.addEventListener('input', function () {
+      const searchTerm = this.value.toLowerCase().trim();
+      const options = farmerSelect.querySelectorAll('option');
+      
+      options.forEach(option => {
+        if (option.value === '') {
+          return;
+        }
+        
+        const farmerName = option.getAttribute('data-name') || '';
+        const farmerEmail = option.getAttribute('data-email') || '';
+        
+        if (searchTerm === '' || farmerName.includes(searchTerm) || farmerEmail.includes(searchTerm)) {
+          option.style.display = '';
+        } else {
+          option.style.display = 'none';
+        }
+      });
+    });
+
+    // Update search input when selection changes
+    farmerSelect.addEventListener('change', function () {
+      if (this.value) {
+        const selectedOption = this.options[this.selectedIndex];
+        const farmerName = selectedOption.text.split('(')[0].trim();
+        farmerSearch.value = farmerName;
+      } else {
+        farmerSearch.value = '';
+      }
+    });
+  }
+
+  // Custom variety input toggle
+  if (variety) {
+    variety.addEventListener('change', function () {
+      if (this.value === 'others') {
+        customVarietyContainer.classList.remove('hidden');
+        customVariety.required = true;
+      } else {
+        customVarietyContainer.classList.add('hidden');
+        customVariety.required = false;
+        customVariety.value = '';
+      }
+    });
+
+    // Check on page load if "others" is already selected
+    if (variety.value === 'others') {
+      customVarietyContainer.classList.remove('hidden');
+      customVariety.required = true;
+    }
+  }
 
   // Use UTC-only dates to avoid timezone off-by-one issues
   const now = new Date();

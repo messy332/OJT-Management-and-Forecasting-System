@@ -26,17 +26,21 @@
             <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Farmer Selection -->
                 <div class="md:col-span-4">
-                    <label for="farmer_id" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
-                    <select name="farmer_id" id="farmer_id" 
-                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farmer_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('farmer_id')) aria-invalid="true" @endif required>
-                        <option value="">Choose a farmer</option>
-                        @foreach($farmers as $farmer)
-                            <option value="{{ $farmer->id }}" {{ old('farmer_id', $crop->farmer_id) == $farmer->id ? 'selected' : '' }}>
-                                {{ $farmer->name }} ({{ $farmer->email }})
-                            </option>
-                        @endforeach
-                    </select>
+                    <label for="farmer_search" class="block text-sm font-medium text-gray-700 mb-2">Select Farmer</label>
+                    <div class="relative">
+                        <input type="text" id="farmer_search" placeholder="Search farmer by name..." 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500">
+                        <select name="farmer_id" id="farmer_id" 
+                                class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farmer_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                                @if($errors->has('farmer_id')) aria-invalid="true" @endif required>
+                            <option value="">Choose a farmer</option>
+                            @foreach($farmers as $farmer)
+                                <option value="{{ $farmer->id }}" data-name="{{ strtolower($farmer->name) }}" {{ old('farmer_id', $crop->farmer_id) == $farmer->id ? 'selected' : '' }}>
+                                    {{ $farmer->name }} ({{ $farmer->email }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                     @error('farmer_id')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
