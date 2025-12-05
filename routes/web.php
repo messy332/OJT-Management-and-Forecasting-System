@@ -28,6 +28,7 @@ Route::middleware(['auth'])->group(function () {
     // Admin Routes - Only accessible by admin role
     Route::middleware(['role:admin'])->group(function () {
         Route::resource('farmers', FarmerController::class);
+        Route::patch('farmers/{farmer}/status', [FarmerController::class, 'updateStatus'])->name('farmers.updateStatus');
         Route::resource('crops', CropController::class);
         Route::resource('progress-logs', ProgressLogController::class);
         Route::resource('users', UserController::class);

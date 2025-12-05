@@ -190,7 +190,7 @@ class FarmerController extends Controller
                 'gender' => 'required|in:male,female',
                 'farm_size' => 'required|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
                 'farm_type' => 'required|in:crop,livestock,mixed',
-                'supporting_document' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
+                'supporting_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
                 'status' => 'required|in:active,inactive',
             ], [
                 'name.required' => 'This field is required.',
@@ -234,6 +234,9 @@ class FarmerController extends Controller
                 $filename = time() . '_' . $file->getClientOriginalName();
                 $path = $file->storeAs('supporting_documents', $filename, 'public');
                 $validated['supporting_document'] = $path;
+            } else {
+                // Don't update supporting_document if no new file is uploaded
+                unset($validated['supporting_document']);
             }
 
             // Validate age matches birthdate using Carbon age calculation
@@ -250,6 +253,28 @@ class FarmerController extends Controller
                 ->with('success', 'Farmer updated successfully!');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'An error occurred while updating the farmer. Please try again.'])->withInput();
+        }
+    }
+
+    public function updateStatus(Request $request, Farmer $farmer)
+    {
+        $validated = $request->validate([
+            'status' => 'required|in:active,inactive',
+        ]);
+
+        try {
+            $farmer->update(['status' => $validated['status']]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Status updated successfully!',
+                'status' => $farmer->status,
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An error occurred while updating the status.',
+            ], 500);
         }
     }
 

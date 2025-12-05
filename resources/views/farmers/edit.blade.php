@@ -117,16 +117,16 @@
                 </div>
 
                 <div>
-                    <label for="supporting_document" class="block text-sm font-medium text-gray-700 mb-2">Supporting Document <span class="text-red-500">*</span></label>
+                    <label for="supporting_document" class="block text-sm font-medium text-gray-700 mb-2">Supporting Document</label>
                     <input type="file" name="supporting_document" id="supporting_document" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500" 
                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                     @error('supporting_document')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max 5MB)</p>
+                    <p class="text-gray-500 text-xs mt-1">Accepted formats: PDF, JPG, PNG, DOC, DOCX (Max 5MB) - Leave empty to keep current document</p>
                     @if($farmer->supporting_document)
-                        <p class="text-green-600 text-xs mt-1">Current document: <a href="{{ asset('storage/' . $farmer->supporting_document) }}" target="_blank" class="underline">View</a></p>
+                        <p class="text-green-600 text-xs mt-1">Current document: <a href="{{ asset('storage/' . $farmer->supporting_document) }}" target="_blank" class="underline hover:underline">View</a></p>
                     @endif
                 </div>
 

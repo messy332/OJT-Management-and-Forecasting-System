@@ -120,6 +120,22 @@
                     </div>
                 </div>
             </div>
+
+            <!-- Supporting Document -->
+            @if($farmer->supporting_document)
+                <div class="bg-white rounded-lg shadow p-6 mt-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Document</h2>
+                    
+                    <div class="space-y-3">
+                        <p class="text-sm text-gray-600">Proof of farm ownership</p>
+                        <a href="{{ asset('storage/' . $farmer->supporting_document) }}" 
+                           target="_blank" 
+                           class="inline-flex items-center py-2  text-black rounded-md hover:underline">
+                            View Document
+                        </a>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Crops Information -->

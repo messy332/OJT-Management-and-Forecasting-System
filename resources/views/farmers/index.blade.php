@@ -97,10 +97,13 @@
                                 <div class="text-sm text-gray-500">{{ $farmer->active_crops_count }} active</div>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
-                                    {{ $farmer->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
-                                    {{ ucfirst($farmer->status) }}
-                                </span>
+                                <select class="status-dropdown px-2 py-1 text-xs font-semibold rounded-full border-0 cursor-pointer
+                                    {{ $farmer->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}"
+                                    data-farmer-id="{{ $farmer->id }}"
+                                    onchange="updateFarmerStatus(this)">
+                                    <option value="active" {{ $farmer->status === 'active' ? 'selected' : '' }}>Active</option>
+                                    <option value="inactive" {{ $farmer->status === 'inactive' ? 'selected' : '' }}>Inactive</option>
+                                </select>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                 <a href="{{ route('farmers.show', $farmer) }}" class="text-blue-600 hover:text-blue-900 mr-3 inline-block" title="View">
@@ -144,4 +147,61 @@
         @endif
     </div>
 </div>
+
+@push('scripts')
+<script>
+function updateFarmerStatus(selectElement) {
+    const farmerId = selectElement.dataset.farmerId;
+    const newStatus = selectElement.value;
+    const originalStatus = selectElement.options[selectElement.selectedIndex].value;
+
+    fetch(`/farmers/${farmerId}/status`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+        },
+        body: JSON.stringify({ status: newStatus })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Update the dropdown styling based on new status
+            if (newStatus === 'active') {
+                selectElement.className = 'status-dropdown px-2 py-1 text-xs font-semibold rounded-full border-0 cursor-pointer bg-green-100 text-green-800';
+            } else {
+                selectElement.className = 'status-dropdown px-2 py-1 text-xs font-semibold rounded-full border-0 cursor-pointer bg-red-100 text-red-800';
+            }
+            
+            // Show success message
+            showNotification('Status updated successfully!', 'success');
+        } else {
+            selectElement.value = originalStatus;
+            showNotification(data.message || 'Failed to update status', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        selectElement.value = originalStatus;
+        showNotification('An error occurred while updating the status', 'error');
+    });
+}
+
+function showNotification(message, type) {
+    const alertClass = type === 'success' 
+        ? 'bg-green-100 border border-green-400 text-green-700' 
+        : 'bg-red-100 border border-red-400 text-red-700';
+    
+    const notification = document.createElement('div');
+    notification.className = `${alertClass} px-4 py-3 rounded fixed top-4 right-4 z-50`;
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+</script>
+@endpush
 @endsection
