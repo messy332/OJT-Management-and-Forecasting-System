@@ -103,8 +103,6 @@
                 if (data.success) {
                     // Reset timer for new OTP
                     initializeTimer();
-                    // Show notification
-                    alert('New OTP has been sent to your email automatically.');
                 }
             })
             .catch(error => console.error('Error:', error));
