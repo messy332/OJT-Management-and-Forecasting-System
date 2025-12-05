@@ -431,11 +431,11 @@
                             </a>
                         </li>
                         <li>
-                            <a href="mailto:support@farmtrack.com" class="text-gray-600 hover:text-green-600 transition flex items-center gap-2">
+                            <a href="mailto:farmtrack.noreply@gmail.com" class="text-gray-600 hover:text-green-600 transition flex items-center gap-2">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
                                 </svg>
-                                support@farmtrack.com
+                                farmtrack.noreply@gmail.com
                             </a>
                         </li>
                     </ul>
@@ -529,24 +529,20 @@
                 </button>
             </div>
 
-            <form method="POST" action="{{ route('register') }}">
+            <form id="registerForm" onsubmit="validateRegisterForm(event)">
                 @csrf
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Full Name</label>
-                    <input type="text" name="name" value="{{ old('name') }}" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('name') border-red-500 @enderror">
-                    @error('name')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    <input type="text" name="name" id="fullName" value="{{ old('name') }}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="nameError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
                 </div>
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('email') border-red-500 @enderror">
-                    @error('email')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    <input type="email" name="email" id="registerEmail" value="{{ old('email') }}"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="emailError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
                 </div>
 
                 <div class="mb-4">
@@ -559,28 +555,31 @@
                             </option>
                         @endforeach
                     </select>
-                    <!-- Hidden input to submit the role_id since disabled fields don't submit -->
                     @foreach(\App\Models\Role::whereIn('slug', ['farmer'])->get() as $role)
                         <input type="hidden" name="role_id" value="{{ $role->id }}">
                     @endforeach
-                    @error('role_id')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
                 </div>
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Password</label>
-                    <input type="password" name="password" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('password') border-red-500 @enderror">
-                    @error('password')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                    <input type="password" name="password" id="registerPassword"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500" oninput="checkPasswordStrength()">
+                    <p id="passwordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
+                    <div id="passwordStrength" class="mt-2 text-xs font-semibold" style="display:none;">
+                        <div class="flex gap-1">
+                            <div id="strengthBar1" class="h-1 flex-1 bg-gray-300 rounded"></div>
+                            <div id="strengthBar2" class="h-1 flex-1 bg-gray-300 rounded"></div>
+                            <div id="strengthBar3" class="h-1 flex-1 bg-gray-300 rounded"></div>
+                        </div>
+                        <p id="strengthText" class="mt-1"></p>
+                    </div>
                 </div>
 
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Confirm Password</label>
-                    <input type="password" name="password_confirmation" required
+                    <input type="password" name="password_confirmation" id="confirmPassword"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="confirmPasswordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
                 </div>
 
                 <button type="submit"
@@ -601,7 +600,7 @@
         </div>
     </div>
 
-    <!-- Forgot Password Modal -->
+    <!-- Forgot Password Modal - Step 1: Request OTP -->
     <div id="forgotModal" class="modal">
         <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8">
             <div class="flex justify-between items-center mb-6">
@@ -615,20 +614,27 @@
             </div>
 
             <div class="mb-4 text-center">
-                <p class="text-gray-600">Enter your email address and we'll send you a password reset link.</p>
+                <p class="text-gray-600">Enter your email address and we'll send you a 6-digit OTP code.</p>
             </div>
 
-            <form method="POST" action="{{ route('password.email') }}">
+            @if (session('status'))
+                <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg text-green-700 text-sm">
+                    {{ session('status') }}
+                </div>
+            @endif
+
+            <form id="requestOtpForm" onsubmit="submitRequestOtp(event)">
                 @csrf
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email Address</label>
-                    <input type="email" name="email" required
+                    <input type="email" name="email" id="forgotEmail" value="{{ old('email') }}" required
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="forgotEmailError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
                 </div>
 
                 <button type="submit"
                     class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
-                    Send Reset Link
+                    Send OTP
                 </button>
 
                 <div class="text-center">
@@ -640,6 +646,107 @@
                         </button>
                     </p>
                 </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Verify OTP Modal - Step 2: Enter OTP -->
+    <div id="verifyOtpModal" class="modal">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Verify OTP</h2>
+                <button onclick="closeModal('verifyOtpModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-4 text-center">
+                <p class="text-gray-600">Enter the 6-digit code sent to your email.</p>
+            </div>
+
+            <form id="verifyOtpForm" onsubmit="submitVerifyOtp(event)">
+                @csrf
+                <input type="hidden" name="email" id="otpEmail">
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">OTP Code</label>
+                    <input type="text" name="otp" id="otpCode" maxlength="6" placeholder="000000" required
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg text-center text-2xl tracking-widest focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="otpError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4">
+                    Verify OTP
+                </button>
+
+                <div class="text-center">
+                    <p class="text-gray-600 text-sm">
+                        Didn't receive the code?
+                        <button type="button" id="resendOtpBtn" onclick="resendOtpModal()"
+                            class="text-green-600 hover:text-green-700 font-semibold">
+                            Resend OTP
+                        </button>
+                        <span id="resendTimer" class="text-gray-500 text-xs ml-2"></span>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal - Step 3: Set New Password -->
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-8">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Set New Password</h2>
+                <button onclick="closeModal('resetPasswordModal')" class="text-gray-400 hover:text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="mb-4 text-center">
+                <p class="text-gray-600">Enter your new password to complete the reset.</p>
+            </div>
+
+            <form id="resetPasswordForm" onsubmit="submitResetPassword(event)">
+                @csrf
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">New Password</label>
+                    <input type="password" name="password" id="newPassword" required oninput="checkResetPasswordStrength(); checkResetPasswordMatch();"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    
+                    <!-- Password Strength Indicator -->
+                    <div id="resetPasswordStrength" style="display:none; margin-top: 8px;">
+                        <div class="flex gap-1 mb-2">
+                            <div id="resetStrengthBar1" class="h-1 flex-1 bg-gray-300 rounded"></div>
+                            <div id="resetStrengthBar2" class="h-1 flex-1 bg-gray-300 rounded"></div>
+                            <div id="resetStrengthBar3" class="h-1 flex-1 bg-gray-300 rounded"></div>
+                        </div>
+                        <p id="resetStrengthText" class="text-xs font-semibold"></p>
+                    </div>
+                    
+                    <p id="passwordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-semibold mb-2">Confirm Password</label>
+                    <input type="password" name="password_confirmation" id="confirmPassword" required oninput="checkResetPasswordMatch()"
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <p id="confirmPasswordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
+                    <p id="confirmPasswordSuccess" class="text-green-600 text-xs mt-1" style="display:none;"></p>
+                </div>
+
+                <button type="submit"
+                    class="w-full bg-green-600 hover:bg-green-700 text-white py-3 rounded-lg font-semibold transition mb-4"
+                    style="pointer-events: auto; cursor: pointer;">
+                    Reset Password
+                </button>
             </form>
         </div>
     </div>
@@ -698,26 +805,510 @@
             });
         });
 
+        // AJAX function to submit request OTP form
+        function submitRequestOtp(event) {
+            event.preventDefault();
+            const email = document.getElementById('forgotEmail').value;
+            const errorEl = document.getElementById('forgotEmailError');
+            
+            fetch('{{ route("password.request-otp") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                },
+                body: JSON.stringify({ email: email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('otpEmail').value = email;
+                    closeModal('forgotModal');
+                    setTimeout(() => openModal('verifyOtpModal'), 300);
+                } else {
+                    errorEl.textContent = data.message || 'Error sending OTP';
+                    errorEl.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                errorEl.textContent = 'Error: ' + error.message;
+                errorEl.style.display = 'block';
+            });
+        }
+
+        // AJAX function to submit verify OTP form
+        function submitVerifyOtp(event) {
+            event.preventDefault();
+            const email = document.getElementById('otpEmail').value;
+            const otp = document.getElementById('otpCode').value;
+            const errorEl = document.getElementById('otpError');
+            
+            // Validate OTP format
+            if (!/^\d{6}$/.test(otp)) {
+                errorEl.textContent = 'Invalid OTP format. Please enter exactly 6 digits.';
+                errorEl.style.display = 'block';
+                return;
+            }
+            
+            fetch('{{ route("password.verify-otp") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                },
+                body: JSON.stringify({ email: email, otp: otp })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    closeModal('verifyOtpModal');
+                    setTimeout(() => openModal('resetPasswordModal'), 300);
+                } else {
+                    errorEl.textContent = data.message || 'Invalid OTP';
+                    errorEl.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                errorEl.textContent = 'Error: ' + error.message;
+                errorEl.style.display = 'block';
+            });
+        }
+
+        // Resend OTP function
+        function resendOtpModal() {
+            const email = document.getElementById('otpEmail').value;
+            const resendBtn = document.getElementById('resendOtpBtn');
+            const errorEl = document.getElementById('otpError');
+            
+            if (!email) {
+                errorEl.textContent = 'Email not found. Please request OTP again.';
+                errorEl.style.display = 'block';
+                return;
+            }
+
+            resendBtn.disabled = true;
+            resendBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            errorEl.style.display = 'none';
+
+            fetch('{{ route("password.request-otp") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                },
+                body: JSON.stringify({ email: email })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Clear OTP input
+                    document.getElementById('otpCode').value = '';
+                    // Show success message
+                    errorEl.textContent = 'New OTP sent to your email!';
+                    errorEl.style.color = '#10b981';
+                    errorEl.style.display = 'block';
+                    // Start cooldown timer
+                    startResendCooldown();
+                } else {
+                    errorEl.textContent = data.message || 'Error resending OTP';
+                    errorEl.style.color = '#ef4444';
+                    errorEl.style.display = 'block';
+                    resendBtn.disabled = false;
+                    resendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            })
+            .catch(error => {
+                errorEl.textContent = 'Error: ' + error.message;
+                errorEl.style.color = '#ef4444';
+                errorEl.style.display = 'block';
+                resendBtn.disabled = false;
+                resendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            });
+        }
+
+        // Cooldown timer for resend button
+        function startResendCooldown() {
+            const resendBtn = document.getElementById('resendOtpBtn');
+            const timerDisplay = document.getElementById('resendTimer');
+            let cooldownSeconds = 30;
+
+            const interval = setInterval(() => {
+                cooldownSeconds--;
+                timerDisplay.textContent = `(${cooldownSeconds}s)`;
+
+                if (cooldownSeconds <= 0) {
+                    clearInterval(interval);
+                    resendBtn.disabled = false;
+                    resendBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                    timerDisplay.textContent = '';
+                }
+            }, 1000);
+        }
+
+        // OTP Input Validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const otpInput = document.getElementById('otpCode');
+            if (otpInput) {
+                otpInput.addEventListener('input', function(e) {
+                    // Remove any non-digit characters
+                    this.value = this.value.replace(/[^0-9]/g, '');
+                    // Clear error on input
+                    document.getElementById('otpError').style.display = 'none';
+                });
+
+                otpInput.addEventListener('keypress', function(e) {
+                    // Only allow digits
+                    if (!/[0-9]/.test(e.key)) {
+                        e.preventDefault();
+                        const errorEl = document.getElementById('otpError');
+                        errorEl.textContent = 'Invalid OTP format. Only numbers are allowed.';
+                        errorEl.style.color = '#ef4444';
+                        errorEl.style.display = 'block';
+                    }
+                });
+            }
+        });
+
+        // Validation functions for registration form
+        function validateFullName(name) {
+            if (!name) return 'This input field is required';
+            if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(name)) return 'Special characters not allowed';
+            if (/\d/.test(name)) return 'Numbers not allowed';
+            if (/  /.test(name)) return 'Double spaces not allowed';
+            if (!/^[A-Z]/.test(name)) return 'Must start with capital letter';
+            return '';
+        }
+
+        function validateEmail(email) {
+            if (!email) return 'This input field is required';
+            const validDomains = ['@gmail.com', '@csucc.edu.ph'];
+            const isValid = validDomains.some(domain => email.endsWith(domain));
+            if (!isValid) return 'Invalid email. Accepted: @gmail.com or @csucc.edu.ph';
+            return '';
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('registerPassword').value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            const strengthText = document.getElementById('strengthText');
+            const bar1 = document.getElementById('strengthBar1');
+            const bar2 = document.getElementById('strengthBar2');
+            const bar3 = document.getElementById('strengthBar3');
+
+            if (!password) {
+                strengthDiv.style.display = 'none';
+                return;
+            }
+
+            strengthDiv.style.display = 'block';
+            bar1.style.backgroundColor = '#d1d5db';
+            bar2.style.backgroundColor = '#d1d5db';
+            bar3.style.backgroundColor = '#d1d5db';
+
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const hasNumber = /\d/.test(password);
+            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+            const isLongEnough = password.length >= 8;
+
+            let strength = 0;
+            if (hasLetter && isLongEnough) strength++;
+            if (hasNumber && isLongEnough) strength++;
+            if (hasSpecial && isLongEnough) strength++;
+
+            if (strength === 1) {
+                bar1.style.backgroundColor = '#ef4444';
+                strengthText.textContent = 'Weak - Letter only';
+                strengthText.style.color = '#ef4444';
+            } else if (strength === 2) {
+                bar1.style.backgroundColor = '#f59e0b';
+                bar2.style.backgroundColor = '#f59e0b';
+                strengthText.textContent = 'Medium - Letter & Number';
+                strengthText.style.color = '#f59e0b';
+            } else if (strength === 3) {
+                bar1.style.backgroundColor = '#10b981';
+                bar2.style.backgroundColor = '#10b981';
+                bar3.style.backgroundColor = '#10b981';
+                strengthText.textContent = 'Strong - Letter, Number & Special Character';
+                strengthText.style.color = '#10b981';
+            } else {
+                strengthText.textContent = 'Password must be 8+ characters';
+                strengthText.style.color = '#ef4444';
+            }
+        }
+
+        function validateRegisterForm(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            const nameError = document.getElementById('nameError');
+            const emailError = document.getElementById('emailError');
+            const passwordError = document.getElementById('passwordError');
+            const confirmError = document.getElementById('confirmPasswordError');
+
+            // Clear previous errors
+            nameError.style.display = 'none';
+            emailError.style.display = 'none';
+            passwordError.style.display = 'none';
+            confirmError.style.display = 'none';
+
+            let hasError = false;
+
+            // Validate name
+            const nameMsg = validateFullName(name);
+            if (nameMsg) {
+                nameError.textContent = nameMsg;
+                nameError.style.display = 'block';
+                hasError = true;
+            }
+
+            // Validate email
+            const emailMsg = validateEmail(email);
+            if (emailMsg) {
+                emailError.textContent = emailMsg;
+                emailError.style.display = 'block';
+                hasError = true;
+            }
+
+            // Validate password
+            if (!password) {
+                passwordError.textContent = 'This input field is required';
+                passwordError.style.display = 'block';
+                hasError = true;
+            } else if (password.length < 8) {
+                passwordError.textContent = 'Password must be 8 characters or above';
+                passwordError.style.display = 'block';
+                hasError = true;
+            } else {
+                const hasLetter = /[a-zA-Z]/.test(password);
+                const hasNumber = /\d/.test(password);
+                const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+                if (!hasLetter || !hasNumber || !hasSpecial) {
+                    passwordError.textContent = 'Password must contain letter, number, and special character';
+                    passwordError.style.display = 'block';
+                    hasError = true;
+                }
+            }
+
+            // Validate confirm password
+            if (!confirmPassword) {
+                confirmError.textContent = 'This input field is required';
+                confirmError.style.display = 'block';
+                hasError = true;
+            } else if (password !== confirmPassword) {
+                confirmError.textContent = 'Passwords do not match';
+                confirmError.style.display = 'block';
+                hasError = true;
+            }
+
+            if (!hasError) {
+                document.getElementById('registerForm').submit();
+            }
+        }
+
+        // Password strength checker for reset password
+        function checkResetPasswordStrength() {
+            const password = document.getElementById('newPassword').value;
+            const strengthDiv = document.getElementById('resetPasswordStrength');
+            const strengthText = document.getElementById('resetStrengthText');
+            const bar1 = document.getElementById('resetStrengthBar1');
+            const bar2 = document.getElementById('resetStrengthBar2');
+            const bar3 = document.getElementById('resetStrengthBar3');
+
+            if (!password) {
+                strengthDiv.style.display = 'none';
+                return;
+            }
+
+            strengthDiv.style.display = 'block';
+            bar1.style.backgroundColor = '#d1d5db';
+            bar2.style.backgroundColor = '#d1d5db';
+            bar3.style.backgroundColor = '#d1d5db';
+
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const hasNumber = /\d/.test(password);
+            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+            const isLongEnough = password.length >= 8;
+
+            let strength = 0;
+            if (hasLetter && isLongEnough) strength++;
+            if (hasNumber && isLongEnough) strength++;
+            if (hasSpecial && isLongEnough) strength++;
+
+            if (strength === 1) {
+                bar1.style.backgroundColor = '#ef4444';
+                strengthText.textContent = 'Weak - Letter only';
+                strengthText.style.color = '#ef4444';
+            } else if (strength === 2) {
+                bar1.style.backgroundColor = '#f59e0b';
+                bar2.style.backgroundColor = '#f59e0b';
+                strengthText.textContent = 'Medium - Letter & Number';
+                strengthText.style.color = '#f59e0b';
+            } else if (strength === 3) {
+                bar1.style.backgroundColor = '#10b981';
+                bar2.style.backgroundColor = '#10b981';
+                bar3.style.backgroundColor = '#10b981';
+                strengthText.textContent = 'Strong - Letter, Number & Special Character';
+                strengthText.style.color = '#10b981';
+            } else {
+                strengthText.textContent = 'Password must be 8+ characters';
+                strengthText.style.color = '#ef4444';
+            }
+        }
+
+        // Real-time password matching checker for reset password
+        function checkResetPasswordMatch() {
+            try {
+                const passwordInput = document.getElementById('newPassword');
+                const confirmPasswordInput = document.getElementById('confirmPassword');
+                const confirmError = document.getElementById('confirmPasswordError');
+                const confirmSuccess = document.getElementById('confirmPasswordSuccess');
+
+                if (!passwordInput || !confirmPasswordInput || !confirmError || !confirmSuccess) {
+                    return;
+                }
+
+                const password = passwordInput.value || '';
+                const confirmPassword = confirmPasswordInput.value || '';
+
+                // Clear previous messages
+                confirmError.style.display = 'none';
+                confirmSuccess.style.display = 'none';
+
+                // Only show message if confirm password has value
+                if (confirmPassword.length === 0) {
+                    return;
+                }
+
+                // Compare passwords
+                if (password !== confirmPassword) {
+                    confirmError.textContent = 'Passwords do not match';
+                    confirmError.style.display = 'block';
+                } else if (password.length > 0) {
+                    confirmSuccess.textContent = 'Passwords match';
+                    confirmSuccess.style.display = 'block';
+                }
+            } catch (error) {
+                console.error('Error in checkResetPasswordMatch:', error);
+            }
+        }
+
+        // AJAX function to submit reset password form
+        function submitResetPassword(event) {
+            event.preventDefault();
+            const password = document.getElementById('newPassword').value;
+            const passwordConfirmation = document.getElementById('confirmPassword').value;
+            const passwordError = document.getElementById('passwordError');
+            const confirmError = document.getElementById('confirmPasswordError');
+            
+            // Clear previous errors
+            passwordError.style.display = 'none';
+            confirmError.style.display = 'none';
+            
+            if (!password || !passwordConfirmation) {
+                passwordError.textContent = 'Please fill in all fields';
+                passwordError.style.display = 'block';
+                return;
+            }
+            
+            if (password !== passwordConfirmation) {
+                confirmError.textContent = 'Passwords do not match';
+                confirmError.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 8) {
+                passwordError.textContent = 'Password must be at least 8 characters';
+                passwordError.style.display = 'block';
+                return;
+            }
+
+            // Validate password strength
+            const hasLetter = /[a-zA-Z]/.test(password);
+            const hasNumber = /\d/.test(password);
+            const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
+
+            if (!hasLetter || !hasNumber || !hasSpecial) {
+                passwordError.textContent = 'Password must contain letter, number, and special character';
+                passwordError.style.display = 'block';
+                return;
+            }
+            
+            fetch('{{ route("password.reset-otp") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                },
+                body: JSON.stringify({ password: password, password_confirmation: passwordConfirmation })
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('Response data:', data);
+                if (data.success) {
+                    closeModal('resetPasswordModal');
+                    alert('Password reset successfully! Please sign in with your new password.');
+                    setTimeout(() => {
+                        window.location.href = '{{ route("welcome") }}';
+                    }, 500);
+                } else {
+                    passwordError.textContent = data.message || 'Error resetting password';
+                    passwordError.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Fetch error:', error);
+                passwordError.textContent = 'Error: ' + error.message;
+                passwordError.style.display = 'block';
+            });
+        }
+
         // Handle form errors - show appropriate modal if there are validation errors
         document.addEventListener('DOMContentLoaded', function() {
             checkImageLoad();
-            @if ($errors->any())
+
+            // Handle OTP verified - switch to reset password modal (check this FIRST)
+            @if (session('otp_verified'))
+                console.log('OTP verified, switching to reset password modal');
+                setTimeout(() => {
+                    closeModal('verifyOtpModal');
+                    setTimeout(() => {
+                        openModal('resetPasswordModal');
+                    }, 100);
+                }, 300);
+            @elseif ($errors->any())
                 @if (request()->routeIs('login'))
                     openModal('loginModal');
                 @elseif (request()->routeIs('register'))
                     openModal('registerModal');
-                @elseif (request()->routeIs('password.email'))
+                @elseif (request()->routeIs('password.request-otp'))
                     openModal('forgotModal');
+                @elseif (request()->routeIs('password.verify-otp'))
+                    openModal('verifyOtpModal');
                 @endif
             @endif
 
-            // Handle success messages
+            // Handle OTP sent - switch to verification modal
             @if (session('status'))
-                openModal('forgotModal');
-                // Show success message
                 setTimeout(() => {
-                    alert('{{ session('status') }}');
-                }, 500);
+                    closeModal('forgotModal');
+                    openModal('verifyOtpModal');
+                }, 300);
+            @endif
+
+            // Handle password reset success
+            @if (session('password_reset_success'))
+                setTimeout(() => {
+                    closeModal('resetPasswordModal');
+                    window.location.href = '{{ route("welcome") }}';
+                }, 300);
             @endif
 
             // Realtime-like polling for stats
