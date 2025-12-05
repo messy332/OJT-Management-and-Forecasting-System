@@ -15,7 +15,7 @@
                 </svg>
             </div>
             <input type="text" id="dashboardSearch" 
-                   class="block w-full pl-10 pr-3 py-3 border border-gray-900 rounded-lg leading-5 bg-white placeholder-gray-900 focus:outline-none focus:placeholder-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-gray-900 sm:text-sm" 
+                   class="block w-full pl-10 pr-3 py-3 border border-gray-900 hover:border-gray-700 rounded-lg leading-5 bg-white placeholder-gray-900 focus:outline-none focus:placeholder-gray-900 focus:ring-2 focus:ring-gray-900 focus:border-gray-900 sm:text-sm" 
                    placeholder="Search farmers, crops, varieties, or activities...">
         </div>
         <div id="searchResults" class="hidden mt-2 bg-white rounded-lg shadow-lg border border-gray-200 max-h-96 overflow-y-auto"></div>

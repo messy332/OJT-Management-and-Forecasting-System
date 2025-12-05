@@ -8,7 +8,7 @@
         <form method="GET" action="{{ route('farmers.index') }}">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search farmers..." class="w-full pl-9 pr-3 py-2 border border-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900">
+                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Search farmers..." class="w-full pl-9 pr-3 py-2 border border-gray-900 hover:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900">
                     <span class="absolute left-3 top-2.5 text-gray-400">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/></svg>
                     </span>

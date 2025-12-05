@@ -720,7 +720,7 @@
                 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">New Password</label>
-                    <input type="password" name="password" id="newPassword" required oninput="checkResetPasswordStrength(); checkResetPasswordMatch();"
+                    <input type="password" name="password" id="resetNewPassword" required oninput="checkResetPasswordStrength(); checkResetPasswordMatch();"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
                     
                     <!-- Password Strength Indicator -->
@@ -733,15 +733,15 @@
                         <p id="resetStrengthText" class="text-xs font-semibold"></p>
                     </div>
                     
-                    <p id="passwordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
+                    <p id="resetPasswordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
                 </div>
 
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Confirm Password</label>
-                    <input type="password" name="password_confirmation" id="confirmPassword" required oninput="checkResetPasswordMatch()"
+                    <input type="password" name="password_confirmation" id="resetConfirmPassword" required oninput="checkResetPasswordMatch()"
                         class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500">
-                    <p id="confirmPasswordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
-                    <p id="confirmPasswordSuccess" class="text-green-600 text-xs mt-1" style="display:none;"></p>
+                    <p id="resetConfirmPasswordError" class="text-red-500 text-xs mt-1" style="display:none;"></p>
+                    <p id="resetConfirmPasswordSuccess" class="text-green-600 text-xs mt-1" style="display:none;"></p>
                 </div>
 
                 <button type="submit"
@@ -1116,7 +1116,7 @@
 
         // Password strength checker for reset password
         function checkResetPasswordStrength() {
-            const password = document.getElementById('newPassword').value;
+            const password = document.getElementById('resetNewPassword').value;
             const strengthDiv = document.getElementById('resetPasswordStrength');
             const strengthText = document.getElementById('resetStrengthText');
             const bar1 = document.getElementById('resetStrengthBar1');
@@ -1167,10 +1167,10 @@
         // Real-time password matching checker for reset password
         function checkResetPasswordMatch() {
             try {
-                const passwordInput = document.getElementById('newPassword');
-                const confirmPasswordInput = document.getElementById('confirmPassword');
-                const confirmError = document.getElementById('confirmPasswordError');
-                const confirmSuccess = document.getElementById('confirmPasswordSuccess');
+                const passwordInput = document.getElementById('resetNewPassword');
+                const confirmPasswordInput = document.getElementById('resetConfirmPassword');
+                const confirmError = document.getElementById('resetConfirmPasswordError');
+                const confirmSuccess = document.getElementById('resetConfirmPasswordSuccess');
 
                 if (!passwordInput || !confirmPasswordInput || !confirmError || !confirmSuccess) {
                     return;
@@ -1204,11 +1204,18 @@
         // AJAX function to submit reset password form
         function submitResetPassword(event) {
             event.preventDefault();
+            console.log('submitResetPassword called');
+            
+            const submitButton = event.target.querySelector('button[type="submit"]');
             const email = document.getElementById('resetEmail').value;
-            const password = document.getElementById('newPassword').value;
-            const passwordConfirmation = document.getElementById('confirmPassword').value;
-            const passwordError = document.getElementById('passwordError');
-            const confirmError = document.getElementById('confirmPasswordError');
+            const password = document.getElementById('resetNewPassword').value;
+            const passwordConfirmation = document.getElementById('resetConfirmPassword').value;
+            const passwordError = document.getElementById('resetPasswordError');
+            const confirmError = document.getElementById('resetConfirmPasswordError');
+            
+            console.log('Email:', email);
+            console.log('Password length:', password.length);
+            console.log('Confirm password length:', passwordConfirmation.length);
             
             // Clear previous errors
             passwordError.style.display = 'none';
@@ -1216,24 +1223,28 @@
             
             // Validate email exists
             if (!email) {
+                console.error('No email found in resetEmail field');
                 passwordError.textContent = 'Session expired. Please start over.';
                 passwordError.style.display = 'block';
                 return;
             }
             
             if (!password || !passwordConfirmation) {
+                console.error('Password fields empty');
                 passwordError.textContent = 'Please fill in all fields';
                 passwordError.style.display = 'block';
                 return;
             }
             
             if (password !== passwordConfirmation) {
+                console.error('Passwords do not match');
                 confirmError.textContent = 'Passwords do not match';
                 confirmError.style.display = 'block';
                 return;
             }
             
             if (password.length < 8) {
+                console.error('Password too short');
                 passwordError.textContent = 'Password must be at least 8 characters';
                 passwordError.style.display = 'block';
                 return;
@@ -1245,10 +1256,18 @@
             const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
 
             if (!hasLetter || !hasNumber || !hasSpecial) {
+                console.error('Password does not meet strength requirements');
                 passwordError.textContent = 'Password must contain letter, number, and special character';
                 passwordError.style.display = 'block';
                 return;
             }
+            
+            console.log('All validations passed, sending request...');
+            
+            // Disable button and show loading state
+            submitButton.disabled = true;
+            submitButton.textContent = 'Resetting...';
+            submitButton.classList.add('opacity-50', 'cursor-not-allowed');
             
             fetch('{{ route("password.reset-otp") }}', {
                 method: 'POST',
@@ -1269,18 +1288,30 @@
             .then(data => {
                 console.log('Response data:', data);
                 if (data.success) {
+                    console.log('Password reset successful!');
                     closeModal('resetPasswordModal');
                     alert('Password reset successfully! Please sign in with your new password.');
                     setTimeout(() => {
                         window.location.href = '{{ route("welcome") }}';
                     }, 500);
                 } else {
+                    console.error('Password reset failed:', data.message);
+                    // Re-enable button
+                    submitButton.disabled = false;
+                    submitButton.textContent = 'Reset Password';
+                    submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                    
                     passwordError.textContent = data.message || 'Error resetting password';
                     passwordError.style.display = 'block';
                 }
             })
             .catch(error => {
                 console.error('Fetch error:', error);
+                // Re-enable button
+                submitButton.disabled = false;
+                submitButton.textContent = 'Reset Password';
+                submitButton.classList.remove('opacity-50', 'cursor-not-allowed');
+                
                 passwordError.textContent = 'Error: ' + error.message;
                 passwordError.style.display = 'block';
             });
