@@ -96,9 +96,9 @@
                                 <div class="text-sm text-gray-900">{{ $farmer->crops_count }} total</div>
                                 <div class="text-sm text-gray-500">{{ $farmer->active_crops_count }} active</div>
                             </td>
-                            <td class="px-6 py-4 whitespace-nowrap">
-                                <select class="status-dropdown px-2 py-1 text-xs font-semibold rounded-full border-0 cursor-pointer
-                                    {{ $farmer->status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}"
+                            <td class="px-6 py-5 whitespace-nowrap">
+                                <select class="status-dropdown px-6 py-2 text-xs font-semibold rounded-md border border-gray-300 cursor-pointer transition-all
+                                    {{ $farmer->status === 'active' ? 'bg-green-50 text-green-700 border-green-300 hover:bg-green-100' : 'bg-red-50 text-red-700 border-red-300 hover:bg-red-100' }}"
                                     data-farmer-id="{{ $farmer->id }}"
                                     onchange="updateFarmerStatus(this)">
                                     <option value="active" {{ $farmer->status === 'active' ? 'selected' : '' }}>Active</option>
@@ -168,9 +168,9 @@ function updateFarmerStatus(selectElement) {
         if (data.success) {
             // Update the dropdown styling based on new status
             if (newStatus === 'active') {
-                selectElement.className = 'status-dropdown px-2 py-1 text-xs font-semibold rounded-full border-0 cursor-pointer bg-green-100 text-green-800';
+                selectElement.className = 'status-dropdown px-4 py-2 text-xs font-semibold rounded-md border border-green-300 cursor-pointer transition-all bg-green-50 text-green-700 hover:bg-green-100';
             } else {
-                selectElement.className = 'status-dropdown px-2 py-1 text-xs font-semibold rounded-full border-0 cursor-pointer bg-red-100 text-red-800';
+                selectElement.className = 'status-dropdown px-4 py-2 text-xs font-semibold rounded-md border border-red-300 cursor-pointer transition-all bg-red-50 text-red-700 hover:bg-red-100';
             }
             
             // Show success message
