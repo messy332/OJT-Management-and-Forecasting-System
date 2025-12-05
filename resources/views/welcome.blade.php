@@ -120,44 +120,45 @@
     <!-- Navigation -->
     <nav class="bg-white shadow-sm sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center space-x-2">
+            <div class="flex justify-between items-center h-20">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                        stroke="currentColor" class="size-6">
+                        stroke="currentColor" class="w-8 h-8 text-green-600">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25" />
                     </svg>
-
-
                     <span class="text-2xl font-bold text-gray-900">FarmTrack</span>
                 </div>
 
-                <div class="hidden md:flex items-center space-x-8">
-                    <a href="#features" class="text-gray-600 hover:text-gray-900 transition">Features</a>
-                    <a href="#how-it-works" class="text-gray-600 hover:text-gray-900 transition">How It Works</a>
-                    <a href="#contact" class="text-gray-600 hover:text-gray-900 transition">Contact</a>
+                <!-- Center Navigation Links -->
+                <div class="hidden md:flex items-center space-x-10">
+                    <a href="#features" class="text-gray-600 hover:text-green-600 font-medium transition">Features</a>
+                    <a href="#how-it-works" class="text-gray-600 hover:text-green-600 font-medium transition">How It Works</a>
+                    <a href="#contact" class="text-gray-600 hover:text-green-600 font-medium transition">Contact</a>
                 </div>
 
-                <div class="flex items-center space-x-4 hero-buttons">
+                <!-- Right Side Buttons -->
+                <div class="flex items-center space-x-3 hero-buttons">
                     @auth
                         <a href="{{ route('dashboard') }}"
-                            class="text-gray-700 hover:text-gray-900 px-4 py-2 rounded-lg transition">
+                            class="text-gray-700 hover:text-green-600 px-5 py-2 rounded-lg font-medium transition">
                             Dashboard
                         </a>
                         <form method="POST" action="{{ route('logout') }}" class="inline">
                             @csrf
                             <button type="submit"
-                                class="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg transition shadow-md">
+                                class="bg-red-600 hover:bg-red-700 text-white px-6 py-2.5 rounded-lg font-medium transition shadow-md">
                                 Logout
                             </button>
                         </form>
                     @else
                         <button onclick="openModal('loginModal')"
-                            class="text-gray-700 hover:text-gray-900 px-4 py-2 rounded-lg transition">
+                            class="text-gray-700 hover:text-green-600 px-5 py-2 rounded-lg font-medium transition">
                             Sign In
                         </button>
                         <button onclick="openModal('registerModal')"
-                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg transition shadow-md">
+                            class="bg-green-600 hover:bg-green-700 text-white px-6 py-2.5 rounded-lg font-medium transition shadow-md">
                             Get Started
                         </button>
                     @endauth
@@ -198,10 +199,10 @@
         </div>
 
         <div class="max-w-4xl relative z-20">
-            <h1 class="font-bold text-white mb-6 hero-text" style="font-size: 10rem; line-height: 1;">
+            <h1 class="font-bold text-white mb-6 hero-text" style="font-size: 10rem; line-height: 1; text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.5), 2px 2px 4px rgba(0, 0, 0, 0.3);">
                 FarmTrack
             </h1>
-            <p class="text-3xl md:text-4xl text-white mb-8 max-w-2xl mx-auto">
+            <p class="text-2xl md:text-4xl text-white mb-8 max-w-2xl mx-auto font-semibold" style="text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.6), 1px 1px 3px rgba(0, 0, 0, 0.4);">
                 Monitor Your Farm, Grow Your Success
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center hero-buttons">
@@ -389,48 +390,60 @@
     <!-- Footer -->
     <footer id="contact" class="bg-white border-t border-gray-200 py-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
-                <div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-8">
+                <div class="md:col-span-1">
                     <div class="flex items-center space-x-2 mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6 text-green-600">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 3.03v.568c0 .334.148.65.405.864l1.068.89c.442.369.535 1.01.216 1.49l-.51.766a2.25 2.25 0 0 1-1.161.886l-.143.048a1.107 1.107 0 0 0-.57 1.664c.369.555.169 1.307-.427 1.605L9 13.125l.423 1.059a.956.956 0 0 1-1.652.928l-.679-.906a1.125 1.125 0 0 0-1.906.172L4.5 15.75l-.612.153M12.75 3.031a9 9 0 0 0-8.862 12.872M12.75 3.031a9 9 0 0 1 6.69 14.036m0 0-.177-.529A2.25 2.25 0 0 0 17.128 15H16.5l-.324-.324a1.453 1.453 0 0 0-2.328.377l-.036.073a1.586 1.586 0 0 1-.982.816l-.99.282c-.55.157-.894.702-.8 1.267l.073.438c.08.474.49.821.97.821.846 0 1.598.542 1.865 1.345l.215.643m5.276-3.67a9.012 9.012 0 0 1-5.276 3.67m0 0a9 9 0 0 1-10.275-4.835M15.75 9c0 .896-.393 1.7-1.016 2.25" />
-                          </svg>
+                        </svg>
                         <span class="text-xl font-bold text-gray-900">FarmTrack</span>
                     </div>
-                    <p class="text-gray-600">The complete solution for monitoring farmers and managing crops with
-                        precision and ease.</p>
+                    <p class="text-gray-600 text-sm">The complete solution for monitoring farmers and managing crops with precision and ease.</p>
+                </div>
+
+                <div class="ml-[100px]">
+                    <h3 class="font-bold text-gray-900 mb-4">Product</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#features" class="text-gray-600 hover:text-green-600 transition">Features</a></li>
+                        <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-green-600 transition">Dashboard</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition">FAQ</a></li>
+                    </ul>
+                </div>
+
+                <div class="ml-[50px]">
+                    <h3 class="font-bold text-gray-900 mb-4">Company</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition">About</a></li>
+                        <li><a href="#contact" class="text-gray-600 hover:text-green-600 transition">Contact</a></li>
+                        <li><a href="#" class="text-gray-600 hover:text-green-600 transition">Privacy</a></li>
+                    </ul>
                 </div>
 
                 <div>
-                    <h3 class="font-bold text-gray-900 mb-4 ml-[15px]">Product</h3>
-                    <ul class="space-y-2 ml-[15px]">
-                        <li><a href="#features" class="text-gray-600 hover:text-gray-900">Features</a></li>
-                        <li><a href="{{ route('dashboard') }}" class="text-gray-600 hover:text-gray-900">Dashboard</a>
+                    <h3 class="font-bold text-gray-900 mb-4">Contact</h3>
+                    <ul class="space-y-3">
+                        <li>
+                            <a href="tel:+639123456789" class="text-gray-600 hover:text-green-600 transition flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
+                                </svg>
+                                +63 912 345 6789
+                            </a>
                         </li>
-                        <li><a href="#" class="text-gray-600 hover:text-gray-900">FAQ</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h3 class="font-bold text-gray-900 mb-4 ml-[-150px]">Company</h3>
-                    <ul class="space-y-2 ml-[-150px]">
-                        <li><a href="#" class="text-gray-600 hover:text-gray-900">About</a></li>
-                        <li><a href="#contact" class="text-gray-600 hover:text-gray-900">Contact</a></li>
-                        <li><a href="#" class="text-gray-600 hover:text-gray-900">Privacy</a></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h3 class="font-bold text-gray-900 mb-4 ml-[-320px]">Contact</h3>
-                    <ul class="space-y-2 ml-[-320px]">
-                        <li><a href="tel:+639123456789" class="text-gray-600 hover:text-gray-900">+63 912 345 6789</a></li>
-                        <li><a href="mailto:support@farmtrack.com" class="text-gray-600 hover:text-gray-900">support@farmtrack.com</a></li>
+                        <li>
+                            <a href="mailto:support@farmtrack.com" class="text-gray-600 hover:text-green-600 transition flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 0 1-2.25 2.25h-15a2.25 2.25 0 0 1-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25m19.5 0v.243a2.25 2.25 0 0 1-1.07 1.916l-7.5 4.615a2.25 2.25 0 0 1-2.36 0L3.32 8.91a2.25 2.25 0 0 1-1.07-1.916V6.75" />
+                                </svg>
+                                support@farmtrack.com
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>
 
-            <div class="border-t border-gray-200 pt-4 text-center">
-                <p class="text-gray-500 mb-[-30px]">© 2025 FarmTrack. All rights reserved.</p>
+            <div class="border-t border-gray-200 pt-8 mb-[-20px] text-center">
+                <p class="text-gray-500">© 2025 FarmTrack. All rights reserved.</p>
             </div>
         </div>
     </footer>
@@ -538,15 +551,18 @@
 
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Register as</label>
-                    <select name="role_id" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('role_id') border-red-500 @enderror">
-                        <option value="">Select Role</option>
+                    <select name="role_id" required disabled
+                        class="w-full px-4 py-3 border border-gray-200 rounded-lg bg-gray-100 text-gray-700 cursor-not-allowed">
                         @foreach(\App\Models\Role::whereIn('slug', ['farmer'])->get() as $role)
-                            <option value="{{ $role->id }}" {{ old('role_id', 3) == $role->id ? 'selected' : '' }}>
+                            <option value="{{ $role->id }}" selected>
                                 {{ ucfirst($role->name) }}
                             </option>
                         @endforeach
                     </select>
+                    <!-- Hidden input to submit the role_id since disabled fields don't submit -->
+                    @foreach(\App\Models\Role::whereIn('slug', ['farmer'])->get() as $role)
+                        <input type="hidden" name="role_id" value="{{ $role->id }}">
+                    @endforeach
                     @error('role_id')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
@@ -739,6 +755,50 @@
             fetchStats();
             setInterval(fetchStats, 15000);
         });
+
+        // Counting animation for stats
+        function animateCounter(element, target, duration = 2000, decimals = 0) {
+            let start = 0;
+            const increment = target / (duration / 16);
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    element.textContent = decimals > 0 ? target.toFixed(decimals) + '+' : Math.ceil(target) + '+';
+                    clearInterval(timer);
+                } else {
+                    element.textContent = decimals > 0 ? start.toFixed(decimals) + '+' : Math.ceil(start) + '+';
+                }
+            }, 16);
+        }
+
+        // Intersection Observer for stats animation
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statElements = [
+                        { id: 'stat-total-farmers', value: {{ $stats['total_farmers'] ?? 0 }}, decimals: 0 },
+                        { id: 'stat-total-farm-area', value: {{ $stats['total_farm_area'] ?? 0 }}, decimals: 1 },
+                        { id: 'stat-active-crops', value: {{ $stats['active_crops'] ?? 0 }}, decimals: 0 },
+                        { id: 'stat-total-logs', value: {{ $stats['total_logs'] ?? 0 }}, decimals: 0 }
+                    ];
+
+                    statElements.forEach(stat => {
+                        const element = document.getElementById(stat.id);
+                        if (element) {
+                            animateCounter(element, stat.value, 2000, stat.decimals);
+                        }
+                    });
+
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        // Observe the stats section
+        const statsSection = document.querySelector('.bg-green-500');
+        if (statsSection) {
+            statsObserver.observe(statsSection);
+        }
     </script>
 </body>
 

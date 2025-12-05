@@ -17,6 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => \App\Http\Middleware\CheckRole::class,
             'prevent-back-history' => \App\Http\Middleware\PreventBackHistory::class,
         ]);
+        
+        // Use custom Authenticate middleware to redirect to welcome page
+        $middleware->redirectGuestsTo(fn () => route('welcome'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
