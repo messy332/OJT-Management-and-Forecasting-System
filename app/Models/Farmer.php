@@ -21,6 +21,7 @@ class Farmer extends Model
         'gender',
         'farm_size',
         'farm_type',
+        'supporting_document',
         'status',
     ];
 

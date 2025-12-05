@@ -97,35 +97,57 @@ class FarmerController extends Controller
                 ],
                 'email' => 'required|email|unique:farmers,email|max:255',
                 // Phone: digits only, 10-15 length
-                'phone' => 'nullable|string|regex:/^\d{10,15}$/',
-                'address' => 'nullable|string|max:500',
+                'phone' => 'required|string|regex:/^\d{10,15}$/',
+                // Address: allow single spaces only, no double spaces
+                'address' => 'required|string|max:500|regex:/^[^\s]+(?: [^\s]+)*$/',
                 'birthdate' => 'required|date|before:today|after:1900-01-01',
                 'age' => 'required|integer|min:18|max:75',
                 'gender' => 'required|in:male,female',
                 // Farm size: numeric, 0.01-10000, up to 2 decimals
-                'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
-                'farm_type' => 'nullable|in:crop,livestock,mixed',
+                'farm_size' => 'required|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
+                'farm_type' => 'required|in:crop,livestock,mixed',
+                'supporting_document' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
             ], [
-                'name.required' => 'Farmer name is required.',
+                'name.required' => 'This field is required.',
                 'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces (e.g., "Juan Dela Cruz").',
-                'email.required' => 'Email address is required.',
+                'email.required' => 'This field is required.',
+                'email.email' => 'This field is required.',
                 'email.unique' => 'This email is already registered.',
-                'birthdate.required' => 'Birth date is required.',
+                'phone.required' => 'This field is required.',
+                'phone.regex' => 'Phone must be digits only (10-15 digits).',
+                'address.required' => 'This field is required.',
+                'address.regex' => 'Address cannot contain double spaces.',
+                'birthdate.required' => 'This field is required.',
+                'birthdate.date' => 'This field is required.',
                 'birthdate.before' => 'Birth date must be in the past.',
                 'birthdate.after' => 'Birth date must be after 1900.',
+                'age.required' => 'This field is required.',
+                'age.integer' => 'This field is required.',
                 'age.min' => 'Farmer must be at least 18 years old.',
                 'age.max' => 'Age cannot exceed 75 years.',
-                'phone.regex' => 'Phone must be digits only (10-15 digits).',
+                'gender.required' => 'This field is required.',
+                'gender.in' => 'This field is required.',
+                'farm_size.required' => 'This field is required.',
+                'farm_size.numeric' => 'This field is required.',
                 'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
                 'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
                 'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
+                'farm_type.required' => 'This field is required.',
+                'farm_type.in' => 'This field is required.',
+                'supporting_document.required' => 'This field is required.',
+                'supporting_document.file' => 'This field is required.',
+                'supporting_document.mimes' => 'Supporting document must be a PDF, JPG, PNG, DOC, or DOCX file.',
+                'supporting_document.max' => 'Supporting document must not exceed 5MB.',
             ]);
 
         try {
-            // Normalize optional fields
-            $validated['phone'] = $validated['phone'] ?? null;
-            $validated['address'] = $validated['address'] ?? null;
-            $validated['farm_type'] = $validated['farm_type'] ?? null;
+            // Handle file upload
+            if ($request->hasFile('supporting_document')) {
+                $file = $request->file('supporting_document');
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $path = $file->storeAs('supporting_documents', $filename, 'public');
+                $validated['supporting_document'] = $path;
+            }
 
             // Validate age matches birthdate using Carbon age calculation
             $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
@@ -161,31 +183,59 @@ class FarmerController extends Controller
                     'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
                 ],
                 'email' => 'required|email|unique:farmers,email,' . $farmer->id . '|max:255',
-                'phone' => 'nullable|string|regex:/^\d{10,15}$/',
-                'address' => 'nullable|string|max:500',
+                'phone' => 'required|string|regex:/^\d{10,15}$/',
+                'address' => 'required|string|max:500|regex:/^[^\s]+(?: [^\s]+)*$/',
                 'birthdate' => 'required|date|before:today|after:1900-01-01',
                 'age' => 'required|integer|min:18|max:75',
                 'gender' => 'required|in:male,female',
-                'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
-                'farm_type' => 'nullable|in:crop,livestock,mixed',
+                'farm_size' => 'required|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
+                'farm_type' => 'required|in:crop,livestock,mixed',
+                'supporting_document' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
                 'status' => 'required|in:active,inactive',
             ], [
-                'name.required' => 'Farmer name is required.',
+                'name.required' => 'This field is required.',
                 'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces (e.g., "Juan Dela Cruz").',
-                'email.required' => 'Email address is required.',
+                'email.required' => 'This field is required.',
+                'email.email' => 'This field is required.',
                 'email.unique' => 'This email is already registered.',
-                'birthdate.required' => 'Birth date is required.',
+                'phone.required' => 'This field is required.',
+                'phone.regex' => 'Phone must be digits only (10-15 digits).',
+                'address.required' => 'This field is required.',
+                'address.regex' => 'Address cannot contain double spaces.',
+                'birthdate.required' => 'This field is required.',
+                'birthdate.date' => 'This field is required.',
                 'birthdate.before' => 'Birth date must be in the past.',
                 'birthdate.after' => 'Birth date must be after 1900.',
+                'age.required' => 'This field is required.',
+                'age.integer' => 'This field is required.',
                 'age.min' => 'Farmer must be at least 18 years old.',
                 'age.max' => 'Age cannot exceed 75 years.',
-                'phone.regex' => 'Phone must be digits only (10-15 digits).',
+                'gender.required' => 'This field is required.',
+                'gender.in' => 'This field is required.',
+                'farm_size.required' => 'This field is required.',
+                'farm_size.numeric' => 'This field is required.',
                 'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
                 'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
                 'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
+                'farm_type.required' => 'This field is required.',
+                'farm_type.in' => 'This field is required.',
+                'supporting_document.required' => 'This field is required.',
+                'supporting_document.file' => 'This field is required.',
+                'supporting_document.mimes' => 'Supporting document must be a PDF, JPG, PNG, DOC, or DOCX file.',
+                'supporting_document.max' => 'Supporting document must not exceed 5MB.',
+                'status.required' => 'This field is required.',
+                'status.in' => 'This field is required.',
             ]);
 
         try {
+            // Handle file upload
+            if ($request->hasFile('supporting_document')) {
+                $file = $request->file('supporting_document');
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $path = $file->storeAs('supporting_documents', $filename, 'public');
+                $validated['supporting_document'] = $path;
+            }
+
             // Validate age matches birthdate using Carbon age calculation
             $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
             if ((int)$validated['age'] !== (int)$calculatedAge) {
