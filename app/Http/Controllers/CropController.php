@@ -79,26 +79,31 @@ class CropController extends Controller
             $validated = $request->validate([
                 'farmer_id' => 'required|exists:farmers,id',
                 'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
-                'variety' => 'nullable|string|max:255',
-                'custom_variety' => 'nullable|string|max:255',
+                'variety' => 'required|string|max:255',
+                'custom_variety' => 'nullable|string|max:255|regex:/^[A-Z][a-zA-Z]+(?: [a-zA-Z]+)*$/',
                 'area_planted' => 'required|numeric|min:0.01|max:1000',
                 'planting_date' => 'required|date|after_or_equal:today',
-                'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
+                'expected_harvest_date' => 'required|date|after:planting_date|before:2030-12-31',
                 'season' => 'required|in:wet,dry,year-round',
-                'expected_yield' => 'nullable|numeric|min:0|max:100000',
+                'expected_yield' => 'required|numeric|min:0|max:100000',
                 'notes' => 'nullable|string|max:1000',
             ], [
-                'farmer_id.required' => 'Please select a farmer.',
+                'farmer_id.required' => 'This field is required.',
                 'farmer_id.exists' => 'Selected farmer does not exist.',
-                'crop_name.required' => 'Crop name is required.',
+                'crop_name.required' => 'This field is required.',
                 'crop_name.regex' => 'Crop name should only contain letters and spaces.',
-                'area_planted.required' => 'Area planted is required.',
+                'variety.required' => 'This field is required.',
+                'custom_variety.regex' => 'Rice variety must start with a capital letter, contain only letters and spaces, and no double spaces.',
+                'area_planted.required' => 'This field is required.',
                 'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
                 'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
-                'planting_date.required' => 'Planting date is required.',
-                'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
+                'planting_date.required' => 'This field is required.',
+                'planting_date.after_or_equal' => 'Planting date must be today or a future date.',
+                'expected_harvest_date.required' => 'This field is required.',
                 'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
                 'expected_harvest_date.before' => 'Expected harvest date must be before 2030.',
+                'season.required' => 'This field is required.',
+                'expected_yield.required' => 'This field is required.',
                 'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
             ]);
@@ -106,7 +111,7 @@ class CropController extends Controller
             // Handle custom variety
             if ($validated['variety'] === 'others') {
                 if (empty($validated['custom_variety'])) {
-                    return back()->withErrors(['custom_variety' => 'Please specify the rice variety.'])->withInput();
+                    return back()->withErrors(['custom_variety' => 'This field is required.'])->withInput();
                 }
                 $validated['variety'] = $validated['custom_variety'];
             }
@@ -179,29 +184,34 @@ class CropController extends Controller
             $validated = $request->validate([
                 'farmer_id' => 'required|exists:farmers,id',
                 'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
-                'variety' => 'nullable|string|max:255',
-                'custom_variety' => 'nullable|string|max:255',
+                'variety' => 'required|string|max:255',
+                'custom_variety' => 'nullable|string|max:255|regex:/^[A-Z][a-zA-Z]+(?: [a-zA-Z]+)*$/',
                 'area_planted' => 'required|numeric|min:0.01|max:1000',
-                'planting_date' => 'required|date|after_or_equal:today',
-                'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
+                'planting_date' => 'required|date',
+                'expected_harvest_date' => 'required|date|after:planting_date|before:2030-12-31',
                 'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
                 'season' => 'required|in:wet,dry,year-round',
                 'status' => 'required|in:planted,growing,harvested,failed',
-                'expected_yield' => 'nullable|numeric|min:0|max:100000',
+                'expected_yield' => 'required|numeric|min:0|max:100000',
                 'actual_yield' => 'nullable|numeric|min:0|max:100000',
                 'notes' => 'nullable|string|max:1000',
             ], [
-                'farmer_id.required' => 'Please select a farmer.',
+                'farmer_id.required' => 'This field is required.',
                 'farmer_id.exists' => 'Selected farmer does not exist.',
-                'crop_name.required' => 'Crop name is required.',
+                'crop_name.required' => 'This field is required.',
                 'crop_name.regex' => 'Crop name should only contain letters and spaces.',
-                'area_planted.required' => 'Area planted is required.',
+                'variety.required' => 'This field is required.',
+                'custom_variety.regex' => 'Rice variety must start with a capital letter, contain only letters and spaces, and no double spaces.',
+                'area_planted.required' => 'This field is required.',
                 'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
                 'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
-                'planting_date.required' => 'Planting date is required.',
-                'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
+                'planting_date.required' => 'This field is required.',
+                'expected_harvest_date.required' => 'This field is required.',
                 'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
-                // Note: relation to planting and 3-month rule are handled below with custom messages
+                'expected_harvest_date.before' => 'Expected harvest date must be before 2030.',
+                'season.required' => 'This field is required.',
+                'status.required' => 'This field is required.',
+                'expected_yield.required' => 'This field is required.',
                 'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
                 'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
@@ -210,7 +220,7 @@ class CropController extends Controller
             // Handle custom variety
             if ($validated['variety'] === 'others') {
                 if (empty($validated['custom_variety'])) {
-                    return back()->withErrors(['custom_variety' => 'Please specify the rice variety.'])->withInput();
+                    return back()->withErrors(['custom_variety' => 'This field is required.'])->withInput();
                 }
                 $validated['variety'] = $validated['custom_variety'];
             }

@@ -45,7 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  // Custom variety input toggle
+  // Custom variety input toggle and validation
   if (variety) {
     variety.addEventListener('change', function () {
       if (this.value === 'others') {
@@ -63,6 +63,26 @@ document.addEventListener('DOMContentLoaded', function () {
       customVarietyContainer.classList.remove('hidden');
       customVariety.required = true;
     }
+  }
+
+  // Custom variety validation - capital letter start, letters and spaces only, no double spaces
+  if (customVariety) {
+    customVariety.addEventListener('input', function () {
+      let value = this.value;
+      
+      // Remove numbers and special characters, keep only letters and spaces
+      value = value.replace(/[^a-zA-Z\s]/g, '');
+      
+      // Replace multiple spaces with single space
+      value = value.replace(/\s+/g, ' ');
+      
+      // Ensure first character is capital
+      if (value.length > 0) {
+        value = value.charAt(0).toUpperCase() + value.slice(1);
+      }
+      
+      this.value = value;
+    });
   }
 
   // Use UTC-only dates to avoid timezone off-by-one issues

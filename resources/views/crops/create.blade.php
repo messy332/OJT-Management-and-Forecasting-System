@@ -33,7 +33,7 @@
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 mb-2">
                     <select name="farmer_id" id="farmer_id" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('farmer_id') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('farmer_id')) aria-invalid="true" @endif required>
+                            @if($errors->has('farmer_id')) aria-invalid="true" @endif>
                         <option value="">Choose a farmer</option>
                         @foreach($farmers as $farmer)
                             <option value="{{ $farmer->id }}" data-name="{{ strtolower($farmer->name) }}" data-email="{{ strtolower($farmer->email) }}" {{ old('farmer_id', request('farmer_id')) == $farmer->id ? 'selected' : '' }}>
@@ -67,7 +67,7 @@
                     <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Rice Variety <span class="text-red-500">*</span></label>
                     <select name="variety" id="variety" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('variety')) aria-invalid="true" @endif required>
+                            @if($errors->has('variety')) aria-invalid="true" @endif>
                         <option value="">Select Rice Variety</option>
                         
                         <optgroup label="A. Premium / Aromatic Market Varieties">
@@ -137,7 +137,7 @@
                     <input type="text" name="area_planted" id="area_planted" value="{{ old('area_planted') }}" 
                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('area_planted') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
                            inputmode="decimal" placeholder="e.g. 2.50"
-                           @if($errors->has('area_planted')) aria-invalid="true" @endif required>
+                           @if($errors->has('area_planted')) aria-invalid="true" @endif>
                     @error('area_planted')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -148,7 +148,7 @@
                     <label for="season" class="block text-sm font-medium text-gray-700 mb-2">Season <span class="text-red-500">*</span></label>
                     <select name="season" id="season" 
                             class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('season') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('season')) aria-invalid="true" @endif required>
+                            @if($errors->has('season')) aria-invalid="true" @endif>
                         <option value="">Select Season</option>
                         <option value="wet" {{ old('season') === 'wet' ? 'selected' : '' }}>Wet Season</option>
                         <option value="dry" {{ old('season') === 'dry' ? 'selected' : '' }}>Dry Season</option>
@@ -168,7 +168,7 @@
                     <label for="planting_date" class="block text-sm font-medium text-gray-700 mb-2">Planting Date <span class="text-red-500">*</span></label>
                     <input type="date" name="planting_date" id="planting_date" value="{{ old('planting_date') }}" 
                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('planting_date') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           @if($errors->has('planting_date')) aria-invalid="true" @endif required>
+                           @if($errors->has('planting_date')) aria-invalid="true" @endif>
                     @error('planting_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -176,7 +176,7 @@
                 </div>
 
                 <div>
-                    <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date</label>
+                    <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date <span class="text-red-500">*</span></label>
                     <input type="date" name="expected_harvest_date" id="expected_harvest_date" value="{{ old('expected_harvest_date') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly
@@ -189,7 +189,7 @@
 
                 <!-- Yield Expectations -->
                 <div>
-                    <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg)</label>
+                    <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg) <span class="text-red-500">*</span></label>
                     <input type="text" name="expected_yield" id="expected_yield" value="{{ old('expected_yield') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly
