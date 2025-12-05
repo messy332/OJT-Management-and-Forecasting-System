@@ -129,7 +129,6 @@
                     @error('farm_type')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-gray-500 text-xs mt-1">Farm type is set to Crop (Rice focus)</p>
                 </div>
             </div>
 

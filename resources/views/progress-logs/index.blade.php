@@ -5,7 +5,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">Progress Logs</h1>
     <div class="mb-6 space-y-3">
-        <form method="GET" action="{{ route('progress-logs.index') }}">
+        <form id="progress-logs-filter-form" method="GET" action="{{ route('progress-logs.index') }}">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Search logs..." class="w-full pl-9 pr-3 py-2 border border-gray-300 hover:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
@@ -31,7 +31,7 @@
         </form>
 
         <div class="flex flex-wrap gap-2">
-            <button type="submit" form="{{ 'progress-logs-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+            <button type="submit" form="progress-logs-filter-form" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
                 Apply Filters
             </button>
             @if(request()->hasAny(['q', 'growth_stage', 'variety']))

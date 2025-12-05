@@ -182,6 +182,16 @@
     </div>
     <!-- Charts -->
     <!-- Activity Chart - Full Width -->
+
+    <!-- Bar Chart - Top 10 Most Planted Rice Varieties (Below Report Cards) -->
+    <div class="bg-white rounded-lg shadow p-6 mt-8 mb-8">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-900">Top 10 Most Planted Rice Varieties</h2>
+            <span class="text-xs text-gray-500">By number of plantings</span>
+        </div>
+        <canvas id="topRiceVarietiesBarChart" height="100"></canvas>
+    </div>
+
     <div class="bg-white rounded-lg shadow p-6 mb-8">
         <div class="flex items-center justify-between mb-4">
             <h2 class="text-lg font-semibold text-gray-900">Activity (last 6 months)</h2>
@@ -231,14 +241,7 @@
         </div>
     </div>
 
-    <!-- Bar Chart - Top 10 Most Planted Rice Varieties (Below Report Cards) -->
-    <div class="bg-white rounded-lg shadow p-6 mt-8">
-        <div class="flex items-center justify-between mb-4">
-            <h2 class="text-lg font-semibold text-gray-900">Top 10 Most Planted Rice Varieties</h2>
-            <span class="text-xs text-gray-500">By number of plantings</span>
-        </div>
-        <canvas id="topRiceVarietiesBarChart" height="100"></canvas>
-    </div>
+    
 </div>
 @push('scripts')
 <script type="application/json" id="dashboard-stats-json">

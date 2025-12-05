@@ -4,7 +4,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">Crops Management</h1>
     <div class="mb-6 space-y-3">
-        <form method="GET" action="{{ route('crops.index') }}">
+        <form id="crops-filter-form" method="GET" action="{{ route('crops.index') }}">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Search crops..." class="w-full pl-9 pr-3 py-2 border border-gray-300 hover:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
@@ -24,7 +24,7 @@
         </form>
 
         <div class="flex flex-wrap gap-2">
-            <button type="submit" form="{{ 'crops-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+            <button type="submit" form="crops-filter-form" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
                 Apply Filters
             </button>
             @if(request()->hasAny(['q', 'progress_min', 'progress_max', 'yield_min', 'yield_max']))
