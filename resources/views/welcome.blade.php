@@ -198,13 +198,11 @@
         </div>
 
         <div class="max-w-4xl relative z-20">
-            <h1 class="text-5xl md:text-6xl font-bold text-white mb-6 hero-text">
-                Monitor Your Farm,<br>
-                <span class="text-green-300">Grow Your Success</span>
+            <h1 class="font-bold text-white mb-6 hero-text" style="font-size: 10rem; line-height: 1;">
+                FarmTrack
             </h1>
-            <p class="text-xl text-white mb-8 max-w-2xl mx-auto">
-                Track farmers, manage crops, and optimize your agricultural operations with real-time monitoring and
-                insights.
+            <p class="text-3xl md:text-4xl text-white mb-8 max-w-2xl mx-auto">
+                Monitor Your Farm, Grow Your Success
             </p>
             <div class="flex flex-col sm:flex-row gap-4 justify-center hero-buttons">
                 @auth
