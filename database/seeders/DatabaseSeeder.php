@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             RolesTableSeeder::class,
             AdminUserSeeder::class,
             FarmerUserSeeder::class,
+            DefaultFarmerAccountSeeder::class,
             FarmersMonitoringSeeder::class,
             AssignDoasDocumentSeeder::class,
             UpdateFarmerEmailsSeeder::class,

@@ -121,7 +121,7 @@
                 <p class="text-gray-500 text-center py-8">No recent activities recorded</p>
             @endforelse
         </div>
-        @if($recentActivities->count() > 5)
+        @if($recentActivities->count() > 0)
             <div class="mt-4 text-center">
                 <a href="{{ route('farmer.progress-logs.index') }}" class="text-green-600 hover:text-green-900 text-sm font-medium">
                     View all activities →
