@@ -85,7 +85,7 @@ class CropController extends Controller
                 'planting_date' => 'required|date|after_or_equal:today',
                 'expected_harvest_date' => 'required|date|after:planting_date|before:2030-12-31',
                 'season' => 'required|in:wet,dry,year-round',
-                'expected_yield' => 'required|numeric|min:0|max:100000',
+                'expected_yield' => 'required|numeric|min:0|max:500000',
                 'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
                 'notes' => 'nullable|string|max:1000',
             ], [
@@ -105,7 +105,7 @@ class CropController extends Controller
                 'expected_harvest_date.before' => 'Expected harvest date must be before 2030.',
                 'season.required' => 'This field is required.',
                 'expected_yield.required' => 'This field is required.',
-                'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
+                'expected_yield.max' => 'Expected yield cannot exceed 500,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
             ]);
 
@@ -201,8 +201,8 @@ class CropController extends Controller
                 'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
                 'season' => 'required|in:wet,dry,year-round',
                 'status' => 'required|in:planted,harvested,failed',
-                'expected_yield' => 'required|numeric|min:0|max:100000',
-                'actual_yield' => 'nullable|numeric|min:0|max:100000',
+                'expected_yield' => 'required|numeric|min:0|max:500000',
+                'actual_yield' => 'nullable|numeric|min:0|max:500000',
                 'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
                 'remove_harvest_image' => 'nullable|boolean',
                 'notes' => 'nullable|string|max:1000',
@@ -223,8 +223,8 @@ class CropController extends Controller
                 'season.required' => 'This field is required.',
                 'status.required' => 'This field is required.',
                 'expected_yield.required' => 'This field is required.',
-                'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
-                'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
+                'expected_yield.max' => 'Expected yield cannot exceed 500,000 kg.',
+                'actual_yield.max' => 'Actual yield cannot exceed 500,000 kg.',
                 'notes.max' => 'Notes cannot exceed 1,000 characters.',
             ]);
 

@@ -377,7 +377,7 @@ class FarmerProfileController extends Controller
             'planting_date' => 'required|date|after_or_equal:today',
             'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
             'season' => 'required|in:wet,dry,year-round',
-            'expected_yield' => 'nullable|numeric|min:0|max:100000',
+            'expected_yield' => 'nullable|numeric|min:0|max:500000',
             'notes' => 'nullable|string|max:1000',
         ], [
             'crop_name.required' => 'Crop name is required.',
@@ -389,7 +389,7 @@ class FarmerProfileController extends Controller
             'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
             'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
             'expected_harvest_date.before' => 'Expected harvest date must be before 2030.',
-            'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
+            'expected_yield.max' => 'Expected yield cannot exceed 500,000 kg.',
             'notes.max' => 'Notes cannot exceed 1,000 characters.',
         ]);
 
@@ -468,8 +468,8 @@ class FarmerProfileController extends Controller
             'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
             'season' => 'required|in:wet,dry,year-round',
             'status' => 'required|in:planted,growing,harvested,failed,planned',
-            'expected_yield' => 'nullable|numeric|min:0|max:100000',
-            'actual_yield' => 'nullable|numeric|min:0|max:100000',
+            'expected_yield' => 'nullable|numeric|min:0|max:500000',
+            'actual_yield' => 'nullable|numeric|min:0|max:500000',
             'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
             'notes' => 'nullable|string|max:1000',
         ], [
@@ -481,8 +481,8 @@ class FarmerProfileController extends Controller
             'planting_date.required' => 'Planting date is required.',
             'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
             'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
-            'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
-            'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
+            'expected_yield.max' => 'Expected yield cannot exceed 500,000 kg.',
+            'actual_yield.max' => 'Actual yield cannot exceed 500,000 kg.',
             'harvest_image.image' => 'The file must be an image.',
             'harvest_image.mimes' => 'The image must be a file of type: jpeg, png, jpg, gif.',
             'harvest_image.max' => 'The image must not be larger than 5MB.',

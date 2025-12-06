@@ -121,7 +121,7 @@
                 </div>
 
                 <!-- Custom Variety Input (hidden by default) -->
-                <div id="custom_variety_container" class="hidden">
+                <div id="custom_variety_container" class="hidden md:col-span-4">
                     <label for="custom_variety" class="block text-sm font-medium text-gray-700 mb-2">Specify Rice Variety <span class="text-red-500">*</span></label>
                     <input type="text" name="custom_variety" id="custom_variety" value="{{ old('custom_variety') }}" 
                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('custom_variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
