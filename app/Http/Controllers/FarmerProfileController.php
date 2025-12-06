@@ -665,7 +665,21 @@ class FarmerProfileController extends Controller
             return back()->withErrors(['log_date' => 'Activity date cannot be after the crop harvest date.'])->withInput();
         }
 
-        // Check for duplicate logs
+        // Check for duplicate logs (same activity type and growth stage)
+        if (!empty($validated['growth_stage'])) {
+            $existingLog = \App\Models\ProgressLog::where('crop_id', $validated['crop_id'])
+                ->where('activity_type', $validated['activity_type'])
+                ->where('growth_stage', $validated['growth_stage'])
+                ->first();
+
+            if ($existingLog) {
+                return back()->withErrors([
+                    'activity_type' => 'This activity type with growth stage ' . $validated['growth_stage'] . ' has already been logged for this crop.'
+                ])->withInput();
+            }
+        }
+
+        // Check for duplicate logs on same date
         $existingLog = \App\Models\ProgressLog::where('crop_id', $validated['crop_id'])
             ->where('log_date', $validated['log_date'])
             ->where('activity_type', $validated['activity_type'])
