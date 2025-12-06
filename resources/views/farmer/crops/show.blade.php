@@ -2,22 +2,28 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="mb-4">
+        <a href="{{ route('farmer.crops.index') }}" class="text-gray-900 hover:underline font-normal text-md">
+            ← Back to Crops
+        </a>
+    </div>
+
     <div class="flex justify-between items-center mb-6">
         <div>
             <h1 class="text-3xl font-bold text-gray-900">{{ $crop->crop_name }}</h1>
-            <p class="text-gray-600 mt-1">{{ $crop->variety }}</p>
+            <p class="text-gray-600 mt-1">{{ $crop->variety }} - {{ $crop->farmer->name }}</p>
         </div>
         <div class="flex space-x-3">
-            <a href="{{ route('farmer.crops.index') }}" 
-               class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium">
-                Back to Crops
+            <a href="{{ route('farmer.crops.create') }}" 
+            class=" text-clack px-4 py-2 font-medium hover:underline">
+                Add Crop
             </a>
             <a href="{{ route('farmer.crops.edit', $crop) }}" 
-               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+            class=" text-clack px-4 py-2 font-medium hover:underline">
                 Edit Crop
             </a>
             <a href="{{ route('farmer.progress-logs.create') }}?crop_id={{ $crop->id }}" 
-               class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium">
+                class=" text-clack px-4 py-2 font-medium hover:underline">
                 Add Progress Log
             </a>
         </div>

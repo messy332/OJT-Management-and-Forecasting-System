@@ -39,7 +39,7 @@
         </form>
 
         <div class="flex flex-wrap gap-2">
-            <button type="submit" form="{{ 'farmers-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+            <button type="submit" form="{{ 'farmers-filter-form' }}" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Apply Filters
             </button>
             @if(request()->hasAny(['q', 'gender', 'age_range', 'farm_size_range']))

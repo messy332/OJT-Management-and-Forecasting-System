@@ -34,7 +34,7 @@
         </form>
 
         <div class="flex flex-wrap gap-2 justify-end">
-            <button type="submit" onclick="document.querySelector('form').submit()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
+            <button type="submit" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Apply Filters
             </button>
             @if(request()->hasAny(['q', 'activity_type', 'growth_stage']))
@@ -42,7 +42,7 @@
                     Clear
                 </a>
             @endif
-            <a href="{{ route('farmer.progress-logs.create') }}" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+            <a href="{{ route('farmer.progress-logs.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                 Add New Log
             </a>
         </div>

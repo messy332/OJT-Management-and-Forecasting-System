@@ -8,18 +8,21 @@
             <p class="text-gray-600 mt-1">{{ $progressLog->log_date->format('F j, Y') }} - {{ $progressLog->crop->crop_name }}</p>
         </div>
         <div class="flex space-x-3">
-            <a href="{{ route('farmer.progress-logs.index') }}" 
-               class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium">
-                Back to Logs
-            </a>
             <a href="{{ route('farmer.progress-logs.edit', $progressLog) }}" 
-               class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-medium">
+            class=" text-clack px-4 py-2 font-medium hover:underline">
                 Edit Log
             </a>
             <a href="{{ route('farmer.crops.show', $progressLog->crop) }}" 
-               class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium">
+                class=" text-clack px-4 py-2 font-medium hover:underline">
                 View Crop
             </a>
+            <form action="{{ route('farmer.progress-logs.destroy', $progressLog) }}" method="POST" onsubmit="return confirm('Delete the {{ ucfirst(str_replace('_', ' ', $progressLog->activity_type)) }} log dated {{ $progressLog->log_date->format('M j, Y') }}? This action cannot be undone.');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class=" text-clack px-4 py-2 font-medium hover:underline">
+                    Delete
+                </button>
+            </form>
         </div>
     </div>
 
