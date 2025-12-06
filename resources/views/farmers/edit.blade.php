@@ -2,33 +2,27 @@
 
 @section('content')
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="mb-8">
-        <h1 class="text-4xl font-bold text-gray-900">Edit Farmer Profile</h1>
-        <p class="text-gray-500 mt-2">Update farmer information and farm details</p>
-    </div>
-    
     <div class="bg-white rounded-lg shadow-md border border-gray-100 overflow-hidden">
+        <div class="px-8 py-6">
+            <h1 class="text-3xl font-bold text-gray-900 text-center mb-8">EDIT FARMER PROFILE</h1>
+        </div>
+
         @if(session('error'))
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mx-8 mb-4">
                 {{ session('error') }}
             </div>
         @endif
+
         <form action="{{ route('farmers.update', $farmer) }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
             
             <!-- Personal Information Section -->
-            <div>
-                <div class="mb-6 pb-6 border-b border-gray-200">
-                    <h2 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-blue-600">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                        Personal Information
-                    </h2>
-                </div>
+            <div class="px-8 pb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Personal Information</h2>
 
-                <div class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Row 1: Full Name, Email -->
                     <div>
                         <label for="name" class="block text-sm font-semibold text-gray-700 mb-2">Full Name <span class="text-red-500">*</span></label>
                         <input type="text" name="name" id="name" value="{{ old('name', $farmer->name) }}" 
@@ -48,6 +42,7 @@
                         @enderror
                     </div>
 
+                    <!-- Row 2: Phone Number, Birth Date -->
                     <div>
                         <label for="phone" class="block text-sm font-semibold text-gray-700 mb-2">Phone Number <span class="text-red-500">*</span></label>
                         <input type="text" name="phone" id="phone" value="{{ old('phone', $farmer->phone) }}" 
@@ -66,6 +61,7 @@
                         @enderror
                     </div>
 
+                    <!-- Row 3: Age, Sex -->
                     <div>
                         <label for="age" class="block text-sm font-semibold text-gray-700 mb-2">Age <span class="text-red-500">*</span></label>
                         <input type="number" name="age" id="age" value="{{ old('age', $farmer->age) }}" min="18" max="75" readonly
@@ -85,9 +81,10 @@
                         @enderror
                     </div>
 
-                    <div>
+                    <!-- Row 4: Address (full width) -->
+                    <div class="md:col-span-2">
                         <label for="address" class="block text-sm font-semibold text-gray-700 mb-2">Address <span class="text-red-500">*</span></label>
-                        <textarea name="address" id="address" rows="3" 
+                        <textarea name="address" id="address" rows="4" 
                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none">{{ old('address', $farmer->address) }}</textarea>
                         @error('address')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
@@ -97,17 +94,11 @@
             </div>
 
             <!-- Farm Information Section -->
-            <div>
-                <div class="mb-6 pb-6 border-b border-gray-200">
-                    <h2 class="text-xl font-semibold text-gray-900 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-green-600">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
-                        </svg>
-                        Farm Information
-                    </h2>
-                </div>
+            <div class="px-8 pb-6">
+                <h2 class="text-lg font-semibold text-gray-900 mb-4">Farm Information</h2>
 
-                <div class="space-y-5">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Row 1: Farm Size, Farm Type -->
                     <div>
                         <label for="farm_size" class="block text-sm font-semibold text-gray-700 mb-2">Farm Size (hectares) <span class="text-red-500">*</span></label>
                         <input type="text" name="farm_size" id="farm_size" value="{{ old('farm_size', $farmer->farm_size) }}" 
@@ -119,27 +110,15 @@
 
                     <div>
                         <label for="farm_type" class="block text-sm font-semibold text-gray-700 mb-2">Farm Type <span class="text-red-500">*</span></label>
-                        <div class="px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600">
+                        <div class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-50 text-gray-600">
                             Crop
                         </div>
                         <input type="hidden" name="farm_type" value="crop">
                     </div>
 
-                    <div>
-                        <label for="status" class="block text-sm font-semibold text-gray-700 mb-2">Status <span class="text-red-500">*</span></label>
-                        <select name="status" id="status" 
-                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition">
-                            <option value="">Select Status</option>
-                            <option value="active" {{ old('status', $farmer->status) === 'active' ? 'selected' : '' }}>Active</option>
-                            <option value="inactive" {{ old('status', $farmer->status) === 'inactive' ? 'selected' : '' }}>Inactive</option>
-                        </select>
-                        @error('status')
-                            <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                        @enderror
-                    </div>
-
-                    <div>
-                        <label for="supporting_document" class="block text-sm font-semibold text-gray-700 mb-2">Supporting Document</label>
+                    <!-- Row 2: Document -->
+                    <div class="md:col-span-2">
+                        <label for="supporting_document" class="block text-sm font-semibold text-gray-700 mb-2">Document <span class="text-red-500">*</span></label>
                         <input type="file" name="supporting_document" id="supporting_document" 
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition" 
                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
@@ -155,25 +134,23 @@
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Form Actions -->
-        <div class="flex justify-end gap-4 px-8 py-6 bg-gray-50 border-t border-gray-200">
-            <a href="{{ route('farmers.index') }}" 
-               class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition">
-                Cancel
-            </a>
-            <button type="submit" 
-                    class="px-6 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
-                Update Farmer
-            </button>
-        </div>
+            <!-- Form Actions -->
+            <div class="flex justify-end gap-4 px-8 py-6">
+                <a href="{{ route('farmers.index') }}" 
+                   class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 font-medium hover:bg-gray-100 transition">
+                    Cancel
+                </a>
+                <button type="submit" 
+                        class="px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition">
+                    Update Farmer
+                </button>
+            </div>
         </form>
     </div>
+</div>
+@endsection
+
 @push('scripts')
 @vite('resources/js/farmers-edit.js')
 @endpush
-@endsection

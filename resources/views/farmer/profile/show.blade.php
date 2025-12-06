@@ -37,6 +37,11 @@
             {{ session('success') }}
         </div>
     @endif
+    @if(session('error'))
+        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            {{ session('error') }}
+        </div>
+    @endif
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Farmer Information -->
@@ -109,22 +114,22 @@
                 <div class="space-y-4">
                     <div class="flex justify-between">
                         <span class="text-gray-600">Total Crops</span>
-                        <span class="font-semibold">{{ $stats['total_crops'] }}</span>
+                        <span class="font-semibold">{{ $farmer->crops->count() }}</span>
                     </div>
                     
                     <div class="flex justify-between">
                         <span class="text-gray-600">Active Crops</span>
-                        <span class="font-semibold">{{ $stats['active_crops'] }}</span>
+                        <span class="font-semibold">{{ $farmer->activeCrops->count() }}</span>
                     </div>
                     
                     <div class="flex justify-between">
                         <span class="text-gray-600">Total Yield</span>
-                        <span class="font-semibold">{{ number_format($stats['total_yield'], 2) }} kg</span>
+                        <span class="font-semibold">{{ number_format($farmer->total_yield, 2) }} kg</span>
                     </div>
                     
                     <div class="flex justify-between">
                         <span class="text-gray-600">Avg Growth Stage</span>
-                        <span class="font-semibold">{{ $stats['avg_growth_stage'] }}/10</span>
+                        <span class="font-semibold">{{ $farmer->average_growth_stage }}/10</span>
                     </div>
                 </div>
             </div>
@@ -163,7 +168,7 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200">
-                            @forelse($crops as $crop)
+                            @forelse($farmer->crops as $crop)
                                 <tr class="hover:bg-gray-50">
                                     <td class="px-6 py-4 whitespace-nowrap">
                                         <div class="text-sm font-semibold text-gray-900">{{ $crop->crop_name }}</div>
