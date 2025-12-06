@@ -2,6 +2,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const cropSearch = document.getElementById('crop_search');
   const cropSel = document.getElementById('crop_id');
   const activitySel = document.getElementById('activity_type');
+  const logDate = document.getElementById('log_date');
   const desc = document.getElementById('description');
   const cost = document.getElementById('cost');
   const stage = document.getElementById('growth_stage');
@@ -17,6 +18,15 @@ document.addEventListener('DOMContentLoaded', function () {
   const weatherError = document.getElementById('weatherError');
   const descError = document.getElementById('descError');
   const obsError = document.getElementById('obsError');
+  // Add error element for date if it doesn't exist, or use a generic way to show error
+  let dateError = document.querySelector('#log_date + p.text-red-500');
+  if (!dateError) {
+    dateError = document.createElement('p');
+    dateError.className = 'text-red-500 text-sm mt-1 hidden';
+    if (logDate && logDate.parentNode) {
+      logDate.parentNode.appendChild(dateError);
+    }
+  }
 
   function hide(el) { if (el) { el.classList.add('hidden'); el.textContent = ''; } }
   function show(el, msg) { if (el) { el.textContent = msg; el.classList.remove('hidden'); } }
@@ -36,16 +46,16 @@ document.addEventListener('DOMContentLoaded', function () {
     cropSearch.addEventListener('input', function () {
       const searchTerm = this.value.toLowerCase().trim();
       const options = cropSel.querySelectorAll('option');
-      
+
       options.forEach(option => {
         if (option.value === '') {
           return;
         }
-        
+
         const cropName = option.getAttribute('data-crop-name') || '';
         const variety = option.getAttribute('data-variety') || '';
         const farmer = option.getAttribute('data-farmer') || '';
-        
+
         if (searchTerm === '' || cropName.includes(searchTerm) || variety.includes(searchTerm) || farmer.includes(searchTerm)) {
           option.style.display = '';
         } else {
@@ -54,14 +64,14 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
-    // Update search input when selection changes and disable used activities
+    // Update search input when selection changes
     cropSel.addEventListener('change', function () {
       if (this.value) {
         const selectedOption = this.options[this.selectedIndex];
         const cropName = selectedOption.getAttribute('data-crop-name') || '';
         const variety = selectedOption.getAttribute('data-variety') || '';
         cropSearch.value = cropName + ' (' + variety + ')';
-        
+
         // Disable activity types that have already been logged for this crop
         updateActivityOptions();
       } else {
@@ -75,17 +85,17 @@ document.addEventListener('DOMContentLoaded', function () {
   // Function to disable activity types that have been logged
   function updateActivityOptions() {
     if (!activitySel) return;
-    
+
     const selectedCropId = cropSel?.value;
     const usedActivities = existingLogs[selectedCropId] || [];
-    
+
     const options = activitySel.querySelectorAll('option');
     options.forEach(option => {
       if (option.value === '') {
         option.disabled = false;
         return;
       }
-      
+
       if (usedActivities.includes(option.value)) {
         option.disabled = true;
         option.textContent = option.textContent.replace(' (Already logged)', '') + ' (Already logged)';
@@ -99,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // Function to enable all activity options
   function enableAllActivityOptions() {
     if (!activitySel) return;
-    
+
     const options = activitySel.querySelectorAll('option');
     options.forEach(option => {
       option.disabled = false;
@@ -131,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Validate description - letters only, no numbers or special characters
+  // Validate description
   function validateDesc() {
     hide(descHint);
     hide(descError);
@@ -141,21 +151,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const len = value.length;
     if (descCount) descCount.textContent = len;
 
-    // Check if empty
+    // If empty, that's okay (optional field)
     if (len === 0) {
-      show(descError, 'This input field is required');
-      return;
-    }
-
-    // Check for numbers
-    if (/\d/.test(value)) {
-      show(descHint, 'Numbers are not allowed in description');
-      return;
-    }
-
-    // Check for special characters (allow letters, spaces, commas, periods, hyphens)
-    if (/[^A-Za-z\s,.\-]/.test(value)) {
-      show(descHint, 'Special characters (except ,.-) are not allowed in description');
+      if (desc.classList.contains('border-red-500')) {
+        desc.classList.remove('border-red-500');
+      }
       return;
     }
 
@@ -174,24 +174,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Sanitize description input
   desc?.addEventListener('input', () => {
-    const pos = desc.selectionStart;
-    const original = desc.value;
-
-    // Remove numbers
-    let cleaned = original.replace(/\d/g, '');
-    // Remove special characters except allowed ones
-    cleaned = cleaned.replace(/[^A-Za-z\s,.\-]/g, '');
-
-    desc.value = cleaned;
-
-    // Adjust cursor position
-    const diff = original.length - cleaned.length;
-    desc.setSelectionRange(pos - diff, pos - diff);
-
     validateDesc();
   });
 
-  // Validate observations - letters only, no numbers or special characters
+  // Validate observations
   function validateObs() {
     hide(obsHint);
     if (!obs) return;
@@ -200,15 +186,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const len = value.length;
     if (obsCount) obsCount.textContent = len;
 
-    // Check for numbers
-    if (/\d/.test(value)) {
-      show(obsHint, 'Numbers are not allowed in observations');
-      return;
-    }
-
-    // Check for special characters (allow letters, spaces, commas, periods, hyphens)
-    if (/[^A-Za-z\s,.\-]/.test(value)) {
-      show(obsHint, 'Special characters (except ,.-) are not allowed in observations');
+    // If empty, that's okay (optional field)
+    if (len === 0) {
+      if (obs.classList.contains('border-red-500')) {
+        obs.classList.remove('border-red-500');
+      }
       return;
     }
 
@@ -227,20 +209,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Sanitize observations input
   obs?.addEventListener('input', () => {
-    const pos = obs.selectionStart;
-    const original = obs.value;
-
-    // Remove numbers
-    let cleaned = original.replace(/\d/g, '');
-    // Remove special characters except allowed ones
-    cleaned = cleaned.replace(/[^A-Za-z\s,.\-]/g, '');
-
-    obs.value = cleaned;
-
-    // Adjust cursor position
-    const diff = original.length - cleaned.length;
-    obs.setSelectionRange(pos - diff, pos - diff);
-
     validateObs();
   });
 
@@ -248,13 +216,13 @@ document.addEventListener('DOMContentLoaded', function () {
   function sanitizeCost(v) {
     // Only allow digits and decimal point
     v = v.replace(/[^\d.]/g, '');
-    
+
     // Ensure only one decimal point
     const parts = v.split('.');
     if (parts.length > 2) {
       v = parts[0] + '.' + parts.slice(1).join('');
     }
-    
+
     // Limit to 8 digits before decimal and 2 digits after
     v = v.replace(/^(\d{0,8})(?:\.(\d{0,2})?)?.*$/, (_, a, b) => b !== undefined ? (a + '.' + b) : a);
     return v;
@@ -262,16 +230,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function validateCost() {
     if (!cost) return;
-    
+
     if (!cost.value || cost.value.trim() === '') {
       show(costError, 'This input field is required');
       cost.classList.add('border-red-500');
       return;
     }
-    
+
     const value = parseFloat(cost.value);
     if (isNaN(value) || value < 0) {
-      hide(costError);
+      show(costError, 'Please enter a valid positive number');
       cost.classList.add('border-red-500');
     } else {
       hide(costError);
@@ -284,11 +252,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const original = cost.value;
     const sanitized = sanitizeCost(original);
     cost.value = sanitized;
-    
+
     // Adjust cursor position
     const diff = original.length - sanitized.length;
     cost.setSelectionRange(pos - diff, pos - diff);
-    
+
     validateCost();
   });
 
@@ -303,7 +271,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function validateActivity() {
     if (!activitySel) return;
-    
+
     if (!activitySel.value || activitySel.value.trim() === '') {
       show(activityError, 'This input field is required');
       activitySel.classList.add('border-red-500');
@@ -315,7 +283,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function validateCrop() {
     if (!cropSel) return;
-    
+
     if (!cropSel.value || cropSel.value.trim() === '') {
       show(cropError, 'This input field is required');
       cropSel.classList.add('border-red-500');
@@ -326,11 +294,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function validateWeather() {
-    if (!weather) return;
-    
+    if (!document.getElementById('weather_condition')) return;
+
     const weatherSel = document.getElementById('weather_condition');
     if (!weatherSel) return;
-    
+
     if (!weatherSel.value || weatherSel.value.trim() === '') {
       show(weatherError, 'This input field is required');
       weatherSel.classList.add('border-red-500');
@@ -340,9 +308,22 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
+  function validateDate() {
+    if (!logDate) return;
+    if (!logDate.value) {
+      show(dateError, 'Activity date is required');
+      logDate.classList.add('border-red-500');
+    } else {
+      hide(dateError);
+      logDate.classList.remove('border-red-500');
+    }
+  }
+
   cropSel?.addEventListener('change', validateCrop);
   cropSel?.addEventListener('blur', validateCrop);
   activitySel?.addEventListener('blur', validateActivity);
+  logDate?.addEventListener('change', validateDate);
+  logDate?.addEventListener('blur', validateDate);
   document.getElementById('weather_condition')?.addEventListener('change', validateWeather);
   document.getElementById('weather_condition')?.addEventListener('blur', validateWeather);
 
@@ -365,11 +346,26 @@ document.addEventListener('DOMContentLoaded', function () {
       isValid = false;
     }
 
+    // Validate date
+    if (!logDate || !logDate.value) {
+      show(dateError, 'Activity date is required');
+      logDate?.classList.add('border-red-500');
+      isValid = false;
+    }
+
     // Validate cost
     if (!cost || !cost.value || cost.value.trim() === '') {
       show(costError, 'This input field is required');
       cost?.classList.add('border-red-500');
       isValid = false;
+    } else {
+      // Also check if cost is valid number
+      const val = parseFloat(cost.value);
+      if (isNaN(val) || val < 0) {
+        show(costError, 'Please enter a valid positive number');
+        cost.classList.add('border-red-500');
+        isValid = false;
+      }
     }
 
     // Validate weather
@@ -380,10 +376,20 @@ document.addEventListener('DOMContentLoaded', function () {
       isValid = false;
     }
 
-
+    // Check for any visible error messages in description or observations
+    if (descHint && !descHint.classList.contains('hidden')) {
+      isValid = false;
+      desc.classList.add('border-red-500');
+    }
+    if (obsHint && !obsHint.classList.contains('hidden')) {
+      isValid = false;
+      obs.classList.add('border-red-500');
+    }
 
     if (!isValid) {
       e.preventDefault();
+      // Scroll to top or first error?
+      // For now just prevent submission
     }
   });
 

@@ -13,7 +13,7 @@
                 {{ session('error') }}
             </div>
         @endif
-        <form action="{{ route('farmers.update', $farmer) }}" method="POST" enctype="multipart/form-data">
+        <form action="{{ route('farmers.update', $farmer) }}" method="POST" enctype="multipart/form-data" novalidate>
             @csrf
             @method('PUT')
             

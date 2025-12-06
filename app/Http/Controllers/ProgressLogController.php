@@ -84,9 +84,9 @@ class ProgressLogController extends Controller
                 'crop_id' => 'required|exists:crops,id',
                 'log_date' => 'required|date|after:2020-01-01',
                 'activity_type' => 'required|string|in:' . implode(',', array_keys(ProgressLog::getActivityTypes())),
-                'description' => 'required|string|min:10|max:1000',
-                'cost' => 'nullable|numeric|min:0|max:100000',
-                'weather_condition' => 'nullable|string|in:' . implode(',', array_keys(ProgressLog::getWeatherConditions())),
+                'description' => 'nullable|string|max:1000',
+                'cost' => 'required|numeric|min:0|max:100000',
+                'weather_condition' => 'required|string|in:' . implode(',', array_keys(ProgressLog::getWeatherConditions())),
                 'growth_stage' => 'nullable|integer|min:1|max:10',
                 'observations' => 'nullable|string|max:1000',
             ], [
@@ -96,11 +96,12 @@ class ProgressLogController extends Controller
                 'log_date.after' => 'Activity date must be after 2020.',
                 'activity_type.required' => 'Activity type is required.',
                 'activity_type.in' => 'Please select a valid activity type.',
-                'description.required' => 'Description is required.',
-                'description.min' => 'Description must be at least 10 characters.',
+
                 'description.max' => 'Description cannot exceed 1,000 characters.',
+                'cost.required' => 'Cost is required.',
                 'cost.min' => 'Cost cannot be negative.',
                 'cost.max' => 'Cost cannot exceed 100,000.',
+                'weather_condition.required' => 'Weather condition is required.',
                 'weather_condition.in' => 'Please select a valid weather condition.',
                 'growth_stage.min' => 'Growth stage must be between 1 and 10.',
                 'growth_stage.max' => 'Growth stage must be between 1 and 10.',
@@ -118,14 +119,13 @@ class ProgressLogController extends Controller
                 return back()->withErrors(['log_date' => 'Activity date cannot be after the crop harvest date.'])->withInput();
             }
 
-            // Check for duplicate logs on the same date for the same crop and activity
+            // Check for duplicate logs (activity type must be unique per crop)
             $existingLog = ProgressLog::where('crop_id', $validated['crop_id'])
-                ->where('log_date', $validated['log_date'])
                 ->where('activity_type', $validated['activity_type'])
                 ->first();
 
             if ($existingLog) {
-                return back()->withErrors(['log_date' => 'A log for this activity already exists on this date for this crop.'])->withInput();
+                return back()->withErrors(['activity_type' => 'This activity type has already been logged for this crop.'])->withInput();
             }
 
             $log = ProgressLog::create($validated);
@@ -154,9 +154,9 @@ class ProgressLogController extends Controller
                 'crop_id' => 'required|exists:crops,id',
                 'log_date' => 'required|date|after:2020-01-01',
                 'activity_type' => 'required|string|in:' . implode(',', array_keys(ProgressLog::getActivityTypes())),
-                'description' => 'required|string|min:10|max:1000',
-                'cost' => 'nullable|numeric|min:0|max:100000',
-                'weather_condition' => 'nullable|string|in:' . implode(',', array_keys(ProgressLog::getWeatherConditions())),
+                'description' => 'nullable|string|max:1000',
+                'cost' => 'required|numeric|min:0|max:100000',
+                'weather_condition' => 'required|string|in:' . implode(',', array_keys(ProgressLog::getWeatherConditions())),
                 'growth_stage' => 'nullable|integer|min:1|max:10',
                 'observations' => 'nullable|string|max:1000',
             ], [
@@ -166,11 +166,12 @@ class ProgressLogController extends Controller
                 'log_date.after' => 'Activity date must be after 2020.',
                 'activity_type.required' => 'Activity type is required.',
                 'activity_type.in' => 'Please select a valid activity type.',
-                'description.required' => 'Description is required.',
-                'description.min' => 'Description must be at least 10 characters.',
+
                 'description.max' => 'Description cannot exceed 1,000 characters.',
+                'cost.required' => 'Cost is required.',
                 'cost.min' => 'Cost cannot be negative.',
                 'cost.max' => 'Cost cannot exceed 100,000.',
+                'weather_condition.required' => 'Weather condition is required.',
                 'weather_condition.in' => 'Please select a valid weather condition.',
                 'growth_stage.min' => 'Growth stage must be between 1 and 10.',
                 'growth_stage.max' => 'Growth stage must be between 1 and 10.',

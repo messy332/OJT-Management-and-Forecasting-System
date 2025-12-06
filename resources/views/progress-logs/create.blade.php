@@ -46,8 +46,7 @@
                 <div>
                     <label for="log_date" class="block text-sm font-medium text-gray-700 mb-2">Activity Date <span class="text-red-500">*</span></label>
                     <input type="date" name="log_date" id="log_date" value="{{ old('log_date', date('Y-m-d')) }}" 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
-                           readonly>
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500" required>
                     @error('log_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -101,6 +100,7 @@
                     @error('description')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="descError" class="text-red-500 text-sm mt-1 hidden"></p>
                     <p id="descHint" class="text-red-500 text-sm mt-1 hidden"></p>
                     <div class="flex items-center justify-between mt-1">
                         <p class="text-gray-500 text-xs"><span id="descCount">0</span>/1000</p>
@@ -129,6 +129,7 @@
                     @error('observations')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="obsError" class="text-red-500 text-sm mt-1 hidden"></p>
                     <p id="obsHint" class="text-red-500 text-sm mt-1 hidden"></p>
                     <div class="flex items-center justify-between mt-1">
                         <p class="text-gray-500 text-xs"><span id="obsCount">0</span>/1000</p>

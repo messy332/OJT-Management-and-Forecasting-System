@@ -8,7 +8,7 @@
                 {{ session('error') }}
             </div>
         @endif
-        <form action="{{ route('farmers.store') }}" method="POST" enctype="multipart/form-data" class="">
+        <form action="{{ route('farmers.store') }}" method="POST" enctype="multipart/form-data" class="" novalidate>
             @csrf
             <div class="mb-6">
                 <h1 class="text-3xl font-bold text-gray-900 flex justify-center">FARMER PROFILE</h1>
