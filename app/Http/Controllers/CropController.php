@@ -86,6 +86,7 @@ class CropController extends Controller
                 'expected_harvest_date' => 'required|date|after:planting_date|before:2030-12-31',
                 'season' => 'required|in:wet,dry,year-round',
                 'expected_yield' => 'required|numeric|min:0|max:100000',
+                'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
                 'notes' => 'nullable|string|max:1000',
             ], [
                 'farmer_id.required' => 'This field is required.',
@@ -144,6 +145,14 @@ class CropController extends Controller
                 }
             }
 
+            // Handle image upload
+            if ($request->hasFile('harvest_image')) {
+                $validated['harvest_image'] = $request->file('harvest_image')->store('crops', 'public');
+            }
+
+            // Set initial status to 'planted'
+            $validated['status'] = 'planted';
+
             $crop = Crop::create($validated);
 
             return redirect()->route('crops.show', $crop)
@@ -191,9 +200,11 @@ class CropController extends Controller
                 'expected_harvest_date' => 'required|date|after:planting_date|before:2030-12-31',
                 'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
                 'season' => 'required|in:wet,dry,year-round',
-                'status' => 'required|in:planted,growing,harvested,failed',
+                'status' => 'required|in:planted,harvested,failed',
                 'expected_yield' => 'required|numeric|min:0|max:100000',
                 'actual_yield' => 'nullable|numeric|min:0|max:100000',
+                'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
+                'remove_harvest_image' => 'nullable|boolean',
                 'notes' => 'nullable|string|max:1000',
             ], [
                 'farmer_id.required' => 'This field is required.',
@@ -274,6 +285,38 @@ class CropController extends Controller
                 if ($a->lt($minActual)) {
                     return back()->withErrors(['actual_harvest_date' => 'Actual harvest date should be at least 3 months after the planting date.'])->withInput();
                 }
+            }
+
+            // Handle image upload
+            if ($request->hasFile('harvest_image')) {
+                // Delete old image if exists
+                if ($crop->harvest_image) {
+                    \Storage::disk('public')->delete($crop->harvest_image);
+                }
+                $validated['harvest_image'] = $request->file('harvest_image')->store('crops', 'public');
+            } elseif ($request->has('remove_harvest_image') && $request->input('remove_harvest_image')) {
+                // Remove image if checkbox is checked
+                if ($crop->harvest_image) {
+                    \Storage::disk('public')->delete($crop->harvest_image);
+                }
+                $validated['harvest_image'] = null;
+            }
+
+            // Automatically calculate status
+            // If both actual harvest date AND actual yield are filled, status is 'harvested'
+            if (!empty($validated['actual_harvest_date']) && !empty($validated['actual_yield'])) {
+                $validated['status'] = 'harvested';
+            }
+            // If expected harvest date has passed and no actual harvest/yield, status is 'failed'
+            elseif (!empty($validated['expected_harvest_date']) && 
+                    \Carbon\Carbon::parse($validated['expected_harvest_date'])->isPast() &&
+                    empty($validated['actual_harvest_date']) && 
+                    empty($validated['actual_yield'])) {
+                $validated['status'] = 'failed';
+            }
+            // Default to 'planted'
+            else {
+                $validated['status'] = 'planted';
             }
 
             $crop->update($validated);

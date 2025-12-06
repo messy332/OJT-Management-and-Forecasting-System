@@ -89,7 +89,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const now = new Date();
   const todayUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const todayStr = todayUTC.toISOString().slice(0, 10);
-  if (planting) planting.min = todayStr;
 
   // Rice variety harvest periods (days to maturity from transplanting)
   const riceVarietyPeriods = {
@@ -216,14 +215,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     const p = parseDate(planting?.value);
     const selectedVariety = variety?.value;
-
-    // Validate planting date
-    if (p && p < parseDate(todayStr)) {
-      if (plantingHint) {
-        plantingHint.textContent = 'Planting date cannot be in the past.';
-        plantingHint.classList.remove('hidden');
-      }
-    }
 
     // Calculate harvest date if we have both planting date and variety
     if (p && selectedVariety && riceVarietyPeriods[selectedVariety]) {

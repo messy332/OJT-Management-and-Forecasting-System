@@ -20,7 +20,7 @@
                 </ul>
             </div>
         @endif
-        <form action="{{ route('crops.store') }}" method="POST">
+        <form action="{{ route('crops.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="mb-6 flex justify-center">
                 <h1 class="text-3xl font-bold text-gray-900">CROP</h1>

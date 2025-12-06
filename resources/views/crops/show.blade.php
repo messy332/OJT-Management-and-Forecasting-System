@@ -2,6 +2,12 @@
 
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="mb-4">
+        <a href="{{ route('farmers.show', $crop->farmer_id) }}" class="text-gray-900 hover:underline font-normal text-md">
+            ← Back to Farmer
+        </a>
+    </div>
+
     <div class="flex justify-between items-center mb-6">
         <div>
             <h1 class="text-3xl font-bold text-gray-900">{{ $crop->crop_name }}</h1>
@@ -99,6 +105,16 @@
                     @endif
                 </div>
             </div>
+
+            <!-- Harvest Proof Image -->
+            @if($crop->harvest_image)
+            <div class="bg-white rounded-lg shadow p-6 mt-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Harvest/Failure Proof</h2>
+                <div class="flex justify-center">
+                    <img src="{{ asset('storage/' . $crop->harvest_image) }}" alt="Harvest proof" class="max-h-96 max-w-full object-contain rounded border border-gray-300">
+                </div>
+            </div>
+            @endif
 
             <!-- Progress Stats -->
             <div class="bg-white rounded-lg shadow p-6 mt-6">

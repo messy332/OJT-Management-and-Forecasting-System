@@ -24,6 +24,7 @@ class Crop extends Model
         'status',
         'expected_yield',
         'actual_yield',
+        'harvest_image',
         'notes',
     ];
 
@@ -70,5 +71,21 @@ class Crop extends Model
         $daysPassed = $this->planting_date->diffInDays(now());
         
         return min(100, round(($daysPassed / $totalDays) * 100, 1));
+    }
+
+    public function getCalculatedStatusAttribute(): string
+    {
+        // If actual harvest date OR actual yield is filled, status is 'harvested'
+        if ($this->actual_harvest_date || $this->actual_yield) {
+            return 'harvested';
+        }
+
+        // If expected harvest date has passed and no actual harvest/yield, status is 'failed'
+        if ($this->expected_harvest_date && now()->isAfter($this->expected_harvest_date)) {
+            return 'failed';
+        }
+
+        // Default to 'planted' (crop is in the ground)
+        return 'planted';
     }
 }
