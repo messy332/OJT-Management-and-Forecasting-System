@@ -106,6 +106,16 @@
                 </div>
             </div>
 
+            <!-- Harvest Proof Image -->
+            @if($crop->harvest_image)
+            <div class="bg-white rounded-lg shadow p-6 mt-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Harvest/Failure Proof</h2>
+                <div class="flex justify-center">
+                    <img src="{{ asset('storage/' . $crop->harvest_image) }}" alt="Harvest proof" class="max-h-96 max-w-full object-contain rounded border border-gray-300">
+                </div>
+            </div>
+            @endif
+
             <!-- Progress Stats -->
             <div class="bg-white rounded-lg shadow p-6 mt-6">
                 <h2 class="text-xl font-semibold text-gray-900 mb-4">Progress Overview</h2>
@@ -125,10 +135,10 @@
                             <span>{{ $crop->days_to_harvest }} days</span>
                         </div>
                         <div class="w-full bg-gray-200 rounded-full h-3">
-                            <div class="bg-green-600 h-3 rounded-full" style="width: {{ $crop->progress_percentage }}%"></div>
+                            <div class="bg-blue-600 h-3 rounded-full" style="width: {{ $crop->progress_percentage }}%"></div>
                         </div>
                         <div class="text-center mt-2">
-                            <span class="text-lg font-bold text-green-600">{{ $crop->progress_percentage }}%</span>
+                            <span class="text-lg font-bold text-blue-600">{{ $crop->progress_percentage }}%</span>
                             <span class="text-sm text-gray-600 ml-2">Complete</span>
                         </div>
                     </div>

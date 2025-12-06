@@ -3,7 +3,7 @@
 @section('content')
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="mb-4">
-        <a href="{{ route('farmer.profile.index') }}" class="text-gray-900 hover:underline font-normal text-md">
+        <a href="{{ route('farmer.profile.edit') }}" class="text-gray-900 hover:underline font-normal text-md">
             ← Back to Profile
         </a>
     </div>

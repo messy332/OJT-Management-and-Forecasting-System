@@ -253,6 +253,7 @@ class FarmerProfileController extends Controller
             'gender' => 'required|in:male,female',
             'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
             'farm_type' => 'nullable|in:crop,livestock,mixed',
+            'supporting_document' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ], [
             'name.required' => 'Name is required.',
             'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces.',
@@ -263,6 +264,9 @@ class FarmerProfileController extends Controller
             'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
             'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
             'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
+            'supporting_document.file' => 'Supporting document must be a file.',
+            'supporting_document.mimes' => 'Supporting document must be a PDF, JPG, PNG, DOC, or DOCX file.',
+            'supporting_document.max' => 'Supporting document must not exceed 5MB.',
         ]);
 
         $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
@@ -270,18 +274,34 @@ class FarmerProfileController extends Controller
              return back()->withErrors(['birthdate' => 'Age must be between 18 and 75 years old.'])->withInput();
         }
 
-        $farmer->update([
-            'name' => $validated['name'],
-            'phone' => $validated['phone'] ?? null,
-            'address' => $validated['address'] ?? null,
-            'birthdate' => $validated['birthdate'],
-            'age' => $calculatedAge,
-            'gender' => $validated['gender'],
-            'farm_size' => $validated['farm_size'] ?? null,
-            'farm_type' => $validated['farm_type'] ?? null,
-        ]);
+        try {
+            // Handle file upload
+            if ($request->hasFile('supporting_document')) {
+                $file = $request->file('supporting_document');
+                $filename = time() . '_' . $file->getClientOriginalName();
+                $path = $file->storeAs('supporting_documents', $filename, 'public');
+                $validated['supporting_document'] = $path;
+            } else {
+                // Don't update supporting_document if no new file is uploaded
+                unset($validated['supporting_document']);
+            }
 
-        return redirect()->route('farmer.profile.show')->with('success', 'Profile updated successfully!');
+            $farmer->update([
+                'name' => $validated['name'],
+                'phone' => $validated['phone'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'birthdate' => $validated['birthdate'],
+                'age' => $calculatedAge,
+                'gender' => $validated['gender'],
+                'farm_size' => $validated['farm_size'] ?? null,
+                'farm_type' => $validated['farm_type'] ?? null,
+                'supporting_document' => $validated['supporting_document'] ?? $farmer->supporting_document,
+            ]);
+
+            return redirect()->route('farmer.profile.show')->with('success', 'Profile updated successfully!');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Failed to update profile: ' . $e->getMessage())->withInput();
+        }
     }
 
     public function myCrops()
@@ -346,7 +366,6 @@ class FarmerProfileController extends Controller
             'planting_date' => 'required|date|after_or_equal:today',
             'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
             'season' => 'required|in:wet,dry,year-round',
-            'status' => 'required|in:planted,planned,growing',
             'expected_yield' => 'nullable|numeric|min:0|max:100000',
             'notes' => 'nullable|string|max:1000',
         ], [
@@ -385,6 +404,7 @@ class FarmerProfileController extends Controller
         }
 
         $validated['farmer_id'] = $farmer->id;
+        $validated['status'] = 'planted'; // Default status for new crops
 
         \App\Models\Crop::create($validated);
 
@@ -439,6 +459,7 @@ class FarmerProfileController extends Controller
             'status' => 'required|in:planted,growing,harvested,failed,planned',
             'expected_yield' => 'nullable|numeric|min:0|max:100000',
             'actual_yield' => 'nullable|numeric|min:0|max:100000',
+            'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
             'notes' => 'nullable|string|max:1000',
         ], [
             'crop_name.required' => 'Crop name is required.',
@@ -451,6 +472,9 @@ class FarmerProfileController extends Controller
             'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
             'expected_yield.max' => 'Expected yield cannot exceed 100,000 kg.',
             'actual_yield.max' => 'Actual yield cannot exceed 100,000 kg.',
+            'harvest_image.image' => 'The file must be an image.',
+            'harvest_image.mimes' => 'The image must be a file of type: jpeg, png, jpg, gif.',
+            'harvest_image.max' => 'The image must not be larger than 5MB.',
             'notes.max' => 'Notes cannot exceed 1,000 characters.',
         ]);
 
@@ -496,6 +520,21 @@ class FarmerProfileController extends Controller
             if ($a->lt($minActual)) {
                 return back()->withErrors(['actual_harvest_date' => 'Actual harvest date should be at least 3 months after the planting date.'])->withInput();
             }
+        }
+
+        // Handle image upload
+        if ($request->hasFile('harvest_image')) {
+            // Delete old image if exists
+            if ($crop->harvest_image) {
+                \Storage::disk('public')->delete($crop->harvest_image);
+            }
+            $validated['harvest_image'] = $request->file('harvest_image')->store('crops', 'public');
+        } elseif ($request->has('remove_harvest_image') && $request->input('remove_harvest_image')) {
+            // Remove image if checkbox is checked
+            if ($crop->harvest_image) {
+                \Storage::disk('public')->delete($crop->harvest_image);
+            }
+            $validated['harvest_image'] = null;
         }
 
         $crop->update($validated);

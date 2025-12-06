@@ -5,17 +5,17 @@
     <div class="bg-white rounded-lg shadow p-6">
         <form action="{{ route('farmer.progress-logs.store') }}" method="POST">
             @csrf
-            <div class="mb-6">
-                <h1 class="text-3xl font-bold text-gray-900 flex justify-center">Add New Progress Log</h1>
+            <div class="mb-6 flex justify-center">
+                <h1 class="text-3xl font-bold text-gray-900">PROGRESS LOG</h1>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Crop Selection -->
                 <div class="md:col-span-4">
-                    <label for="crop_id" class="block text-sm font-medium text-gray-700 mb-2">Select Crop</label>
+                    <label for="crop_id" class="block text-sm font-medium text-gray-700 mb-2">Select Crop <span class="text-red-500">*</span></label>
                     <select name="crop_id" id="crop_id" 
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500" 
-                            required>
-                        <option value="">Choose a rice crop</option>
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                            data-existing-logs="{{ json_encode($existingLogs ?? []) }}">
+                        <option value="">Choose a crop</option>
                         @foreach($crops as $crop)
                             <option 
                                 value="{{ $crop->id }}" 
@@ -30,6 +30,7 @@
                     @error('crop_id')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="cropError" class="text-red-500 text-sm mt-1 hidden">This input field is required</p>
                 </div>
 
                 <!-- Log Information -->
@@ -38,20 +39,18 @@
                 </div>
                 
                 <div>
-                    <label for="log_date" class="block text-sm font-medium text-gray-700 mb-2">Activity Date</label>
+                    <label for="log_date" class="block text-sm font-medium text-gray-700 mb-2">Activity Date <span class="text-red-500">*</span></label>
                     <input type="date" name="log_date" id="log_date" value="{{ old('log_date', date('Y-m-d')) }}" 
-                           class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
-                           readonly required>
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500" required>
                     @error('log_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="activity_type" class="block text-sm font-medium text-gray-700 mb-2">Activity Type</label>
+                    <label for="activity_type" class="block text-sm font-medium text-gray-700 mb-2">Activity Type <span class="text-red-500">*</span></label>
                     <select name="activity_type" id="activity_type" 
-                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500" 
-                            required>
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
                         <option value="">Select Activity</option>
                         @foreach(\App\Models\ProgressLog::getActivityTypes() as $key => $label)
                             <option value="{{ $key }}" {{ old('activity_type') === $key ? 'selected' : '' }}>{{ $label }}</option>
@@ -60,20 +59,22 @@
                     @error('activity_type')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="activityError" class="text-red-500 text-sm mt-1 hidden">This input field is required</p>
                 </div>
 
                 <div>
-                    <label for="cost" class="block text-sm font-medium text-gray-700 mb-2">Cost (₱)</label>
+                    <label for="cost" class="block text-sm font-medium text-gray-700 mb-2">Cost per Activity (₱) <span class="text-red-500">*</span></label>
                     <input type="text" name="cost" id="cost" value="{{ old('cost') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                            inputmode="decimal" placeholder="0.00">
                     @error('cost')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="costError" class="text-red-500 text-sm mt-1 hidden">This input field is required</p>
                 </div>
 
                 <div>
-                    <label for="weather_condition" class="block text-sm font-medium text-gray-700 mb-2">Weather Condition</label>
+                    <label for="weather_condition" class="block text-sm font-medium text-gray-700 mb-2">Weather Condition <span class="text-red-500">*</span></label>
                     <select name="weather_condition" id="weather_condition" 
                             class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
                         <option value="">Select Weather</option>
@@ -84,16 +85,17 @@
                     @error('weather_condition')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="weatherError" class="text-red-500 text-sm mt-1 hidden">This input field is required</p>
                 </div>
 
                 <div class="md:col-span-4">
-                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <label for="description" class="block text-sm font-medium text-gray-700 mb-2">Description <span class="text-red-500">*</span></label>
                     <textarea name="description" id="description" rows="3" 
-                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                              required>{{ old('description') }}</textarea>
+                              class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">{{ old('description') }}</textarea>
                     @error('description')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="descError" class="text-red-500 text-sm mt-1 hidden"></p>
                     <p id="descHint" class="text-red-500 text-sm mt-1 hidden"></p>
                     <div class="flex items-center justify-between mt-1">
                         <p class="text-gray-500 text-xs"><span id="descCount">0</span>/1000</p>
@@ -106,7 +108,7 @@
                 </div>
 
                 <div>
-                    <label for="growth_stage" class="block text-sm font-medium text-gray-700 mb-2">Growth Stage (1-10)</label>
+                    <label for="growth_stage" class="block text-sm font-medium text-gray-700 mb-2">Growth Stage (1-10) <span class="text-red-500">*</span></label>
                     <input type="number" name="growth_stage" id="growth_stage" value="{{ old('growth_stage') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly min="1" max="10">
@@ -116,12 +118,13 @@
                 </div>
 
                 <div class="md:col-span-3">
-                    <label for="observations" class="block text-sm font-medium text-gray-700 mb-2">Observations</label>
+                    <label for="observations" class="block text-sm font-medium text-gray-700 mb-2">Observations <span class="text-red-500"> *</span></label>
                     <textarea name="observations" id="observations" rows="1" 
                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">{{ old('observations') }}</textarea>
                     @error('observations')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    <p id="obsError" class="text-red-500 text-sm mt-1 hidden"></p>
                     <p id="obsHint" class="text-red-500 text-sm mt-1 hidden"></p>
                     <div class="flex items-center justify-between mt-1">
                         <p class="text-gray-500 text-xs"><span id="obsCount">0</span>/1000</p>
@@ -143,7 +146,6 @@
     </div>
 </div>
 @endsection
-
 @push('scripts')
 @vite('resources/js/progress-logs-create.js')
 @endpush

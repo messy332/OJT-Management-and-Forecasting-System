@@ -3,25 +3,18 @@
 @section('content')
 <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
+    
+
     <div class="bg-white rounded-lg shadow p-6">
         @if(session('error'))
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
                 {{ session('error') }}
             </div>
         @endif
-        @if($errors->any())
-            <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-4">
-                <ul class="list-disc list-inside text-sm">
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-        <form action="{{ route('farmer.crops.store') }}" method="POST">
+        <form action="{{ route('farmer.crops.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="mb-6 flex justify-center">
-                <h1 class="text-3xl font-bold text-gray-900">Add New Crop</h1>
+                <h1 class="text-3xl font-bold text-gray-900">CROP</h1>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                 <!-- Crop Information -->
@@ -30,7 +23,7 @@
                 </div>
                 
                 <div>
-                    <label for="crop_name" class="block text-sm font-medium text-gray-700 mb-2">Crop Name</label>
+                    <label for="crop_name" class="block text-sm font-medium text-gray-700 mb-2">Crop Name <span class="text-red-500">*</span></label>
                     <input type="text" id="crop_name_display" value="Rice" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly disabled>
@@ -38,13 +31,14 @@
                     @error('crop_name')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Crop type is set to Rice</p> --}}
                 </div>
 
                 <div>
-                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Rice Variety</label>
+                    <label for="variety" class="block text-sm font-medium text-gray-700 mb-2">Rice Variety <span class="text-red-500">*</span></label>
                     <select name="variety" id="variety" 
-                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-green-500 focus:ring-green-500 {{ $errors->has('variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('variety')) aria-invalid="true" @endif required>
+                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                            @if($errors->has('variety')) aria-invalid="true" @endif>
                         <option value="">Select Rice Variety</option>
                         
                         <optgroup label="A. Premium / Aromatic Market Varieties">
@@ -87,28 +81,45 @@
                             <option value="Balatinaw" {{ old('variety') === 'Balatinaw' ? 'selected' : '' }}>Balatinaw (black)</option>
                             <option value="Kintoman" {{ old('variety') === 'Kintoman' ? 'selected' : '' }}>Kintoman</option>
                         </optgroup>
+                        
+                        <optgroup label="E. Others">
+                            <option value="others" {{ old('variety') === 'others' ? 'selected' : '' }}>Others (Please specify)</option>
+                        </optgroup>
                     </select>
                     @error('variety')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
-                <div>
-                    <label for="area_planted" class="block text-sm font-medium text-gray-700 mb-2">Area Planted (hectares)</label>
-                    <input type="text" name="area_planted" id="area_planted" value="{{ old('area_planted') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-green-500 focus:ring-green-500 {{ $errors->has('area_planted') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           inputmode="decimal" placeholder="e.g. 2.50"
-                           @if($errors->has('area_planted')) aria-invalid="true" @endif required>
-                    @error('area_planted')
+                <!-- Custom Variety Input (hidden by default) -->
+                <div id="custom_variety_container" class="hidden">
+                    <label for="custom_variety" class="block text-sm font-medium text-gray-700 mb-2">Specify Rice Variety <span class="text-red-500">*</span></label>
+                    <input type="text" name="custom_variety" id="custom_variety" value="{{ old('custom_variety') }}" 
+                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('custom_variety') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                           placeholder="Enter the rice variety name"
+                           @if($errors->has('custom_variety')) aria-invalid="true" @endif>
+                    @error('custom_variety')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="season" class="block text-sm font-medium text-gray-700 mb-2">Season</label>
+                    <label for="area_planted" class="block text-sm font-medium text-gray-700 mb-2">Area Planted (hectares) <span class="text-red-500">*</span></label>
+                    <input type="text" name="area_planted" id="area_planted" value="{{ old('area_planted') }}" 
+                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('area_planted') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                           inputmode="decimal" placeholder="e.g. 2.50"
+                           @if($errors->has('area_planted')) aria-invalid="true" @endif>
+                    @error('area_planted')
+                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Numbers only, up to 2 decimal places</p> --}}
+                </div>
+
+                <div>
+                    <label for="season" class="block text-sm font-medium text-gray-700 mb-2">Season <span class="text-red-500">*</span></label>
                     <select name="season" id="season" 
-                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-green-500 focus:ring-green-500 {{ $errors->has('season') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            @if($errors->has('season')) aria-invalid="true" @endif required>
+                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('season') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                            @if($errors->has('season')) aria-invalid="true" @endif>
                         <option value="">Select Season</option>
                         <option value="wet" {{ old('season') === 'wet' ? 'selected' : '' }}>Wet Season</option>
                         <option value="dry" {{ old('season') === 'dry' ? 'selected' : '' }}>Dry Season</option>
@@ -119,30 +130,16 @@
                     @enderror
                 </div>
 
-                <div>
-                    <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Status</label>
-                    <select name="status" id="status" 
-                            class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-green-500 focus:ring-green-500 {{ $errors->has('status') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                            required>
-                        <option value="planted" {{ old('status') == 'planted' ? 'selected' : '' }}>Planted</option>
-                        <option value="planned" {{ old('status') == 'planned' ? 'selected' : '' }}>Planned</option>
-                        <option value="growing" {{ old('status') == 'growing' ? 'selected' : '' }}>Growing</option>
-                    </select>
-                    @error('status')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                </div>
-
                 <!-- Dates -->
                 <div class="md:col-span-4 mt-2">
                     <h3 class="text-lg font-bold text-gray-900 mb-0">Planting Schedule</h3>
                 </div>
 
                 <div>
-                    <label for="planting_date" class="block text-sm font-medium text-gray-700 mb-2">Planting Date</label>
+                    <label for="planting_date" class="block text-sm font-medium text-gray-700 mb-2">Planting Date <span class="text-red-500">*</span></label>
                     <input type="date" name="planting_date" id="planting_date" value="{{ old('planting_date') }}" 
-                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-green-500 focus:ring-green-500 {{ $errors->has('planting_date') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
-                           @if($errors->has('planting_date')) aria-invalid="true" @endif required>
+                           class="w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:border-blue-500 focus:ring-blue-500 {{ $errors->has('planting_date') ? 'border-red-500 focus:ring-red-500 focus:border-red-500' : 'border-gray-300' }}" 
+                           @if($errors->has('planting_date')) aria-invalid="true" @endif>
                     @error('planting_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
@@ -150,7 +147,7 @@
                 </div>
 
                 <div>
-                    <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date</label>
+                    <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date <span class="text-red-500">*</span></label>
                     <input type="date" name="expected_harvest_date" id="expected_harvest_date" value="{{ old('expected_harvest_date') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly
@@ -158,11 +155,12 @@
                     @error('expected_harvest_date')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on planting date and variety</p> --}}
                 </div>
 
                 <!-- Yield Expectations -->
                 <div>
-                    <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg)</label>
+                    <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg) <span class="text-red-500">*</span></label>
                     <input type="text" name="expected_yield" id="expected_yield" value="{{ old('expected_yield') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
                            readonly
@@ -170,12 +168,13 @@
                     @error('expected_yield')
                         <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                     @enderror
+                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on area planted and variety</p> --}}
                 </div>
             </div>
 
-            <!-- Crop Information Section -->
-            <div class="mt-8 p-4 bg-green-50 border border-green-200 rounded-lg">
-                <h3 class="text-lg font-semibold text-green-900 mb-3">📋 Crop Information</h3>
+            {{-- <!-- Crop Information Section -->
+            <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <h3 class="text-lg font-semibold text-blue-900 mb-3">📋 Crop Information</h3>
                 <div class="text-sm text-gray-700 space-y-2">
                     <p><strong>Rice Growing Cycle:</strong> Typically 90-150 days depending on variety</p>
                     <p><strong>Expected Yield:</strong> Average 3-5 tons per hectare for most varieties</p>
@@ -189,7 +188,7 @@
                         <strong>Note:</strong> Expected harvest date and yield are automatically calculated based on your selected variety and area planted.
                     </p>
                 </div>
-            </div>
+            </div> --}}
 
             <div class="flex justify-end space-x-4 mt-8">
                 <a href="{{ route('farmer.crops.index') }}" 
@@ -197,7 +196,7 @@
                     Cancel
                 </a>
                 <button type="submit" 
-                        class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700">
+                        class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700">
                     Register Crop
                 </button>
             </div>
