@@ -65,9 +65,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const len = value.length;
     if (descCount) descCount.textContent = len;
 
-    // Check if empty
+    // Skip validation if empty (description is optional)
     if (len === 0) {
-      show(descError, 'This input field is required');
       return;
     }
 
@@ -127,9 +126,8 @@ document.addEventListener('DOMContentLoaded', function(){
     const len = value.length;
     if (obsCount) obsCount.textContent = len;
 
-    // Check if empty
+    // Skip validation if empty (observations is optional)
     if (len === 0) {
-      show(obsError, 'This input field is required');
       return;
     }
 
