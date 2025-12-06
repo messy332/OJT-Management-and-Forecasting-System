@@ -142,6 +142,20 @@ class FarmersMonitoringSeeder extends Seeder
             'harvesting' => 'Harvested mature rice crops',
         ];
 
+        // Activity type to growth stage mapping (must match JavaScript mapping)
+        $activityToGrowthStage = [
+            'land_preparation' => 1,
+            'seed_preparation_nursery' => 2,
+            'transplanting_seeding' => 3,
+            'watering_irrigation' => 4,
+            'fertilization' => 5,
+            'weeding' => 6,
+            'pest_disease_management' => 7,
+            'panicle_flowering_care' => 8,
+            'preharvest_drainage' => 9,
+            'harvesting' => 10,
+        ];
+
         $weatherConditions = ['sunny', 'cloudy', 'rainy', 'windy', 'stormy'];
         
         // Target volume: 10,000 progress logs (batched)
@@ -163,7 +177,7 @@ class FarmersMonitoringSeeder extends Seeder
                     'description' => $activities[$activityType],
                     'cost' => rand(0, 10) > 5 ? round(rand(50, 20000) / 10, 2) : null, // ₱5.00 to ₱2000.00
                     'weather_condition' => collect($weatherConditions)->random(),
-                    'growth_stage' => rand(1, 10),
+                    'growth_stage' => $activityToGrowthStage[$activityType],
                     'observations' => rand(0, 10) > 6 ? 'Normal growth progress observed. Crop health is good.' : null,
                     'created_at' => now(),
                     'updated_at' => now(),

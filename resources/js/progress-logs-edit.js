@@ -7,6 +7,21 @@ document.addEventListener('DOMContentLoaded', function(){
   const weather = document.getElementById('weather_condition');
   const stage = document.getElementById('growth_stage');
   const obs = document.getElementById('observations');
+  const applyBtn = document.getElementById('applyActivityBtn');
+
+  // Activity type to growth stage mapping (must match create.js)
+  const activityToGrowthStage = {
+    'land_preparation': 1,
+    'seed_preparation_nursery': 2,
+    'transplanting_seeding': 3,
+    'watering_irrigation': 4,
+    'fertilization': 5,
+    'weeding': 6,
+    'pest_disease_management': 7,
+    'panicle_flowering_care': 8,
+    'preharvest_drainage': 9,
+    'harvesting': 10,
+  };
 
   const cropHint = document.getElementById('cropHint');
   const dateHint = document.getElementById('dateHint');
@@ -191,6 +206,25 @@ document.addEventListener('DOMContentLoaded', function(){
     hide(cropHint);
     if (!cropSel || !cropSel.value){ show(cropHint, 'Please select a crop.'); }
   }
+
+  // Apply button - auto-calculate growth stage based on activity type
+  applyBtn?.addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    if (!activitySel || !activitySel.value) {
+      alert('Please select an activity type first');
+      return;
+    }
+    
+    const selectedActivity = activitySel.value;
+    if (activityToGrowthStage[selectedActivity]) {
+      const newGrowthStage = activityToGrowthStage[selectedActivity];
+      if (stage) {
+        stage.value = newGrowthStage;
+        validateStage();
+      }
+    }
+  });
 
   cropSel?.addEventListener('change', setDateHints);
   dateInp?.addEventListener('change', setDateHints);

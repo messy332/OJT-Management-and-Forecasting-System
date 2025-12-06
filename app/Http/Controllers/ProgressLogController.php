@@ -66,7 +66,15 @@ class ProgressLogController extends Controller
             ->where('status', '!=', 'harvested')
             ->get();
 
-        return view('progress-logs.create', compact('crops'));
+        // Get all progress logs grouped by crop_id and activity_type
+        $existingLogs = ProgressLog::all()
+            ->groupBy('crop_id')
+            ->map(function ($logs) {
+                return $logs->pluck('activity_type')->unique()->values()->toArray();
+            })
+            ->toArray();
+
+        return view('progress-logs.create', compact('crops', 'existingLogs'));
     }
 
     public function store(Request $request): RedirectResponse
