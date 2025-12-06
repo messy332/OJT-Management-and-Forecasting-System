@@ -70,13 +70,24 @@ class FarmerProfileController extends Controller
             }
         }
 
+        // Farm area utilization for pie chart
+        $totalFarmSize = $farmer->farm_size ?? 0;
+        $totalPlantedArea = $farmer->crops()->sum('area_planted');
+        $availableArea = max(0, $totalFarmSize - $totalPlantedArea);
+        
+        $areaUtilization = [
+            'planted' => round($totalPlantedArea, 2),
+            'available' => round($availableArea, 2),
+        ];
+
         return view('farmer.dashboard', compact(
             'farmer',
             'stats',
             'recentActivities',
             'crops',
             'farmStatusData',
-            'activityByGrowth'
+            'activityByGrowth',
+            'areaUtilization'
         ));
     }
 
