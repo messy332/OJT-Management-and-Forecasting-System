@@ -4,7 +4,7 @@
 <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="mb-6 flex justify-between items-center">
         <h1 class="text-3xl font-bold text-gray-900">User Details</h1>
-        <a href="{{ route('users.index') }}" class="text-green-600 hover:text-green-700">
+        <a href="{{ route('users.index') }}" class="text-gray-900 hover:underline   ">
             ← Back to Users
         </a>
     </div>
@@ -52,13 +52,13 @@
         </div>
 
         <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end space-x-3">
-            <a href="{{ route('users.edit', $user->id) }}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+            <a href="{{ route('users.edit', $user->id) }}" class="px-4 py-2 text-gray-900 rounded-lg hover:underline">
                 Edit User
             </a>
             <form action="{{ route('users.destroy', $user->id) }}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to delete this user?');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                <button type="submit" class="px-4 py-2 text-gray-900 rounded-lg hover:underline">
                     Delete User
                 </button>
             </form>

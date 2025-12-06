@@ -4,10 +4,19 @@ document.addEventListener('DOMContentLoaded', function(){
   const activitySel = document.getElementById('activity_type');
   const desc = document.getElementById('description');
   const cost = document.getElementById('cost');
-  const weather = document.getElementById('weather_condition');
   const stage = document.getElementById('growth_stage');
   const obs = document.getElementById('observations');
-  const applyBtn = document.getElementById('applyActivityBtn');
+
+  const descHint = document.getElementById('descHint');
+  const obsHint = document.getElementById('obsHint');
+  const descCount = document.getElementById('descCount');
+  const obsCount = document.getElementById('obsCount');
+  const cropError = document.getElementById('cropError');
+  const activityError = document.getElementById('activityError');
+  const costError = document.getElementById('costError');
+  const weatherError = document.getElementById('weatherError');
+  const descError = document.getElementById('descError');
+  const obsError = document.getElementById('obsError');
 
   // Activity type to growth stage mapping (must match create.js)
   const activityToGrowthStage = {
@@ -23,19 +32,10 @@ document.addEventListener('DOMContentLoaded', function(){
     'harvesting': 10,
   };
 
-  const cropHint = document.getElementById('cropHint');
-  const dateHint = document.getElementById('dateHint');
-  const activityHint = document.getElementById('activityHint');
-  const descHint = document.getElementById('descHint');
-  const costHint = document.getElementById('costHint');
-  const weatherHint = document.getElementById('weatherHint');
-  const stageHint = document.getElementById('stageHint');
-  const obsHint = document.getElementById('obsHint');
-  const descCount = document.getElementById('descCount');
-  const obsCount = document.getElementById('obsCount');
+  function hide(el) { if (el) { el.classList.add('hidden'); el.textContent = ''; } }
+  function show(el, msg) { if (el) { el.textContent = msg; el.classList.remove('hidden'); } }
 
-  function hide(el){ if(el){ el.classList.add('hidden'); el.textContent=''; } }
-  function show(el, msg){ if(el){ el.textContent = msg; el.classList.remove('hidden'); } }
+  const dateHint = document.getElementById('dateHint');
 
   function setDateHints(){
     hide(dateHint);
@@ -58,11 +58,18 @@ document.addEventListener('DOMContentLoaded', function(){
   // Validate description - letters only, no numbers or special characters
   function validateDesc() {
     hide(descHint);
+    hide(descError);
     if (!desc) return;
 
     const value = desc.value || '';
     const len = value.length;
     if (descCount) descCount.textContent = len;
+
+    // Check if empty
+    if (len === 0) {
+      show(descError, 'This input field is required');
+      return;
+    }
 
     // Check for numbers
     if (/\d/.test(value)) {
@@ -82,9 +89,7 @@ document.addEventListener('DOMContentLoaded', function(){
       return;
     }
 
-    if (len < 10) {
-      show(descHint, 'Description must be at least 10 characters.');
-    } else if (len > 1000) {
+    if (len > 1000) {
       show(descHint, 'Description cannot exceed 1,000 characters.');
       desc.value = desc.value.slice(0, 1000);
       if (descCount) descCount.textContent = 1000;
@@ -110,14 +115,23 @@ document.addEventListener('DOMContentLoaded', function(){
     validateDesc();
   });
 
+  desc?.addEventListener('blur', validateDesc);
+
   // Validate observations - letters only, no numbers or special characters
   function validateObs() {
     hide(obsHint);
+    hide(obsError);
     if (!obs) return;
 
     const value = obs.value || '';
     const len = value.length;
     if (obsCount) obsCount.textContent = len;
+
+    // Check if empty
+    if (len === 0) {
+      show(obsError, 'This input field is required');
+      return;
+    }
 
     // Check for numbers
     if (/\d/.test(value)) {
@@ -163,6 +177,8 @@ document.addEventListener('DOMContentLoaded', function(){
     validateObs();
   });
 
+  obs?.addEventListener('blur', validateObs);
+
   // Validate cost - numbers and decimal point only
   function sanitizeCost(v) {
     // Only allow digits and decimal point
@@ -175,8 +191,27 @@ document.addEventListener('DOMContentLoaded', function(){
     }
     
     // Limit to 8 digits before decimal and 2 digits after
-    v = v.replace(/^(\d{0,8})(?:\.(\d{0,2})?)?.*$/, (m, a, b) => b !== undefined ? (a + '.' + b) : a);
+    v = v.replace(/^(\d{0,8})(?:\.(\d{0,2})?)?.*$/, (_, a, b) => b !== undefined ? (a + '.' + b) : a);
     return v;
+  }
+
+  function validateCost() {
+    if (!cost) return;
+    
+    if (!cost.value || cost.value.trim() === '') {
+      show(costError, 'This input field is required');
+      cost.classList.add('border-red-500');
+      return;
+    }
+    
+    const value = parseFloat(cost.value);
+    if (isNaN(value) || value < 0) {
+      hide(costError);
+      cost.classList.add('border-red-500');
+    } else {
+      hide(costError);
+      cost.classList.remove('border-red-500');
+    }
   }
 
   cost?.addEventListener('input', () => {
@@ -188,54 +223,110 @@ document.addEventListener('DOMContentLoaded', function(){
     // Adjust cursor position
     const diff = original.length - sanitized.length;
     cost.setSelectionRange(pos - diff, pos - diff);
+    
+    validateCost();
   });
 
-  function validateStage(){
-    hide(stageHint);
-    if (!stage || stage.value==='') return;
-    const v = Number(stage.value);
-    if (v < 1 || v > 10){ show(stageHint, 'Growth stage must be between 1 and 10.'); }
-  }
+  cost?.addEventListener('blur', validateCost);
+  cost?.addEventListener('change', validateCost);
 
-  function validateActivity(){
-    hide(activityHint);
-    if (!activitySel || !activitySel.value){ show(activityHint, 'Activity type is required.'); }
-  }
-
-  function validateCrop(){
-    hide(cropHint);
-    if (!cropSel || !cropSel.value){ show(cropHint, 'Please select a crop.'); }
-  }
-
-  // Apply button - auto-calculate growth stage based on activity type
-  applyBtn?.addEventListener('click', function(e) {
-    e.preventDefault();
+  function validateActivity() {
+    if (!activitySel) return;
     
-    if (!activitySel || !activitySel.value) {
-      alert('Please select an activity type first');
-      return;
+    if (!activitySel.value || activitySel.value.trim() === '') {
+      show(activityError, 'This input field is required');
+      activitySel.classList.add('border-red-500');
+    } else {
+      hide(activityError);
+      activitySel.classList.remove('border-red-500');
     }
+  }
+
+  function validateCrop() {
+    if (!cropSel) return;
     
-    const selectedActivity = activitySel.value;
-    if (activityToGrowthStage[selectedActivity]) {
-      const newGrowthStage = activityToGrowthStage[selectedActivity];
+    if (!cropSel.value || cropSel.value.trim() === '') {
+      show(cropError, 'This input field is required');
+      cropSel.classList.add('border-red-500');
+    } else {
+      hide(cropError);
+      cropSel.classList.remove('border-red-500');
+    }
+  }
+
+  function validateWeather() {
+    const weatherSel = document.getElementById('weather_condition');
+    if (!weatherSel) return;
+    
+    if (!weatherSel.value || weatherSel.value.trim() === '') {
+      show(weatherError, 'This input field is required');
+      weatherSel.classList.add('border-red-500');
+    } else {
+      hide(weatherError);
+      weatherSel.classList.remove('border-red-500');
+    }
+  }
+
+  // Update growth stage when activity type changes
+  function updateGrowthStage() {
+    const selectedActivity = activitySel?.value;
+    if (selectedActivity && activityToGrowthStage[selectedActivity]) {
       if (stage) {
-        stage.value = newGrowthStage;
-        validateStage();
+        stage.value = activityToGrowthStage[selectedActivity];
       }
     }
-  });
+  }
 
-  cropSel?.addEventListener('change', setDateHints);
-  dateInp?.addEventListener('change', setDateHints);
-  dateInp?.addEventListener('input', setDateHints);
-  stage?.addEventListener('input', validateStage);
-  activitySel?.addEventListener('change', validateActivity);
+  // Initialize growth stage on page load
+  updateGrowthStage();
+
   cropSel?.addEventListener('change', validateCrop);
+  cropSel?.addEventListener('blur', validateCrop);
+  activitySel?.addEventListener('blur', validateActivity);
+  document.getElementById('weather_condition')?.addEventListener('change', validateWeather);
+  document.getElementById('weather_condition')?.addEventListener('blur', validateWeather);
+
+  // Form submission validation
+  const form = document.querySelector('form');
+  form?.addEventListener('submit', function (e) {
+    let isValid = true;
+
+    // Validate crop
+    if (!cropSel || !cropSel.value) {
+      show(cropError, 'This input field is required');
+      cropSel?.classList.add('border-red-500');
+      isValid = false;
+    }
+
+    // Validate activity type
+    if (!activitySel || !activitySel.value) {
+      show(activityError, 'This input field is required');
+      activitySel?.classList.add('border-red-500');
+      isValid = false;
+    }
+
+    // Validate cost
+    if (!cost || !cost.value || cost.value.trim() === '') {
+      show(costError, 'This input field is required');
+      cost?.classList.add('border-red-500');
+      isValid = false;
+    }
+
+    // Validate weather
+    const weatherSel = document.getElementById('weather_condition');
+    if (!weatherSel || !weatherSel.value) {
+      show(weatherError, 'This input field is required');
+      weatherSel?.classList.add('border-red-500');
+      isValid = false;
+    }
+
+    if (!isValid) {
+      e.preventDefault();
+    }
+  });
 
   // init
   setDateHints();
   validateDesc();
   validateObs();
-  validateStage();
 });

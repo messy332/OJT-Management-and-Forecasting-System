@@ -15,6 +15,8 @@ document.addEventListener('DOMContentLoaded', function () {
   const activityError = document.getElementById('activityError');
   const costError = document.getElementById('costError');
   const weatherError = document.getElementById('weatherError');
+  const descError = document.getElementById('descError');
+  const obsError = document.getElementById('obsError');
 
   function hide(el) { if (el) { el.classList.add('hidden'); el.textContent = ''; } }
   function show(el, msg) { if (el) { el.textContent = msg; el.classList.remove('hidden'); } }
@@ -132,11 +134,18 @@ document.addEventListener('DOMContentLoaded', function () {
   // Validate description - letters only, no numbers or special characters
   function validateDesc() {
     hide(descHint);
+    hide(descError);
     if (!desc) return;
 
     const value = desc.value || '';
     const len = value.length;
     if (descCount) descCount.textContent = len;
+
+    // Check if empty
+    if (len === 0) {
+      show(descError, 'This input field is required');
+      return;
+    }
 
     // Check for numbers
     if (/\d/.test(value)) {
@@ -261,7 +270,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     
     const value = parseFloat(cost.value);
-    if (isNaN(value) || value <= 0) {
+    if (isNaN(value) || value < 0) {
       hide(costError);
       cost.classList.add('border-red-500');
     } else {
@@ -284,6 +293,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   cost?.addEventListener('blur', validateCost);
+  cost?.addEventListener('change', validateCost);
 
   // Update growth stage when activity type changes
   activitySel?.addEventListener('change', function () {
@@ -370,17 +380,7 @@ document.addEventListener('DOMContentLoaded', function () {
       isValid = false;
     }
 
-    // Validate description
-    if (!desc || !desc.value || desc.value.trim() === '') {
-      show(descHint, 'This input field is required');
-      isValid = false;
-    }
 
-    // Validate observations
-    if (!obs || !obs.value || obs.value.trim() === '') {
-      show(obsHint, 'This input field is required');
-      isValid = false;
-    }
 
     if (!isValid) {
       e.preventDefault();
