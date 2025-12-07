@@ -105,6 +105,25 @@ class DashboardController extends Controller
             return $log->log_date->format('Y-m');
         })->values()->toArray();
 
+        // Get farmers with farm locations - OPTIMIZED for performance
+        $farmersWithLocation = Farmer::select('id', 'name', 'latitude', 'longitude', 'farm_size', 'address')
+            ->with(['crops' => function($query) {
+                $query->select('id', 'farmer_id', 'crop_name', 'variety', 'status', 'area_planted', 'planting_date', 'expected_harvest_date')
+                    ->whereIn('status', ['planted', 'growing']); // Only load active crops for map
+            }])
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->limit(100) // Limit to 100 farms for better performance
+            ->get();
+
+        // Calculate average farm size
+        $avgFarmSize = Farmer::whereNotNull('farm_size')
+            ->where('farm_size', '>', 0)
+            ->avg('farm_size');
+
+        // Get total rice farms (crops)
+        $totalRiceFarms = Crop::count();
+
         return view('dashboard', compact(
             'stats', 
             'recentLogs', 
@@ -114,7 +133,10 @@ class DashboardController extends Controller
             'activityStats',
             'cropHectares',
             'topRiceVarieties',
-            'recentMonths'
+            'recentMonths',
+            'farmersWithLocation',
+            'avgFarmSize',
+            'totalRiceFarms'
         ));
     }
 }

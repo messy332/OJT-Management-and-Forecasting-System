@@ -180,6 +180,147 @@
             </div>
         </div>
     </div>
+
+    <!-- Farm Overview Map Section -->
+    <div class="bg-white rounded-lg shadow mb-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-900">Farm Overview Map</h2>
+                    <p class="text-sm text-gray-500 mt-1">Interactive visualization of all registered farms</p>
+                </div>
+                <button onclick="resetMapFilters()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition">
+                    <svg class="w-4 h-4 inline-block mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Reset
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 p-6">
+            <!-- Map Statistics & Filters -->
+            <div class="space-y-6">
+                <!-- Quick Stats -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">Overview</h3>
+                    <div class="grid grid-cols-1 gap-3">
+                        <div class="p-4 bg-gradient-to-br from-green-50 to-green-100 rounded-lg border border-green-200">
+                            <p class="text-xs text-green-700 font-medium">Total Farmers</p>
+                            <p class="text-2xl font-bold text-green-900">{{ number_format($stats['total_farmers']) }}</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg border border-blue-200">
+                            <p class="text-xs text-blue-700 font-medium">Total Rice Farms</p>
+                            <p class="text-2xl font-bold text-blue-900">{{ number_format($totalRiceFarms) }}</p>
+                        </div>
+                        <div class="p-4 bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-lg border border-yellow-200">
+                            <p class="text-xs text-yellow-700 font-medium">Avg Farm Size</p>
+                            <p class="text-2xl font-bold text-yellow-900">{{ number_format($avgFarmSize ?? 0, 2) }} ha</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">Filters</h3>
+                    
+                    <!-- Search by Name -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Search Farmer</label>
+                        <input type="text" id="mapSearchInput" placeholder="Type farmer name..." 
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                    </div>
+
+                    <!-- Filter by Crop Status -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Crop Status</label>
+                        <select id="statusFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="">All Status</option>
+                            <option value="planted">Planted</option>
+                            <option value="growing">Growing</option>
+                            <option value="harvested">Harvested</option>
+                            <option value="failed">Failed</option>
+                        </select>
+                    </div>
+
+                    <!-- Filter by Farm Size -->
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1">Farm Size</label>
+                        <select id="sizeFilter" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                            <option value="">All Sizes</option>
+                            <option value="0-2">Small (0-2 ha)</option>
+                            <option value="2-5">Medium (2-5 ha)</option>
+                            <option value="5+">Large (5+ ha)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Legend -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">Legend</h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-blue-500 mr-2"></div>
+                            <span class="text-gray-700">Planted</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-green-500 mr-2"></div>
+                            <span class="text-gray-700">Growing</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-gray-500 mr-2"></div>
+                            <span class="text-gray-700">Harvested</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                            <span class="text-gray-700">Failed</span>
+                        </div>
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                            <span class="text-gray-700">No Crops</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Selected Farm Info -->
+                <div id="farmInfoPanel" class="hidden space-y-3">
+                    <h3 class="text-sm font-semibold text-gray-900 uppercase tracking-wide">Farm Details</h3>
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <div class="space-y-3">
+                            <div>
+                                <p class="text-xs text-gray-500">Farmer Name</p>
+                                <p class="text-sm font-semibold text-gray-900" id="farmFarmerName">-</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <p class="text-xs text-gray-500">Farm Size</p>
+                                    <p class="text-sm font-semibold text-gray-900" id="farmSize">-</p>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-500">Total Crops</p>
+                                    <p class="text-sm font-semibold text-gray-900" id="farmCrops">-</p>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-xs text-gray-500 mb-2">Active Crops</p>
+                                <div id="farmCropsList" class="space-y-1 max-h-32 overflow-y-auto custom-scrollbar">
+                                    <!-- Dynamic content -->
+                                </div>
+                            </div>
+                            <a href="#" id="viewFarmerLink" class="block w-full px-3 py-2 bg-green-600 hover:bg-green-700 text-white text-center text-sm font-medium rounded-lg transition">
+                                View Farmer Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Map Container -->
+            <div class="lg:col-span-3">
+                <div id="farmsMap" class="w-full h-[600px] rounded-lg border-2 border-gray-200"></div>
+            </div>
+        </div>
+    </div>
     <!-- Charts -->
     <!-- Activity Chart - Full Width -->
 
@@ -243,7 +384,285 @@
 
     
 </div>
+
+@push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+</style>
+@endpush
+
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// Farm Map Data
+const farmersData = @json($farmersWithLocation);
+let farmsMap;
+let markersLayer;
+let allMarkers = [];
+let mapInitialized = false;
+
+// Initialize Map - Delayed for performance
+document.addEventListener('DOMContentLoaded', function() {
+    // Use Intersection Observer to only initialize map when visible
+    const mapContainer = document.getElementById('farmsMap');
+    if (mapContainer) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !mapInitialized) {
+                    setTimeout(() => {
+                        initializeFarmsMap();
+                        setupMapFilters();
+                        mapInitialized = true;
+                    }, 100);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        observer.observe(mapContainer);
+    }
+});
+
+function initializeFarmsMap() {
+    // Default center (Philippines)
+    const philippinesCenter = [12.8797, 121.7740];
+    
+    farmsMap = L.map('farmsMap').setView(philippinesCenter, 6);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors',
+        maxZoom: 19
+    }).addTo(farmsMap);
+    
+    markersLayer = L.layerGroup().addTo(farmsMap);
+    
+    // Add all farm markers
+    addFarmMarkers(farmersData);
+    
+    // Fit bounds if there are markers
+    if (allMarkers.length > 0) {
+        const group = new L.featureGroup(allMarkers);
+        farmsMap.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 13 });
+    }
+}
+
+function addFarmMarkers(farmers) {
+    allMarkers = [];
+    markersLayer.clearLayers();
+    
+    // Use setTimeout to prevent UI blocking
+    let index = 0;
+    const batchSize = 20; // Process 20 markers at a time
+    
+    function addBatch() {
+        const end = Math.min(index + batchSize, farmers.length);
+        
+        for (let i = index; i < end; i++) {
+            const farmer = farmers[i];
+            if (farmer.latitude && farmer.longitude) {
+                addSingleMarker(farmer);
+            }
+        }
+        
+        index = end;
+        
+        if (index < farmers.length) {
+            setTimeout(addBatch, 10); // Small delay between batches
+        } else {
+            // All markers added, fit bounds
+            if (allMarkers.length > 0) {
+                const group = new L.featureGroup(allMarkers);
+                farmsMap.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 13 });
+            }
+        }
+    }
+    
+    addBatch();
+}
+
+function addSingleMarker(farmer) {
+    const lat = parseFloat(farmer.latitude);
+    const lng = parseFloat(farmer.longitude);
+    
+    // Determine marker color based on crop status
+    let markerColor = 'yellow'; // No crops
+    let primaryStatus = 'no crops';
+    
+    if (farmer.crops && farmer.crops.length > 0) {
+        // Get most common status
+        const statusCounts = {};
+        farmer.crops.forEach(crop => {
+            statusCounts[crop.status] = (statusCounts[crop.status] || 0) + 1;
+        });
+        
+        primaryStatus = Object.keys(statusCounts).reduce((a, b) => 
+            statusCounts[a] > statusCounts[b] ? a : b
+        );
+        
+        const statusColors = {
+            'planted': 'blue',
+            'growing': 'green',
+            'harvested': 'grey',
+            'failed': 'red'
+        };
+        
+        markerColor = statusColors[primaryStatus] || 'yellow';
+    }
+    
+    const marker = L.marker([lat, lng], {
+        icon: L.icon({
+            iconUrl: `https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-${markerColor}.png`,
+            iconSize: [25, 41],
+            iconAnchor: [12, 41],
+            popupAnchor: [1, -34]
+        })
+    });
+    
+    marker.farmerData = farmer;
+    
+    // Add popup
+    marker.bindPopup(`
+        <div class="text-sm">
+            <p class="font-bold text-gray-900">${farmer.name}</p>
+            <p class="text-xs text-gray-600">Farm Size: ${farmer.farm_size || 'N/A'} ha</p>
+            <p class="text-xs text-gray-600">Total Crops: ${farmer.crops.length}</p>
+            <p class="text-xs text-gray-600 capitalize">Primary Status: ${primaryStatus}</p>
+        </div>
+    `);
+    
+    // Add click event
+    marker.on('click', function() {
+        showFarmDetails(farmer);
+    });
+    
+    marker.addTo(markersLayer);
+    allMarkers.push(marker);
+}
+
+function showFarmDetails(farmer) {
+    document.getElementById('farmInfoPanel').classList.remove('hidden');
+    document.getElementById('farmFarmerName').textContent = farmer.name;
+    document.getElementById('farmSize').textContent = `${farmer.farm_size || 'N/A'} ha`;
+    document.getElementById('farmCrops').textContent = farmer.crops.length;
+    
+    // Populate crops list
+    const cropsList = document.getElementById('farmCropsList');
+    cropsList.innerHTML = '';
+    
+    if (farmer.crops.length > 0) {
+        farmer.crops.forEach(crop => {
+            const statusColors = {
+                'planted': 'bg-blue-100 text-blue-800',
+                'growing': 'bg-green-100 text-green-800',
+                'harvested': 'bg-gray-100 text-gray-800',
+                'failed': 'bg-red-100 text-red-800'
+            };
+            const colorClass = statusColors[crop.status] || 'bg-gray-100 text-gray-800';
+            
+            const plantingDate = crop.planting_date ? new Date(crop.planting_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+            const harvestDate = crop.expected_harvest_date ? new Date(crop.expected_harvest_date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : 'N/A';
+            
+            cropsList.innerHTML += `
+                <div class="p-2 bg-white rounded border border-gray-200 text-xs">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-semibold text-gray-900">${crop.crop_name}</span>
+                        <span class="px-2 py-0.5 rounded-full text-xs font-medium ${colorClass}">
+                            ${crop.status.charAt(0).toUpperCase() + crop.status.slice(1)}
+                        </span>
+                    </div>
+                    <p class="text-gray-600">${crop.variety || 'N/A'}</p>
+                    <div class="mt-1 space-y-0.5 text-gray-500">
+                        <p>Area: ${crop.area_planted || '0'} ha</p>
+                        <p>Planted: ${plantingDate}</p>
+                        <p>Harvest: ${harvestDate}</p>
+                    </div>
+                </div>
+            `;
+        });
+    } else {
+        cropsList.innerHTML = '<p class="text-xs text-gray-500 text-center py-2">No crops registered</p>';
+    }
+    
+    // Update view farmer link
+    document.getElementById('viewFarmerLink').href = `/farmers/${farmer.id}`;
+}
+
+function setupMapFilters() {
+    const searchInput = document.getElementById('mapSearchInput');
+    const statusFilter = document.getElementById('statusFilter');
+    const sizeFilter = document.getElementById('sizeFilter');
+    
+    searchInput.addEventListener('input', filterMarkers);
+    statusFilter.addEventListener('change', filterMarkers);
+    sizeFilter.addEventListener('change', filterMarkers);
+}
+
+function filterMarkers() {
+    const searchTerm = document.getElementById('mapSearchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const sizeFilter = document.getElementById('sizeFilter').value;
+    
+    const filtered = farmersData.filter(farmer => {
+        // Name search
+        if (searchTerm && !farmer.name.toLowerCase().includes(searchTerm)) {
+            return false;
+        }
+        
+        // Status filter
+        if (statusFilter) {
+            const hasCropWithStatus = farmer.crops.some(crop => crop.status === statusFilter);
+            if (!hasCropWithStatus) return false;
+        }
+        
+        // Size filter
+        if (sizeFilter) {
+            const farmSize = parseFloat(farmer.farm_size) || 0;
+            if (sizeFilter === '0-2' && farmSize > 2) return false;
+            if (sizeFilter === '2-5' && (farmSize <= 2 || farmSize > 5)) return false;
+            if (sizeFilter === '5+' && farmSize <= 5) return false;
+        }
+        
+        return true;
+    });
+    
+    addFarmMarkers(filtered);
+    
+    // Fit bounds if there are markers
+    if (allMarkers.length > 0) {
+        const group = new L.featureGroup(allMarkers);
+        farmsMap.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 13 });
+    }
+}
+
+function resetMapFilters() {
+    document.getElementById('mapSearchInput').value = '';
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('sizeFilter').value = '';
+    document.getElementById('farmInfoPanel').classList.add('hidden');
+    
+    addFarmMarkers(farmersData);
+    
+    // Fit bounds if there are markers
+    if (allMarkers.length > 0) {
+        const group = new L.featureGroup(allMarkers);
+        farmsMap.fitBounds(group.getBounds(), { padding: [50, 50], maxZoom: 13 });
+    }
+}
+</script>
+
 <script type="application/json" id="dashboard-stats-json">
 {!! json_encode([
   'stats' => $stats,
