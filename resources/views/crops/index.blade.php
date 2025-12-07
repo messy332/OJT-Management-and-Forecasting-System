@@ -13,13 +13,19 @@
                     </span>
                 </div>
                 
-                <input type="number" name="progress_min" value="{{ request('progress_min') }}" min="0" max="100" placeholder="Progress Min (%)" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-44">
+                <select name="variety" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-48">
+                    <option value="">All Varieties</option>
+                    @foreach($varieties as $v)
+                        <option value="{{ $v }}" {{ request('variety') == $v ? 'selected' : '' }}>{{ $v }}</option>
+                    @endforeach
+                </select>
 
-                <input type="number" name="progress_max" value="{{ request('progress_max') }}" min="0" max="100" placeholder="Progress Max (%)" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-44">
-
-                <input type="number" name="yield_min" value="{{ request('yield_min') }}" min="0" step="0.01" placeholder="Yield Min (kg)" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-40">
-
-                <input type="number" name="yield_max" value="{{ request('yield_max') }}" min="0" step="0.01" placeholder="Yield Max (kg)" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-40">
+                <select name="status" class="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 sm:w-40">
+                    <option value="">All Status</option>
+                    @foreach($statuses as $s)
+                        <option value="{{ $s }}" {{ request('status') == $s ? 'selected' : '' }}>{{ ucfirst($s) }}</option>
+                    @endforeach
+                </select>
             </div>
         </form>
 
@@ -27,7 +33,7 @@
             <button type="submit" form="crops-filter-form" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium whitespace-nowrap">
                 Apply Filters
             </button>
-            @if(request()->hasAny(['q', 'progress_min', 'progress_max', 'yield_min', 'yield_max']))
+            @if(request()->hasAny(['q', 'variety', 'status']))
                 <a href="{{ route('crops.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
                     Clear
                 </a>

@@ -18,6 +18,17 @@ class CropController extends Controller
         $progressMax = request('progress_max');
         $yieldMin = request('yield_min');
         $yieldMax = request('yield_max');
+        $variety = request('variety');
+        $status = request('status');
+
+        // Get unique varieties for the dropdown (sorted alphabetically)
+        $varieties = Crop::select('variety')
+            ->distinct()
+            ->orderBy('variety')
+            ->pluck('variety');
+
+        // Available statuses
+        $statuses = ['planted', 'growing', 'harvested', 'failed'];
 
         $crops = Crop::with(['farmer', 'latestProgressLog'])
             ->withCount('progressLogs')
@@ -32,6 +43,12 @@ class CropController extends Controller
                                ->orWhere('email', 'like', "%$q%");
                         });
                 });
+            })
+            ->when($variety, function ($query) use ($variety) {
+                $query->where('variety', $variety);
+            })
+            ->when($status, function ($query) use ($status) {
+                $query->where('status', $status);
             })
             ->when($progressMin !== null, function ($query) use ($progressMin) {
                 $query->where('progress_percentage', '>=', $progressMin);
@@ -52,10 +69,12 @@ class CropController extends Controller
                 'progress_min' => $progressMin,
                 'progress_max' => $progressMax,
                 'yield_min' => $yieldMin,
-                'yield_max' => $yieldMax
+                'yield_max' => $yieldMax,
+                'variety' => $variety,
+                'status' => $status,
             ]);
 
-        return view('crops.index', compact('crops'));
+        return view('crops.index', compact('crops', 'varieties', 'statuses'));
     }
 
     public function show(Crop $crop): View
