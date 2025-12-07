@@ -80,11 +80,15 @@ class FarmerProfileController extends Controller
             'available' => round($availableArea, 2),
         ];
 
+        // Get all crops for map visualization (unpaginated)
+        $mapCrops = $farmer->crops()->with('latestProgressLog')->get();
+
         return view('farmer.dashboard', compact(
             'farmer',
             'stats',
             'recentActivities',
             'crops',
+            'mapCrops',
             'farmStatusData',
             'activityByGrowth',
             'areaUtilization'
@@ -260,6 +264,9 @@ class FarmerProfileController extends Controller
             ],
             'phone' => 'nullable|string|regex:/^\d{10,15}$/',
             'address' => 'nullable|string|max:500',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
+            'farm_boundaries' => 'nullable|json',
             'birthdate' => 'required|date|before:today|after:1900-01-01',
             'gender' => 'required|in:male,female',
             'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
@@ -297,10 +304,19 @@ class FarmerProfileController extends Controller
                 unset($validated['supporting_document']);
             }
 
+            // Handle farm boundaries JSON
+            $farmBoundaries = null;
+            if ($request->has('farm_boundaries') && !empty($request->input('farm_boundaries'))) {
+                $farmBoundaries = json_decode($request->input('farm_boundaries'), true);
+            }
+
             $farmer->update([
                 'name' => $validated['name'],
                 'phone' => $validated['phone'] ?? null,
                 'address' => $validated['address'] ?? null,
+                'latitude' => $validated['latitude'] ?? $farmer->latitude,
+                'longitude' => $validated['longitude'] ?? $farmer->longitude,
+                'farm_boundaries' => $farmBoundaries ?? $farmer->farm_boundaries,
                 'birthdate' => $validated['birthdate'],
                 'age' => $calculatedAge,
                 'gender' => $validated['gender'],
@@ -309,7 +325,7 @@ class FarmerProfileController extends Controller
                 'supporting_document' => $validated['supporting_document'] ?? $farmer->supporting_document,
             ]);
 
-            return redirect()->route('farmer.profile.show')->with('success', 'Profile updated successfully!');
+            return redirect()->route('farmer.dashboard')->with('success', 'Profile updated successfully!');
         } catch (\Exception $e) {
             return back()->with('error', 'Failed to update profile: ' . $e->getMessage())->withInput();
         }

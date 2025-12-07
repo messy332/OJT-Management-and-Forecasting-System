@@ -13,6 +13,7 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @stack('styles')
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900">
         <div class="min-h-screen bg-transparent pl-56 pb-20 pt-4">

@@ -16,6 +16,9 @@ class Farmer extends Model
         'email',
         'phone',
         'address',
+        'latitude',
+        'longitude',
+        'farm_boundaries',
         'birthdate',
         'age',
         'gender',
@@ -28,6 +31,9 @@ class Farmer extends Model
     protected $casts = [
         'birthdate' => 'date',
         'farm_size' => 'decimal:2',
+        'latitude' => 'decimal:8',
+        'longitude' => 'decimal:8',
+        'farm_boundaries' => 'array',
     ];
 
     public function user()
