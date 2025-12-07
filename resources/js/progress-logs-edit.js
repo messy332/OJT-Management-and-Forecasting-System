@@ -56,36 +56,47 @@ document.addEventListener('DOMContentLoaded', function(){
   }
 
   // Validate description - letters only, no numbers or special characters
-  function validateDesc() {
+  function validateDesc(checkRequired = false) {
     hide(descHint);
     hide(descError);
-    if (!desc) return;
+    if (!desc) return true;
 
     const value = desc.value || '';
     const len = value.length;
     if (descCount) descCount.textContent = len;
 
-    // Skip validation if empty (description is optional)
+    // Check if required and empty
+    if (checkRequired && len === 0) {
+      show(descError, 'This input field is required');
+      desc.classList.add('border-red-500');
+      return false;
+    }
+
+    // Skip validation if empty (for blur validation)
     if (len === 0) {
-      return;
+      desc.classList.remove('border-red-500');
+      return true;
     }
 
     // Check for numbers
     if (/\d/.test(value)) {
       show(descHint, 'Numbers are not allowed in description');
-      return;
+      desc.classList.add('border-red-500');
+      return false;
     }
 
     // Check for special characters (allow letters, spaces, commas, periods, hyphens)
     if (/[^A-Za-z\s,.\-]/.test(value)) {
       show(descHint, 'Special characters (except ,.-) are not allowed in description');
-      return;
+      desc.classList.add('border-red-500');
+      return false;
     }
 
     // Ensure first character is uppercase
     if (value.length > 0 && value[0] !== value[0].toUpperCase()) {
       show(descHint, 'Description must start with a capital letter');
-      return;
+      desc.classList.add('border-red-500');
+      return false;
     }
 
     if (len > 1000) {
@@ -93,6 +104,9 @@ document.addEventListener('DOMContentLoaded', function(){
       desc.value = desc.value.slice(0, 1000);
       if (descCount) descCount.textContent = 1000;
     }
+
+    desc.classList.remove('border-red-500');
+    return true;
   }
 
   // Sanitize description input
@@ -117,36 +131,47 @@ document.addEventListener('DOMContentLoaded', function(){
   desc?.addEventListener('blur', validateDesc);
 
   // Validate observations - letters only, no numbers or special characters
-  function validateObs() {
+  function validateObs(checkRequired = false) {
     hide(obsHint);
     hide(obsError);
-    if (!obs) return;
+    if (!obs) return true;
 
     const value = obs.value || '';
     const len = value.length;
     if (obsCount) obsCount.textContent = len;
 
-    // Skip validation if empty (observations is optional)
+    // Check if required and empty
+    if (checkRequired && len === 0) {
+      show(obsError, 'This input field is required');
+      obs.classList.add('border-red-500');
+      return false;
+    }
+
+    // Skip validation if empty (for blur validation)
     if (len === 0) {
-      return;
+      obs.classList.remove('border-red-500');
+      return true;
     }
 
     // Check for numbers
     if (/\d/.test(value)) {
       show(obsHint, 'Numbers are not allowed in observations');
-      return;
+      obs.classList.add('border-red-500');
+      return false;
     }
 
     // Check for special characters (allow letters, spaces, commas, periods, hyphens)
     if (/[^A-Za-z\s,.\-]/.test(value)) {
       show(obsHint, 'Special characters (except ,.-) are not allowed in observations');
-      return;
+      obs.classList.add('border-red-500');
+      return false;
     }
 
     // Ensure first character is uppercase
     if (value.length > 0 && value[0] !== value[0].toUpperCase()) {
       show(obsHint, 'Observations must start with a capital letter');
-      return;
+      obs.classList.add('border-red-500');
+      return false;
     }
 
     if (len > 1000) {
@@ -154,6 +179,9 @@ document.addEventListener('DOMContentLoaded', function(){
       obs.value = obs.value.slice(0, 1000);
       if (obsCount) obsCount.textContent = 1000;
     }
+
+    obs.classList.remove('border-red-500');
+    return true;
   }
 
   // Sanitize observations input
@@ -318,8 +346,23 @@ document.addEventListener('DOMContentLoaded', function(){
       isValid = false;
     }
 
+    // Validate description (required)
+    if (!validateDesc(true)) {
+      isValid = false;
+    }
+
+    // Validate observations (required)
+    if (!validateObs(true)) {
+      isValid = false;
+    }
+
     if (!isValid) {
       e.preventDefault();
+      // Scroll to first error
+      const firstError = document.querySelector('.border-red-500');
+      if (firstError) {
+        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
   });
 

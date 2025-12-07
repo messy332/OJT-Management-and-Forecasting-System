@@ -142,27 +142,33 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   // Validate description
-  function validateDesc() {
+  function validateDesc(checkRequired = false) {
     hide(descHint);
     hide(descError);
-    if (!desc) return;
+    if (!desc) return true;
 
     const value = desc.value || '';
     const len = value.length;
     if (descCount) descCount.textContent = len;
 
-    // If empty, that's okay (optional field)
+    // Check if required and empty
+    if (checkRequired && len === 0) {
+      show(descError, 'This input field is required');
+      desc.classList.add('border-red-500');
+      return false;
+    }
+
+    // If empty, that's okay for blur validation
     if (len === 0) {
-      if (desc.classList.contains('border-red-500')) {
-        desc.classList.remove('border-red-500');
-      }
-      return;
+      desc.classList.remove('border-red-500');
+      return true;
     }
 
     // Ensure first character is uppercase
     if (value.length > 0 && value[0] !== value[0].toUpperCase()) {
       show(descHint, 'Description must start with a capital letter');
-      return;
+      desc.classList.add('border-red-500');
+      return false;
     }
 
     if (len > 1000) {
@@ -170,6 +176,9 @@ document.addEventListener('DOMContentLoaded', function () {
       desc.value = desc.value.slice(0, 1000);
       if (descCount) descCount.textContent = 1000;
     }
+
+    desc.classList.remove('border-red-500');
+    return true;
   }
 
   // Sanitize description input
@@ -178,26 +187,33 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   // Validate observations
-  function validateObs() {
+  function validateObs(checkRequired = false) {
     hide(obsHint);
-    if (!obs) return;
+    hide(obsError);
+    if (!obs) return true;
 
     const value = obs.value || '';
     const len = value.length;
     if (obsCount) obsCount.textContent = len;
 
-    // If empty, that's okay (optional field)
+    // Check if required and empty
+    if (checkRequired && len === 0) {
+      show(obsError, 'This input field is required');
+      obs.classList.add('border-red-500');
+      return false;
+    }
+
+    // If empty, that's okay for blur validation
     if (len === 0) {
-      if (obs.classList.contains('border-red-500')) {
-        obs.classList.remove('border-red-500');
-      }
-      return;
+      obs.classList.remove('border-red-500');
+      return true;
     }
 
     // Ensure first character is uppercase
     if (value.length > 0 && value[0] !== value[0].toUpperCase()) {
       show(obsHint, 'Observations must start with a capital letter');
-      return;
+      obs.classList.add('border-red-500');
+      return false;
     }
 
     if (len > 1000) {
@@ -205,6 +221,9 @@ document.addEventListener('DOMContentLoaded', function () {
       obs.value = obs.value.slice(0, 1000);
       if (obsCount) obsCount.textContent = 1000;
     }
+
+    obs.classList.remove('border-red-500');
+    return true;
   }
 
   // Sanitize observations input
@@ -376,6 +395,16 @@ document.addEventListener('DOMContentLoaded', function () {
       isValid = false;
     }
 
+    // Validate description (required)
+    if (!validateDesc(true)) {
+      isValid = false;
+    }
+
+    // Validate observations (required)
+    if (!validateObs(true)) {
+      isValid = false;
+    }
+
     // Check for any visible error messages in description or observations
     if (descHint && !descHint.classList.contains('hidden')) {
       isValid = false;
@@ -388,8 +417,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!isValid) {
       e.preventDefault();
-      // Scroll to top or first error?
-      // For now just prevent submission
+      // Scroll to first error
+      const firstError = document.querySelector('.border-red-500');
+      if (firstError) {
+        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
     }
   });
 
