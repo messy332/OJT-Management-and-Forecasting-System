@@ -196,22 +196,31 @@ class FarmerProfileController extends Controller
                 'required','string','max:255',
                 'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
             ],
-            'phone' => 'nullable|string|regex:/^\d{10,15}$/',
-            'address' => 'nullable|string|max:500',
+            'phone' => 'required|string|regex:/^\d{10,15}$/',
+            'address' => 'required|string|max:500',
             'birthdate' => 'required|date|before:today|after:1900-01-01',
             'gender' => 'required|in:male,female',
-            'farm_size' => 'nullable|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
+            'farm_size' => 'required|numeric|min:0.01|max:10000|regex:/^\d{1,6}(\.\d{1,2})?$/',
             'farm_type' => 'nullable|in:crop,livestock,mixed',
+            'supporting_document' => 'required|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ], [
             'name.required' => 'Name is required.',
             'name.regex' => 'Name must have capitalized words, letters only, separated by single spaces.',
+            'phone.required' => 'Phone number is required.',
+            'phone.regex' => 'Phone must be digits only (10-15 digits).',
+            'address.required' => 'Address is required.',
             'birthdate.required' => 'Birth date is required.',
             'birthdate.before' => 'Birth date must be in the past.',
             'birthdate.after' => 'Birth date must be after 1900.',
-            'phone.regex' => 'Phone must be digits only (10-15 digits).',
+            'gender.required' => 'Gender is required.',
+            'farm_size.required' => 'Farm size is required.',
             'farm_size.min' => 'Farm size must be at least 0.01 hectares.',
             'farm_size.max' => 'Farm size cannot exceed 10,000 hectares.',
             'farm_size.regex' => 'Farm size must be a number with up to 2 decimal places.',
+            'supporting_document.required' => 'Supporting document is required.',
+            'supporting_document.file' => 'Supporting document must be a file.',
+            'supporting_document.mimes' => 'Supporting document must be a PDF, JPG, PNG, DOC, or DOCX file.',
+            'supporting_document.max' => 'Supporting document must not exceed 5MB.',
         ]);
 
         $calculatedAge = \Carbon\Carbon::parse($validated['birthdate'])->age;
@@ -219,17 +228,26 @@ class FarmerProfileController extends Controller
              return back()->withErrors(['birthdate' => 'Age must be between 18 and 75 years old.'])->withInput();
         }
 
+        // Handle file upload
+        $supportingDocPath = null;
+        if ($request->hasFile('supporting_document')) {
+            $file = $request->file('supporting_document');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $supportingDocPath = $file->storeAs('supporting_documents', $filename, 'public');
+        }
+
         $farmer = Farmer::create([
             'user_id' => Auth::id(),
             'name' => $validated['name'],
             'email' => Auth::user()->email,
-            'phone' => $validated['phone'] ?? null,
-            'address' => $validated['address'] ?? null,
+            'phone' => $validated['phone'],
+            'address' => $validated['address'],
             'birthdate' => $validated['birthdate'],
             'age' => $calculatedAge,
             'gender' => $validated['gender'],
-            'farm_size' => $validated['farm_size'] ?? null,
-            'farm_type' => $validated['farm_type'] ?? null,
+            'farm_size' => $validated['farm_size'],
+            'farm_type' => $validated['farm_type'] ?? 'crop',
+            'supporting_document' => $supportingDocPath,
             'status' => 'active',
         ]);
 
