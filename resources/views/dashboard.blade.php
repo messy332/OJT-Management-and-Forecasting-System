@@ -550,20 +550,18 @@ function createMarker(farmer) {
     
     marker.farmerData = farmer;
     
-    // Add popup
+    // Add popup with clickable link
     marker.bindPopup(`
         <div class="text-sm">
-            <p class="font-bold text-gray-900">${farmer.name}</p>
+            <p class="font-bold text-gray-900 mb-2">${farmer.name}</p>
             <p class="text-xs text-gray-600">Farm Size: ${farmer.farm_size || 'N/A'} ha</p>
             <p class="text-xs text-gray-600">Total Crops: ${farmer.crops.length}</p>
-            <p class="text-xs text-gray-600 capitalize">Primary Status: ${primaryStatus}</p>
+            <p class="text-xs text-gray-600 capitalize mb-3">Primary Status: ${primaryStatus}</p>
+            <a href="/farmers/${farmer.id}" style="display: block; margin-top: 0.5rem; padding: 0.375rem 0.75rem; background-color: #16a34a; color: white !important; text-align: center; font-size: 0.75rem; font-weight: 500; border-radius: 0.375rem; text-decoration: none;">
+                View Farmer Profile
+            </a>
         </div>
     `);
-    
-    // Add click event
-    marker.on('click', function() {
-        showFarmDetails(farmer);
-    });
     
     return marker;
 }
