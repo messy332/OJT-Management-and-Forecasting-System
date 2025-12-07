@@ -14,18 +14,28 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 Route::view('/demo', 'demo')->name('demo');
 
+// Auth check endpoint for JavaScript
+Route::get('/auth/check', function () {
+    return response()->json([
+        'authenticated' => auth()->check(),
+        'redirect' => auth()->check() 
+            ? (auth()->user()->isFarmer() ? route('farmer.dashboard') : route('dashboard'))
+            : null
+    ]);
+})->name('auth.check');
+
 // Public stats endpoint for landing page polling
 Route::get('/stats/summary', [StatsController::class, 'summary'])->name('stats.summary');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth'])
+    ->middleware(['auth', 'prevent-back-history'])
     ->name('dashboard');
 
 Route::get('/dashboard/search', [DashboardController::class, 'search'])
-    ->middleware(['auth'])
+    ->middleware(['auth', 'prevent-back-history'])
     ->name('dashboard.search');
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'prevent-back-history'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
@@ -74,4 +84,5 @@ Route::middleware(['auth'])->group(function () {
     Route::view('/help', 'static.help')->name('help');
     Route::view('/about', 'static.about')->name('about');
 });
+
 require __DIR__.'/auth.php';

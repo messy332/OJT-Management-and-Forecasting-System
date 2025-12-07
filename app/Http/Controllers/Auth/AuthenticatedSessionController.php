@@ -26,7 +26,12 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
+        // Regenerate session to prevent session fixation attacks
         $request->session()->regenerate();
+        
+        // Store login timestamp for session validation
+        $request->session()->put('login_time', now()->timestamp);
+        $request->session()->put('user_ip', $request->ip());
 
         return redirect()->intended(route('dashboard', absolute: false));
     }
@@ -38,9 +43,14 @@ class AuthenticatedSessionController extends Controller
     {
         Auth::guard('web')->logout();
 
+        // Invalidate the session completely
         $request->session()->invalidate();
 
+        // Regenerate CSRF token
         $request->session()->regenerateToken();
+
+        // Flash a message to indicate successful logout
+        session()->flash('logged_out', true);
 
         return redirect()->route('welcome');
     }

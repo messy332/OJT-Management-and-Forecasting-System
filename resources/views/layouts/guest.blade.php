@@ -38,5 +38,26 @@
                 <p class="text-sm text-gray-600">Default Login: admin@gmail.com / admin_1010</p>
             </div>
         </div>
+        
+        <!-- Security: Redirect to login if accessing cached authenticated pages -->
+        <script>
+            (function() {
+                // Check if user was logged out and trying to go back
+                @if(session('logged_out'))
+                    // Clear any cached pages and prevent back navigation
+                    if (window.history && window.history.pushState) {
+                        window.history.pushState(null, null, window.location.href);
+                        window.onpopstate = function() {
+                            window.history.pushState(null, null, window.location.href);
+                        };
+                    }
+                @endif
+
+                // Prevent form resubmission on back button
+                if (window.history.replaceState) {
+                    window.history.replaceState(null, null, window.location.href);
+                }
+            })();
+        </script>
     </body>
 </html>

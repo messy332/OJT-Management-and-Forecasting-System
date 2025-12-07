@@ -5,13 +5,26 @@ namespace App\Http\Controllers;
 use App\Models\Farmer;
 use App\Models\Crop;
 use App\Models\ProgressLog;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class WelcomeController extends Controller
 {
-    public function index(): View
+    public function index(): View|RedirectResponse
     {
+        // If user is already authenticated, redirect to their dashboard
+        if (Auth::check()) {
+            $user = Auth::user();
+            
+            if ($user->isFarmer()) {
+                return redirect()->route('farmer.dashboard');
+            }
+            
+            return redirect()->route('dashboard');
+        }
+
         try {
             $stats = [
                 'total_farmers' => Farmer::count(),

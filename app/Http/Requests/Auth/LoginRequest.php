@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\LoginAttempt;
+use App\Services\LoginSecurityService;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +13,14 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
+    protected LoginSecurityService $securityService;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->securityService = new LoginSecurityService();
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -21,14 +31,12 @@ class LoginRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'email' => ['required', 'string', 'email'],
-            'password' => ['required', 'string'],
+            'email' => ['required', 'string', 'email', 'max:255'],
+            'password' => ['required', 'string', 'min:6'],
         ];
     }
 
@@ -39,17 +47,52 @@ class LoginRequest extends FormRequest
      */
     public function authenticate(): void
     {
+        // Check for brute force lockout first
+        $this->ensureNotLockedOut();
+        
+        // Then check rate limiting
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (!Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+            // Record failed attempt
+            $this->securityService->recordFailedAttempt($this->email, $this);
+            
             RateLimiter::hit($this->throttleKey());
 
+            $remainingAttempts = $this->securityService->getRemainingAttempts($this->email);
+            
+            $message = trans('auth.failed');
+            if ($remainingAttempts > 0 && $remainingAttempts <= 3) {
+                $message .= " You have {$remainingAttempts} attempt(s) remaining before your account is temporarily locked.";
+            }
+
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => $message,
             ]);
         }
 
+        // Record successful login
+        $this->securityService->recordSuccessfulLogin($this->email, $this);
+        
         RateLimiter::clear($this->throttleKey());
+    }
+
+    /**
+     * Ensure the login is not locked out due to brute force protection.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    protected function ensureNotLockedOut(): void
+    {
+        $lockoutCheck = $this->securityService->shouldBlockLogin($this->email, $this);
+
+        if ($lockoutCheck['blocked']) {
+            event(new Lockout($this));
+
+            throw ValidationException::withMessages([
+                'email' => $lockoutCheck['message'],
+            ]);
+        }
     }
 
     /**
@@ -59,7 +102,7 @@ class LoginRequest extends FormRequest
      */
     public function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
+        if (!RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
             return;
         }
 

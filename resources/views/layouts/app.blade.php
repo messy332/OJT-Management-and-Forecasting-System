@@ -4,6 +4,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+        <meta http-equiv="Pragma" content="no-cache">
+        <meta http-equiv="Expires" content="0">
 
         <title>Farm Track System</title>
 
@@ -179,5 +182,52 @@
             </footer>
         </div>
         @stack('scripts')
+        
+        <!-- Security: Prevent back navigation to login page after authentication -->
+        <script>
+            (function() {
+                var currentUrl = window.location.href;
+                
+                // Push multiple states to fill history stack
+                for (var i = 0; i < 10; i++) {
+                    window.history.pushState({page: i}, document.title, currentUrl);
+                }
+
+                // Handle any popstate event (back/forward button)
+                window.addEventListener('popstate', function(event) {
+                    // Always push back to current page
+                    window.history.pushState({page: 'blocked'}, document.title, currentUrl);
+                    
+                    // Also redirect to ensure we stay on authenticated page
+                    window.location.href = currentUrl;
+                });
+
+                // Force reload if page is loaded from browser cache
+                window.addEventListener('pageshow', function(event) {
+                    if (event.persisted) {
+                        window.location.reload(true);
+                    }
+                });
+
+                // Check navigation type on load
+                if (window.performance && window.performance.navigation) {
+                    // TYPE_BACK_FORWARD = 2
+                    if (window.performance.navigation.type === 2) {
+                        window.location.reload(true);
+                    }
+                }
+
+                // Modern browsers - check navigation entries
+                if (window.performance && window.performance.getEntriesByType) {
+                    var navEntries = window.performance.getEntriesByType('navigation');
+                    if (navEntries.length > 0 && navEntries[0].type === 'back_forward') {
+                        window.location.reload(true);
+                    }
+                }
+
+                // Prevent bfcache (back-forward cache)
+                window.addEventListener('unload', function() {});
+            })();
+        </script>
     </body>
 </html>

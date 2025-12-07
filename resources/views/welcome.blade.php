@@ -4,6 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>FarmTrack - Monitor Your Farm, Grow Your Success</title>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/farmer-demo.js'])
     <style>
@@ -483,17 +486,6 @@
                     </svg>
                 </button>
             </div>
-
-            <!-- Display Errors -->
-            @if ($errors->any())
-                <div class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
-                    <ul class="text-red-600 text-sm">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
@@ -1460,6 +1452,59 @@
         if (statsSection) {
             statsObserver.observe(statsSection);
         }
+    </script>
+
+    <!-- Security: Check if user is authenticated and redirect -->
+    <script>
+        (function() {
+            var authCheckUrl = '{{ route("auth.check") }}';
+            
+            function checkAuthAndRedirect() {
+                fetch(authCheckUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Cache-Control': 'no-cache'
+                    },
+                    credentials: 'same-origin',
+                    cache: 'no-store'
+                })
+                .then(function(response) { return response.json(); })
+                .then(function(data) {
+                    if (data.authenticated && data.redirect) {
+                        // Use replace to prevent back navigation
+                        window.location.replace(data.redirect);
+                    }
+                })
+                .catch(function(error) { 
+                    console.log('Auth check:', error); 
+                });
+            }
+
+            // Check immediately on page load
+            checkAuthAndRedirect();
+
+            // Check on pageshow (handles bfcache)
+            window.addEventListener('pageshow', function(event) {
+                checkAuthAndRedirect();
+            });
+
+            // Check on visibility change (tab becomes visible)
+            document.addEventListener('visibilitychange', function() {
+                if (document.visibilityState === 'visible') {
+                    checkAuthAndRedirect();
+                }
+            });
+
+            // Check on focus
+            window.addEventListener('focus', function() {
+                checkAuthAndRedirect();
+            });
+
+            // Periodic check every 2 seconds while on this page
+            setInterval(checkAuthAndRedirect, 2000);
+        })();
     </script>
 </body>
 

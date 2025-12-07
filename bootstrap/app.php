@@ -16,6 +16,16 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
             'role' => \App\Http\Middleware\CheckRole::class,
             'prevent-back-history' => \App\Http\Middleware\PreventBackHistory::class,
+            'prevent-back-logout' => \App\Http\Middleware\PreventBackAfterLogout::class,
+            'security-headers' => \App\Http\Middleware\SecurityHeaders::class,
+            'session-integrity' => \App\Http\Middleware\ValidateSessionIntegrity::class,
+            'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+        ]);
+        
+        // Add security headers and session integrity check to all web requests
+        $middleware->web(append: [
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\ValidateSessionIntegrity::class,
         ]);
         
         // Use custom Authenticate middleware to redirect to welcome page
