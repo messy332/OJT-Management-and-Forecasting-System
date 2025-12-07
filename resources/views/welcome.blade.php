@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FarmTrack - Monitor Your Farm, Grow Your Success</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/farmer-demo.js'])
     <style>
         .hero-gradient {
             background: linear-gradient(135deg, rgba(34, 197, 94, 0.6) 0%, rgba(22, 101, 52, 0.6) 100%),
@@ -113,6 +113,29 @@
         .pointer-events-none {
             pointer-events: none;
         }
+
+        /* Demo Tutorial Styles */
+        .demo-highlight {
+            position: relative;
+            z-index: 9997;
+            box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.5), 0 0 0 9999px rgba(0, 0, 0, 0.7);
+            border-radius: 1rem;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .animate-slideUp {
+            animation: slideUp 0.4s ease-out;
+        }
     </style>
 </head>
 
@@ -216,14 +239,14 @@
                         </svg>
                     </a>
                 @else
-                    <button onclick="openModal('registerModal')"
+                    <a href="{{ route('demo') }}"
                         class="bg-green-500 hover:bg-green-600 text-white px-8 py-4 rounded-lg text-lg font-semibold transition shadow-lg flex items-center justify-center">
-                        Start Free Trial
+                        Browse
                         <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M13 7l5 5m0 0l-5 5m5-5H6" />
                         </svg>
-                    </button>
+                    </a>
                 @endauth
             </div>
         </div>

@@ -12,6 +12,7 @@ use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
+Route::view('/demo', 'demo')->name('demo');
 
 // Public stats endpoint for landing page polling
 Route::get('/stats/summary', [StatsController::class, 'summary'])->name('stats.summary');
