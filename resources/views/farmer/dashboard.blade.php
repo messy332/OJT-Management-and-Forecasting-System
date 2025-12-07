@@ -361,7 +361,7 @@
             <!-- Keep other fields unchanged -->
             <input type="hidden" name="name" value="{{ $farmer->name }}">
             <input type="hidden" name="phone" value="{{ $farmer->phone }}">
-            <input type="hidden" name="birthdate" value="{{ $farmer->birthdate->format('Y-m-d') }}">
+            <input type="hidden" name="birthdate" value="{{ $farmer->birthdate ? $farmer->birthdate->format('Y-m-d') : '' }}">
             <input type="hidden" name="gender" value="{{ $farmer->gender }}">
             <input type="hidden" name="farm_size" value="{{ $farmer->farm_size }}">
             <input type="hidden" name="farm_type" value="{{ $farmer->farm_type }}">
