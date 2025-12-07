@@ -406,7 +406,8 @@ class FarmerProfileController extends Controller
 
         $validated = $request->validate([
             'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
-            'variety' => 'nullable|string|max:255',
+            'variety' => 'required|string|max:255',
+            'custom_variety' => 'nullable|string|max:255|regex:/^[A-Z][a-zA-Z]+(?: [a-zA-Z]+)*$/',
             'area_planted' => 'required|numeric|min:0.01|max:1000',
             'planting_date' => 'required|date|after_or_equal:today',
             'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
@@ -416,6 +417,8 @@ class FarmerProfileController extends Controller
         ], [
             'crop_name.required' => 'Crop name is required.',
             'crop_name.regex' => 'Crop name should only contain letters and spaces.',
+            'variety.required' => 'Rice variety is required.',
+            'custom_variety.regex' => 'Rice variety must start with a capital letter, contain only letters and spaces, and no double spaces.',
             'area_planted.required' => 'Area planted is required.',
             'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
             'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
@@ -426,6 +429,15 @@ class FarmerProfileController extends Controller
             'expected_yield.max' => 'Expected yield cannot exceed 500,000 kg.',
             'notes.max' => 'Notes cannot exceed 1,000 characters.',
         ]);
+
+        // Handle custom variety
+        if ($validated['variety'] === 'others') {
+            if (empty($validated['custom_variety'])) {
+                return back()->withErrors(['custom_variety' => 'Please specify the rice variety.'])->withInput();
+            }
+            $validated['variety'] = $validated['custom_variety'];
+        }
+        unset($validated['custom_variety']);
 
         // Check farm size constraint
         if ($farmer->farm_size) {
@@ -449,7 +461,11 @@ class FarmerProfileController extends Controller
         }
 
         $validated['farmer_id'] = $farmer->id;
-        $validated['status'] = 'planted'; // Default status for new crops
+        
+        // Set initial status based on planting date (same as admin)
+        $plantingDate = \Carbon\Carbon::parse($validated['planting_date'])->startOfDay();
+        $today = now()->startOfDay();
+        $validated['status'] = $plantingDate->gt($today) ? 'scheduled' : 'planted';
 
         \App\Models\Crop::create($validated);
 
@@ -497,11 +513,11 @@ class FarmerProfileController extends Controller
             'crop_name' => 'required|string|max:255|regex:/^[a-zA-Z\s]+$/',
             'variety' => 'nullable|string|max:255',
             'area_planted' => 'required|numeric|min:0.01|max:1000',
-            'planting_date' => 'required|date|after_or_equal:today',
+            'planting_date' => 'required|date',
             'expected_harvest_date' => 'nullable|date|after:planting_date|before:2030-12-31',
             'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
             'season' => 'required|in:wet,dry,year-round',
-            'status' => 'required|in:planted,growing,harvested,failed,planned',
+            'status' => 'required|in:scheduled,planted,growing,harvested,failed',
             'expected_yield' => 'nullable|numeric|min:0|max:500000',
             'actual_yield' => 'nullable|numeric|min:0|max:500000',
             'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
@@ -513,7 +529,6 @@ class FarmerProfileController extends Controller
             'area_planted.min' => 'Area planted must be at least 0.01 hectares.',
             'area_planted.max' => 'Area planted cannot exceed 1,000 hectares.',
             'planting_date.required' => 'Planting date is required.',
-            'planting_date.after_or_equal' => 'Planting date cannot be in the past.',
             'expected_harvest_date.after' => 'Expected harvest date must be after planting date.',
             'expected_yield.max' => 'Expected yield cannot exceed 500,000 kg.',
             'actual_yield.max' => 'Actual yield cannot exceed 500,000 kg.',
@@ -522,15 +537,6 @@ class FarmerProfileController extends Controller
             'harvest_image.max' => 'The image must not be larger than 5MB.',
             'notes.max' => 'Notes cannot exceed 1,000 characters.',
         ]);
-
-        // Validate status transitions
-        if ($validated['status'] === 'harvested' && !$validated['actual_harvest_date']) {
-            return back()->withErrors(['actual_harvest_date' => 'Actual harvest date is required when status is harvested.'])->withInput();
-        }
-
-        if ($validated['status'] === 'harvested' && !$validated['actual_yield']) {
-            return back()->withErrors(['actual_yield' => 'Actual yield is required when status is harvested.'])->withInput();
-        }
 
         // Check farm size constraint (excluding current crop area)
         if ($farmer->farm_size) {
@@ -580,6 +586,28 @@ class FarmerProfileController extends Controller
                 \Storage::disk('public')->delete($crop->harvest_image);
             }
             $validated['harvest_image'] = null;
+        }
+
+        // Automatically calculate status based on dates and yields (same as admin)
+        // If both actual harvest date AND actual yield are filled, status is 'harvested'
+        if (!empty($validated['actual_harvest_date']) && !empty($validated['actual_yield'])) {
+            $validated['status'] = 'harvested';
+        }
+        // If expected harvest date has passed and no actual harvest/yield, status is 'failed'
+        elseif (!empty($validated['expected_harvest_date']) && 
+                \Carbon\Carbon::parse($validated['expected_harvest_date'])->isPast() &&
+                empty($validated['actual_harvest_date']) && 
+                empty($validated['actual_yield'])) {
+            $validated['status'] = 'failed';
+        }
+        // If planting date is in the future, status is 'scheduled'
+        elseif (!empty($validated['planting_date']) && 
+                \Carbon\Carbon::parse($validated['planting_date'])->startOfDay()->gt(now()->startOfDay())) {
+            $validated['status'] = 'scheduled';
+        }
+        // Default to 'planted'
+        else {
+            $validated['status'] = 'planted';
         }
 
         $crop->update($validated);

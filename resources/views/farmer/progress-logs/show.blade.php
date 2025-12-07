@@ -19,7 +19,7 @@
             <form action="{{ route('farmer.progress-logs.destroy', $progressLog) }}" method="POST" onsubmit="return confirm('Delete the {{ ucfirst(str_replace('_', ' ', $progressLog->activity_type)) }} log dated {{ $progressLog->log_date->format('M j, Y') }}? This action cannot be undone.');">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class=" text-clack px-4 py-2 font-medium hover:underline">
+                <button type="submit" class=" text-red-600 px-4 py-2 font-medium hover:underline">
                     Delete
                 </button>
             </form>

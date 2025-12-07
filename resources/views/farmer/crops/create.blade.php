@@ -150,12 +150,7 @@
                     <label for="expected_harvest_date" class="block text-sm font-medium text-gray-700 mb-2">Expected Harvest Date <span class="text-red-500">*</span></label>
                     <input type="date" name="expected_harvest_date" id="expected_harvest_date" value="{{ old('expected_harvest_date') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
-                           readonly
-                           @if($errors->has('expected_harvest_date')) aria-invalid="true" @endif>
-                    @error('expected_harvest_date')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on planting date and variety</p> --}}
+                           readonly>
                 </div>
 
                 <!-- Yield Expectations -->
@@ -163,12 +158,7 @@
                     <label for="expected_yield" class="block text-sm font-medium text-gray-700 mb-2">Expected Yield (kg) <span class="text-red-500">*</span></label>
                     <input type="text" name="expected_yield" id="expected_yield" value="{{ old('expected_yield') }}" 
                            class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 cursor-not-allowed" 
-                           readonly
-                           @if($errors->has('expected_yield')) aria-invalid="true" @endif>
-                    @error('expected_yield')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                    @enderror
-                    {{-- <p class="text-gray-500 text-xs mt-1">Auto-calculated based on area planted and variety</p> --}}
+                           readonly>
                 </div>
             </div>
 
