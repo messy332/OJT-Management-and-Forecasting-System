@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const nameInput = document.getElementById('name');
   const phoneInput = document.getElementById('phone');
   const farmSizeInput = document.getElementById('farm_size');
+  const form = document.querySelector('form');
 
   function calcAge(dateStr) {
     if (!dateStr) return '';
@@ -17,29 +18,38 @@ document.addEventListener('DOMContentLoaded', function () {
     if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
     return age;
   }
+
+  let ageIsValid = true;
+
   function updateAge() {
     const a = calcAge(birthdateInput.value);
     if (a !== '' && a >= 0) ageInput.value = a;
     birthdateHint?.classList.add('hidden');
     if (birthdateHint) birthdateHint.textContent = '';
-    if (birthdateInput.value) {
-      const dob = new Date(birthdateInput.value);
-      const today = new Date();
-      if (dob > today) {
-        if (birthdateHint) birthdateHint.textContent = 'Birth date must be in the past.';
-        birthdateHint?.classList.remove('hidden');
-        return;
-      }
-    }
+    birthdateInput?.classList.remove('border-red-500');
+    ageIsValid = true;
+
     if (a !== '' && (a < 18 || a > 75)) {
-      if (a < 18 && birthdateHint) birthdateHint.textContent = 'Age must be at least 18 years old.';
-      else if (a > 75 && birthdateHint) birthdateHint.textContent = 'Age cannot exceed 75 years.';
+      if (a < 18 && birthdateHint) birthdateHint.textContent = 'Must be at least 18 years old.';
+      else if (a > 75 && birthdateHint) birthdateHint.textContent = 'Age cannot exceed 75 years old.';
       birthdateHint?.classList.remove('hidden');
+      birthdateInput?.classList.add('border-red-500');
+      ageIsValid = false;
     }
   }
   birthdateInput?.addEventListener('change', updateAge);
   birthdateInput?.addEventListener('input', updateAge);
   updateAge();
+
+  // Prevent form submission if age is invalid
+  form?.addEventListener('submit', function(e) {
+    updateAge(); // Re-validate
+    if (!ageIsValid) {
+      e.preventDefault();
+      birthdateInput?.focus();
+      return false;
+    }
+  });
 
   function formatName(v){
     v = v.replace(/[^A-Za-z ]+/g, '');

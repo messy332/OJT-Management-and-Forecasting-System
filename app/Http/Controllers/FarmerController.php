@@ -3,9 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Farmer;
+use App\Models\User;
+use App\Models\Role;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 class FarmerController extends Controller
 {
@@ -95,7 +99,7 @@ class FarmerController extends Controller
                     'required','string','max:255',
                     'regex:/^[A-Z][a-zA-Z]+(?: [A-Z][a-zA-Z]+)*$/'
                 ],
-                'email' => 'required|email|unique:farmers,email|max:255',
+                'email' => 'required|email|unique:farmers,email|unique:users,email|max:255',
                 // Phone: digits only, 10-15 length
                 'phone' => 'required|string|regex:/^\d{10,15}$/',
                 // Address: allow single spaces only, no double spaces
@@ -119,12 +123,12 @@ class FarmerController extends Controller
                 'address.regex' => 'Address cannot contain double spaces.',
                 'birthdate.required' => 'This field is required.',
                 'birthdate.date' => 'This field is required.',
-                'birthdate.before' => 'Birth date must be in the past.',
-                'birthdate.after' => 'Birth date must be after 1900.',
+                'birthdate.before' => 'Invalid birth date.',
+                'birthdate.after' => 'Invalid birth date.',
                 'age.required' => 'This field is required.',
                 'age.integer' => 'This field is required.',
-                'age.min' => 'Farmer must be at least 18 years old.',
-                'age.max' => 'Age cannot exceed 75 years.',
+                'age.min' => 'Must be at least 18 years old.',
+                'age.max' => 'Age cannot exceed 75 years old.',
                 'gender.required' => 'This field is required.',
                 'gender.in' => 'This field is required.',
                 'farm_size.required' => 'This field is required.',
@@ -160,10 +164,27 @@ class FarmerController extends Controller
             // Ensure default status
             $validated['status'] = 'active';
 
-            Farmer::create($validated);
+            // Use transaction to create both user and farmer
+            DB::transaction(function () use ($validated) {
+                // Get farmer role
+                $farmerRole = Role::where('slug', 'farmer')->first();
+                
+                // Create user account with email as username and default password
+                $user = User::create([
+                    'name' => $validated['name'],
+                    'email' => $validated['email'],
+                    'password' => Hash::make('farmer123'), // Default password
+                    'role_id' => $farmerRole->id,
+                    'must_change_password' => true, // Force password change on first login
+                ]);
+
+                // Create farmer linked to user
+                $validated['user_id'] = $user->id;
+                Farmer::create($validated);
+            });
 
             return redirect()->route('farmers.index')
-                ->with('success', 'Farmer registered successfully!');
+                ->with('success', 'Farmer registered successfully! Login credentials: Email as username, Password: farmer123');
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'An error occurred while saving the farmer. Please try again.'])->withInput();
         }
@@ -204,12 +225,12 @@ class FarmerController extends Controller
                 'address.regex' => 'Address cannot contain double spaces.',
                 'birthdate.required' => 'This field is required.',
                 'birthdate.date' => 'This field is required.',
-                'birthdate.before' => 'Birth date must be in the past.',
-                'birthdate.after' => 'Birth date must be after 1900.',
+                'birthdate.before' => 'Invalid birth date.',
+                'birthdate.after' => 'Invalid birth date.',
                 'age.required' => 'This field is required.',
                 'age.integer' => 'This field is required.',
-                'age.min' => 'Farmer must be at least 18 years old.',
-                'age.max' => 'Age cannot exceed 75 years.',
+                'age.min' => 'Must be at least 18 years old.',
+                'age.max' => 'Age cannot exceed 75 years old.',
                 'gender.required' => 'This field is required.',
                 'gender.in' => 'This field is required.',
                 'farm_size.required' => 'This field is required.',

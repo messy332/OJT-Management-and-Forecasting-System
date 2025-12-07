@@ -55,10 +55,13 @@
                     <div>
                         <label for="birthdate" class="block text-sm font-semibold text-gray-700 mb-2">Birth Date <span class="text-red-500">*</span></label>
                         <input type="date" name="birthdate" id="birthdate" value="{{ old('birthdate', $farmer->birthdate->format('Y-m-d')) }}" 
+                               min="{{ now()->subYears(75)->format('Y-m-d') }}"
+                               max="{{ now()->subYears(18)->format('Y-m-d') }}"
                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
                         @error('birthdate')
                             <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
                         @enderror
+                        <p id="birthdateHint" class="text-red-500 text-sm mt-1 hidden"></p>
                     </div>
 
                     <!-- Row 3: Age, Sex -->

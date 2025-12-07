@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const addressInput = document.getElementById('address');
   const phoneInput = document.getElementById('phone');
   const farmSizeInput = document.getElementById('farm_size');
+  const form = document.querySelector('form');
 
   // Helper function to create/update error message
   function showError(inputElement, message) {
@@ -38,32 +39,40 @@ document.addEventListener('DOMContentLoaded', function () {
     if (m < 0 || (m === 0 && today.getDate() < dob.getDate())) age--;
     return age;
   }
+
+  let ageIsValid = true;
+
   function updateAge() {
     const a = calcAge(birthdateInput.value);
     if (a !== '' && a >= 0) ageInput.value = a;
     // Reset hints
     birthdateHint?.classList.add('hidden');
     if (birthdateHint) birthdateHint.textContent = '';
-    // Future date or age validation
-    if (birthdateInput.value) {
-      const dob = new Date(birthdateInput.value);
-      const today = new Date();
-      if (dob > today) {
-        if (birthdateHint) birthdateHint.textContent = 'Birth date must be in the past.';
-        birthdateHint?.classList.remove('hidden');
-        return;
-      }
-    }
+    birthdateInput?.classList.remove('border-red-500');
+    ageIsValid = true;
+
     // Age range hints - show on birthdate field
     if (a !== '' && (a < 18 || a > 75)) {
-      if (a < 18 && birthdateHint) birthdateHint.textContent = 'Age must be at least 18 years old.';
-      else if (a > 75 && birthdateHint) birthdateHint.textContent = 'Age cannot exceed 75 years.';
+      if (a < 18 && birthdateHint) birthdateHint.textContent = 'Must be at least 18 years old.';
+      else if (a > 75 && birthdateHint) birthdateHint.textContent = 'Age cannot exceed 75 years old.';
       birthdateHint?.classList.remove('hidden');
+      birthdateInput?.classList.add('border-red-500');
+      ageIsValid = false;
     }
   }
   birthdateInput?.addEventListener('change', updateAge);
   birthdateInput?.addEventListener('input', updateAge);
   updateAge();
+
+  // Prevent form submission if age is invalid
+  form?.addEventListener('submit', function(e) {
+    updateAge(); // Re-validate
+    if (!ageIsValid) {
+      e.preventDefault();
+      birthdateInput?.focus();
+      return false;
+    }
+  });
 
   // Name validation and formatter
   function formatName(v){

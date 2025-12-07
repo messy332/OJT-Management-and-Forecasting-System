@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'security-headers' => \App\Http\Middleware\SecurityHeaders::class,
             'session-integrity' => \App\Http\Middleware\ValidateSessionIntegrity::class,
             'guest' => \App\Http\Middleware\RedirectIfAuthenticated::class,
+            'password.change' => \App\Http\Middleware\CheckPasswordChange::class,
         ]);
         
         // Add security headers and session integrity check to all web requests

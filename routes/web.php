@@ -9,6 +9,7 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\StatsController;
 use App\Http\Controllers\FarmerProfileController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\Auth\PasswordChangeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
@@ -27,15 +28,21 @@ Route::get('/auth/check', function () {
 // Public stats endpoint for landing page polling
 Route::get('/stats/summary', [StatsController::class, 'summary'])->name('stats.summary');
 
+// Password change routes (for users with must_change_password flag)
+Route::middleware(['auth'])->group(function () {
+    Route::get('/password/change', [PasswordChangeController::class, 'show'])->name('password.change');
+    Route::post('/password/change', [PasswordChangeController::class, 'update'])->name('password.change.update');
+});
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'prevent-back-history'])
+    ->middleware(['auth', 'prevent-back-history', 'password.change'])
     ->name('dashboard');
 
 Route::get('/dashboard/search', [DashboardController::class, 'search'])
-    ->middleware(['auth', 'prevent-back-history'])
+    ->middleware(['auth', 'prevent-back-history', 'password.change'])
     ->name('dashboard.search');
 
-Route::middleware(['auth', 'prevent-back-history'])->group(function () {
+Route::middleware(['auth', 'prevent-back-history', 'password.change'])->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
