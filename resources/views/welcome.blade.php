@@ -552,7 +552,7 @@
                 </button>
             </div>
 
-            <form id="registerForm" onsubmit="validateRegisterForm(event)">
+            <form id="registerForm" action="{{ route('register') }}" method="POST" onsubmit="validateRegisterForm(event)">
                 @csrf
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Full Name</label>
