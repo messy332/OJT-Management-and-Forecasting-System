@@ -105,16 +105,36 @@ class DashboardController extends Controller
             return $log->log_date->format('Y-m');
         })->values()->toArray();
 
-        // Get farmers with farm locations - OPTIMIZED for performance
-        $farmersWithLocation = Farmer::select('id', 'name', 'latitude', 'longitude', 'farm_size', 'address')
+        // Get farmers with farm locations - Load all farmers with optimized data
+        $farmersWithLocation = Farmer::select('id', 'name', 'latitude', 'longitude', 'farm_size')
             ->with(['crops' => function($query) {
                 $query->select('id', 'farmer_id', 'crop_name', 'variety', 'status', 'area_planted', 'planting_date', 'expected_harvest_date')
-                    ->whereIn('status', ['planted', 'growing']); // Only load active crops for map
+                    ->whereIn('status', ['planted', 'growing']) // Only load active crops for map
+                    ->limit(10); // Limit crops per farmer for performance
             }])
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
-            ->limit(100) // Limit to 100 farms for better performance
-            ->get();
+            ->get()
+            ->map(function($farmer) {
+                // Simplify data structure for better JSON performance
+                return [
+                    'id' => $farmer->id,
+                    'name' => $farmer->name,
+                    'latitude' => $farmer->latitude,
+                    'longitude' => $farmer->longitude,
+                    'farm_size' => $farmer->farm_size,
+                    'crops' => $farmer->crops->map(function($crop) {
+                        return [
+                            'crop_name' => $crop->crop_name,
+                            'variety' => $crop->variety,
+                            'status' => $crop->status,
+                            'area_planted' => $crop->area_planted,
+                            'planting_date' => $crop->planting_date,
+                            'expected_harvest_date' => $crop->expected_harvest_date,
+                        ];
+                    })->toArray()
+                ];
+            });
 
         // Calculate average farm size
         $avgFarmSize = Farmer::whereNotNull('farm_size')

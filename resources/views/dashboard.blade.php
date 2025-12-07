@@ -387,6 +387,8 @@
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
 <style>
     .custom-scrollbar::-webkit-scrollbar {
         width: 4px;
@@ -406,11 +408,12 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 <script>
 // Farm Map Data
 const farmersData = @json($farmersWithLocation);
 let farmsMap;
-let markersLayer;
+let markersCluster;
 let allMarkers = [];
 let mapInitialized = false;
 
@@ -447,7 +450,15 @@ function initializeFarmsMap() {
         maxZoom: 19
     }).addTo(farmsMap);
     
-    markersLayer = L.layerGroup().addTo(farmsMap);
+    // Use marker clustering for better performance with many markers
+    markersCluster = L.markerClusterGroup({
+        maxClusterRadius: 50,
+        spiderfyOnMaxZoom: true,
+        showCoverageOnHover: false,
+        zoomToBoundsOnClick: true
+    });
+    
+    farmsMap.addLayer(markersCluster);
     
     // Add all farm markers
     addFarmMarkers(farmersData);
@@ -461,26 +472,32 @@ function initializeFarmsMap() {
 
 function addFarmMarkers(farmers) {
     allMarkers = [];
-    markersLayer.clearLayers();
+    markersCluster.clearLayers();
     
-    // Use setTimeout to prevent UI blocking
+    // Process markers in batches to prevent UI blocking
     let index = 0;
-    const batchSize = 20; // Process 20 markers at a time
+    const batchSize = 50; // Increased batch size with clustering
     
     function addBatch() {
         const end = Math.min(index + batchSize, farmers.length);
+        const batchMarkers = [];
         
         for (let i = index; i < end; i++) {
             const farmer = farmers[i];
             if (farmer.latitude && farmer.longitude) {
-                addSingleMarker(farmer);
+                const marker = createMarker(farmer);
+                batchMarkers.push(marker);
+                allMarkers.push(marker);
             }
         }
+        
+        // Add batch to cluster at once for better performance
+        markersCluster.addLayers(batchMarkers);
         
         index = end;
         
         if (index < farmers.length) {
-            setTimeout(addBatch, 10); // Small delay between batches
+            setTimeout(addBatch, 5); // Small delay between batches
         } else {
             // All markers added, fit bounds
             if (allMarkers.length > 0) {
@@ -493,7 +510,7 @@ function addFarmMarkers(farmers) {
     addBatch();
 }
 
-function addSingleMarker(farmer) {
+function createMarker(farmer) {
     const lat = parseFloat(farmer.latitude);
     const lng = parseFloat(farmer.longitude);
     
@@ -548,8 +565,7 @@ function addSingleMarker(farmer) {
         showFarmDetails(farmer);
     });
     
-    marker.addTo(markersLayer);
-    allMarkers.push(marker);
+    return marker;
 }
 
 function showFarmDetails(farmer) {
