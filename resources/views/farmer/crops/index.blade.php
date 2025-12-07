@@ -4,7 +4,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">My Crops</h1>
     <div class="mb-6 space-y-3">
-        <form method="GET" action="{{ route('farmer.crops.index') }}">
+        <form id="filterForm" method="GET" action="{{ route('farmer.crops.index') }}">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Search crops..." class="w-full pl-9 pr-3 py-2 border border-gray-300 hover:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
@@ -29,21 +29,21 @@
                     <option value="year-round" {{ request('season') === 'year-round' ? 'selected' : '' }}>Year-round</option>
                 </select>
             </div>
-        </form>
 
-        <div class="flex flex-wrap gap-2 justify-end">
-            <button type="submit" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
-                Apply Filters
-            </button>
-            @if(request()->hasAny(['q', 'status', 'season']))
-                <a href="{{ route('farmer.crops.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
-                    Clear
+            <div class="flex flex-wrap gap-2 justify-end mt-3">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Apply Filters
+                </button>
+                @if(request()->hasAny(['q', 'status', 'season']))
+                    <a href="{{ route('farmer.crops.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                        Clear
+                    </a>
+                @endif
+                <a href="{{ route('farmer.crops.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Add New Crop
                 </a>
-            @endif
-            <a href="{{ route('farmer.crops.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
-                Add New Crop
-            </a>
-        </div>
+            </div>
+        </form>
     </div>
 
     @if(session('success'))

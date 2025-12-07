@@ -13,17 +13,112 @@
         <h1 class="text-3xl font-bold text-gray-900">My Farm Dashboard</h1>
         <p class="text-gray-600 mt-1">Welcome back, {{ $farmer->name }}</p>
     </div>
-      <!-- Search Bar -->
-        <div class="relative mb-[10px]">
-            <input type="text" 
-                   placeholder="Search crops, activities..." 
-                   class="w-full px-4 py-2 pl-10 pr-4 border border-gray-900 rounded-lg focus:outline-none focus:ring-2 ">
-            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
+    <!-- Search Bar -->
+    <form method="GET" action="{{ route('farmer.dashboard') }}" class="mb-6">
+        <div class="flex gap-2">
+            <div class="relative flex-1">
+                <input type="text" 
+                       name="q"
+                       value="{{ request('q') }}"
+                       placeholder="Search crops, activities..." 
+                       class="w-full px-4 py-2 pl-10 pr-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                </div>
             </div>
+            <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium">
+                Search
+            </button>
+            @if(request('q'))
+                <a href="{{ route('farmer.dashboard') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg font-medium">
+                    Clear
+                </a>
+            @endif
         </div>
+    </form>
+
+    @if($searchResults)
+    <!-- Search Results -->
+    <div class="bg-white rounded-lg shadow p-6 mb-8">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-900">Search Results for "{{ $searchResults['query'] }}"</h2>
+            <span class="text-sm text-gray-500">
+                {{ $searchResults['crops']->count() }} crops, {{ $searchResults['activities']->count() }} activities found
+            </span>
+        </div>
+
+        @if($searchResults['crops']->isEmpty() && $searchResults['activities']->isEmpty())
+            <p class="text-gray-500 text-center py-4">No results found for "{{ $searchResults['query'] }}"</p>
+        @else
+            @if($searchResults['crops']->isNotEmpty())
+            <div class="mb-6">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Crops</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    @foreach($searchResults['crops']->take(6) as $crop)
+                        <div class="border rounded-lg p-4 hover:shadow-md transition cursor-pointer" onclick="window.location='{{ route('farmer.crops.show', $crop) }}'">
+                            <div class="flex justify-between items-start mb-2">
+                                <h4 class="font-semibold text-gray-900">{{ $crop->crop_name }}</h4>
+                                <span class="px-2 py-1 text-xs font-semibold rounded-full 
+                                    {{ $crop->status === 'scheduled' ? 'bg-yellow-100 text-yellow-800' : 
+                                       ($crop->status === 'planted' ? 'bg-blue-100 text-blue-800' : 
+                                       ($crop->status === 'growing' ? 'bg-green-100 text-green-800' : 
+                                       ($crop->status === 'harvested' ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'))) }}">
+                                    {{ ucfirst($crop->status) }}
+                                </span>
+                            </div>
+                            <p class="text-sm text-gray-600">{{ $crop->variety }}</p>
+                            <p class="text-sm text-gray-500 mt-1">{{ $crop->area_planted }} ha</p>
+                        </div>
+                    @endforeach
+                </div>
+                @if($searchResults['crops']->count() > 6)
+                    <a href="{{ route('farmer.crops.index', ['q' => $searchResults['query']]) }}" class="text-green-600 hover:text-green-800 text-sm font-medium mt-3 inline-block">
+                        View all {{ $searchResults['crops']->count() }} crops →
+                    </a>
+                @endif
+            </div>
+            @endif
+
+            @if($searchResults['activities']->isNotEmpty())
+            <div>
+                <h3 class="text-lg font-semibold text-gray-800 mb-3">Activities</h3>
+                <div class="space-y-3">
+                    @foreach($searchResults['activities']->take(5) as $activity)
+                        <div class="flex items-start space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('farmer.progress-logs.show', $activity) }}'">
+                            <div class="flex-shrink-0">
+                                <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
+                                    <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-sm font-medium text-gray-900">{{ $activity->crop->crop_name }}</p>
+                                    <span class="text-xs text-gray-500">{{ $activity->log_date->format('M j, Y') }}</span>
+                                </div>
+                                <p class="text-sm text-gray-600">
+                                    {{ \App\Models\ProgressLog::getActivityTypes()[$activity->activity_type] ?? $activity->activity_type }}
+                                </p>
+                                @if($activity->description)
+                                    <p class="text-sm text-gray-500 mt-1 line-clamp-1">{{ $activity->description }}</p>
+                                @endif
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                @if($searchResults['activities']->count() > 5)
+                    <a href="{{ route('farmer.progress-logs.index', ['q' => $searchResults['query']]) }}" class="text-green-600 hover:text-green-800 text-sm font-medium mt-3 inline-block">
+                        View all {{ $searchResults['activities']->count() }} activities →
+                    </a>
+                @endif
+            </div>
+            @endif
+        @endif
+    </div>
+    @endif
 
     <!-- Statistics Cards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">

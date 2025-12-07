@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Auth;
 
 class FarmerProfileController extends Controller
 {
-    public function dashboard()
+    public function dashboard(Request $request)
     {
         $user = Auth::user();
         $farmer = $user->farmer;
@@ -20,6 +20,44 @@ class FarmerProfileController extends Controller
         // Check if essential profile information is complete
         if (!$farmer->name || !$farmer->phone || !$farmer->address || !$farmer->birthdate || !$farmer->gender) {
             return redirect()->route('farmer.profile.edit')->with('error', 'Please complete your profile information.');
+        }
+
+        // Handle search
+        $searchQuery = $request->input('q');
+        $searchResults = null;
+        
+        if ($searchQuery) {
+            // Search crops
+            $cropResults = $farmer->crops()
+                ->where(function($q) use ($searchQuery) {
+                    $q->where('crop_name', 'like', "%{$searchQuery}%")
+                      ->orWhere('variety', 'like', "%{$searchQuery}%")
+                      ->orWhere('status', 'like', "%{$searchQuery}%");
+                })
+                ->with('latestProgressLog')
+                ->get();
+
+            // Search activities/progress logs
+            $activityResults = \App\Models\ProgressLog::whereHas('crop', function($q) use ($farmer) {
+                $q->where('farmer_id', $farmer->id);
+            })
+            ->where(function($q) use ($searchQuery) {
+                $q->where('activity_type', 'like', "%{$searchQuery}%")
+                  ->orWhere('description', 'like', "%{$searchQuery}%")
+                  ->orWhere('observations', 'like', "%{$searchQuery}%")
+                  ->orWhereHas('crop', function($cropQ) use ($searchQuery) {
+                      $cropQ->where('crop_name', 'like', "%{$searchQuery}%");
+                  });
+            })
+            ->with('crop')
+            ->orderBy('log_date', 'desc')
+            ->get();
+
+            $searchResults = [
+                'crops' => $cropResults,
+                'activities' => $activityResults,
+                'query' => $searchQuery,
+            ];
         }
 
         // Get statistics
@@ -91,7 +129,8 @@ class FarmerProfileController extends Controller
             'mapCrops',
             'farmStatusData',
             'activityByGrowth',
-            'areaUtilization'
+            'areaUtilization',
+            'searchResults'
         ));
     }
 
@@ -349,7 +388,7 @@ class FarmerProfileController extends Controller
         }
     }
 
-    public function myCrops()
+    public function myCrops(Request $request)
     {
         $user = Auth::user();
         $farmer = $user->farmer;
@@ -358,7 +397,28 @@ class FarmerProfileController extends Controller
             return redirect()->route('farmer.profile.create');
         }
 
-        $crops = $farmer->crops()->with('progressLogs')->latest()->paginate(10);
+        $query = $farmer->crops()->with('progressLogs');
+
+        // Search by crop name or variety
+        if ($request->filled('q')) {
+            $search = $request->input('q');
+            $query->where(function($q) use ($search) {
+                $q->where('crop_name', 'like', "%{$search}%")
+                  ->orWhere('variety', 'like', "%{$search}%");
+            });
+        }
+
+        // Filter by status
+        if ($request->filled('status')) {
+            $query->where('status', $request->input('status'));
+        }
+
+        // Filter by season
+        if ($request->filled('season')) {
+            $query->where('season', $request->input('season'));
+        }
+
+        $crops = $query->latest()->paginate(10)->withQueryString();
         
         return view('farmer.crops.index', compact('crops', 'farmer'));
     }
@@ -630,7 +690,7 @@ class FarmerProfileController extends Controller
     }
 
     // Progress Log Management Methods
-    public function myProgressLogs()
+    public function myProgressLogs(Request $request)
     {
         $user = Auth::user();
         $farmer = $user->farmer;
@@ -639,9 +699,34 @@ class FarmerProfileController extends Controller
             return redirect()->route('farmer.profile.create');
         }
 
-        $progressLogs = \App\Models\ProgressLog::whereHas('crop', function($query) use ($farmer) {
-            $query->where('farmer_id', $farmer->id);
-        })->with('crop')->latest('log_date')->paginate(15);
+        $query = \App\Models\ProgressLog::whereHas('crop', function($q) use ($farmer) {
+            $q->where('farmer_id', $farmer->id);
+        })->with('crop');
+
+        // Search by crop name, variety, or description
+        if ($request->filled('q')) {
+            $search = $request->input('q');
+            $query->where(function($q) use ($search) {
+                $q->where('description', 'like', "%{$search}%")
+                  ->orWhere('observations', 'like', "%{$search}%")
+                  ->orWhereHas('crop', function($cropQuery) use ($search) {
+                      $cropQuery->where('crop_name', 'like', "%{$search}%")
+                                ->orWhere('variety', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        // Filter by activity type
+        if ($request->filled('activity_type')) {
+            $query->where('activity_type', $request->input('activity_type'));
+        }
+
+        // Filter by growth stage
+        if ($request->filled('growth_stage')) {
+            $query->where('growth_stage', $request->input('growth_stage'));
+        }
+
+        $progressLogs = $query->latest('log_date')->paginate(15)->withQueryString();
 
         return view('farmer.progress-logs.index', compact('progressLogs', 'farmer'));
     }

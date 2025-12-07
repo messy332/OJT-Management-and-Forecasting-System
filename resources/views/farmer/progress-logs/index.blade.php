@@ -5,7 +5,7 @@
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 mb-4">My Progress Logs</h1>
     <div class="mb-6 space-y-3">
-        <form method="GET" action="{{ route('farmer.progress-logs.index') }}">
+        <form id="filterForm" method="GET" action="{{ route('farmer.progress-logs.index') }}">
             <div class="flex flex-col sm:flex-row gap-3">
                 <div class="relative flex-1">
                     <input type="text" name="q" value="{{ request('q') }}" placeholder="Search logs..." class="w-full pl-9 pr-3 py-2 border border-gray-300 hover:border-gray-700 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-purple-500">
@@ -31,21 +31,21 @@
                     @endfor
                 </select>
             </div>
-        </form>
 
-        <div class="flex flex-wrap gap-2 justify-end">
-            <button type="submit" onclick="document.querySelector('form').submit()" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
-                Apply Filters
-            </button>
-            @if(request()->hasAny(['q', 'activity_type', 'growth_stage']))
-                <a href="{{ route('farmer.progress-logs.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
-                    Clear
+            <div class="flex flex-wrap gap-2 justify-end mt-3">
+                <button type="submit" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Apply Filters
+                </button>
+                @if(request()->hasAny(['q', 'activity_type', 'growth_stage']))
+                    <a href="{{ route('farmer.progress-logs.index') }}" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                        Clear
+                    </a>
+                @endif
+                <a href="{{ route('farmer.progress-logs.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
+                    Add New Log
                 </a>
-            @endif
-            <a href="{{ route('farmer.progress-logs.create') }}" class="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-md font-medium text-center whitespace-nowrap">
-                Add New Log
-            </a>
-        </div>
+            </div>
+        </form>
     </div>
 
     @if(session('success'))
