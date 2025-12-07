@@ -159,4 +159,67 @@ class DashboardController extends Controller
             'totalRiceFarms'
         ));
     }
+
+    public function search()
+    {
+        $query = request('query');
+        
+        if (strlen($query) < 2) {
+            return response()->json([]);
+        }
+
+        $results = [];
+
+        // Search farmers
+        $farmers = Farmer::where('name', 'like', "%{$query}%")
+            ->orWhere('address', 'like', "%{$query}%")
+            ->limit(5)
+            ->get(['id', 'name', 'address', 'farm_size']);
+
+        foreach ($farmers as $farmer) {
+            $results[] = [
+                'type' => 'farmer',
+                'id' => $farmer->id,
+                'title' => $farmer->name,
+                'subtitle' => $farmer->address . ' • ' . ($farmer->farm_size ?? 'N/A') . ' ha',
+                'url' => route('farmers.show', $farmer->id)
+            ];
+        }
+
+        // Search crops
+        $crops = Crop::with('farmer')
+            ->where('crop_name', 'like', "%{$query}%")
+            ->orWhere('variety', 'like', "%{$query}%")
+            ->limit(5)
+            ->get();
+
+        foreach ($crops as $crop) {
+            $results[] = [
+                'type' => 'crop',
+                'id' => $crop->id,
+                'title' => $crop->crop_name . ' (' . $crop->variety . ')',
+                'subtitle' => $crop->farmer->name . ' • ' . ucfirst($crop->status),
+                'url' => route('crops.show', $crop->id)
+            ];
+        }
+
+        // Search activities
+        $activities = ProgressLog::with('crop.farmer')
+            ->where('activity_type', 'like', "%{$query}%")
+            ->orWhere('description', 'like', "%{$query}%")
+            ->limit(5)
+            ->get();
+
+        foreach ($activities as $activity) {
+            $results[] = [
+                'type' => 'activity',
+                'id' => $activity->id,
+                'title' => $activity->activity_type,
+                'subtitle' => $activity->crop->farmer->name . ' • ' . $activity->crop->crop_name . ' • ' . $activity->log_date->format('M j, Y'),
+                'url' => route('progress-logs.index') . '?crop_id=' . $activity->crop_id
+            ];
+        }
+
+        return response()->json($results);
+    }
 }
