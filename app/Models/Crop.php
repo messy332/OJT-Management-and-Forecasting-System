@@ -85,6 +85,11 @@ class Crop extends Model
             return 'failed';
         }
 
+        // If planting date is in the future, status is 'scheduled'
+        if ($this->planting_date && now()->startOfDay()->lt($this->planting_date->startOfDay())) {
+            return 'scheduled';
+        }
+
         // Default to 'planted' (crop is in the ground)
         return 'planted';
     }

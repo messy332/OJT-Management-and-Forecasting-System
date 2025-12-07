@@ -116,6 +116,7 @@
                 <!-- Map Overlay Legend -->
                 <div class="absolute bottom-6 left-6 bg-white bg-opacity-90 p-3 rounded shadow-md text-xs z-[400]">
                     <div class="font-semibold mb-2">Legend</div>
+                    <div class="flex items-center mb-1"><span class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></span> Scheduled</div>
                     <div class="flex items-center mb-1"><span class="w-3 h-3 rounded-full bg-blue-500 mr-2"></span> Planted</div>
                     <div class="flex items-center mb-1"><span class="w-3 h-3 rounded-full bg-green-500 mr-2"></span> Growing</div>
                     <div class="flex items-center mb-1"><span class="w-3 h-3 rounded-full bg-gray-500 mr-2"></span> Harvested</div>
@@ -272,9 +273,10 @@
                         <div class="flex justify-between items-start mb-2">
                             <h3 class="font-semibold text-gray-900">{{ $crop->crop_name }}</h3>
                             <span class="px-2 py-1 text-xs font-semibold rounded-full 
-                                {{ $crop->status === 'planted' ? 'bg-blue-100 text-blue-800' : 
+                                {{ $crop->status === 'scheduled' ? 'bg-yellow-100 text-yellow-800' : 
+                                   ($crop->status === 'planted' ? 'bg-blue-100 text-blue-800' : 
                                    ($crop->status === 'growing' ? 'bg-green-100 text-green-800' : 
-                                   ($crop->status === 'harvested' ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800')) }}">
+                                   ($crop->status === 'harvested' ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'))) }}">
                                 {{ ucfirst($crop->status) }}
                             </span>
                         </div>
@@ -473,6 +475,7 @@ function addCropMarkers() {
         const lng = parseFloat(farmerData.longitude) + (offset * Math.sin(angle));
         
         const statusColors = {
+            'scheduled': 'gold',
             'planted': 'blue',
             'growing': 'green',
             'harvested': 'grey',
@@ -518,9 +521,10 @@ function updateInfoPanel(crop) {
     const badge = document.getElementById('cropStatusBadge');
     badge.textContent = crop.status.charAt(0).toUpperCase() + crop.status.slice(1);
     badge.className = 'px-2 py-1 rounded-full text-xs font-semibold ' + 
+        (crop.status === 'scheduled' ? 'bg-yellow-100 text-yellow-800' :
         (crop.status === 'planted' ? 'bg-blue-100 text-blue-800' : 
         (crop.status === 'growing' ? 'bg-green-100 text-green-800' : 
-        (crop.status === 'harvested' ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800')));
+        (crop.status === 'harvested' ? 'bg-gray-100 text-gray-800' : 'bg-red-100 text-red-800'))));
         
     document.getElementById('cropArea').textContent = crop.area_planted + ' ha';
     document.getElementById('cropSeason').textContent = crop.season.charAt(0).toUpperCase() + crop.season.slice(1);

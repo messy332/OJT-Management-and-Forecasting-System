@@ -66,6 +66,7 @@
                         <label class="text-sm font-medium text-gray-500">Status</label>
                         <span class="px-2 py-1 text-xs font-semibold rounded-full 
                             @switch($crop->status)
+                                @case('scheduled') bg-yellow-100 text-yellow-800 @break
                                 @case('planted') bg-blue-100 text-blue-800 @break
                                 @case('growing') bg-green-100 text-green-800 @break
                                 @case('harvested') bg-gray-100 text-gray-800 @break

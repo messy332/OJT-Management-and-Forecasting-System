@@ -28,7 +28,7 @@ class CropController extends Controller
             ->pluck('variety');
 
         // Available statuses
-        $statuses = ['planted', 'growing', 'harvested', 'failed'];
+        $statuses = ['scheduled', 'planted', 'growing', 'harvested', 'failed'];
 
         $crops = Crop::with(['farmer', 'latestProgressLog'])
             ->withCount('progressLogs')
@@ -169,8 +169,10 @@ class CropController extends Controller
                 $validated['harvest_image'] = $request->file('harvest_image')->store('crops', 'public');
             }
 
-            // Set initial status to 'planted'
-            $validated['status'] = 'planted';
+            // Set initial status based on planting date
+            $plantingDate = \Carbon\Carbon::parse($validated['planting_date'])->startOfDay();
+            $today = now()->startOfDay();
+            $validated['status'] = $plantingDate->gt($today) ? 'scheduled' : 'planted';
 
             $crop = Crop::create($validated);
 
@@ -219,11 +221,11 @@ class CropController extends Controller
                 'expected_harvest_date' => 'required|date|after:planting_date|before:2030-12-31',
                 'actual_harvest_date' => 'nullable|date|after_or_equal:planting_date',
                 'season' => 'required|in:wet,dry,year-round',
-                'status' => 'required|in:planted,harvested,failed',
+                'status' => 'required|in:scheduled,planted,harvested,failed',
                 'expected_yield' => 'required|numeric|min:0|max:500000',
                 'actual_yield' => 'nullable|numeric|min:0|max:500000',
                 'harvest_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
-                'remove_harvest_image' => 'nullable|boolean',
+                'remove_harvest_image' => 'nullable',
                 'notes' => 'nullable|string|max:1000',
             ], [
                 'farmer_id.required' => 'This field is required.',
@@ -332,6 +334,11 @@ class CropController extends Controller
                     empty($validated['actual_harvest_date']) && 
                     empty($validated['actual_yield'])) {
                 $validated['status'] = 'failed';
+            }
+            // If planting date is in the future, status is 'scheduled'
+            elseif (!empty($validated['planting_date']) && 
+                    \Carbon\Carbon::parse($validated['planting_date'])->startOfDay()->gt(now()->startOfDay())) {
+                $validated['status'] = 'scheduled';
             }
             // Default to 'planted'
             else {
