@@ -489,13 +489,17 @@
 
             <form method="POST" action="{{ route('login') }}">
                 @csrf
+                
+                @if ($errors->has('email') && !old('name'))
+                    <div class="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                        <p class="text-red-600 text-sm">{{ $errors->first('email') }}</p>
+                    </div>
+                @endif
+                
                 <div class="mb-4">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
                     <input type="email" name="email" value="{{ old('email') }}" required
-                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @error('email') border-red-500 @enderror">
-                    @error('email')
-                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
-                    @enderror
+                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 @if($errors->has('email') && !old('name')) border-red-500 @endif">
                 </div>
 
                 <div class="mb-6">
@@ -1419,14 +1423,22 @@
                     }, 100);
                 }, 300);
             @elseif ($errors->any())
-                @if (request()->routeIs('login'))
+                @if ($errors->has('email') && !old('name'))
+                    {{-- Login error (has email error but no name field = login form) --}}
+                    console.log('Login error detected, opening login modal');
                     openModal('loginModal');
-                @elseif (request()->routeIs('register'))
+                @elseif ($errors->has('name') || old('name'))
+                    {{-- Register error (has name error or has name field) --}}
+                    console.log('Register error detected, opening register modal');
                     openModal('registerModal');
                 @elseif (request()->routeIs('password.request-otp'))
                     openModal('forgotModal');
                 @elseif (request()->routeIs('password.verify-otp'))
                     openModal('verifyOtpModal');
+                @else
+                    {{-- Default to login modal for any other errors --}}
+                    console.log('Other error detected, opening login modal');
+                    openModal('loginModal');
                 @endif
             @endif
 
