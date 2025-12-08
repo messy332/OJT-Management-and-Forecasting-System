@@ -638,7 +638,7 @@
                 </div>
             @endif
 
-            <form id="requestOtpForm" onsubmit="submitRequestOtp(event)">
+            <form id="requestOtpForm" onsubmit="submitRequestOtp(event); return false;">
                 @csrf
                 <div class="mb-6">
                     <label class="block text-gray-700 text-sm font-semibold mb-2">Email Address</label>
@@ -682,7 +682,7 @@
                 <p class="text-gray-600">Enter the 6-digit code sent to your email.</p>
             </div>
 
-            <form id="verifyOtpForm" onsubmit="submitVerifyOtp(event)">
+            <form id="verifyOtpForm" onsubmit="submitVerifyOtp(event); return false;">
                 @csrf
                 <input type="hidden" name="email" id="otpEmail">
 
@@ -729,7 +729,7 @@
                 <p class="text-gray-600">Enter your new password to complete the reset.</p>
             </div>
 
-            <form id="resetPasswordForm" onsubmit="submitResetPassword(event)">
+            <form id="resetPasswordForm" onsubmit="submitResetPassword(event); return false;">
                 @csrf
                 <input type="hidden" name="email" id="resetEmail">
                 
@@ -825,19 +825,38 @@
         // AJAX function to submit request OTP form
         function submitRequestOtp(event) {
             event.preventDefault();
+            console.log('submitRequestOtp called');
+            
+            const form = document.getElementById('requestOtpForm');
             const email = document.getElementById('forgotEmail').value;
             const errorEl = document.getElementById('forgotEmailError');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            
+            console.log('Email:', email);
+            
+            // Clear previous errors
+            errorEl.style.display = 'none';
+            
+            // Disable button during request
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            // Get CSRF token from the specific form
+            const csrfToken = form.querySelector('input[name="_token"]').value;
             
             fetch('{{ route("password.request-otp") }}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
                 },
                 body: JSON.stringify({ email: email })
             })
             .then(response => response.json())
             .then(data => {
+                console.log('Response:', data);
                 if (data.success) {
                     document.getElementById('otpEmail').value = email;
                     closeModal('forgotModal');
@@ -846,19 +865,38 @@
                     errorEl.textContent = data.message || 'Error sending OTP';
                     errorEl.style.display = 'block';
                 }
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send OTP';
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             })
             .catch(error => {
+                console.error('Fetch error:', error);
                 errorEl.textContent = 'Error: ' + error.message;
                 errorEl.style.display = 'block';
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send OTP';
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             });
         }
 
         // AJAX function to submit verify OTP form
         function submitVerifyOtp(event) {
             event.preventDefault();
+            console.log('submitVerifyOtp called');
+            
+            const form = document.getElementById('verifyOtpForm');
             const email = document.getElementById('otpEmail').value;
             const otp = document.getElementById('otpCode').value;
             const errorEl = document.getElementById('otpError');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            
+            console.log('Email:', email);
+            console.log('OTP:', otp);
+            
+            // Clear previous errors
+            errorEl.style.display = 'none';
             
             // Validate OTP format
             if (!/^\d{6}$/.test(otp)) {
@@ -867,16 +905,30 @@
                 return;
             }
             
+            // Disable button during request
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying...';
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            
+            // Get CSRF token from the specific form
+            const csrfToken = form.querySelector('input[name="_token"]').value;
+            console.log('CSRF Token found:', !!csrfToken);
+            
             fetch('{{ route("password.verify-otp") }}', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
                 },
                 body: JSON.stringify({ email: email, otp: otp })
             })
-            .then(response => response.json())
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
             .then(data => {
+                console.log('Response data:', data);
                 if (data.success) {
                     // Store email in reset password form
                     document.getElementById('resetEmail').value = email;
@@ -886,10 +938,19 @@
                     errorEl.textContent = data.message || 'Invalid OTP';
                     errorEl.style.display = 'block';
                 }
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Verify OTP';
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             })
             .catch(error => {
+                console.error('Fetch error:', error);
                 errorEl.textContent = 'Error: ' + error.message;
                 errorEl.style.display = 'block';
+                // Re-enable button
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Verify OTP';
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
             });
         }
 
@@ -985,6 +1046,18 @@
                         errorEl.style.display = 'block';
                     }
                 });
+            }
+            
+            // Debug: Log when forms are found
+            const verifyOtpForm = document.getElementById('verifyOtpForm');
+            const requestOtpForm = document.getElementById('requestOtpForm');
+            console.log('verifyOtpForm found:', !!verifyOtpForm);
+            console.log('requestOtpForm found:', !!requestOtpForm);
+            
+            if (verifyOtpForm) {
+                console.log('verifyOtpForm CSRF token:', !!verifyOtpForm.querySelector('input[name="_token"]'));
+                console.log('otpEmail field:', !!document.getElementById('otpEmail'));
+                console.log('otpCode field:', !!document.getElementById('otpCode'));
             }
         });
 
