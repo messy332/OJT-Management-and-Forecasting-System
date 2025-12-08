@@ -22,13 +22,6 @@
                 class="text-black px-4 py-2 font-medium hover:underline">
                 Add Crop
             </a>
-            <form action="{{ route('farmer.profile.destroy') }}" method="POST" onsubmit="return confirm('Delete your account? This will also delete ALL your crops and progress logs. This action cannot be undone. Continue?');" class="inline">
-                @csrf
-                @method('DELETE')
-                <button type="submit" class="text-red-600 px-4 py-2 font-medium hover:underline">
-                    Delete
-                </button>
-            </form>
         </div>
     </div>
 
