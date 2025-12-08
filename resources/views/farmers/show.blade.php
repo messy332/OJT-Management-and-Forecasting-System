@@ -22,12 +22,12 @@
                 class="text-black px-4 py-2 font-medium hover:underline">
                 Add Crop
             </a>
-            <form action="{{ route('farmers.destroy', $farmer) }}" method="POST" onsubmit="return confirm('Delete this farmer? This cannot be undone.');" class="inline">
+            <button type="button" onclick="openDeleteModal()" class="text-red-600 px-4 py-2 font-medium hover:underline">
+                Delete
+            </button>
+            <form id="delete-form" action="{{ route('farmers.destroy', $farmer) }}" method="POST" class="hidden">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="text-red-600 px-4 py-2 font-medium hover:underline">
-                    Delete
-                </button>
             </form>
         </div>
     </div>
@@ -222,4 +222,43 @@
         </div>
     </div>
 </div>
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+    <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+        <div class="fixed inset-0 transition-opacity bg-gray-500 bg-opacity-75" onclick="closeDeleteModal()"></div>
+        <div class="relative z-10 inline-block w-full max-w-md p-6 overflow-hidden text-left align-middle transition-all transform bg-white rounded-lg shadow-xl">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-red-100 rounded-full">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-center text-gray-900 mb-2">Delete Farmer</h3>
+            <p class="text-sm text-center text-gray-500 mb-1">Are you sure you want to delete this farmer?</p>
+            <p class="text-sm text-center font-medium text-gray-700 mb-4">{{ $farmer->name }}</p>
+            <p class="text-xs text-center text-red-500 mb-6">This will also delete all associated crops and progress logs. This action cannot be undone.</p>
+            <div class="flex justify-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-300">
+                    Cancel
+                </button>
+                <button type="button" onclick="document.getElementById('delete-form').submit()" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openDeleteModal() {
+        document.getElementById('deleteModal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').classList.add('hidden');
+    }
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeDeleteModal();
+    });
+</script>
 @endsection
