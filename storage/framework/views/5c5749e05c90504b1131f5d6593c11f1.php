@@ -1057,7 +1057,7 @@
             <div class="border-t border-slate-200 pt-8 mt-8">
                 <div class="flex flex-col md:flex-row justify-between items-center">
                     <p class="text-slate-600 text-sm">
-                        © 2024 NGIPA. All rights reserved.
+                        © 2025 NGIPA. All rights reserved.
                     </p>
                     <div class="flex space-x-6 mt-4 md:mt-0">
                         <a href="https://www.facebook.com" target="_blank"
