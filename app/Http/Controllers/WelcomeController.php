@@ -16,12 +16,13 @@ class WelcomeController extends Controller
     {
         // If user is already authenticated, redirect to their dashboard
         if (Auth::check()) {
+            /** @var \App\Models\User $user */
             $user = Auth::user();
-            
+
             if ($user->isFarmer()) {
                 return redirect()->route('farmer.dashboard');
             }
-            
+
             return redirect()->route('dashboard');
         }
 
