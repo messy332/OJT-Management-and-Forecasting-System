@@ -1423,14 +1423,19 @@
                     }, 100);
                 }, 300);
             @elseif ($errors->any())
-                @if ($errors->has('email') && !old('name'))
-                    {{-- Login error (has email error but no name field = login form) --}}
-                    console.log('Login error detected, opening login modal');
-                    openModal('loginModal');
-                @elseif ($errors->has('name') || old('name'))
+                @php
+                    $hasLoginError = $errors->has('email') && !old('name');
+                    $hasRegisterError = $errors->has('name') || old('name');
+                @endphp
+                @if ($hasRegisterError)
                     {{-- Register error (has name error or has name field) --}}
                     console.log('Register error detected, opening register modal');
                     openModal('registerModal');
+                @elseif ($hasLoginError)
+                    {{-- Login error (has email error but no name field = login form) --}}
+                    console.log('Login error detected, opening login modal');
+                    console.log('Error message: {{ $errors->first("email") }}');
+                    openModal('loginModal');
                 @elseif (request()->routeIs('password.request-otp'))
                     openModal('forgotModal');
                 @elseif (request()->routeIs('password.verify-otp'))
