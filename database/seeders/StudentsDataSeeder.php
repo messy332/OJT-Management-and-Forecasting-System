@@ -17,6 +17,9 @@ class StudentsDataSeeder extends Seeder
         // personal_information (per_id) -> school_information (school_id) -> ojt_infomation (ojt_id) -> attendance
 
         for ($i = 0; $i < 100; $i++) {
+            // Generate a single student_id to use across all related tables
+            $studentId = (string) $faker->unique()->numerify('STU#####');
+
             // personal_information
             $perId = (int) (DB::table('personal_information')->max('per_id') ?? 0) + 1;
             $first = $faker->firstName();
@@ -29,7 +32,7 @@ class StudentsDataSeeder extends Seeder
 
             DB::table('personal_information')->insert([
                 'per_id' => $perId,
-                'student_id' => (string) $faker->unique()->numerify('STU#####'),
+                'student_id' => $studentId,
                 'fname' => $first,
                 'lname' => $last,
                 'age' => $age,
@@ -51,7 +54,7 @@ class StudentsDataSeeder extends Seeder
             $schoolId = (int) (DB::table('school_information')->max('school_id') ?? 0) + 1;
             DB::table('school_information')->insert([
                 'school_id' => $schoolId,
-                'student_id' => (string) $faker->unique()->numerify('STU#####'),
+                'student_id' => $studentId,
                 'school_name' => $faker->randomElement(['State University','City College','Tech Institute']),
                 'department' => 'IT',
                 'course' => 'BSIT',
@@ -77,18 +80,19 @@ class StudentsDataSeeder extends Seeder
             // Insert OJT first with placeholder hours; we'll update after generating attendance
             DB::table('ojt_infomation')->insert([
                 'ojt_id' => $ojtId,
-                'student_id' => (string) $faker->unique()->numerify('STU#####'),
+                'student_id' => $studentId,
                 'assigned_office' => $assignedOffice,
                 'required_ojt_hours' => $requiredHours,
                 'hours_rendered' => 0,
                 'ojt_start_date' => $start->format('Y-m-d'),
                 'ojt_end_date' => $end->format('Y-m-d'),
-                'supervisor_fname' => $faker->name(),
+                'hte_name' => $faker->company(),
+                'company_institution' => $faker->company(),
                 'coordinator_fname' => $faker->name(),
+                'hte_admin_fname' => $faker->name(),
                 'coordinator_contact_number' => $faker->numerify('+63##########'),
                 'skills_specialization' => $faker->randomElement(['Network Support','Helpdesk','OA','Web Dev','QA']),
                 'ojt_status' => 'Ongoing',
-                'remarks' => $faker->sentence(8),
                 'register_at' => now(),
                 'school_id' => $schoolId,
                 'created_at' => now(),
@@ -171,14 +175,13 @@ class StudentsDataSeeder extends Seeder
                 $attOffice = $assignedOffice;
 
                 DB::table('daily_time_records')->insert([
-                    'student_id' => (string) $faker->numerify('STU#####'),
+                    'student_id' => $studentId,
                     'ojt_id' => $ojtId,
                     'date' => $dateObj->format('Y-m-d'),
                     'am_time_in' => $timeIn,
                     'am_time_out' => $timeOut,
                     'daily_status' => $status,
                     'total_hours' => $hours,
-                    'ojt_id' => $ojtId,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
