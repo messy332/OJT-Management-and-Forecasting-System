@@ -1385,43 +1385,43 @@
         });
 
         // Show role descriptions
-        function showRoleDescription() {
-            const select = document.getElementById('role_id');
-            const description = document.getElementById('roleDescription');
-            const selectedOption = select.options[select.selectedIndex];
+        // function showRoleDescription() {
+        //     const select = document.getElementById('role_id');
+        //     const description = document.getElementById('roleDescription');
+        //     const selectedOption = select.options[select.selectedIndex];
 
-            if (selectedOption.value === '') {
-                description.classList.add('hidden');
-                return;
-            }
+        //     if (selectedOption.value === '') {
+        //         description.classList.add('hidden');
+        //         return;
+        //     }
 
-            const roleSlug = selectedOption.getAttribute('data-slug');
-            let descriptionText = '';
+        //     const roleSlug = selectedOption.getAttribute('data-slug');
+        //     let descriptionText = '';
 
-            switch (roleSlug) {
-                case 'supervisor':
-                    descriptionText =
-                        '🧑‍🏫 <strong>Supervisor:</strong> Monitor and evaluate assigned OJT students. Approve attendance, assign tasks, and generate progress reports.';
-                    break;
-                case 'coordinator':
-                    descriptionText =
-                        '🧑‍💼 <strong>Coordinator:</strong> Manage internship coordination between schools and companies. Handle student assignments and company partnerships.';
-                    break;
-                case 'hte_admin':
-                    descriptionText =
-                        '🏢 <strong>HTE Admin:</strong> Manage host training establishment operations. Oversee student placements, office management, and attendance monitoring.';
-                    break;
-                default:
-                    descriptionText = '';
-            }
+        //     switch (roleSlug) {
+        //         case 'supervisor':
+        //             descriptionText =
+        //                 '🧑‍🏫 <strong>Supervisor:</strong> Monitor and evaluate assigned OJT students. Approve attendance, assign tasks, and generate progress reports.';
+        //             break;
+        //         case 'coordinator':
+        //             descriptionText =
+        //                 '🧑‍💼 <strong>Coordinator:</strong> Manage internship coordination between schools and companies. Handle student assignments and company partnerships.';
+        //             break;
+        //         case 'hte_admin':
+        //             descriptionText =
+        //                 '🏢 <strong>HTE Admin:</strong> Manage host training establishment operations. Oversee student placements, office management, and attendance monitoring.';
+        //             break;
+        //         default:
+        //             descriptionText = '';
+        //     }
 
-            if (descriptionText) {
-                description.innerHTML = descriptionText;
-                description.classList.remove('hidden');
-            } else {
-                description.classList.add('hidden');
-            }
-        }
+        //     if (descriptionText) {
+        //         description.innerHTML = descriptionText;
+        //         description.classList.remove('hidden');
+        //     } else {
+        //         description.classList.add('hidden');
+        //     }
+        // }
 
         // Slideshow functionality
         let currentSlide = 0;
