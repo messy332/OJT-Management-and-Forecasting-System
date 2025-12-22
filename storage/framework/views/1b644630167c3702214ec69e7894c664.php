@@ -3,7 +3,7 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header with Back Button -->
         <div class="mb-6">
-            <a href="<?php echo e(route('admin.attendance')); ?>" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
+            <a href="<?php echo e(route('admin.attendance')); ?>" class="inline-flex items-center text-gray-900 hover:text-blue-800 mb-4">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
                 </svg>
@@ -119,37 +119,37 @@
                                     <div class="text-sm text-gray-500"><?php echo e($week['week_start']); ?> - <?php echo e($week['week_end']); ?></div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    <span class="text-sm font-semibold text-green-800">
                                         <?php echo e($week['present']); ?>
 
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    <span class="text-sm font-semibold text-yellow-800">
                                         <?php echo e($week['late']); ?>
 
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                    <span class="text-sm font-semibold text-red-800">
                                         <?php echo e($week['absent']); ?>
 
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">
+                                    <span class="text-sm font-semibold text-orange-800">
                                         <?php echo e($week['undertime']); ?>
 
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                    <span class="text-sm font-semibold text-blue-800">
                                         <?php echo e($week['missed_time_in']); ?>
 
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                    <span class="text-sm font-semibold text-indigo-800">
                                         <?php echo e($week['missed_time_out']); ?>
 
                                     </span>
@@ -199,12 +199,6 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="p-3 min-w-[180px]">
-                                        <div class="flex items-center mb-2">
-                                            <svg class="w-4 h-4 text-gray-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <span class="text-xs font-semibold text-gray-800 uppercase">Morning</span>
-                                        </div>
                                         <div class="space-y-1.5">
                                             <div class="flex items-center justify-between">
                                                 <span class="text-xs text-gray-600">Time In:</span>
@@ -238,12 +232,6 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="p-3 min-w-[180px]">
-                                        <div class="flex items-center mb-2">
-                                            <svg class="w-4 h-4 text-gray-600 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <span class="text-xs font-semibold text-gray-800 uppercase">Afternoon</span>
-                                        </div>
                                         <div class="space-y-1.5">
                                             <div class="flex items-center justify-between">
                                                 <span class="text-xs text-gray-600">Time In:</span>
