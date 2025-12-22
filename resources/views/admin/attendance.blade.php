@@ -27,7 +27,7 @@
 
         <!-- Filters and Search -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('admin.attendance') }}">
+            <form method="GET" action="{{ route('admin.attendance') }}" id="filterForm">
                 <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
                     <!-- Search -->
                     <div class="md:col-span-2">
@@ -41,7 +41,7 @@
 
                     <!-- Office Filter -->
                     <div>
-                        <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
                             <option value="">All Offices</option>
                             @foreach($offices as $office)
                                 <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
@@ -53,7 +53,7 @@
 
                     <!-- Status Filter -->
                     <div>
-                        <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
                             <option value="">All Status</option>
                             @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
@@ -69,6 +69,7 @@
                                id="date_from" 
                                name="date_from" 
                                value="{{ request('date_from') }}"
+                               onchange="document.getElementById('filterForm').submit()"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
 
@@ -78,13 +79,14 @@
                                id="date_to" 
                                name="date_to" 
                                value="{{ request('date_to') }}"
+                               onchange="document.getElementById('filterForm').submit()"
                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
                 </div>
             </form>
         </div>
 
-        <!-- Statistics Cards -->
+        {{-- <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
             <div class="bg-white p-4 rounded-lg shadow-sm">
                 <div class="flex items-center">
@@ -141,7 +143,7 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> --}}
 
         <!-- Attendance Records Table -->
         <div class="flex items-center justify-between mb-6">
@@ -149,7 +151,7 @@
                 Attendance Records 
                 <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} total)</span>
             </h3>
-            <div class="flex items-center gap-3">
+            {{-- <div class="flex items-center gap-3">
                 <span class="text-sm font-medium text-gray-600">Sort by:</span>
                 <select onchange="updateSort(this.value)" 
                         class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition appearance-none cursor-pointer hover:border-gray-400"
@@ -160,7 +162,7 @@
                     <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>
                     <option value="hours" {{ request('sort') == 'hours' ? 'selected' : '' }}>Hours</option>
                 </select>
-            </div>
+            </div> --}}
         </div>
 
         @if($attendanceRecords->count() > 0)
@@ -177,9 +179,6 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status AM</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Afternoon</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status PM</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
@@ -205,12 +204,6 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="p-2.5 min-w-[160px]">
-                                        <div class="flex items-center mb-1.5">
-                                            <svg class="w-3.5 h-3.5 text-gray-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <span class="text-xs font-semibold text-gray-800 uppercase">Morning</span>
-                                        </div>
                                         <div class="space-y-1">
                                             <div class="flex items-center justify-between">
                                                 <span class="text-xs text-gray-600">In:</span>
@@ -239,12 +232,6 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <div class="p-2.5 min-w-[160px]">
-                                        <div class="flex items-center mb-1.5">
-                                            <svg class="w-3.5 h-3.5 text-gray-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
-                                            </svg>
-                                            <span class="text-xs font-semibold text-gray-800 uppercase">Afternoon</span>
-                                        </div>
                                         <div class="space-y-1">
                                             <div class="flex items-center justify-between">
                                                 <span class="text-xs text-gray-600">In:</span>
@@ -270,28 +257,6 @@
                                         @else bg-gray-100 text-gray-800 @endif">
                                         {{ $record->pm_status }}
                                     </span>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm font-medium text-gray-900">{{ number_format($record->total_hours ?? 0, 1) }} hrs</div>
-                                    @if($record->supervisor_approved)
-                                        <div class="text-xs text-green-600">✓ Approved</div>
-                                    @else
-                                        <div class="text-xs text-yellow-600">⏳ Pending</div>
-                                    @endif
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
-                                        @if($record->daily_status == 'Present') bg-green-100 text-green-800
-                                        @elseif($record->daily_status == 'Late') bg-yellow-100 text-yellow-800
-                                        @elseif($record->daily_status == 'Absent') bg-red-100 text-red-800
-                                        @elseif($record->daily_status == 'Excused') bg-blue-100 text-blue-800
-                                        @else bg-gray-100 text-gray-800 @endif">
-                                        {{ $record->daily_status }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="text-sm text-gray-900">{{ $record->assigned_office ?? 'N/A' }}</div>
-                                    <div class="text-sm text-gray-500">{{ $record->supervisor_fname ?? 'N/A' }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
@@ -352,6 +317,23 @@
 </div>
 
 <script>
+// Debounced search
+let searchTimeout;
+document.getElementById('search').addEventListener('input', function() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(function() {
+        document.getElementById('filterForm').submit();
+    }, 500);
+});
+
+// Submit on Enter key
+document.getElementById('search').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        clearTimeout(searchTimeout);
+        document.getElementById('filterForm').submit();
+    }
+});
+
 function updateSort(sortBy) {
     const url = new URL(window.location);
     url.searchParams.set('sort', sortBy);
