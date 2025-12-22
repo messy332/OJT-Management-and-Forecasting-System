@@ -3,11 +3,10 @@
 @section('content')
 <div class="py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-lg shadow border border-slate-200">
+        <div class="">
             <!-- Header -->
-            <div class="px-6 py-5 border-b border-slate-200">
+            <div class="px-6 ">
                 <h1 class="text-2xl font-semibold text-slate-900">Help & Support</h1>
-                <p class="mt-1 text-sm text-slate-500">Find answers and get assistance</p>
             </div>
 
             <div class="p-6 space-y-8">
@@ -85,38 +84,6 @@
                                 Navigate to Personal Information, click Add Student, complete the required fields, and save.
                             </div>
                         </details>
-                    </div>
-                </section>
-
-                <!-- Tutorials -->
-                <section>
-                    <h2 class="text-lg font-medium text-slate-900 mb-4">Tutorials</h2>
-                    <div class="space-y-2">
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
-                            <span class="w-6 h-6 bg-slate-200 rounded text-xs font-medium text-slate-600 flex items-center justify-center">1</span>
-                            <span class="text-sm text-slate-700">Adding a new student record</span>
-                        </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
-                            <span class="w-6 h-6 bg-slate-200 rounded text-xs font-medium text-slate-600 flex items-center justify-center">2</span>
-                            <span class="text-sm text-slate-700">Updating school and OJT information</span>
-                        </div>
-                        <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50">
-                            <span class="w-6 h-6 bg-slate-200 rounded text-xs font-medium text-slate-600 flex items-center justify-center">3</span>
-                            <span class="text-sm text-slate-700">Tracking attendance and generating reports</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Contact -->
-                <section class="bg-slate-50 -mx-6 -mb-6 px-6 py-6 rounded-b-lg border-t border-slate-200">
-                    <h2 class="text-lg font-medium text-slate-900 mb-4">Need more help?</h2>
-                    <div class="flex flex-col sm:flex-row gap-4">
-                        <div class="flex items-center gap-3">
-                            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                            </svg>
-                            <span class="text-sm text-slate-600">support@example.com</span>
-                        </div>
                     </div>
                 </section>
             </div>
