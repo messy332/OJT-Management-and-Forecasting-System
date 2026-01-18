@@ -175,23 +175,10 @@
                     </div>
 
                     <!-- Floating Stats Card -->
-                    <div
-                        class="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-xl p-6 border border-slate-200 max-w-xs z-20">
-                        <div class="flex items-center space-x-4">
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div>
-                            <div>
-                                <div class="text-2xl font-bold text-slate-900">
-                                    <?php echo e(number_format($stats['activeInterns'])); ?></div>
-                                <div class="text-sm text-slate-600">Active Interns</div>
-                            </div>
-                        </div>
-                    </div>
+                    
+                            
+                            
+                        
                 </div>
             </div>
         </div>
@@ -573,23 +560,7 @@
         </div>
 
         <!-- Final CTA Section -->
-        <div class="bg-gradient-to-br from-blue-600 to-blue-800 py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
-                    Ready to Transform Your Internship Program?
-                </h2>
-                <p class="text-xl text-blue-100 mb-10 max-w-3xl mx-auto">
-                    Join hundreds of universities and companies already using NGIPA to create exceptional internship
-                    experiences.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <button onclick="openRegisterModal()"
-                        class="px-10 py-4 bg-white text-blue-600 hover:bg-gray-100 rounded-xl text-lg font-semibold transition duration-200 shadow-lg">
-                        Get Started
-                    </button>
-                </div>
-            </div>
-        </div>
+        
 
         <!-- Partner Companies Card Section -->
         <div class="bg-gradient-to-br from-slate-50 to-blue-50 py-20 border-t border-slate-200">
