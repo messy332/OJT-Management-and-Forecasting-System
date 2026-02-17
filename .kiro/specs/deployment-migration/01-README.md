@@ -5,6 +5,12 @@ This guide walks you through migrating your OJT Attendance System from local MyS
 
 ---
 
+## 🚀 **NEW USER? START HERE!**
+
+👉 **Open `START_HERE.md` for a complete organized guide with all steps and references.**
+
+---
+
 ## 🗺️ Step-by-Step Guide
 
 Follow these documents in order:
