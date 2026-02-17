@@ -4,6 +4,8 @@
 .env.backup
 .env.production
 .env.supabase
+.env.nextgen
+.env.nextgen.backup
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -23,6 +25,10 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Debug and temporary files
+debug_output.json
+foreign_key_verification.html
 
 # Supabase credentials and sensitive documentation
 .kiro/specs/deployment-migration/credentials-template.md
