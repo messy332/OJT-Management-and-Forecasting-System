@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Auth;
@@ -640,6 +641,10 @@ class AdminController extends Controller
      */
     public function attendanceRecords(Request $request)
     {
+        $supervisorColumn = Schema::hasColumn('ojt_infomation', 'company_institution')
+            ? 'company_institution'
+            : 'supervisor_fname';
+
         // Admin always sees ALL attendance records from all supervisors and coordinators
         $query = DB::table('daily_time_records as dtr')
             ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
@@ -650,7 +655,7 @@ class AdminController extends Controller
                 'pi.lname',
                 'pi.student_id as student_number',
                 'oi.assigned_office',
-                'oi.company_institution as supervisor_fname',
+                DB::raw("oi.{$supervisorColumn} as supervisor_fname"),
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
