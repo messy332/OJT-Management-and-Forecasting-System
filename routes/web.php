@@ -46,10 +46,6 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 
 // Routes that require password change check
 Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->group(function () {
-    // Announcements (All authenticated users can view)
-    Route::get('/announcements', [\App\Http\Controllers\AnnouncementController::class, 'index'])->name('announcements.index');
-    Route::get('/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'show'])->name('announcements.show');
-    
     // OJT Student self-service routes
     Route::get('/ojt/dashboard', [StudentsController::class, 'studentDashboard'])->name('ojt.dashboard');
     
@@ -130,7 +126,6 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::post('/admin/students/{student}/approve-ojt', [AdminController::class, 'approveStudentForOJT'])->name('admin.students.approve.ojt');
     Route::get('/admin/students/{student}/attendance', [AdminController::class, 'studentAttendance'])->name('admin.students.attendance');
     Route::get('/admin/students/{student}/reports', [AdminController::class, 'studentReports'])->name('admin.students.reports');
-    Route::get('/admin/students/{student}/evaluations', [AdminController::class, 'studentEvaluations'])->name('admin.students.evaluations');
     
     // Role Hierarchy Management
     Route::get('/admin/roles', function() {
@@ -213,14 +208,6 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::post('/admin/override-action', [AdminController::class, 'overrideAction'])->name('admin.override');
     Route::get('/admin/override-history', [AdminController::class, 'overrideHistory'])->name('admin.override.history');
     
-    // Announcements Management (Admin can create, edit, delete)
-    Route::get('/admin/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('announcements.create');
-    Route::post('/admin/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('announcements.store');
-    Route::get('/admin/announcements/{id}/edit', [\App\Http\Controllers\AnnouncementController::class, 'edit'])->name('announcements.edit');
-    Route::put('/admin/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'update'])->name('announcements.update');
-    Route::delete('/admin/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'destroy'])->name('announcements.destroy');
-    Route::post('/admin/announcements/{id}/archive', [\App\Http\Controllers\AnnouncementController::class, 'archive'])->name('announcements.archive');
-    
     // Legacy routes
     Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
 });
@@ -247,7 +234,6 @@ Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-passwo
     Route::post('/hte/students/{student}/approve-ojt', [\App\Http\Controllers\HteController::class, 'approveStudentForOJT'])->name('hte.students.approve.ojt');
     Route::get('/hte/students/{student}/attendance', [\App\Http\Controllers\HteController::class, 'studentAttendance'])->name('hte.students.attendance');
     Route::get('/hte/students/{student}/reports', [\App\Http\Controllers\HteController::class, 'studentReports'])->name('hte.students.reports');
-    Route::get('/hte/students/{student}/evaluations', [\App\Http\Controllers\HteController::class, 'studentEvaluations'])->name('hte.students.evaluations');
     
     // Offices Management
     Route::get('/hte/offices', [\App\Http\Controllers\HteController::class, 'manageOffices'])->name('hte.offices');
@@ -317,14 +303,6 @@ Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-passwo
     // OJT Records
     Route::get('/hte/ojt-records', [\App\Http\Controllers\HteController::class, 'ojtRecords'])->name('hte.ojt_records');
     
-    // Announcements Management
-    Route::get('/hte/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('hte.announcements.create');
-    Route::post('/hte/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('hte.announcements.store');
-    Route::get('/hte/announcements/{id}/edit', [\App\Http\Controllers\AnnouncementController::class, 'edit'])->name('hte.announcements.edit');
-    Route::put('/hte/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'update'])->name('hte.announcements.update');
-    Route::delete('/hte/announcements/{id}', [\App\Http\Controllers\AnnouncementController::class, 'destroy'])->name('hte.announcements.destroy');
-    Route::post('/hte/announcements/{id}/archive', [\App\Http\Controllers\AnnouncementController::class, 'archive'])->name('hte.announcements.archive');
-    
     // Legacy routes
     Route::get('/hte/students/search', [\App\Http\Controllers\HteController::class, 'searchStudents'])->name('hte.students.search');
 });
@@ -386,10 +364,6 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     // Route::get('/supervisor/ojt/feedback', [SupervisorController::class, 'ojtFeedback'])->name('supervisor.ojt.feedback');
     // Route::get('/supervisor/ojt/feedback/{id}', [SupervisorController::class, 'viewFeedback'])->name('supervisor.ojt.feedback.view');
     // ============================================================================
-    
-    // Announcements Management (Supervisors can create and edit their own)
-    Route::get('/supervisor/announcements/create', [\App\Http\Controllers\AnnouncementController::class, 'create'])->name('supervisor.announcements.create');
-    Route::post('/supervisor/announcements', [\App\Http\Controllers\AnnouncementController::class, 'store'])->name('supervisor.announcements.store');
 });
 
 // Coordinator Routes (Super Admin can also access)
