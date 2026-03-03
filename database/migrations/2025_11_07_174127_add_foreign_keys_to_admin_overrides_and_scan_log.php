@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,17 +12,32 @@ return new class extends Migration
      */
     public function up(): void
     {
+        $driver = DB::getDriverName();
+
         // Add foreign key to admin_overrides table
         if (Schema::hasTable('admin_overrides')) {
             // Check if foreign key doesn't already exist
-            $foreignKeys = DB::select("
-                SELECT CONSTRAINT_NAME 
-                FROM information_schema.KEY_COLUMN_USAGE 
-                WHERE TABLE_SCHEMA = DATABASE() 
-                AND TABLE_NAME = 'admin_overrides' 
-                AND COLUMN_NAME = 'admin_id' 
-                AND REFERENCED_TABLE_NAME IS NOT NULL
-            ");
+            if ($driver === 'pgsql') {
+                $foreignKeys = DB::select("
+                    SELECT 1
+                    FROM information_schema.table_constraints tc
+                    JOIN information_schema.key_column_usage kcu
+                      ON tc.constraint_name = kcu.constraint_name
+                     AND tc.table_schema = kcu.table_schema
+                    WHERE tc.constraint_type = 'FOREIGN KEY'
+                      AND tc.table_name = 'admin_overrides'
+                      AND kcu.column_name = 'admin_id'
+                ");
+            } else {
+                $foreignKeys = DB::select("
+                    SELECT CONSTRAINT_NAME 
+                    FROM information_schema.KEY_COLUMN_USAGE 
+                    WHERE TABLE_SCHEMA = DATABASE() 
+                    AND TABLE_NAME = 'admin_overrides' 
+                    AND COLUMN_NAME = 'admin_id' 
+                    AND REFERENCED_TABLE_NAME IS NOT NULL
+                ");
+            }
             
             if (empty($foreignKeys)) {
                 Schema::table('admin_overrides', function (Blueprint $table) {
@@ -38,14 +54,27 @@ return new class extends Migration
         // Add foreign key to unauthorized_scan_log table
         if (Schema::hasTable('unauthorized_scan_log')) {
             // Check if foreign key doesn't already exist
-            $foreignKeys = DB::select("
-                SELECT CONSTRAINT_NAME 
-                FROM information_schema.KEY_COLUMN_USAGE 
-                WHERE TABLE_SCHEMA = DATABASE() 
-                AND TABLE_NAME = 'unauthorized_scan_log' 
-                AND COLUMN_NAME = 'student_id' 
-                AND REFERENCED_TABLE_NAME IS NOT NULL
-            ");
+            if ($driver === 'pgsql') {
+                $foreignKeys = DB::select("
+                    SELECT 1
+                    FROM information_schema.table_constraints tc
+                    JOIN information_schema.key_column_usage kcu
+                      ON tc.constraint_name = kcu.constraint_name
+                     AND tc.table_schema = kcu.table_schema
+                    WHERE tc.constraint_type = 'FOREIGN KEY'
+                      AND tc.table_name = 'unauthorized_scan_log'
+                      AND kcu.column_name = 'student_id'
+                ");
+            } else {
+                $foreignKeys = DB::select("
+                    SELECT CONSTRAINT_NAME 
+                    FROM information_schema.KEY_COLUMN_USAGE 
+                    WHERE TABLE_SCHEMA = DATABASE() 
+                    AND TABLE_NAME = 'unauthorized_scan_log' 
+                    AND COLUMN_NAME = 'student_id' 
+                    AND REFERENCED_TABLE_NAME IS NOT NULL
+                ");
+            }
             
             if (empty($foreignKeys)) {
                 // Clean up orphaned records before adding foreign key
@@ -57,7 +86,12 @@ return new class extends Migration
                 ");
                 
                 // First, ensure student_id column matches personal_information.student_id
-                DB::statement('ALTER TABLE unauthorized_scan_log MODIFY student_id VARCHAR(50) NOT NULL');
+                if ($driver === 'pgsql') {
+                    DB::statement('ALTER TABLE unauthorized_scan_log ALTER COLUMN student_id TYPE VARCHAR(50)');
+                    DB::statement('ALTER TABLE unauthorized_scan_log ALTER COLUMN student_id SET NOT NULL');
+                } else {
+                    DB::statement('ALTER TABLE unauthorized_scan_log MODIFY student_id VARCHAR(50) NOT NULL');
+                }
                 
                 Schema::table('unauthorized_scan_log', function (Blueprint $table) {
                     // Add foreign key to personal_information table
@@ -78,13 +112,21 @@ return new class extends Migration
     {
         if (Schema::hasTable('admin_overrides')) {
             Schema::table('admin_overrides', function (Blueprint $table) {
-                $table->dropForeign(['admin_id']);
+                try {
+                    $table->dropForeign(['admin_id']);
+                } catch (\Exception $e) {
+                    // Ignore if missing
+                }
             });
         }
 
         if (Schema::hasTable('unauthorized_scan_log')) {
             Schema::table('unauthorized_scan_log', function (Blueprint $table) {
-                $table->dropForeign(['student_id']);
+                try {
+                    $table->dropForeign(['student_id']);
+                } catch (\Exception $e) {
+                    // Ignore if missing
+                }
             });
         }
     }

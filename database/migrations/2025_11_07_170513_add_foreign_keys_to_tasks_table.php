@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,13 +12,18 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // First, modify column types to match the referenced tables
-        Schema::table('tasks', function (Blueprint $table) {
-            // Change student_id to match personal_information.student_id (varchar(50))
-            $table->string('student_id', 50)->change();
-            // Change ojt_id to match ojt_infomation.ojt_id (int)
-            DB::statement('ALTER TABLE tasks MODIFY ojt_id INT NULL');
-        });
+        if (DB::getDriverName() === 'pgsql') {
+            // PostgreSQL-compatible column adjustments
+            DB::statement('ALTER TABLE tasks ALTER COLUMN student_id TYPE VARCHAR(50)');
+            DB::statement('ALTER TABLE tasks ALTER COLUMN ojt_id TYPE INTEGER USING ojt_id::integer');
+            DB::statement('ALTER TABLE tasks ALTER COLUMN ojt_id DROP NOT NULL');
+        } else {
+            // MySQL-compatible column adjustments
+            Schema::table('tasks', function (Blueprint $table) {
+                $table->string('student_id', 50)->change();
+                DB::statement('ALTER TABLE tasks MODIFY ojt_id INT NULL');
+            });
+        }
 
         // Add foreign key constraints
         Schema::table('tasks', function (Blueprint $table) {
@@ -44,8 +50,17 @@ return new class extends Migration
     {
         Schema::table('tasks', function (Blueprint $table) {
             // Drop foreign keys
-            $table->dropForeign(['student_id']);
-            $table->dropForeign(['ojt_id']);
+            try {
+                $table->dropForeign(['student_id']);
+            } catch (\Exception $e) {
+                // Ignore if missing
+            }
+
+            try {
+                $table->dropForeign(['ojt_id']);
+            } catch (\Exception $e) {
+                // Ignore if missing
+            }
         });
     }
 };

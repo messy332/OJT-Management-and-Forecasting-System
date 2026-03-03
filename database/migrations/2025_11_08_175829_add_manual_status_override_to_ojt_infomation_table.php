@@ -12,9 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('ojt_infomation', function (Blueprint $table) {
-            $table->boolean('manual_status_override')->default(false)->after('ojt_status');
-            $table->timestamp('status_last_modified')->nullable()->after('manual_status_override');
-            $table->unsignedBigInteger('status_modified_by')->nullable()->after('status_last_modified');
+            $table->boolean('manual_status_override')->default(false);
+            $table->unsignedBigInteger('status_modified_by')->nullable();
+            $table->timestamp('status_last_modified')->nullable();
         });
     }
 

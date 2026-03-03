@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             // Add coordinator_id to link HTE Admins to their assigned coordinator
-            $table->unsignedBigInteger('coordinator_id')->nullable()->after('role_id');
+            $table->unsignedBigInteger('coordinator_id')->nullable();
             
             // Add foreign key constraint
             $table->foreign('coordinator_id')

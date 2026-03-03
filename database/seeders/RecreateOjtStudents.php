@@ -217,7 +217,7 @@ class RecreateOjtStudents extends Seeder
                     'assigned_office' => $studentData['assigned_office'],
                     'hte_name' => $hteAdmin ? $hteAdmin->name : 'HTE Office',
                     'hte_admin_fname' => $hteAdmin ? $hteAdmin->name : 'HTE Admin',
-                    'supervisor_fname' => $supervisor ? $supervisor->name : 'To be assigned by HTE Admin',
+                    'company_institution' => $supervisor ? $supervisor->name : 'To be assigned by HTE Admin',
                     'coordinator_fname' => $coordinator ? $coordinator->name : 'To be assigned',
                     'coordinator_contact_number' => $coordinator ? ($coordinator->email ?? '') : '',
                     'skills_specialization' => $studentData['skills_specialization'],

@@ -156,7 +156,7 @@ class ComprehensiveOjtStudentsSeeder extends Seeder
             'ojt_id' => $ojtId,
             'student_id' => $studentId,
             'school_id' => $schoolId,
-            'supervisor_fname' => $this->supervisor->name,
+            'company_institution' => $this->supervisor->name,
             'coordinator_fname' => $this->coordinator->name,
             'coordinator_contact_number' => '09' . rand(100000000, 999999999),
             'skills_specialization' => ['Web Development', 'Mobile Development', 'Database Management', 'Network Administration'][rand(0, 3)],

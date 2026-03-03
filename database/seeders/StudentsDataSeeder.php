@@ -18,7 +18,9 @@ class StudentsDataSeeder extends Seeder
 
         for ($i = 0; $i < 100; $i++) {
             // Generate a single student_id to use across all related tables
-            $studentId = (string) $faker->unique()->numerify('STU#####');
+            do {
+                $studentId = (string) $faker->numerify('STU#####');
+            } while (DB::table('personal_information')->where('student_id', $studentId)->exists());
 
             // personal_information
             $perId = (int) (DB::table('personal_information')->max('per_id') ?? 0) + 1;
@@ -86,7 +88,7 @@ class StudentsDataSeeder extends Seeder
                 'hours_rendered' => 0,
                 'ojt_start_date' => $start->format('Y-m-d'),
                 'ojt_end_date' => $end->format('Y-m-d'),
-                'supervisor_fname' => $faker->name(),
+                'company_institution' => $faker->name(),
                 'coordinator_fname' => $faker->name(),
                 'coordinator_contact_number' => $faker->numerify('+63##########'),
                 'skills_specialization' => $faker->randomElement(['Network Support','Helpdesk','OA','Web Dev','QA']),
@@ -112,7 +114,6 @@ class StudentsDataSeeder extends Seeder
 
             $totalHours = 0;
             foreach ($dates as $dateObj) {
-                $attendId = (int) (DB::table('daily_time_records')->max('id') ?? 0) + 1;
                 // Determine status: mostly Present, some Late, some Excused, rare Absent
                 $kind = $faker->randomElement(array_merge(
                     array_fill(0, 6, 'Present'), 
@@ -172,17 +173,21 @@ class StudentsDataSeeder extends Seeder
                 // All attendance records are for the assigned office (Caraga State University)
                 $attOffice = $assignedOffice;
 
-                DB::table('daily_time_records')->insert([
-                    'student_id' => $studentId,
-                    'ojt_id' => $ojtId,
-                    'date' => $dateObj->format('Y-m-d'),
-                    'am_time_in' => $timeIn,
-                    'am_time_out' => $timeOut,
-                    'daily_status' => $status,
-                    'total_hours' => $hours,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
+                DB::table('daily_time_records')->updateOrInsert(
+                    [
+                        'student_id' => $studentId,
+                        'date' => $dateObj->format('Y-m-d'),
+                    ],
+                    [
+                        'ojt_id' => $ojtId,
+                        'am_time_in' => $timeIn,
+                        'am_time_out' => $timeOut,
+                        'daily_status' => $status,
+                        'total_hours' => $hours,
+                        'updated_at' => now(),
+                        'created_at' => now(),
+                    ]
+                );
             }
 
             // Update OJT hours_rendered and status based on totals

@@ -244,7 +244,7 @@ class DashboardController extends Controller
 
         // Monthly completions (based on ojt_end_date month)
         $monthly = DB::table('ojt_infomation')
-            ->selectRaw("DATE_FORMAT(ojt_end_date, '%Y-%m') as ym, COUNT(*) as c")
+            ->selectRaw("TO_CHAR(ojt_end_date, 'YYYY-MM') as ym, COUNT(*) as c")
             ->whereNotNull('ojt_end_date')
             ->groupBy('ym')
             ->orderBy('ym')

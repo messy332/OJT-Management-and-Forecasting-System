@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('ojt_infomation', function (Blueprint $table) {
-            $table->string('hte_name', 100)->nullable()->after('ojt_end_date');
+            $table->string('hte_name', 100)->nullable();
         });
     }
 

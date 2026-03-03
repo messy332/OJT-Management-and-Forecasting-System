@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('ojt_infomation', function (Blueprint $table) {
             // Add HTE Admin field to track which HTE Admin the student is assigned to
-            $table->string('hte_admin_fname', 255)->nullable()->after('coordinator_fname');
+            $table->string('hte_admin_fname', 255)->nullable();
             
             // Add index for better query performance
             $table->index('hte_admin_fname');

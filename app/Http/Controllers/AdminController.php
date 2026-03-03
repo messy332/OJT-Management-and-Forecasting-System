@@ -99,9 +99,9 @@ class AdminController extends Controller
         // Analytics data for charts
         $analytics = [
             'monthly_registrations' => DB::table('personal_information')
-                ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+                ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
                 ->whereYear('created_at', date('Y'))
-                ->groupBy('month')
+                ->groupByRaw('EXTRACT(MONTH FROM created_at)')
                 ->get(),
             'department_distribution' => DB::table('school_information')
                 ->selectRaw('department, COUNT(*) as count')

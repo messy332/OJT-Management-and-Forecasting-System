@@ -321,7 +321,7 @@ class CreateLargeDatasetSeeder extends Seeder
                 'assigned_office' => $office->name,
                 'hte_name' => $hteAdmin ? $hteAdmin->name : 'HTE Office',
                 'hte_admin_fname' => $hteAdmin ? $hteAdmin->name : 'HTE Admin',
-                'supervisor_fname' => $supervisor ? $supervisor->name : 'To be assigned',
+                'company_institution' => $supervisor ? $supervisor->name : 'To be assigned',
                 'coordinator_fname' => $coordinator ? $coordinator->name : 'To be assigned',
                 'coordinator_contact_number' => '09' . rand(100000000, 999999999),
                 'skills_specialization' => $this->skills[array_rand($this->skills)],

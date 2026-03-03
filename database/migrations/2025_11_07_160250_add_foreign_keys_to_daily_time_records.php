@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -11,6 +12,12 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // This migration contains MySQL-specific SQL.
+        // Skip it for PostgreSQL because a dedicated pgsql migration exists.
+        if (DB::getDriverName() === 'pgsql') {
+            return;
+        }
+
         // Add index to personal_information.student_id if it doesn't exist
         if (!Schema::hasColumn('personal_information', 'student_id') || 
             count(DB::select("SHOW INDEXES FROM personal_information WHERE Column_name = 'student_id'")) == 0) {
@@ -49,6 +56,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'pgsql') {
+            return;
+        }
+
         Schema::table('daily_time_records', function (Blueprint $table) {
             // Drop foreign keys
             $table->dropForeign(['student_id']);

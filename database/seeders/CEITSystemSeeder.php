@@ -312,7 +312,7 @@ class CEITSystemSeeder extends Seeder
                     'hours_rendered' => rand(100, 300),
                     'ojt_start_date' => Carbon::now()->subWeeks(4)->format('Y-m-d'),
                     'ojt_end_date' => Carbon::now()->addWeeks(8)->format('Y-m-d'),
-                    'supervisor_fname' => $supervisorInfo['full_name'],
+                    'company_institution' => $supervisorInfo['full_name'],
                     'coordinator_fname' => 'Prof. Elena De Leon',
                     'coordinator_contact_number' => '09123456789',
                     'skills_specialization' => $this->getSkillsForCourse($data['course']),

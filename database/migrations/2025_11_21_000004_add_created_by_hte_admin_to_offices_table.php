@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::table('offices', function (Blueprint $table) {
             // Track which HTE admin created this office
-            $table->unsignedBigInteger('created_by_hte_admin_id')->nullable()->after('supervisor_id');
+            $table->unsignedBigInteger('created_by_hte_admin_id')->nullable();
             
             // Add foreign key constraint
             $table->foreign('created_by_hte_admin_id')
