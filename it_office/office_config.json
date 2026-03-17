@@ -1,0 +1,6 @@
+{
+  "office": "IT Office",
+  "laptop_id": "LAPTOP-IT-001",
+  "description": "IT Office testing laptop",
+  "web_registration_url": "http://127.0.0.1:8000/register"
+}
