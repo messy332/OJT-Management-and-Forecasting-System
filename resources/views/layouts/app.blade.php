@@ -6,10 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>
-        <div class="text-blue-700">Next</div>
-        <div class="text-green-">Gen</div>
-    </title>
+    <title>NextGen</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -457,8 +454,8 @@
         @if (Auth::user()->isSuperAdmin() && request()->routeIs('admin.*'))
             <div class="px-4 sm:px-6 lg:px-8 mb-4">
                 <div>
-                    <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-                        <div class="flex-1 max-w-3xl">
+                <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="flex-1 max-w-3xl">
                             @if (request()->routeIs('admin.dashboard'))
                                 <form id="dashboardSearchForm" class="w-full">
                                     <div class="flex w-full items-center rounded-2xl border border-black bg-white/90 px-4 py-3">
@@ -506,7 +503,7 @@
                                 </div>
                             @endif
                         </div>
-                        <div x-data="{ settingsOpen: false, accountOpen: false }" class="relative flex items-center gap-3 self-end lg:self-auto">
+                    <div x-data="{ settingsOpen: false, accountOpen: false }" class="relative flex items-center gap-3 self-end lg:self-auto">
                             <button type="button"
                                 class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/90 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -585,8 +582,8 @@
                                             </div>
                                         </button>
                                     </form>
-                                </div>
-                            </div>
+                    </div>
+                </div>
                         </div>
                     </div>
                 </div>

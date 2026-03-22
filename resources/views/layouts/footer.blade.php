@@ -2,4 +2,5 @@
     <div class="max-w-screen-xl mx-auto px-4 py-3 text-center text-sm text-gray-100">
       © 2025. All rights reserved in NGIPA.
     </div>
+    <div class = "text-blue-700">Powered by: Parminder Cristoria, Jerve Guiral, Jonna Ree R. Cepeda</div>
   </footer>
