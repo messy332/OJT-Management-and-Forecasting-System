@@ -6,7 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>NGIPA</title>
+    <title>
+        <div class="text-blue-700">Next</div>
+        <div class="text-green-">Gen</div>
+    </title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -186,7 +189,8 @@
                                 </a>
                             </li>
                         @elseif(Auth::user()->isCoordinator())
-                            <!-- Coordinator Navigation -->
+
+                        <!-- Coordinator Navigation -->
                             <li class="pt-2">
                                 <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Coordinator
                                     Dashboard</div>
@@ -255,7 +259,8 @@
                                 </a>
                             </li>
                         @elseif(Auth::user()->isSupervisor())
-                            <!-- Supervisor Navigation -->
+
+                        <!-- Supervisor Navigation -->
                             <li class="pt-2">
                                 <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Supervisor</div>
                             </li>
@@ -306,7 +311,8 @@
                                 </a>
                             </li>
                         @elseif(Auth::user()->isOjtStudent())
-                            <!-- OJT Student Navigation -->
+
+                        <!-- OJT Student Navigation -->
                             <li class="pt-2">
                                 <div class="px-3 text-xs uppercase tracking-wide text-slate-500">OJT Student
                                     Dashboard</div>
@@ -377,7 +383,7 @@
                         @endif
 
                         <!-- ⚙️ Account & Settings -->
-                        <li class="pt-2">
+                        {{-- <li class="pt-2">
                             <div
                                 class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
                                 Account & Settings
@@ -432,27 +438,9 @@
                         </li>
                     </ul>
                 </div>
-                <div class="mt-auto px-2 pb-4">
+                <div class="mt-auto px-2 pb-4"> --}}
+
                     <!-- 🚪 Logout -->
-                    <div class="px-3 text-xs uppercase tracking-wide text-slate-500 mb-2 flex items-center gap-1">
-                        Logout
-                    </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit"
-                            class="w-full flex items-center gap-3 px-3 py-2 rounded hover:bg-slate-200 transition-colors duration-200">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
-                            </svg>
-                            <div class="text-left">
-                                <div class="text-sm text-black font-medium">{{ auth()->user()->name ?? 'Admin' }}
-                                </div>
-                                <div class="text-xs text-slate-500">Safely log out</div>
-                            </div>
-                        </button>
-                    </form>
                 </div>
             </div>
         </nav>
@@ -518,7 +506,7 @@
                                 </div>
                             @endif
                         </div>
-                        <div class="flex items-center gap-3 self-end lg:self-auto">
+                        <div x-data="{ settingsOpen: false, accountOpen: false }" class="relative flex items-center gap-3 self-end lg:self-auto">
                             <button type="button"
                                 class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/90 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
                                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -527,23 +515,77 @@
                                     </path>
                                 </svg>
                             </button>
-                            <button type="button"
+                            <button type="button" @click="settingsOpen = !settingsOpen"
                                 class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/90 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M10.325 4.317a1 1 0 011.35-.936l1.355.541a1 1 0 00.77 0l1.355-.541a1 1 0 011.35.936l.16 1.517a1 1 0 00.564.804l1.385.693a1 1 0 01.448 1.341l-.62 1.241a1 1 0 000 .894l.62 1.241a1 1 0 01-.448 1.341l-1.385.693a1 1 0 00-.564.804l-.16 1.517a1 1 0 01-1.35.936l-1.355-.541a1 1 0 00-.77 0l-1.355.541a1 1 0 01-1.35-.936l-.16-1.517a1 1 0 00-.564-.804l-1.385-.693a1 1 0 01-.448-1.341l.62-1.241a1 1 0 000-.894l-.62-1.241a1 1 0 01.448-1.341l1.385-.693a1 1 0 00.564-.804l.16-1.517z">
-                                    </path>
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
-                                </svg>
+                               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
                             </button>
-                            <div
-                                class="flex h-12 min-w-[4.25rem] items-center justify-center rounded-2xl border border-white/80 bg-white/90 px-4 text-slate-600 shadow-sm">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M5.121 17.804A11.96 11.96 0 0112 15.75c2.469 0 4.763.746 6.879 2.054M15 11.25a3 3 0 11-6 0 3 3 0 016 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z">
-                                    </path>
-                                </svg>
+                            <div x-show="settingsOpen" @click.outside="settingsOpen = false" x-transition x-cloak
+                                class="absolute right-16 top-16 z-50 w-56 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                                <a href="{{ route('profile.edit') }}"
+                                    class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-black transition hover:bg-slate-100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
+                                    </svg>
+                                    <span>Profile</span>
+                                </a>
+                                <a href="{{ url('/help') }}"
+                                    class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-black transition hover:bg-slate-100">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9.879 7.519a3 3 0 114.242 4.242l-.88.879A1.5 1.5 0 0012.75 14.25v.75m-.75 3h.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    <span>Help & Support</span>
+                                </a>
+                            </div>
+                            <div class="relative">
+                                <button type="button" @click="accountOpen = !accountOpen"
+                                    class="flex h-12 min-w-[4.25rem] items-center justify-center rounded-2xl border border-white/80 bg-white/90 px-4 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M5.121 17.804A11.96 11.96 0 0112 15.75c2.469 0 4.763.746 6.879 2.054M15 11.25a3 3 0 11-6 0 3 3 0 016 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                                        </path>
+                                    </svg>
+                                </button>
+                                <div x-show="accountOpen" @click.outside="accountOpen = false" x-transition x-cloak
+                                    class="absolute right-0 top-16 z-50 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                                    <div class="rounded-xl px-3 py-2">
+                                        <div class="text-sm font-medium text-black">{{ auth()->user()->name ?? 'Admin' }}</div>
+                                        <div class="text-xs text-slate-500">Account</div>
+                                    </div>
+                                    <a href="{{ route('profile.edit') }}"
+                                        class="flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-black transition hover:bg-slate-100">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                            stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
+                                        </svg>
+                                        <span>Profile</span>
+                                    </a>
+                                    <form method="POST" action="{{ route('logout') }}">
+                                        @csrf
+                                        <button type="submit"
+                                            class="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-black transition hover:bg-slate-100">
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                                stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+                                            </svg>
+                                            <div>
+                                                <div class="font-medium">Logout</div>
+                                                <div class="text-xs text-slate-500">Safely log out</div>
+                                            </div>
+                                        </button>
+                                    </form>
+                                </div>
                             </div>
                         </div>
                     </div>
