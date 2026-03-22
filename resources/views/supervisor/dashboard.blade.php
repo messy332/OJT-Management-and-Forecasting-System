@@ -88,8 +88,8 @@
                     </a>
                 </div>
 
-                <!-- Task & Evaluation Management Row -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                <!-- Task Management Row -->
+                <div class="grid grid-cols-1 gap-4 mb-6">
                     <!-- Task Management Panel -->
                     <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200">
                         <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
@@ -148,61 +148,6 @@
                         </div>
                     </div>
 
-                    <!-- Evaluation Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200">
-                        <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
-                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
-                                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                Student Evaluations
-                            </h3>
-                        </div>
-                        <div class="p-5 flex-1 flex flex-col">
-                            @if(isset($evaluationStats))
-                                <div class="grid grid-cols-3 gap-4 text-center mb-5">
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-yellow-600">{{ $evaluationStats['pending'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Pending</div>
-                                    </div>
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-indigo-600">{{ $evaluationStats['ongoing'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Ongoing</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-2xl font-bold text-green-600">{{ $evaluationStats['completed'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Completed</div>
-                                    </div>
-                                </div>
-
-                                @php
-                                    $completionRate = $evaluationStats['total_students'] > 0 ? 
-                                        ($evaluationStats['completed'] / $evaluationStats['total_students']) * 100 : 0;
-                                @endphp
-
-                                <div class="flex-1 mb-4">
-                                    <div class="flex justify-between text-sm text-gray-600 mb-2">
-                                        <span class="font-medium">Overall Progress</span>
-                                        <span class="font-semibold">{{ number_format($completionRate, 1) }}%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                                        <div class="bg-green-600 h-2.5 rounded-full transition-all" style="width: {{ $completionRate }}%"></div>
-                                    </div>
-                                </div>
-
-                                <button onclick="alert('Coming Soon')" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    Manage Evaluations
-                                </button>
-                            @else
-                                <div class="text-center py-8 text-gray-500">
-                                    <p class="font-medium">Evaluation statistics not available</p>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
                 </div>
 
                 <!-- Charts Section -->

@@ -5,12 +5,12 @@
     <!-- Tabs -->
     <div class="mb-6">
         <nav class="flex gap-2">
-            <a href="{{ route('evaluations.index') }}" 
+            <a href="{{ route('hte.dashboard') }}" 
                class="flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors text-gray-600 bg-gray-100 hover:bg-gray-200">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                 </svg>
-                Supervisor
+                Dashboard
             </a>
             <a href="{{ route('admin.ojt.feedback') }}" 
                class="flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-colors text-blue-700 bg-blue-100">
@@ -24,7 +24,7 @@
 
     <!-- Header -->
     <div class="mb-4 flex items-center gap-4">
-        <h1 class="text-3xl font-bold text-gray-900">Student Evaluations</h1>
+        <h1 class="text-3xl font-bold text-gray-900">Student Feedback</h1>
         <button onclick="openAddFeedbackModal()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition flex items-center gap-2 shadow-lg">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />

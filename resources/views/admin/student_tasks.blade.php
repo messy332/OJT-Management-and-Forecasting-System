@@ -6,8 +6,8 @@
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h1 class="h3 mb-0 text-gray-800">Student Tasks</h1>
-                <a href="{{ route('admin.evaluations') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i> Back to Evaluations
+                <a href="{{ route('admin.tasks') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Tasks
                 </a>
             </div>
 

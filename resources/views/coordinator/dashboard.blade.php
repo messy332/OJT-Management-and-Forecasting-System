@@ -185,8 +185,8 @@
                         </div>
                     @endif
                 </div>
-                <!-- Task Management and Student Evaluations -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <!-- Task Management -->
+                <div class="grid grid-cols-1 gap-6 mb-6">
                     <!-- Task Management Card -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
                         <div class="flex items-center mb-8">
@@ -225,39 +225,6 @@
                         </a>
                     </div>
 
-                    <!-- Student Evaluations Card -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-                        <div class="flex items-center mb-8">
-                            <div class="w-12 h-12 bg-green-50 rounded-xl flex items-center justify-center mr-3">
-                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                            </div>
-                            <h3 class="text-xl font-bold text-gray-900">Student Evaluations</h3>
-                        </div>
-
-                        <div class="grid grid-cols-3 gap-6 mb-6">
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-yellow-600 mb-2">1</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">Pending</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-blue-600 mb-2">98</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">Ongoing</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-green-600 mb-2">0</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">Completed</div>
-                            </div>
-                        </div>
-
-                        <button onclick="alert('Coming Soon')" class="w-full bg-green-600 hover:bg-green-700 text-white text-center font-semibold py-3.5 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                            </svg>
-                            Manage Evaluations
-                        </button>
-                    </div>
                 </div>
                 <!-- Skills Distribution Chart -->
                 <div class="bg-white rounded-2xl shadow-sm p-8 mb-6">

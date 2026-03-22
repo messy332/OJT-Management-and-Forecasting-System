@@ -6,7 +6,7 @@
         <!-- Dashboard Header -->
         <div class="mb-6 animate-fade-in-down">
             <h1 class="text-3xl font-bold text-gray-900 mb-4">Super Admin Dashboard</h1>
-            
+
             <!-- Search Bar -->
             <form id="dashboardSearchForm" class="relative w-full">
                 <!-- Search Icon - Left -->
@@ -15,24 +15,19 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                 </div>
-                
-                <input 
-                    type="text" 
+
+                <input
+                    type="text"
                     id="dashboardSearch"
                     name="search"
-                    placeholder="Search dashboard (try: users, students, tasks, attendance)..." 
+                    placeholder="Search dashboard (try: users, students, tasks, attendance)..."
                     class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black hover:border-black transition-all"
                 >
-                
-                <!-- Microphone Icon - Right -->
-                {{-- <button type="button" id="voiceSearchBtn" class="ml-[1050px] mt-[-35px] absolute inset-y-0 right-0 pr-4 flex items-center hover:scale-110 transition-transform">
-                    <svg class="w-5 h-5 text-gray-400 hover:text-gray-900 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path>
-                    </svg>
-                </button> --}}
+
+
             </form>
         </div>
-        
+
         <!-- Key Metrics Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Users Card -->
@@ -105,8 +100,8 @@
 
         <!-- Content with side margins starts here -->
         <div class="mx-4 sm:mx-6 lg:mx-8">
-                <!-- Task & Evaluation Management Row -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
+                <!-- Task Management Row -->
+                <div class="grid grid-cols-1 gap-4 mb-6">
                     <!-- Task Management Panel -->
                     <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200 animate-fade-in-left delay-500 hover-lift">
                         <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
@@ -165,63 +160,6 @@
                         </div>
                     </div>
 
-                    <!-- Evaluation Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200 animate-fade-in-right delay-500 hover-lift">
-                        <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
-                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
-                                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                </svg>
-                                Student Evaluations
-                            </h3>
-                        </div>
-                        <div class="p-5 flex-1 flex flex-col">
-                            @if(isset($evaluationStats))
-                                <div class="grid grid-cols-3 gap-4 text-center mb-5">
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-yellow-600">{{ $evaluationStats['pending'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Pending</div>
-                                    </div>
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-indigo-600">{{ $evaluationStats['ongoing'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Ongoing</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-2xl font-bold text-green-600">{{ $evaluationStats['completed'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Completed</div>
-                                    </div>
-                                </div>
-
-                                @php
-                                    $completionRate = $evaluationStats['total_students'] > 0 ? 
-                                        ($evaluationStats['completed'] / $evaluationStats['total_students']) * 100 : 0;
-                                @endphp
-
-                                <div class="flex-1 mb-4">
-                                    <div class="flex justify-between text-sm text-gray-600 mb-2">
-                                        <span class="font-medium">Overall Progress</span>
-                                        <span class="font-semibold">{{ number_format($completionRate, 1) }}%</span>
-                                    </div>
-                                    <div class="w-full bg-gray-200 rounded-full h-2.5">
-                                        <div class="bg-green-600 h-2.5 rounded-full transition-all" style="width: {{ $completionRate }}%"></div>
-                                    </div>
-                                </div>
-
-                                <button onclick="alert('Coming Soon')" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                                    </svg>
-                                    Manage Evaluations
-                                </button>
-                            @else
-                                <div class="text-center py-8 text-gray-500">
-                                    <p class="font-medium">Evaluation statistics not available</p>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-                </div>
-
                 <!-- Recent Activities & System Overview -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                     <!-- Recent Activities -->
@@ -242,7 +180,7 @@
                                 </a>
                             </div>
                         </div>
-                        
+
                         <div class="p-5">
                             @if($recentUsers->count() > 0)
                                 <div class="space-y-3">
@@ -305,7 +243,7 @@
                             </div>
                             <div class="text-3xl font-bold text-blue-600">{{ $metrics['total_supervisors'] }}</div>
                         </div>
-                        
+
                         <div class="flex items-center justify-between p-4 bg-green-50 rounded-lg">
                             <div class="flex items-center">
                                 <svg class="w-8 h-8 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -318,7 +256,7 @@
                             </div>
                             <div class="text-3xl font-bold text-green-600">{{ $metrics['total_coordinators'] }}</div>
                         </div>
-                        
+
                         <div class="flex items-center justify-between p-4 bg-amber-50 rounded-lg">
                             <div class="flex items-center">
                                 <svg class="w-8 h-8 text-amber-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -331,7 +269,7 @@
                             </div>
                             <div class="text-3xl font-bold text-amber-600">{{ $metrics['total_hte_admins'] }}</div>
                         </div>
-                        
+
                         <div class="flex items-center justify-between p-4 bg-purple-50 rounded-lg">
                             <div class="flex items-center">
                                 <svg class="w-8 h-8 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -656,20 +594,20 @@
     async function createAttendanceHeatmap(monthIndex) {
         const heatmapContainer = document.getElementById('attendanceHeatmap');
         const monthLabel = document.getElementById('currentMonth');
-        
+
         const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-        
+
         // Update month label
         monthLabel.textContent = `${monthNames[monthIndex]} ${currentYear}`;
-        
+
         // Show loading state
         heatmapContainer.innerHTML = '<div class="text-center py-8"><div class="spinner mx-auto"></div><p class="text-gray-500 mt-4">Loading attendance data...</p></div>';
-        
+
         try {
             // Fetch real data from backend
             const response = await fetch(`/admin/attendance-heatmap?month=${monthIndex + 1}&year=${currentYear}`);
             const data = await response.json();
-            
+
             const attendanceData = data.weeks;
             const totalStudents = data.totalStudents;
 
@@ -690,7 +628,7 @@
 
             // Build heatmap HTML
             let heatmapHTML = '<div class="inline-block min-w-full">';
-            
+
             // Header row with days
             heatmapHTML += '<div class="flex mb-2">';
             heatmapHTML += '<div class="w-24 flex-shrink-0"></div>';
@@ -703,7 +641,7 @@
             weeks.forEach((week, weekIndex) => {
                 heatmapHTML += '<div class="flex mb-2 items-center">';
                 heatmapHTML += `<div class="w-24 flex-shrink-0 text-sm font-medium text-gray-600 pr-3 text-right">${week}</div>`;
-                
+
                 attendanceData[weekIndex].forEach((attendance, dayIndex) => {
                     const colorClass = getColor(attendance);
                     heatmapHTML += `
@@ -716,7 +654,7 @@
                         </div>
                     `;
                 });
-                
+
                 heatmapHTML += '</div>';
             });
 
@@ -732,7 +670,7 @@
             heatmapHTML += '</div>';
 
             heatmapHTML += '</div>';
-            
+
             heatmapContainer.innerHTML = heatmapHTML;
         } catch (error) {
             console.error('Error loading attendance heatmap:', error);
@@ -776,11 +714,10 @@
     // Function to perform search/filter
     function performSearch(searchTerm) {
         const term = searchTerm.toLowerCase().trim();
-        
+
         // Get all searchable containers
         const metricCards = document.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4 > div');
         const taskPanel = document.querySelector('.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-left');
-        const evaluationPanel = document.querySelector('.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-right');
         const recentActivities = document.querySelectorAll('.space-y-3 > div');
         const systemOverviewItems = document.querySelectorAll('.grid.grid-cols-1.gap-3 > div');
         const chartContainers = document.querySelectorAll('.grid.grid-cols-1.lg\\:grid-cols-2.gap-4 > div');
@@ -789,7 +726,6 @@
             // Show all elements if search is empty
             metricCards.forEach(card => card.style.display = '');
             if (taskPanel) taskPanel.style.display = '';
-            if (evaluationPanel) evaluationPanel.style.display = '';
             recentActivities.forEach(item => item.style.display = '');
             systemOverviewItems.forEach(item => item.style.display = '');
             chartContainers.forEach(chart => chart.style.display = '');
@@ -811,12 +747,6 @@
         if (taskPanel) {
             const taskText = taskPanel.textContent.toLowerCase();
             taskPanel.style.display = taskText.includes(term) ? '' : 'none';
-        }
-
-        // Search Evaluation panel
-        if (evaluationPanel) {
-            const evalText = evaluationPanel.textContent.toLowerCase();
-            evaluationPanel.style.display = evalText.includes(term) ? '' : 'none';
         }
 
         // Search Recent Activities
@@ -855,8 +785,8 @@
         // Show "No results" message if nothing found
         const allHidden = [...metricCards, ...recentActivities, ...systemOverviewItems, ...chartContainers]
             .every(el => el.style.display === 'none');
-        
-        if (allHidden && taskPanel?.style.display === 'none' && evaluationPanel?.style.display === 'none') {
+
+        if (allHidden && taskPanel?.style.display === 'none') {
             showNoResults(term);
         } else {
             hideNoResults();
@@ -875,7 +805,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                 </svg>
                 <p class="text-xl font-semibold text-gray-700 mb-2">No results found</p>
-                <p class="text-gray-500">Try searching for: users, students, tasks, evaluations, attendance, or charts</p>
+                <p class="text-gray-500">Try searching for: users, students, tasks, attendance, or charts</p>
             `;
             document.querySelector('.mx-4.sm\\:mx-6.lg\\:mx-8').appendChild(noResultsDiv);
         }
@@ -911,7 +841,7 @@
         if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
             const recognition = new SpeechRecognition();
-            
+
             recognition.lang = 'en-US';
             recognition.continuous = false;
             recognition.interimResults = false;
