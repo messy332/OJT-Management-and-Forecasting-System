@@ -693,7 +693,6 @@
     // Dashboard Search Functionality
     const searchInput = document.getElementById('dashboardSearch');
     const searchForm = document.getElementById('dashboardSearchForm');
-    const voiceSearchBtn = document.getElementById('voiceSearchBtn');
 
     // Store original display values
     const originalDisplays = new Map();
@@ -823,46 +822,5 @@
         }, 300); // Debounce for better performance
     });
 
-    // Voice search functionality
-    voiceSearchBtn.addEventListener('click', function() {
-        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-            const recognition = new SpeechRecognition();
-            
-            recognition.lang = 'en-US';
-            recognition.continuous = false;
-            recognition.interimResults = false;
-
-            recognition.onstart = function() {
-                voiceSearchBtn.classList.add('animate-pulse');
-                searchInput.placeholder = 'Listening...';
-            };
-
-            recognition.onresult = function(event) {
-                const transcript = event.results[0][0].transcript;
-                searchInput.value = transcript;
-                voiceSearchBtn.classList.remove('animate-pulse');
-                searchInput.placeholder = 'Search dashboard (try: users, students, tasks, attendance)...';
-                performSearch(transcript); // Automatically perform search
-                console.log('Voice input:', transcript);
-            };
-
-            recognition.onerror = function(event) {
-                console.error('Speech recognition error:', event.error);
-                voiceSearchBtn.classList.remove('animate-pulse');
-                searchInput.placeholder = 'Search dashboard...';
-                alert('Voice search error. Please try again.');
-            };
-
-            recognition.onend = function() {
-                voiceSearchBtn.classList.remove('animate-pulse');
-                searchInput.placeholder = 'Search dashboard...';
-            };
-
-            recognition.start();
-        } else {
-            alert('Voice search is not supported in your browser. Please use Chrome, Edge, or Safari.');
-        }
-    });
 </script>
 @endsection
