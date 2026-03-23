@@ -32,13 +32,13 @@
                                 d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
                         </svg>
                         <!-- <img src="<?php echo e(asset('images/logo.png')); ?>" class="h-12 object-contain drop-shadow-md saturate-150 contrast-125" alt="Logo" /> -->
-                        <span class="text-xl font-semibold whitespace-nowrap text-black">NGIPA</span>
+                        <span class="text-xl font-semibold whitespace-nowrap text-black">NextGen</span>
                     </a>
                 </div>
                 <div class="px-2 mt-2">
                     <ul class="space-y-1">
                         <?php if(Auth::user()->isSuperAdmin()): ?>
-                            <!-- 🏠 Admin Dashboard -->
+                            <!-- ?? Admin Dashboard -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
@@ -57,7 +57,7 @@
                                 </a>
                             </li>
 
-                            <!-- 👥 User & Student Management -->
+                            <!-- ?? User & Student Management -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
@@ -98,7 +98,7 @@
                                 </a>
                             </li>
 
-                            <!-- 📊 Reports & Monitoring -->
+                            <!-- ?? Reports & Monitoring -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
@@ -378,11 +378,6 @@
                                 </a>
                             </li>
                         <?php endif; ?>
-
-                        <!-- ⚙️ Account & Settings -->
-                        
-
-                    <!-- 🚪 Logout -->
                 </div>
             </div>
         </nav>
@@ -532,13 +527,8 @@
             <?php echo $__env->yieldContent('content'); ?>
             <?php echo e($slot ?? ''); ?>
 
-        </main>
-
-        <footer class="fixed bottom-0 inset-x-0 z-40 bg-white border-t md:pl-56 text-slate-600">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-sm">
-                © 2025 NGIPA. All rights reserved.
-            </div>
-        </footer>
+        </main>
+        <?php echo $__env->make('layouts.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     </div>
     <script src="<?php echo e(asset('js/animations.js')); ?>"></script>
     <script>
@@ -586,4 +576,8 @@
 </body>
 
 </html>
+
+
+
+
 <?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/layouts/app.blade.php ENDPATH**/ ?>

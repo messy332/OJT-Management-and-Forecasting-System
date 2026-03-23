@@ -1,6 +1,8 @@
-<footer class="fixed bottom-0 inset-x-0 z-40 bg-gray-900 border-t border-gray-800 md:pl-56">
-    <div class="max-w-screen-xl mx-auto px-4 py-3 text-center text-sm text-gray-100">
-      © 2025. All rights reserved in NGIPA.
+<footer class="fixed bottom-0 inset-x-0 z-40 bg-white border-t border-gray-800 md:pl-56">
+    <div class="max-w-screen-xl mx-auto px-4 py-3 text-sm text-black">
+      © 2026. All rights reserved in NextGen.
     </div>
-    <div class = "text-blue-700">Powered by: Parminder Cristoria, Jerve Guiral, Jonna Ree R. Cepeda</div>
+    <div class = "text-blue-700 text-sm px-6 py-3">Powered by:
+        <span class="text-black ">Parminder Cristoria, Jerve Guiral, Jonna Ree R. Cepeda</span></div>
   </footer>
+

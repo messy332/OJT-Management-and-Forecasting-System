@@ -32,13 +32,13 @@
                                 d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
                         </svg>
                         <!-- <img src="{{ asset('images/logo.png') }}" class="h-12 object-contain drop-shadow-md saturate-150 contrast-125" alt="Logo" /> -->
-                        <span class="text-xl font-semibold whitespace-nowrap text-black">NGIPA</span>
+                        <span class="text-xl font-semibold whitespace-nowrap text-black">NextGen</span>
                     </a>
                 </div>
                 <div class="px-2 mt-2">
                     <ul class="space-y-1">
                         @if (Auth::user()->isSuperAdmin())
-                            <!-- 🏠 Admin Dashboard -->
+                            <!-- ?? Admin Dashboard -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
@@ -57,7 +57,7 @@
                                 </a>
                             </li>
 
-                            <!-- 👥 User & Student Management -->
+                            <!-- ?? User & Student Management -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
@@ -98,7 +98,7 @@
                                 </a>
                             </li>
 
-                            <!-- 📊 Reports & Monitoring -->
+                            <!-- ?? Reports & Monitoring -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
@@ -378,66 +378,6 @@
                                 </a>
                             </li>
                         @endif
-
-                        <!-- ⚙️ Account & Settings -->
-                        {{-- <li class="pt-2">
-                            <div
-                                class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
-                                Account & Settings
-                            </div>
-                        </li>
-                        <li x-data="{ open: false }">
-                            <button @click="open = !open"
-                                class="w-full flex items-center justify-between gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
-                                <div class="flex items-center gap-3">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <span>Settings</span>
-                                </div>
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.5" stroke="currentColor" class="w-4 h-4 transition-transform"
-                                    :class="{ 'rotate-180': open }">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-                                </svg>
-                            </button>
-
-                            <!-- Dropdown Menu -->
-                            <ul x-show="open" x-collapse class="ml-4 mt-1 space-y-1">
-                                <li>
-                                    <a href="{{ route('profile.edit') }}"
-                                        class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
-                                        </svg>
-                                        <span>Profile</span>
-                                    </a>
-                                </li>
-                                <li>
-                                    <a href="{{ url('/help') }}"
-                                        class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
-                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                            stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M9.879 7.519a3 3 0 114.242 4.242l-.88.879A1.5 1.5 0 0012.75 14.25v.75m-.75 3h.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span>Help & Support</span>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                    </ul>
-                </div>
-                <div class="mt-auto px-2 pb-4"> --}}
-
-                    <!-- 🚪 Logout -->
                 </div>
             </div>
         </nav>
@@ -585,13 +525,8 @@
         <main>
             @yield('content')
             {{ $slot ?? '' }}
-        </main>
-
-        <footer class="fixed bottom-0 inset-x-0 z-40 bg-white border-t md:pl-56 text-slate-600">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-sm">
-                © 2025 NGIPA. All rights reserved.
-            </div>
-        </footer>
+        </main>
+        @include('layouts.footer')
     </div>
     <script src="{{ asset('js/animations.js') }}"></script>
     <script>
@@ -639,3 +574,7 @@
 </body>
 
 </html>
+
+
+
+
