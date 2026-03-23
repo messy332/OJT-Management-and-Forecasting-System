@@ -102,8 +102,19 @@
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
-                                    Reports & Monitoring
+                                    Task Management
                                 </div>
+                            </li>
+                            <li>
+                                <a href="{{ route('admin.tasks') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('admin.tasks*') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                    </svg>
+                                    <span>Manage All Tasks</span>
+                                </a>
                             </li>
                             <li>
                                 <a href="{{ route('admin.attendance') }}"
