@@ -98,12 +98,23 @@
                                 </a>
                             </li>
 
-                            <!-- ?? Reports & Monitoring -->
+                            <!-- Reports & Monitoring -->
                             <li class="pt-2">
                                 <div
                                     class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">
-                                    Task Management
+                                    Reports & Monitoring
                                 </div>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('admin.scanner')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('admin.scanner') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M6.75 7.5h10.5m-10.5 4.5h7.5m-7.5 4.5h10.5M5.25 4.5h13.5A2.25 2.25 0 0 1 21 6.75v10.5A2.25 2.25 0 0 1 18.75 19.5H5.25A2.25 2.25 0 0 1 3 17.25V6.75A2.25 2.25 0 0 1 5.25 4.5Z" />
+                                    </svg>
+                                    <span>Scanner</span>
+                                </a>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('admin.tasks')); ?>"
