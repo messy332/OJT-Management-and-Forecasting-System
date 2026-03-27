@@ -57,18 +57,6 @@
     <!-- Hero Section -->
     <main class="flex-grow relative overflow-hidden bg-white">
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
-            <!-- Trust Badge -->
-            <div class="mb-8">
-                <span
-                    class="inline-flex items-center px-4 py-2 rounded-full bg-blue-50 text-blue-600 text-sm font-medium">
-                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd"
-                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                            clip-rule="evenodd" />
-                    </svg>
-                    Trusted by Leading Organizations
-                </span>
-            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 <!-- Left Content -->
@@ -400,28 +388,7 @@
                             </div>
                         </div>
 
-                        {{-- <button onclick="openRegisterModal()" class="px-8 py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl text-lg font-semibold transition duration-200 shadow-lg inline-flex items-center">
-                            Get Started
-                            <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                            </svg>
-                        </button> --}}
                     </div>
-
-                    <!-- Right Stats Card -->
-                    <div>
-                        <div class="flex items-center justify-between mb-8">
-                            <h3 class="text-4xl font-bold text-slate-900">Quick Stats</h3>
-                            <span class="px-4 py-2 bg-green-100 text-green-600 rounded-full text-sm font-semibold">Live
-                                Data</span>
-                        </div>
-
-                        <!-- Line Graph -->
-                        <div class="relative h-96 bg-white">
-                            <canvas id="statsLineChart"></canvas>
-                        </div>
-                    </div>
-
                     <!-- Chart.js Script -->
                     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
                     <script>
@@ -578,25 +545,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Final CTA Section -->
-        {{-- <div class="bg-gradient-to-br from-blue-600 to-blue-800 py-20">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
-                    Ready to Transform Your Internship Program?
-                </h2>
-                <p class="text-xl text-blue-100 mb-10 max-w-3xl mx-auto">
-                    Join hundreds of universities and companies already using NGIPA to create exceptional internship
-                    experiences.
-                </p>
-                <div class="flex flex-col sm:flex-row gap-4 justify-center">
-                    <button onclick="openRegisterModal()"
-                        class="px-10 py-4 bg-white text-blue-600 hover:bg-gray-100 rounded-xl text-lg font-semibold transition duration-200 shadow-lg">
-                        Get Started
-                    </button>
-                </div>
-            </div>
-        </div> --}}
 
         <!-- Partner Companies Card Section -->
         <div class="bg-gradient-to-br from-slate-50 to-blue-50 py-20 border-t border-slate-200">
@@ -1661,7 +1609,7 @@
             }
         });
     </script>
-    
+
     <script>
         // Clear session storage when landing on welcome page (after logout)
         (function() {

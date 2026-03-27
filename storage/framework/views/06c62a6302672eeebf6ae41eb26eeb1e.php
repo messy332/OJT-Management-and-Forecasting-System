@@ -57,18 +57,6 @@
     <!-- Hero Section -->
     <main class="flex-grow relative overflow-hidden bg-white">
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-20">
-            <!-- Trust Badge -->
-            <div class="mb-8">
-                <span
-                    class="inline-flex items-center px-4 py-2 rounded-full bg-blue-50 text-blue-600 text-sm font-medium">
-                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd"
-                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                            clip-rule="evenodd" />
-                    </svg>
-                    Trusted by Leading Organizations
-                </span>
-            </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 <!-- Left Content -->
@@ -382,23 +370,7 @@
                             </div>
                         </div>
 
-                        
                     </div>
-
-                    <!-- Right Stats Card -->
-                    <div>
-                        <div class="flex items-center justify-between mb-8">
-                            <h3 class="text-4xl font-bold text-slate-900">Quick Stats</h3>
-                            <span class="px-4 py-2 bg-green-100 text-green-600 rounded-full text-sm font-semibold">Live
-                                Data</span>
-                        </div>
-
-                        <!-- Line Graph -->
-                        <div class="relative h-96 bg-white">
-                            <canvas id="statsLineChart"></canvas>
-                        </div>
-                    </div>
-
                     <!-- Chart.js Script -->
                     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
                     <script>
@@ -558,9 +530,6 @@
                 </div>
             </div>
         </div>
-
-        <!-- Final CTA Section -->
-        
 
         <!-- Partner Companies Card Section -->
         <div class="bg-gradient-to-br from-slate-50 to-blue-50 py-20 border-t border-slate-200">
@@ -1626,7 +1595,7 @@
             }
         });
     </script>
-    
+
     <script>
         // Clear session storage when landing on welcome page (after logout)
         (function() {
@@ -1636,4 +1605,5 @@
     </script>
 </body>
 
-</html><?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/welcome.blade.php ENDPATH**/ ?>
+</html>
+<?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/welcome.blade.php ENDPATH**/ ?>
