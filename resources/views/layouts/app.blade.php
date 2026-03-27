@@ -329,6 +329,19 @@
                                     <span>Manage Offices</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('scanner.index') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('scanner.index') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+                                    </svg>
+                                    <span>QR Scanner</span>
+                                </a>
+                            </li>
                         @elseif(Auth::user()->isOjtStudent())
 
                         <!-- OJT Student Navigation -->
@@ -413,13 +426,18 @@
             </header>
         @endisset
 
-        @if (Auth::user()->isSuperAdmin() && request()->routeIs('admin.*'))
+        @if (
+            (Auth::user()->isSuperAdmin() && request()->routeIs('admin.*')) ||
+            (Auth::user()->isHteAdmin() && request()->routeIs('hte.*')) ||
+            (Auth::user()->isCoordinator() && request()->routeIs('coordinator.*')) ||
+            (Auth::user()->isSupervisor() && request()->routeIs('supervisor.*'))
+        )
             <div class="px-4 sm:px-6 lg:px-8 mb-4">
                 <div>
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div class="flex-1 max-w-3xl">
-                            @if (request()->routeIs('admin.dashboard'))
-                                <form id="dashboardSearchForm" class="w-full">
+                                <form id="dashboardSearchForm" class="w-full"
+                                    data-current-route="{{ request()->route()->getName() }}">
                                     <div class="flex w-full items-center rounded-2xl border border-black bg-white/90 px-4 py-3">
                                         <div class="pointer-events-none mr-3 shrink-0 text-black">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -428,6 +446,7 @@
                                             </svg>
                                         </div>
                                         <input type="text" id="dashboardSearch" name="search"
+                                            value="{{ request('search') }}"
                                             placeholder="Quick Search"
                                             class="block min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:outline-none focus:ring-0">
                                         <button type="button" id="voiceSearchBtn"
@@ -443,27 +462,6 @@
                                     </div>
                                 </form>
                                 <p id="searchStatus" class="sr-only" aria-live="polite"></p>
-                            @else
-                                <div class="flex w-full items-center rounded-2xl border border-black bg-white/80 px-4 py-3">
-                                    <div class="pointer-events-none mr-3 shrink-0 text-black">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                        </svg>
-                                    </div>
-                                    <input type="text" value="" placeholder="Quick Search" disabled
-                                        class="block min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-500 outline-none">
-                                    <div class="ml-3 inline-flex h-8 w-8 shrink-0 items-center justify-center text-black">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M12 18.25a5.25 5.25 0 005.25-5.25v-1.5a.75.75 0 00-1.5 0V13a3.75 3.75 0 01-7.5 0v-1.5a.75.75 0 00-1.5 0V13A5.25 5.25 0 0012 18.25zm0 0V21m-3 0h6M12 3a2.25 2.25 0 00-2.25 2.25V13a2.25 2.25 0 104.5 0V5.25A2.25 2.25 0 0012 3z">
-                                            </path>
-                                        </svg>
-                                    </div>
-                                </div>
-                            @endif
                         </div>
                     <div x-data="{ settingsOpen: false, accountOpen: false }" class="relative flex items-center gap-3 self-end lg:self-auto">
                             <button type="button"
@@ -498,12 +496,13 @@
                             </div>
                             <div class="relative">
                                 <button type="button" @click="accountOpen = !accountOpen"
-                                    class="flex h-12 min-w-[4.25rem] items-center justify-center rounded-2xl border border-white/80 bg-white/90 px-4 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
-                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    class="flex h-12 items-center gap-2 rounded-2xl border border-white/80 bg-white/90 px-4 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
+                                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                             d="M5.121 17.804A11.96 11.96 0 0112 15.75c2.469 0 4.763.746 6.879 2.054M15 11.25a3 3 0 11-6 0 3 3 0 016 0zM21 12a9 9 0 11-18 0 9 9 0 0118 0z">
                                         </path>
                                     </svg>
+                                    <span class="text-sm font-medium text-slate-700">{{ auth()->user()->name ?? 'Admin' }}</span>
                                 </button>
                                 <div x-show="accountOpen" @click.outside="accountOpen = false" x-transition x-cloak
                                     class="absolute right-0 top-16 z-50 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
@@ -547,7 +546,8 @@
         <main>
             @yield('content')
             {{ $slot ?? '' }}
-        </main>
+        </main>
+
         @include('layouts.footer')
     </div>
     <script src="{{ asset('js/animations.js') }}"></script>

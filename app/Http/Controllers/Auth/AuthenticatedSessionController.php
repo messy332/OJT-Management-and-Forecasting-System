@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
@@ -31,8 +32,20 @@ class AuthenticatedSessionController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
 
+        return self::redirectAfterLogin($request, $user);
+    }
+
+    /**
+     * Apply post-login guards and determine the final redirect.
+     */
+    public static function redirectAfterLogin(Request $request, User $user): RedirectResponse
+    {
+        $user->forceFill([
+            'last_login_at' => now(),
+        ])->save();
+
         // Validate OJT Student has a corresponding student record
-        if ($user && $user->isOjtStudent()) {
+        if ($user->isOjtStudent()) {
             $studentRecord = \App\Models\PersonalInformation::where('email', $user->email)->first();
             
             if (!$studentRecord) {
@@ -48,7 +61,7 @@ class AuthenticatedSessionController extends Controller
         }
 
         // Check if user needs to change password (first-time login)
-        if ($user && $user->needsPasswordChange()) {
+        if ($user->needsPasswordChange()) {
             // Redirect students to their profile page
             if ($user->isStudent()) {
                 return redirect()->route('students.profile')->with('warning', 'Welcome! Please change your default password to continue.');

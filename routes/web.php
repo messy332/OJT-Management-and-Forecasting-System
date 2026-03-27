@@ -7,11 +7,12 @@ use App\Http\Controllers\WelcomeController;
 use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\CoordinatorController;
 use App\Http\Controllers\DemoController;
+use App\Http\Controllers\ScannerController;
 // use App\Http\Controllers\EvaluationController; // TEMPORARILY DISABLED - COMING SOON
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
 
-Route::get('/', [WelcomeController::class, 'index']);
+Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 
 // Demo Routes (Public Access)
 Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
@@ -129,9 +130,10 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::delete('/admin/dtr/{dtr}', [AdminController::class, 'deleteDTR'])->name('admin.dtr.delete');
 
     // Scanner Module
-    Route::get('/admin/scanner', function () {
-        return view('admin.scanner');
-    })->name('admin.scanner');
+    Route::get('/admin/scanner', [ScannerController::class, 'index'])->name('admin.scanner');
+    Route::post('/admin/scanner/validate', [ScannerController::class, 'validate'])->name('admin.scanner.validate');
+    Route::post('/admin/scanner/time-in', [ScannerController::class, 'timeIn'])->name('admin.scanner.time-in');
+    Route::post('/admin/scanner/time-out', [ScannerController::class, 'timeOut'])->name('admin.scanner.time-out');
 
     // Tasks Management - Admin sees ALL tasks from all supervisors
     Route::get('/admin/tasks', [AdminController::class, 'allTasks'])->name('admin.tasks');
@@ -278,6 +280,12 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
 
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
+
+    // QR Scanner
+    Route::get('/scanner', [ScannerController::class, 'index'])->name('scanner.index');
+    Route::post('/scanner/validate', [ScannerController::class, 'validate'])->name('scanner.validate');
+    Route::post('/scanner/time-in', [ScannerController::class, 'timeIn'])->name('scanner.time-in');
+    Route::post('/scanner/time-out', [ScannerController::class, 'timeOut'])->name('scanner.time-out');
 
 });
 

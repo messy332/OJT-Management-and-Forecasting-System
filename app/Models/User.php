@@ -28,6 +28,8 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'google_id',
+        'google_avatar',
         'role_id',
         'is_active',
         'must_change_password',
@@ -35,6 +37,7 @@ class User extends Authenticatable
         'is_default_password',
         'created_by_hte_admin_id',
         'coordinator_id',
+        'last_login_at',
     ];
 
     /**
@@ -61,6 +64,7 @@ class User extends Authenticatable
             'must_change_password' => 'boolean',
             'password_changed_at' => 'datetime',
             'is_default_password' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 
