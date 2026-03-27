@@ -3,30 +3,24 @@
     </x-slot>
 
     <div class="pt-4 pb-6 px-6">
-      <!-- Search and Filter Bar -->
-      <div class="mb-4">
-        <form method="GET" action="{{ route('admin.users') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- Search Input -->
-            <div>
-                {{-- <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search Users</label> --}}
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-black" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                    <input type="text" 
-                           id="search" 
-                           name="search" 
-                           value="{{ request('search') }}" 
-                           placeholder="Search by name, email, or role..." 
-                           class="block w-full rounded-2xl border border-black bg-white/90 py-3 pl-10 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-black focus:border-black focus:outline-none focus:ring-0">
-                </div>
-            </div>
+      <div class="mb-4 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex items-center gap-4">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
+                </svg>
+                <span class="ml-3">Manage Users</span>
+            </h2>
+            <button onclick="toggleAddUserForm()" id="addUserToggle" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span>Add User</span>
+            </button>
+        </div>
 
-            <!-- Role Filter -->
+        <form method="GET" action="{{ route('admin.users') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3 lg:w-auto lg:min-w-[420px]">
             <div>
-                {{-- <label for="role" class="block text-sm font-medium text-gray-700 mb-2">Filter by Role</label> --}}
                 <select id="role" name="role" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">All Roles</option>
                     @foreach($roles as $role)
@@ -37,9 +31,7 @@
                 </select>
             </div>
 
-            <!-- Status Filter -->
             <div>
-                {{-- <label for="status" class="block text-sm font-medium text-gray-700 mb-2">Filter by Status</label> --}}
                 <select id="status" name="status" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     <option value="">All Status</option>
                     <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
@@ -47,22 +39,6 @@
                 </select>
             </div>
         </form>
-      </div>
-
-      <!-- Manage Users Title and Add User Button -->
-      <div class="flex items-center mb-4">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight flex items-center mr-4">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.766Z" />
-            </svg>
-            <span class="ml-3">Manage Users</span>
-        </h2>
-        <button onclick="toggleAddUserForm()" id="addUserToggle" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-            </svg>
-            <span>Add User</span>
-        </button>
       </div>
 
             <!-- Users List -->
@@ -489,11 +465,9 @@
         }
         
         document.addEventListener('DOMContentLoaded', function() {
-            const searchInput = document.getElementById('search');
             const roleSelect = document.getElementById('role');
             const statusSelect = document.getElementById('status');
-            const form = searchInput.closest('form');
-            let searchTimeout;
+            const form = roleSelect.closest('form');
             
             // Auto-submit form when filters change
             roleSelect.addEventListener('change', function() {
@@ -502,35 +476,6 @@
             
             statusSelect.addEventListener('change', function() {
                 form.submit();
-            });
-            
-            // Auto-search as user types (with delay)
-            searchInput.addEventListener('input', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(function() {
-                    form.submit();
-                }, 500); // Wait 500ms after user stops typing
-            });
-            
-            // Submit form immediately on Enter key
-            searchInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    clearTimeout(searchTimeout);
-                    form.submit();
-                }
-            });
-            
-            // Clear search input with Escape key
-            searchInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && !document.getElementById('addUserModal').classList.contains('hidden')) {
-                    return; // Let modal handle Escape
-                }
-                if (e.key === 'Escape') {
-                    this.value = '';
-                    clearTimeout(searchTimeout);
-                    form.submit();
-                }
             });
         });
     </script>
