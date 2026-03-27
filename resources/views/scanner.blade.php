@@ -78,6 +78,28 @@
     </div>
 </div>
 
+{{-- Unregistered ID Modal --}}
+<div id="unregistered-modal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+    <div class="mx-4 w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl text-center">
+        <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
+            <svg class="h-7 w-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+        </div>
+        <h3 class="text-lg font-semibold text-slate-800">ID Not Registered</h3>
+        <p class="mt-2 text-sm text-slate-500">
+            ID Number <span id="unregistered-id" class="font-semibold text-slate-800"></span>
+            is not yet registered in the system.
+        </p>
+        <button id="unregistered-modal-close"
+                class="mt-5 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-700 transition">
+            OK
+        </button>
+    </div>
+</div>
+
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>window.SCANNER_API_BASE = "{{ $apiBase }}";</script>
 <script src="{{ asset('js/scanner.js') }}"></script>

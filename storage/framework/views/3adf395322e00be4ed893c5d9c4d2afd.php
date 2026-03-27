@@ -427,13 +427,18 @@
             </header>
         <?php endif; ?>
 
-        <?php if(Auth::user()->isSuperAdmin() && request()->routeIs('admin.*')): ?>
+        <?php if(
+            (Auth::user()->isSuperAdmin() && request()->routeIs('admin.*')) ||
+            (Auth::user()->isHteAdmin() && request()->routeIs('hte.*')) ||
+            (Auth::user()->isCoordinator() && request()->routeIs('coordinator.*')) ||
+            (Auth::user()->isSupervisor() && request()->routeIs('supervisor.*'))
+        ): ?>
             <div class="px-4 sm:px-6 lg:px-8 mb-4">
                 <div>
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div class="flex-1 max-w-3xl">
-                            <?php if(request()->routeIs('admin.dashboard')): ?>
-                                <form id="dashboardSearchForm" class="w-full">
+                                <form id="dashboardSearchForm" class="w-full"
+                                    data-current-route="<?php echo e(request()->route()->getName()); ?>">
                                     <div class="flex w-full items-center rounded-2xl border border-black bg-white/90 px-4 py-3">
                                         <div class="pointer-events-none mr-3 shrink-0 text-black">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -442,6 +447,7 @@
                                             </svg>
                                         </div>
                                         <input type="text" id="dashboardSearch" name="search"
+                                            value="<?php echo e(request('search')); ?>"
                                             placeholder="Quick Search"
                                             class="block min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:outline-none focus:ring-0">
                                         <button type="button" id="voiceSearchBtn"
@@ -457,27 +463,6 @@
                                     </div>
                                 </form>
                                 <p id="searchStatus" class="sr-only" aria-live="polite"></p>
-                            <?php else: ?>
-                                <div class="flex w-full items-center rounded-2xl border border-black bg-white/80 px-4 py-3">
-                                    <div class="pointer-events-none mr-3 shrink-0 text-black">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                                        </svg>
-                                    </div>
-                                    <input type="text" value="" placeholder="Quick Search" disabled
-                                        class="block min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-500 outline-none">
-                                    <div class="ml-3 inline-flex h-8 w-8 shrink-0 items-center justify-center text-black">
-                                        <svg class="h-5 w-5" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M12 18.25a5.25 5.25 0 005.25-5.25v-1.5a.75.75 0 00-1.5 0V13a3.75 3.75 0 01-7.5 0v-1.5a.75.75 0 00-1.5 0V13A5.25 5.25 0 0012 18.25zm0 0V21m-3 0h6M12 3a2.25 2.25 0 00-2.25 2.25V13a2.25 2.25 0 104.5 0V5.25A2.25 2.25 0 0012 3z">
-                                            </path>
-                                        </svg>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
                         </div>
                     <div x-data="{ settingsOpen: false, accountOpen: false }" class="relative flex items-center gap-3 self-end lg:self-auto">
                             <button type="button"

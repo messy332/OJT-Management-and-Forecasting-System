@@ -70,10 +70,11 @@ class ScannerController extends Controller
      */
     public function index()
     {
-        // Resolve the correct API base path depending on the user's role
         $user = auth()->user();
-        $apiBase = $user->isSuperAdmin() ? '/admin/scanner' : '/scanner';
-        return view('scanner', compact('apiBase'));
+        if ($user->isSuperAdmin()) {
+            return view('admin.scanner', ['apiBase' => '/admin/scanner']);
+        }
+        return view('scanner', ['apiBase' => '/scanner']);
     }
 
     /**
@@ -90,20 +91,23 @@ class ScannerController extends Controller
         try {
             $personal = PersonalInformation::where('student_id', $studentId)->first();
             if (!$personal) {
-                return response()->json(['error' => 'Student not found'], 404);
+                return response()->json(['error' => 'Student not found', 'student_id' => $studentId], 404);
             }
 
             $school = SchoolInformation::where('per_id', $personal->per_id)->first();
             $ojt    = OjtInfomation::where('student_id', $studentId)
                           ->orderBy('ojt_start_date', 'desc')->first();
 
-            $supervisorOffice = $this->getSupervisorOffice(auth()->user());
+            $user             = auth()->user();
             $assignedOffice   = $ojt?->assigned_office ?? '';
 
-            if ($assignedOffice && strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
-                return response()->json([
-                    'error' => "Student is assigned to {$assignedOffice}, not your office"
-                ], 403);
+            if (!$user->isSuperAdmin() && $assignedOffice) {
+                $supervisorOffice = $this->getSupervisorOffice($user);
+                if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
+                    return response()->json([
+                        'error' => "Student is assigned to {$assignedOffice}, not your office"
+                    ], 403);
+                }
             }
 
             $today = Carbon::now('Asia/Manila')->toDateString();
@@ -147,11 +151,14 @@ class ScannerController extends Controller
             if (!$personal) return response()->json(['error' => 'Student not found'], 404);
 
             $ojt = OjtInfomation::where('student_id', $studentId)->orderBy('ojt_start_date', 'desc')->first();
-            $supervisorOffice = $this->getSupervisorOffice(auth()->user());
-            $assignedOffice   = $ojt?->assigned_office ?? '';
+            $user           = auth()->user();
+            $assignedOffice = $ojt?->assigned_office ?? '';
 
-            if ($assignedOffice && strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
-                return response()->json(['error' => "Student is assigned to {$assignedOffice}, not your office"], 403);
+            if (!$user->isSuperAdmin() && $assignedOffice) {
+                $supervisorOffice = $this->getSupervisorOffice($user);
+                if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
+                    return response()->json(['error' => "Student is assigned to {$assignedOffice}, not your office"], 403);
+                }
             }
 
             $today = Carbon::now('Asia/Manila')->toDateString();
@@ -201,11 +208,14 @@ class ScannerController extends Controller
             if (!$personal) return response()->json(['error' => 'Student not found'], 404);
 
             $ojt = OjtInfomation::where('student_id', $studentId)->orderBy('ojt_start_date', 'desc')->first();
-            $supervisorOffice = $this->getSupervisorOffice(auth()->user());
-            $assignedOffice   = $ojt?->assigned_office ?? '';
+            $user           = auth()->user();
+            $assignedOffice = $ojt?->assigned_office ?? '';
 
-            if ($assignedOffice && strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
-                return response()->json(['error' => "Student is assigned to {$assignedOffice}, not your office"], 403);
+            if (!$user->isSuperAdmin() && $assignedOffice) {
+                $supervisorOffice = $this->getSupervisorOffice($user);
+                if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
+                    return response()->json(['error' => "Student is assigned to {$assignedOffice}, not your office"], 403);
+                }
             }
 
             $today   = Carbon::now('Asia/Manila')->toDateString();

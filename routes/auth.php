@@ -23,13 +23,11 @@ Route::middleware('guest')->group(function () {
 
     Route::post('login', [AuthenticatedSessionController::class, 'store']);
 
-    if (class_exists(\Laravel\Socialite\Facades\Socialite::class)) {
-        Route::get('auth/google', [GoogleAuthenticatedSessionController::class, 'redirect'])
-            ->name('login.google');
+    Route::get('auth/google', [GoogleAuthenticatedSessionController::class, 'redirect'])
+        ->name('login.google');
 
-        Route::get('auth/google/callback', [GoogleAuthenticatedSessionController::class, 'callback'])
-            ->name('login.google.callback');
-    }
+    Route::get('auth/google/callback', [GoogleAuthenticatedSessionController::class, 'callback'])
+        ->name('login.google.callback');
 
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
