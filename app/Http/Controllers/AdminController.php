@@ -663,6 +663,8 @@ class AdminController extends Controller
         $supervisorColumn = Schema::hasColumn('ojt_infomation', 'company_institution')
             ? 'company_institution'
             : 'supervisor_fname';
+        $approval = $request->get('approval');
+        $period = $request->get('period');
 
         // Admin always sees ALL attendance records from all supervisors and coordinators
         $query = DB::table('daily_time_records as dtr')
@@ -680,22 +682,21 @@ class AdminController extends Controller
             );
 
         // Apply filters
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('pi.fname', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
-                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
-                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
-            });
-        }
-
         if ($request->filled('office')) {
             $query->where('oi.assigned_office', $request->office);
         }
 
         if ($request->filled('status')) {
             $query->where('dtr.daily_status', $request->status);
+        }
+
+        if ($approval === 'approved') {
+            $query->where('dtr.supervisor_approved', true);
+        } elseif ($approval === 'pending') {
+            $query->where(function ($q) {
+                $q->whereNull('dtr.supervisor_approved')
+                    ->orWhere('dtr.supervisor_approved', false);
+            });
         }
 
         if ($request->filled('date_from')) {
@@ -710,6 +711,27 @@ class AdminController extends Controller
             $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
             $weekEnd = $weekStart->copy()->endOfWeek();
             $query->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
+        }
+
+        if ($period) {
+            $today = \Carbon\Carbon::today();
+
+            if ($period === 'today') {
+                $query->whereDate('dtr.date', $today);
+            } elseif ($period === 'this_week') {
+                $query->whereBetween('dtr.date', [
+                    $today->copy()->startOfWeek()->format('Y-m-d'),
+                    $today->copy()->endOfWeek()->format('Y-m-d'),
+                ]);
+            } elseif ($period === 'this_month') {
+                $query->whereYear('dtr.date', $today->year)
+                    ->whereMonth('dtr.date', $today->month);
+            } elseif ($period === 'unverified') {
+                $query->where(function ($q) {
+                    $q->whereNull('dtr.supervisor_approved')
+                        ->orWhere('dtr.supervisor_approved', false);
+                });
+            }
         }
 
         // Apply sorting
@@ -744,6 +766,16 @@ class AdminController extends Controller
             ->pluck('assigned_office');
 
         $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+        $approvalOptions = [
+            'approved' => 'Approved',
+            'pending' => 'Pending Approval',
+        ];
+        $periodOptions = [
+            'today' => 'Today',
+            'this_week' => 'This Week',
+            'this_month' => 'This Month',
+            'unverified' => 'Needs Approval',
+        ];
 
         // Calculate summary statistics
         $totalRecords = $attendanceRecords->total();
@@ -770,7 +802,7 @@ class AdminController extends Controller
             ->orderBy('pi.fname')
             ->get();
 
-        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats', 'allStudents'));
+        return view('admin.attendance', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats', 'allStudents', 'approvalOptions', 'periodOptions'));
     }
 
     /**

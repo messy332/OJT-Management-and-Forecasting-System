@@ -3,45 +3,33 @@
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header -->
-        <!-- Header -->
-        <div class="flex items-center mb-4">
-            <div class="w-12 h-12 rounded-full flex items-center justify-center mr-4">
-                <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-            </div>
-            <div>
-                <h2 class="text-2xl font-bold text-gray-900">OJT Student Attendance</h2>
-            </div>
-            @if(isset($allStudents) && $allStudents->count() > 0)
-            <button onclick="showGeneralAttendanceModal()" 
-                    class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 ml-4">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                Add Attendance
-            </button>
-            @endif
-        </div>
-
-        <!-- Filters and Search -->
+        <!-- Header and Filters -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('admin.attendance') }}" id="filterForm">
-                <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
-                    <!-- Search -->
-                    <div class="md:col-span-2">
-                        <input type="text" 
-                               id="search" 
-                               name="search" 
-                               value="{{ request('search') }}"
-                               placeholder="Student name, ID, or office..."
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <form method="GET" action="{{ route('admin.attendance') }}" id="filterForm" class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+                <div class="flex items-center gap-3 xl:gap-4">
+                    <div class="flex h-11 w-11 items-center justify-center">
+                        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
                     </div>
-
-                    <!-- Office Filter -->
                     <div>
-                        <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                        <h2 class="text-xl font-bold leading-tight text-gray-900 xl:text-2xl">OJT Student Attendance</h2>
+                    </div>
+                    @if(isset($allStudents) && $allStudents->count() > 0)
+                    <button type="button" onclick="showGeneralAttendanceModal()" 
+                            class="inline-flex items-center px-4 py-2.5 text-base font-medium bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 whitespace-nowrap">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Attendance
+                    </button>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:min-w-[820px]">
+                    <div>
+                        <label for="office" class="sr-only">Office</label>
+                        <select id="office" name="office" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
                             <option value="">All Offices</option>
                             @foreach($offices as $office)
                                 <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
@@ -51,10 +39,10 @@
                         </select>
                     </div>
 
-                    <!-- Status Filter -->
                     <div>
-                        <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
-                            <option value="">All Status</option>
+                        <label for="status" class="sr-only">Attendance Status</label>
+                        <select id="status" name="status" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                            <option value="">All Attendance Status</option>
                             @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
                                     {{ $status }}
@@ -63,24 +51,28 @@
                         </select>
                     </div>
 
-                    <!-- Date From -->
                     <div>
-                        <input type="date" 
-                               id="date_from" 
-                               name="date_from" 
-                               value="{{ request('date_from') }}"
-                               onchange="document.getElementById('filterForm').submit()"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="approval" class="sr-only">Approval Status</label>
+                        <select id="approval" name="approval" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                            <option value="">All Approval Status</option>
+                            @foreach($approvalOptions as $value => $label)
+                                <option value="{{ $value }}" {{ request('approval') == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <!-- Date To -->
                     <div>
-                        <input type="date" 
-                               id="date_to" 
-                               name="date_to" 
-                               value="{{ request('date_to') }}"
-                               onchange="document.getElementById('filterForm').submit()"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="period" class="sr-only">Period</label>
+                        <select id="period" name="period" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                            <option value="">All Periods</option>
+                            @foreach($periodOptions as $value => $label)
+                                <option value="{{ $value }}" {{ request('period') == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </form>
@@ -261,7 +253,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">
                                         @if(!$record->supervisor_approved)
-                                        <button onclick="approveAttendance({{ $record->id }})" 
+                                        <button type="button" onclick="approveAttendance({{ $record->id }})" 
                                                 class="text-green-600 hover:text-green-800 transition-colors duration-200"
                                                 title="Approve Attendance">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -284,7 +276,8 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                             </svg>
                                         </a>
-                                        <button onclick="confirmDelete({{ $record->id }})" 
+                                        <button type="button"
+                                                onclick="openDeleteModal({{ $record->id }}, @js($record->fname . ' ' . $record->lname), @js(\Carbon\Carbon::parse($record->date)->format('M d, Y')))" 
                                                 class="text-red-600 hover:text-red-800 transition-colors duration-200"
                                                 title="Delete Record">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -310,30 +303,48 @@
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
             </svg>
             <h3 class="text-lg font-semibold text-gray-900 mb-2">No Attendance Records Found</h3>
-            <p class="text-gray-600">No attendance records match your current filters. Try adjusting your search criteria.</p>
+            <p class="text-gray-600">No attendance records match your current filters. Try adjusting the selected filters.</p>
         </div>
         @endif
     </div>
 </div>
 
+<div id="deleteAttendanceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Delete Attendance Record</h3>
+            <p class="text-sm text-gray-600 text-center mb-2">
+                You are about to delete the attendance record for <strong id="deleteAttendanceStudent"></strong>.
+            </p>
+            <p class="text-sm text-gray-500 text-center mb-6">
+                Record date: <span id="deleteAttendanceDate" class="font-medium text-gray-700"></span>
+            </p>
+
+            <form id="deleteAttendanceForm" method="POST" action="">
+                @csrf
+                @method('DELETE')
+                <div class="flex gap-3">
+                    <button type="button"
+                            onclick="closeDeleteModal()"
+                            class="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="flex-1 px-4 py-2.5 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors">
+                        Delete
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
-// Debounced search
-let searchTimeout;
-document.getElementById('search').addEventListener('input', function() {
-    clearTimeout(searchTimeout);
-    searchTimeout = setTimeout(function() {
-        document.getElementById('filterForm').submit();
-    }, 500);
-});
-
-// Submit on Enter key
-document.getElementById('search').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-        clearTimeout(searchTimeout);
-        document.getElementById('filterForm').submit();
-    }
-});
-
 function updateSort(sortBy) {
     const url = new URL(window.location);
     url.searchParams.set('sort', sortBy);
@@ -610,30 +621,29 @@ function approveAttendance(recordId) {
     }
 }
 
-function confirmDelete(recordId) {
-    if (confirm('Are you sure you want to delete this attendance record? This action cannot be undone.')) {
-        // Create a form and submit it
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = `/admin/dtr/${recordId}`;
-        
-        // Add CSRF token
-        const csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = '_token';
-        csrfInput.value = '{{ csrf_token() }}';
-        form.appendChild(csrfInput);
-        
-        // Add DELETE method
-        const methodInput = document.createElement('input');
-        methodInput.type = 'hidden';
-        methodInput.name = '_method';
-        methodInput.value = 'DELETE';
-        form.appendChild(methodInput);
-        
-        document.body.appendChild(form);
-        form.submit();
-    }
+function openDeleteModal(recordId, studentName, recordDate) {
+    document.getElementById('deleteAttendanceStudent').textContent = studentName;
+    document.getElementById('deleteAttendanceDate').textContent = recordDate;
+    document.getElementById('deleteAttendanceForm').action = `/admin/dtr/${encodeURIComponent(recordId)}`;
+    document.getElementById('deleteAttendanceModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
 }
+
+function closeDeleteModal() {
+    document.getElementById('deleteAttendanceModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeDeleteModal();
+    }
+});
+
+document.getElementById('deleteAttendanceModal').addEventListener('click', function(event) {
+    if (event.target === this) {
+        closeDeleteModal();
+    }
+});
 </script>
 @endsection
