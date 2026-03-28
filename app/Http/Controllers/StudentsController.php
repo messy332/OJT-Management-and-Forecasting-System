@@ -127,7 +127,7 @@ class StudentsController extends Controller
             })
             ->when($office !== '', fn ($query) => $query->where('assigned_office', $office))
             ->when($status !== '', fn ($query) => $query->where('ojt_status', $status))
-            ->when($supervisor !== '', fn ($query) => $query->where('supervisor_fname', $supervisor))
+            ->when($supervisor !== '', fn ($query) => $query->where('company_institution', $supervisor))
             ->when($hteAdmin !== '', fn ($query) => $query->where('hte_admin_fname', $hteAdmin));
 
         // HTE Admin can only see OJT records for students assigned to them
@@ -157,7 +157,7 @@ class StudentsController extends Controller
         $filterOptions = [
             'offices' => (clone $filterQuery)->select('assigned_office')->distinct()->orderBy('assigned_office')->pluck('assigned_office')->filter()->values(),
             'statuses' => (clone $filterQuery)->select('ojt_status')->distinct()->orderBy('ojt_status')->pluck('ojt_status')->filter()->values(),
-            'supervisors' => (clone $filterQuery)->select('supervisor_fname')->distinct()->orderBy('supervisor_fname')->pluck('supervisor_fname')->filter()->values(),
+            'supervisors' => (clone $filterQuery)->select('company_institution')->distinct()->orderBy('company_institution')->pluck('company_institution')->filter()->values(),
             'hte_admins' => (clone $filterQuery)->select('hte_admin_fname')->distinct()->orderBy('hte_admin_fname')->pluck('hte_admin_fname')->filter()->values(),
         ];
 
