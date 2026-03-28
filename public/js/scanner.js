@@ -1,14 +1,18 @@
 (() => {
     const csrfToken = document.querySelector('meta[name="csrf-token"]') ? document.querySelector('meta[name="csrf-token"]').content : '';
     const apiBase   = window.SCANNER_API_BASE || '/scanner';
+    const emptyValue = '-';
 
     let currentStudentId = null;
     let currentSession   = null;
     let currentDtr       = null;
+    let currentStudent   = null;
+    let currentAvailability = null;
     let lastScanTime     = 0;
 
     const statusEl = document.getElementById('status-message');
     const nameEl   = document.getElementById('student-name');
+    const studentIdEl = document.getElementById('student-id');
     const courseEl = document.getElementById('student-course');
     const amInEl   = document.getElementById('am-time-in');
     const amOutEl  = document.getElementById('am-time-out');
@@ -37,42 +41,40 @@
         statusEl.textContent = msg;
     }
 
+    function getDtrValue(value) {
+        return value || emptyValue;
+    }
+
     function renderStudent(student, dtr) {
-        nameEl.textContent   = student.name || '—';
+        nameEl.textContent = student && student.name ? student.name : emptyValue;
+        if (studentIdEl) {
+            studentIdEl.textContent = student && student.student_id ? 'ID: ' + student.student_id : emptyValue;
+        }
+
         var parts = [];
-        if (student.course)     parts.push(student.course);
-        if (student.year_level) parts.push(student.year_level);
-        courseEl.textContent = parts.join(' · ') || '—';
-        amInEl.textContent  = dtr.am_time_in;
-        amOutEl.textContent = dtr.am_time_out;
-        pmInEl.textContent  = dtr.pm_time_in;
-        pmOutEl.textContent = dtr.pm_time_out;
+        if (student && student.course) parts.push(student.course);
+        if (student && student.year_level) parts.push(student.year_level);
+        courseEl.textContent = parts.join(' | ') || emptyValue;
+
+        amInEl.textContent  = getDtrValue(dtr && dtr.am_time_in);
+        amOutEl.textContent = getDtrValue(dtr && dtr.am_time_out);
+        pmInEl.textContent  = getDtrValue(dtr && dtr.pm_time_in);
+        pmOutEl.textContent = getDtrValue(dtr && dtr.pm_time_out);
     }
 
     function clearStudent() {
-        nameEl.textContent = '—'; courseEl.textContent = '—';
-        amInEl.textContent = '—'; amOutEl.textContent = '—';
-        pmInEl.textContent = '—'; pmOutEl.textContent = '—';
+        renderStudent(null, null);
     }
 
-    function updateButtons(dtr, session) {
-        btnIn.disabled  = true;
-        btnOut.disabled = true;
-        if (!session) return;
-        if (session === 'AM') {
-            btnIn.disabled  = dtr.am_time_in  !== '—';
-            btnOut.disabled = dtr.am_time_in  === '—' || dtr.am_time_out !== '—';
-        } else {
-            btnIn.disabled  = dtr.pm_time_in  !== '—';
-            btnOut.disabled = dtr.pm_time_in  === '—' || dtr.pm_time_out !== '—';
-        }
+    function updateButtons(availability) {
+        btnIn.disabled = false;
+        btnOut.disabled = false;
     }
 
-    // Returns true when student has time-in but no time-out yet for the session
     function isAlreadyCheckedIn(studentId, dtr, session) {
         if (!dtr || studentId !== currentStudentId) return false;
-        if (session === 'AM') return dtr.am_time_in !== '—' && dtr.am_time_out === '—';
-        if (session === 'PM') return dtr.pm_time_in !== '—' && dtr.pm_time_out === '—';
+        if (session === 'AM') return getDtrValue(dtr.am_time_in) !== emptyValue && getDtrValue(dtr.am_time_out) === emptyValue;
+        if (session === 'PM') return getDtrValue(dtr.pm_time_in) !== emptyValue && getDtrValue(dtr.pm_time_out) === emptyValue;
         return false;
     }
 
@@ -89,21 +91,34 @@
     }
 
     function validateStudent(studentId) {
-        showStatus('Validating...');
+        showStatus('Validating...', 'info');
         postJson(apiBase + '/validate', { student_id: studentId }).then(function(r) {
             if (!r.ok) {
                 showStatus(r.data.error || 'Validation failed', 'error');
                 clearStudent();
-                updateButtons({ am_time_in: '—', am_time_out: '—', pm_time_in: '—', pm_time_out: '—' }, null);
-                currentStudentId = null; currentDtr = null;
+                currentStudentId = null;
+                currentSession = null;
+                currentDtr = null;
+                currentStudent = null;
+                currentAvailability = null;
+                updateButtons(null);
                 return;
             }
+
             currentStudentId = studentId;
             currentSession   = r.data.session;
             currentDtr       = r.data.dtr;
-            renderStudent(r.data.student, r.data.dtr);
-            updateButtons(r.data.dtr, r.data.session);
-            showStatus(r.data.session ? 'Ready — ' + r.data.session + ' session active' : 'Outside working hours (7AM–1PM, 1PM–7PM)', r.data.session ? 'success' : 'info');
+            currentStudent   = r.data.student;
+            currentAvailability = r.data.availability || null;
+
+            renderStudent(currentStudent, currentDtr);
+            updateButtons(currentAvailability);
+
+            if (currentSession) {
+                showStatus('Student detected: ' + currentStudent.name + ' | ' + currentSession + ' session active', 'success');
+            } else {
+                showStatus((currentAvailability && currentAvailability.message) ? currentAvailability.message : ('Student detected: ' + currentStudent.name), 'info');
+            }
         }).catch(function() {
             showStatus('Network error', 'error');
         });
@@ -111,33 +126,46 @@
 
     function handleTimeIn() {
         if (!currentStudentId) return;
-        btnIn.disabled = true;
         postJson(apiBase + '/time-in', { student_id: currentStudentId }).then(function(r) {
-            if (!r.ok) { showStatus(r.data.error || 'Time In failed', 'error'); btnIn.disabled = false; return; }
+            if (!r.ok) {
+                showStatus(r.data.error || 'Time In failed', 'error');
+                return;
+            }
+
             currentDtr = r.data.dtr;
-            renderStudent({ name: nameEl.textContent, course: '', year_level: '' }, r.data.dtr);
-            updateButtons(r.data.dtr, currentSession);
+            currentAvailability = r.data.availability || currentAvailability;
+            renderStudent(currentStudent, currentDtr);
+            updateButtons(currentAvailability);
             showStatus(r.data.message, 'success');
-        }).catch(function() { showStatus('Network error', 'error'); btnIn.disabled = false; });
+        }).catch(function() {
+            showStatus('Network error', 'error');
+        });
     }
 
     function handleTimeOut() {
         if (!currentStudentId) return;
-        btnOut.disabled = true;
         postJson(apiBase + '/time-out', { student_id: currentStudentId }).then(function(r) {
-            if (!r.ok) { showStatus(r.data.error || 'Time Out failed', 'error'); btnOut.disabled = false; return; }
+            if (!r.ok) {
+                showStatus(r.data.error || 'Time Out failed', 'error');
+                return;
+            }
+
             currentDtr = r.data.dtr;
-            renderStudent({ name: nameEl.textContent, course: '', year_level: '' }, r.data.dtr);
-            updateButtons(r.data.dtr, currentSession);
+            currentAvailability = r.data.availability || currentAvailability;
+            renderStudent(currentStudent, currentDtr);
+            updateButtons(currentAvailability);
             showStatus(r.data.message, 'success');
-        }).catch(function() { showStatus('Network error', 'error'); btnOut.disabled = false; });
+        }).catch(function() {
+            showStatus('Network error', 'error');
+        });
     }
 
-    btnIn.addEventListener('click',  handleTimeIn);
+    btnIn.addEventListener('click', handleTimeIn);
     btnOut.addEventListener('click', handleTimeOut);
 
-    // Webcam-only init using Html5Qrcode (no file upload UI)
     document.addEventListener('DOMContentLoaded', function() {
+        clearStudent();
+
         var qrcode = new Html5Qrcode('qr-reader');
 
         Html5Qrcode.getCameras().then(function(cameras) {
@@ -145,10 +173,13 @@
                 showStatus('No camera found on this device', 'error');
                 return;
             }
-            // Prefer rear/environment camera on mobile
+
             var cam = null;
             for (var i = 0; i < cameras.length; i++) {
-                if (/back|rear|environment/i.test(cameras[i].label)) { cam = cameras[i]; break; }
+                if (/back|rear|environment/i.test(cameras[i].label)) {
+                    cam = cameras[i];
+                    break;
+                }
             }
             if (!cam) cam = cameras[0];
 
@@ -161,25 +192,27 @@
                     lastScanTime = now;
 
                     var parsed = parseQrCode(decodedText);
-                    if (!parsed.ok) { showStatus(parsed.error, 'error'); return; }
+                    if (!parsed.ok) {
+                        showStatus(parsed.error, 'error');
+                        return;
+                    }
 
-                    // Same student already checked in, time-out not yet done — ignore re-scan
                     if (isAlreadyCheckedIn(parsed.studentId, currentDtr, currentSession)) {
-                        showStatus(parsed.studentId + ' is already checked in. Waiting for time-out.', 'warn');
+                        var scannedName = currentStudent && currentStudent.name ? currentStudent.name : parsed.studentId;
+                        showStatus(scannedName + ' is already checked in. Waiting for time-out.', 'warn');
                         return;
                     }
 
                     validateStudent(parsed.studentId);
                 },
-                function() {} // suppress per-frame errors
+                function() {}
             ).then(function() {
-                showStatus('Scan a student QR code');
+                showStatus('Scan a student QR code', 'info');
             }).catch(function(err) {
                 showStatus('Camera error: ' + err, 'error');
             });
-
         }).catch(function() {
-            showStatus('Camera permission denied — please allow camera access', 'error');
+            showStatus('Camera permission denied. Please allow camera access.', 'error');
         });
     });
 })();

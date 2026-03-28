@@ -14,28 +14,65 @@ use App\Models\User;
 
 class ScannerController extends Controller
 {
+    private const SCANNER_TIMEZONE = 'Asia/Manila';
+    private const EMPTY_TIME = '-';
+
     /**
      * Parse a raw QR string into a student identifier.
      */
     private function parseStudentId(string $raw): ?string
     {
         $trimmed = trim($raw);
-        if (preg_match('/^[A-Za-z0-9_-]+$/', $trimmed)) return $trimmed;
+        if (preg_match('/^[A-Za-z0-9_-]+$/', $trimmed)) {
+            return $trimmed;
+        }
+
         $decoded = json_decode($trimmed, true);
         if (is_array($decoded)) {
             return $decoded['student_id'] ?? $decoded['id'] ?? $decoded['studentId'] ?? null;
         }
+
         return null;
     }
 
     /**
-     * Get current PST session: 'AM', 'PM', or null if outside hours.
+     * Get the configured scanner schedule for the given day.
+     */
+    private function getScannerSchedule(?Carbon $date = null): array
+    {
+        $base = ($date ?: Carbon::now(self::SCANNER_TIMEZONE))
+            ->copy()
+            ->setTimezone(self::SCANNER_TIMEZONE)
+            ->format('Y-m-d');
+
+        return [
+            'am_in_start' => Carbon::parse($base . ' 07:00:00', self::SCANNER_TIMEZONE),
+            'am_in_end' => Carbon::parse($base . ' 08:15:00', self::SCANNER_TIMEZONE),
+            'am_out_start' => Carbon::parse($base . ' 12:00:00', self::SCANNER_TIMEZONE),
+            'am_out_end' => Carbon::parse($base . ' 13:00:00', self::SCANNER_TIMEZONE),
+            'pm_in_start' => Carbon::parse($base . ' 13:00:00', self::SCANNER_TIMEZONE),
+            'pm_in_end' => Carbon::parse($base . ' 13:30:00', self::SCANNER_TIMEZONE),
+            'pm_out_start' => Carbon::parse($base . ' 17:00:00', self::SCANNER_TIMEZONE),
+            'pm_out_end' => Carbon::parse($base . ' 20:00:00', self::SCANNER_TIMEZONE),
+        ];
+    }
+
+    /**
+     * Get current session: AM or PM while scanner windows are active.
      */
     private function getCurrentSession(): ?string
     {
-        $hour = (int) Carbon::now('Asia/Manila')->format('G');
-        if ($hour >= 7 && $hour < 13)  return 'AM';
-        if ($hour >= 13 && $hour < 19) return 'PM';
+        $now = Carbon::now(self::SCANNER_TIMEZONE);
+        $schedule = $this->getScannerSchedule($now);
+
+        if ($now->betweenIncluded($schedule['am_in_start'], $schedule['am_out_end'])) {
+            return 'AM';
+        }
+
+        if ($now->betweenIncluded($schedule['pm_in_start'], $schedule['pm_out_end'])) {
+            return 'PM';
+        }
+
         return null;
     }
 
@@ -46,8 +83,9 @@ class ScannerController extends Controller
     {
         $office = Office::where(function ($q) use ($user) {
             $q->where('supervisor_id', $user->id)
-              ->orWhere('supervisor_name', $user->name);
+                ->orWhere('supervisor_name', $user->name);
         })->first();
+
         return $office?->name ?? $user->name;
     }
 
@@ -56,12 +94,47 @@ class ScannerController extends Controller
      */
     private function formatDtr(?DailyTimeRecord $dtr): array
     {
-        $fmt = fn($val) => $val ? Carbon::parse($val)->setTimezone('Asia/Manila')->format('g:i A') : '—';
+        $fmt = fn($val) => $val
+            ? Carbon::parse($val)->setTimezone(self::SCANNER_TIMEZONE)->format('g:i A')
+            : self::EMPTY_TIME;
+
         return [
-            'am_time_in'  => $fmt($dtr?->am_time_in),
+            'am_time_in' => $fmt($dtr?->am_time_in),
             'am_time_out' => $fmt($dtr?->am_time_out),
-            'pm_time_in'  => $fmt($dtr?->pm_time_in),
+            'pm_time_in' => $fmt($dtr?->pm_time_in),
             'pm_time_out' => $fmt($dtr?->pm_time_out),
+        ];
+    }
+
+    /**
+     * Get the current button availability for the scanner UI.
+     */
+    private function getScannerAvailability(?DailyTimeRecord $dtr = null): array
+    {
+        $now = Carbon::now(self::SCANNER_TIMEZONE);
+        $schedule = $this->getScannerSchedule($now);
+
+        $canAmTimeIn = !$dtr?->am_time_in && $now->betweenIncluded($schedule['am_in_start'], $schedule['am_in_end']);
+        $canAmTimeOut = (bool) $dtr?->am_time_in && !$dtr?->am_time_out && $now->betweenIncluded($schedule['am_out_start'], $schedule['am_out_end']);
+        $canPmTimeIn = !$dtr?->pm_time_in && $now->betweenIncluded($schedule['pm_in_start'], $schedule['pm_in_end']);
+        $canPmTimeOut = (bool) $dtr?->pm_time_in && !$dtr?->pm_time_out && $now->betweenIncluded($schedule['pm_out_start'], $schedule['pm_out_end']);
+
+        $window = null;
+        if ($canAmTimeIn) {
+            $window = 'am_time_in';
+        } elseif ($canAmTimeOut) {
+            $window = 'am_time_out';
+        } elseif ($canPmTimeIn) {
+            $window = 'pm_time_in';
+        } elseif ($canPmTimeOut) {
+            $window = 'pm_time_out';
+        }
+
+        return [
+            'can_time_in' => $canAmTimeIn || $canPmTimeIn,
+            'can_time_out' => $canAmTimeOut || $canPmTimeOut,
+            'current_window' => $window,
+            'message' => 'Morning time-in: 7:00 AM-8:15 AM | Morning time-out: 12:00 PM-1:00 PM | Afternoon time-in: 1:00 PM-1:30 PM | Afternoon time-out: 5:00 PM-8:00 PM',
         ];
     }
 
@@ -74,6 +147,7 @@ class ScannerController extends Controller
         if ($user->isSuperAdmin()) {
             return view('admin.scanner', ['apiBase' => '/admin/scanner']);
         }
+
         return view('scanner', ['apiBase' => '/scanner']);
     }
 
@@ -95,37 +169,46 @@ class ScannerController extends Controller
             }
 
             $school = SchoolInformation::where('per_id', $personal->per_id)->first();
-            $ojt    = OjtInfomation::where('student_id', $studentId)
-                          ->orderBy('ojt_start_date', 'desc')->first();
+            $ojt = OjtInfomation::where('student_id', $studentId)
+                ->orderBy('ojt_start_date', 'desc')
+                ->first();
 
-            $user             = auth()->user();
-            $assignedOffice   = $ojt?->assigned_office ?? '';
+            $user = auth()->user();
+            $assignedOffice = $ojt?->assigned_office ?? '';
 
             if (!$user->isSuperAdmin() && $assignedOffice) {
                 $supervisorOffice = $this->getSupervisorOffice($user);
                 if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
                     return response()->json([
-                        'error' => "Student is assigned to {$assignedOffice}, not your office"
+                        'error' => "Student is assigned to {$assignedOffice}, not your office",
                     ], 403);
                 }
             }
 
-            $today = Carbon::now('Asia/Manila')->toDateString();
-            $dtr   = DailyTimeRecord::where('student_id', $studentId)->where('date', $today)->first();
+            $today = Carbon::now(self::SCANNER_TIMEZONE)->toDateString();
+            $dtr = DailyTimeRecord::where('student_id', $studentId)
+                ->where('date', $today)
+                ->first();
 
             return response()->json([
                 'student' => [
-                    'student_id'      => $studentId,
-                    'name'            => trim("{$personal->fname} {$personal->lname}"),
-                    'course'          => $school?->course ?? '',
-                    'year_level'      => $school?->year_level ?? '',
+                    'student_id' => $studentId,
+                    'name' => trim("{$personal->fname} {$personal->lname}"),
+                    'course' => $school?->course ?? '',
+                    'year_level' => $school?->year_level ?? '',
                     'assigned_office' => $assignedOffice,
                 ],
-                'dtr'     => $this->formatDtr($dtr),
+                'dtr' => $this->formatDtr($dtr),
                 'session' => $this->getCurrentSession(),
+                'availability' => $this->getScannerAvailability($dtr),
             ]);
         } catch (\Exception $e) {
-            Log::error('Scanner validate error', ['student_id' => $studentId, 'user' => auth()->id(), 'error' => $e->getMessage()]);
+            Log::error('Scanner validate error', [
+                'student_id' => $studentId,
+                'user' => auth()->id(),
+                'error' => $e->getMessage(),
+            ]);
+
             return response()->json(['error' => 'Database error'], 500);
         }
     }
@@ -141,17 +224,17 @@ class ScannerController extends Controller
             return response()->json(['error' => 'Invalid QR code'], 400);
         }
 
-        $session = $this->getCurrentSession();
-        if (!$session) {
-            return response()->json(['error' => 'Outside working hours (7AM–1PM, 1PM–7PM)'], 400);
-        }
-
         try {
             $personal = PersonalInformation::where('student_id', $studentId)->first();
-            if (!$personal) return response()->json(['error' => 'Student not found'], 404);
+            if (!$personal) {
+                return response()->json(['error' => 'Student not found'], 404);
+            }
 
-            $ojt = OjtInfomation::where('student_id', $studentId)->orderBy('ojt_start_date', 'desc')->first();
-            $user           = auth()->user();
+            $ojt = OjtInfomation::where('student_id', $studentId)
+                ->orderBy('ojt_start_date', 'desc')
+                ->first();
+
+            $user = auth()->user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
             if (!$user->isSuperAdmin() && $assignedOffice) {
@@ -161,28 +244,55 @@ class ScannerController extends Controller
                 }
             }
 
-            $today = Carbon::now('Asia/Manila')->toDateString();
-            $now   = Carbon::now('Asia/Manila');
-            $field = $session === 'AM' ? 'am_time_in' : 'pm_time_in';
+            $today = Carbon::now(self::SCANNER_TIMEZONE)->toDateString();
+            $now = Carbon::now(self::SCANNER_TIMEZONE);
+            $schedule = $this->getScannerSchedule($now);
 
             $dtr = DailyTimeRecord::firstOrNew(['student_id' => $studentId, 'date' => $today]);
             if (!$dtr->exists && $ojt) {
                 $dtr->ojt_id = $ojt->ojt_id;
             }
 
-            if ($dtr->$field) {
-                return response()->json(['error' => "{$session} session time-in already recorded"], 409);
+            if ($now->betweenIncluded($schedule['am_in_start'], $schedule['am_in_end'])) {
+                if ($dtr->am_time_in) {
+                    return response()->json(['error' => 'AM session time-in already recorded'], 409);
+                }
+
+                $dtr->am_time_in = $now;
+                $dtr->save();
+
+                return response()->json([
+                    'message' => 'AM Time In recorded',
+                    'dtr' => $this->formatDtr($dtr),
+                    'availability' => $this->getScannerAvailability($dtr),
+                ]);
             }
 
-            $dtr->$field = $now;
-            $dtr->save();
+            if ($now->betweenIncluded($schedule['pm_in_start'], $schedule['pm_in_end'])) {
+                if ($dtr->pm_time_in) {
+                    return response()->json(['error' => 'PM session time-in already recorded'], 409);
+                }
+
+                $dtr->pm_time_in = $now;
+                $dtr->save();
+
+                return response()->json([
+                    'message' => 'PM Time In recorded',
+                    'dtr' => $this->formatDtr($dtr),
+                    'availability' => $this->getScannerAvailability($dtr),
+                ]);
+            }
 
             return response()->json([
-                'message' => "{$session} Time In recorded",
-                'dtr'     => $this->formatDtr($dtr),
-            ]);
+                'error' => 'Time In is only allowed from 7:00 AM-8:15 AM and 1:00 PM-1:30 PM',
+            ], 400);
         } catch (\Exception $e) {
-            Log::error('Scanner time-in error', ['student_id' => $studentId, 'user' => auth()->id(), 'error' => $e->getMessage()]);
+            Log::error('Scanner time-in error', [
+                'student_id' => $studentId,
+                'user' => auth()->id(),
+                'error' => $e->getMessage(),
+            ]);
+
             return response()->json(['error' => 'Database error'], 500);
         }
     }
@@ -198,17 +308,17 @@ class ScannerController extends Controller
             return response()->json(['error' => 'Invalid QR code'], 400);
         }
 
-        $session = $this->getCurrentSession();
-        if (!$session) {
-            return response()->json(['error' => 'Outside working hours (7AM–1PM, 1PM–7PM)'], 400);
-        }
-
         try {
             $personal = PersonalInformation::where('student_id', $studentId)->first();
-            if (!$personal) return response()->json(['error' => 'Student not found'], 404);
+            if (!$personal) {
+                return response()->json(['error' => 'Student not found'], 404);
+            }
 
-            $ojt = OjtInfomation::where('student_id', $studentId)->orderBy('ojt_start_date', 'desc')->first();
-            $user           = auth()->user();
+            $ojt = OjtInfomation::where('student_id', $studentId)
+                ->orderBy('ojt_start_date', 'desc')
+                ->first();
+
+            $user = auth()->user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
             if (!$user->isSuperAdmin() && $assignedOffice) {
@@ -218,29 +328,60 @@ class ScannerController extends Controller
                 }
             }
 
-            $today   = Carbon::now('Asia/Manila')->toDateString();
-            $now     = Carbon::now('Asia/Manila');
-            $inField  = $session === 'AM' ? 'am_time_in'  : 'pm_time_in';
-            $outField = $session === 'AM' ? 'am_time_out' : 'pm_time_out';
+            $today = Carbon::now(self::SCANNER_TIMEZONE)->toDateString();
+            $now = Carbon::now(self::SCANNER_TIMEZONE);
+            $schedule = $this->getScannerSchedule($now);
 
-            $dtr = DailyTimeRecord::where('student_id', $studentId)->where('date', $today)->first();
+            $dtr = DailyTimeRecord::where('student_id', $studentId)
+                ->where('date', $today)
+                ->first();
 
-            if (!$dtr || !$dtr->$inField) {
-                return response()->json(['error' => 'No time-in recorded for this session'], 400);
+            if ($now->betweenIncluded($schedule['am_out_start'], $schedule['am_out_end'])) {
+                if (!$dtr || !$dtr->am_time_in) {
+                    return response()->json(['error' => 'No AM time-in recorded for this student'], 400);
+                }
+                if ($dtr->am_time_out) {
+                    return response()->json(['error' => 'AM session complete'], 409);
+                }
+
+                $dtr->am_time_out = $now;
+                $dtr->save();
+
+                return response()->json([
+                    'message' => 'AM Time Out recorded',
+                    'dtr' => $this->formatDtr($dtr),
+                    'availability' => $this->getScannerAvailability($dtr),
+                ]);
             }
-            if ($dtr->$outField) {
-                return response()->json(['error' => "{$session} session complete"], 409);
-            }
 
-            $dtr->$outField = $now;
-            $dtr->save();
+            if ($now->betweenIncluded($schedule['pm_out_start'], $schedule['pm_out_end'])) {
+                if (!$dtr || !$dtr->pm_time_in) {
+                    return response()->json(['error' => 'No PM time-in recorded for this student'], 400);
+                }
+                if ($dtr->pm_time_out) {
+                    return response()->json(['error' => 'PM session complete'], 409);
+                }
+
+                $dtr->pm_time_out = $now;
+                $dtr->save();
+
+                return response()->json([
+                    'message' => 'PM Time Out recorded',
+                    'dtr' => $this->formatDtr($dtr),
+                    'availability' => $this->getScannerAvailability($dtr),
+                ]);
+            }
 
             return response()->json([
-                'message' => "{$session} Time Out recorded",
-                'dtr'     => $this->formatDtr($dtr),
-            ]);
+                'error' => 'Time Out is only allowed from 12:00 PM-1:00 PM and 5:00 PM-8:00 PM',
+            ], 400);
         } catch (\Exception $e) {
-            Log::error('Scanner time-out error', ['student_id' => $studentId, 'user' => auth()->id(), 'error' => $e->getMessage()]);
+            Log::error('Scanner time-out error', [
+                'student_id' => $studentId,
+                'user' => auth()->id(),
+                'error' => $e->getMessage(),
+            ]);
+
             return response()->json(['error' => 'Database error'], 500);
         }
     }

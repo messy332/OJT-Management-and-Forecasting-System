@@ -13,7 +13,7 @@
                 <div id="qr-reader" class="w-full rounded-xl overflow-hidden bg-slate-100"></div>
                 <div id="status-message"
                      class="mt-2 rounded-lg px-4 py-3 text-sm font-medium bg-slate-100 text-slate-600 min-h-[44px] flex items-center">
-                    Initializing camera…
+                    Initializing camera...
                 </div>
             </div>
 
@@ -23,8 +23,9 @@
 
                 {{-- Student Info --}}
                 <div id="student-card" class="rounded-xl border border-slate-100 bg-slate-50 p-4">
-                    <p id="student-name" class="text-lg font-semibold text-slate-800">—</p>
-                    <p id="student-course" class="text-sm text-slate-500 mt-0.5">—</p>
+                    <p id="student-name" class="text-lg font-semibold text-slate-800">-</p>
+                    <p id="student-id" class="text-sm font-medium text-slate-600 mt-0.5">-</p>
+                    <p id="student-course" class="text-sm text-slate-500 mt-0.5">-</p>
                 </div>
 
                 {{-- AM Session --}}
@@ -33,11 +34,11 @@
                     <div class="grid grid-cols-2 gap-2 text-sm">
                         <div>
                             <span class="text-slate-500">In:</span>
-                            <span id="am-time-in" class="ml-1 font-medium text-slate-800">—</span>
+                            <span id="am-time-in" class="ml-1 font-medium text-slate-800">-</span>
                         </div>
                         <div>
                             <span class="text-slate-500">Out:</span>
-                            <span id="am-time-out" class="ml-1 font-medium text-slate-800">—</span>
+                            <span id="am-time-out" class="ml-1 font-medium text-slate-800">-</span>
                         </div>
                     </div>
                 </div>
@@ -48,11 +49,11 @@
                     <div class="grid grid-cols-2 gap-2 text-sm">
                         <div>
                             <span class="text-slate-500">In:</span>
-                            <span id="pm-time-in" class="ml-1 font-medium text-slate-800">—</span>
+                            <span id="pm-time-in" class="ml-1 font-medium text-slate-800">-</span>
                         </div>
                         <div>
                             <span class="text-slate-500">Out:</span>
-                            <span id="pm-time-out" class="ml-1 font-medium text-slate-800">—</span>
+                            <span id="pm-time-out" class="ml-1 font-medium text-slate-800">-</span>
                         </div>
                     </div>
                 </div>
@@ -60,15 +61,11 @@
                 {{-- Action Buttons --}}
                 <div class="flex gap-3 mt-auto">
                     <button id="btn-time-in"
-                            disabled
-                            class="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold bg-emerald-600 text-white
-                                   hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                            class="flex-1 rounded-xl border border-black bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-gray-100">
                         Time In
                     </button>
                     <button id="btn-time-out"
-                            disabled
-                            class="flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold bg-sky-600 text-white
-                                   hover:bg-sky-700 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                            class="flex-1 rounded-xl border border-black bg-white px-4 py-2.5 text-sm font-semibold text-black transition hover:bg-gray-100">
                         Time Out
                     </button>
                 </div>

@@ -10,6 +10,8 @@ class DailyTimeRecord extends Model
 {
     use HasFactory;
 
+    private const ATTENDANCE_TIMEZONE = 'Asia/Manila';
+
     protected $table = 'daily_time_records';
 
     protected $fillable = [
@@ -93,7 +95,17 @@ class DailyTimeRecord extends Model
         }
 
         $timeIn = Carbon::parse($this->am_time_in);
-        $lateThreshold = Carbon::parse($this->date->format('Y-m-d') . ' 08:30:00');
+        $lateThreshold = Carbon::parse($this->date->format('Y-m-d') . ' 08:15:00');
+        $amOutDeadline = Carbon::parse($this->date->format('Y-m-d') . ' 13:00:00', self::ATTENDANCE_TIMEZONE);
+        $statusCheckTime = Carbon::now(self::ATTENDANCE_TIMEZONE);
+
+        if ($this->date->isPast()) {
+            $statusCheckTime = $amOutDeadline->copy()->addSecond();
+        }
+
+        if (!$this->am_time_out && $statusCheckTime->greaterThan($amOutDeadline)) {
+            return 'Absent';
+        }
 
         return $timeIn->gt($lateThreshold) ? 'Late' : 'Present';
     }
@@ -109,6 +121,16 @@ class DailyTimeRecord extends Model
 
         $timeIn = Carbon::parse($this->pm_time_in);
         $lateThreshold = Carbon::parse($this->date->format('Y-m-d') . ' 13:30:00'); // 1:30 PM
+        $pmOutDeadline = Carbon::parse($this->date->format('Y-m-d') . ' 20:00:00', self::ATTENDANCE_TIMEZONE);
+        $statusCheckTime = Carbon::now(self::ATTENDANCE_TIMEZONE);
+
+        if ($this->date->isPast()) {
+            $statusCheckTime = $pmOutDeadline->copy()->addSecond();
+        }
+
+        if (!$this->pm_time_out && $statusCheckTime->greaterThan($pmOutDeadline)) {
+            return 'Absent';
+        }
 
         return $timeIn->gt($lateThreshold) ? 'Late' : 'Present';
     }
