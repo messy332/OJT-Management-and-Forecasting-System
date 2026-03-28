@@ -479,20 +479,39 @@ class AdminController extends Controller
     {
         $query = Office::with('supervisor')->withCount('students');
 
-        // Search functionality
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('address', 'like', "%{$search}%")
-                  ->orWhere('contact_number', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
         // Status filter
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+
+        if ($request->filled('supervisor_filter')) {
+            if ($request->supervisor_filter === 'assigned') {
+                $query->where(function ($q) {
+                    $q->whereNotNull('supervisor_id')
+                      ->orWhere(function ($supervisorQuery) {
+                          $supervisorQuery->whereNotNull('supervisor_name')
+                              ->where('supervisor_name', '!=', '');
+                      });
+                });
+            }
+
+            if ($request->supervisor_filter === 'unassigned') {
+                $query->whereNull('supervisor_id')
+                    ->where(function ($q) {
+                        $q->whereNull('supervisor_name')
+                          ->orWhere('supervisor_name', '');
+                    });
+            }
+        }
+
+        if ($request->filled('capacity_filter')) {
+            if ($request->capacity_filter === 'available') {
+                $query->havingRaw('students_count < capacity');
+            }
+
+            if ($request->capacity_filter === 'full') {
+                $query->havingRaw('students_count >= capacity');
+            }
         }
 
         $offices = $query->paginate(15)->appends($request->all());

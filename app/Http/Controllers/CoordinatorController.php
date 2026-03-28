@@ -2155,7 +2155,7 @@ class CoordinatorController extends Controller
     /**
      * Display offices management page (Only offices with coordinator's students)
      */
-    public function manageOffices()
+    public function manageOffices(Request $request)
     {
         $coordinatorName = Auth::user()->name;
         
@@ -2169,8 +2169,43 @@ class CoordinatorController extends Controller
         // Get only offices that have coordinator's students
         $offices = Office::with('supervisor')
             ->withCount('students')
-            ->whereIn('name', $assignedOfficeNames)
-            ->paginate(15);
+            ->whereIn('name', $assignedOfficeNames);
+
+        if ($request->filled('status')) {
+            $offices->where('status', $request->status);
+        }
+
+        if ($request->filled('supervisor_filter')) {
+            if ($request->supervisor_filter === 'assigned') {
+                $offices->where(function ($q) {
+                    $q->whereNotNull('supervisor_id')
+                      ->orWhere(function ($supervisorQuery) {
+                          $supervisorQuery->whereNotNull('supervisor_name')
+                              ->where('supervisor_name', '!=', '');
+                      });
+                });
+            }
+
+            if ($request->supervisor_filter === 'unassigned') {
+                $offices->whereNull('supervisor_id')
+                    ->where(function ($q) {
+                        $q->whereNull('supervisor_name')
+                          ->orWhere('supervisor_name', '');
+                    });
+            }
+        }
+
+        if ($request->filled('capacity_filter')) {
+            if ($request->capacity_filter === 'available') {
+                $offices->havingRaw('students_count < capacity');
+            }
+
+            if ($request->capacity_filter === 'full') {
+                $offices->havingRaw('students_count >= capacity');
+            }
+        }
+
+        $offices = $offices->paginate(15)->appends($request->all());
         
         $supervisors = User::whereHas('role', function($q) {
             $q->where('slug', 'supervisor');

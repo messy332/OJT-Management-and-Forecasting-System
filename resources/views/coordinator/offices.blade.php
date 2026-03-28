@@ -2,45 +2,9 @@
 
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
-    <!-- Search and Filter Bar -->
     <div class="px-6 mb-6">
-        <div class="flex items-center gap-4">
-            <!-- Search Input -->
-            <div class="flex-1 relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                <input type="text" 
-                       id="searchInput" 
-                       placeholder="Search offices by name, address, contact, or supervisor..." 
-                       class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                <button type="button" 
-                        id="clearSearch" 
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 hidden">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-            
-            <!-- Status Filter -->
-            <div class="w-48">
-                <select id="statusFilter" 
-                        class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <option value="">All Status</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header with Title -->
-    <div class="px-6 mb-6">
-        <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2">
+        <form method="GET" action="{{ route('coordinator.offices') }}" class="grid grid-cols-1 xl:grid-cols-5 gap-4 items-center">
+            <div class="flex items-center gap-2 whitespace-nowrap">
                 <div class="w-10 h-10 rounded flex items-center justify-center">
                     <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
@@ -48,8 +12,8 @@
                 </div>
                 <h2 class="text-xl font-bold text-gray-900">Student Offices</h2>
             </div>
-            <div class="ml-auto">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+            <div class="flex justify-start xl:justify-center">
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 whitespace-nowrap">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -57,7 +21,28 @@
                     View Only
                 </span>
             </div>
-        </div>
+            <div>
+                <select id="status-filter" name="status" onchange="this.form.submit()" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <option value="">All Status</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
+            <div>
+                <select id="supervisor-filter" name="supervisor_filter" onchange="this.form.submit()" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <option value="">All Supervisor States</option>
+                    <option value="assigned" {{ request('supervisor_filter') == 'assigned' ? 'selected' : '' }}>Assigned Supervisor</option>
+                    <option value="unassigned" {{ request('supervisor_filter') == 'unassigned' ? 'selected' : '' }}>Unassigned Supervisor</option>
+                </select>
+            </div>
+            <div>
+                <select id="capacity-filter" name="capacity_filter" onchange="this.form.submit()" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <option value="">All Capacity</option>
+                    <option value="available" {{ request('capacity_filter') == 'available' ? 'selected' : '' }}>With Available Slots</option>
+                    <option value="full" {{ request('capacity_filter') == 'full' ? 'selected' : '' }}>Full Capacity</option>
+                </select>
+            </div>
+        </form>
     </div>
 
     @if(session('success'))
@@ -310,130 +295,5 @@ document.getElementById('viewModal').addEventListener('click', function(e) {
     }
 });
 
-// Search and Filter Functionality
-document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('searchInput');
-    const statusFilter = document.getElementById('statusFilter');
-    const clearSearchBtn = document.getElementById('clearSearch');
-    
-    if (!searchInput || !statusFilter) {
-        console.log('Search elements not found');
-        return;
-    }
-    
-    // Show/hide clear button based on input
-    searchInput.addEventListener('input', function() {
-        if (this.value.length > 0) {
-            clearSearchBtn.classList.remove('hidden');
-        } else {
-            clearSearchBtn.classList.add('hidden');
-        }
-    });
-    
-    // Clear search functionality
-    clearSearchBtn.addEventListener('click', function() {
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        filterTable();
-        searchInput.focus();
-    });
-    
-    function filterTable() {
-        const searchTerm = searchInput.value.toLowerCase().trim();
-        const statusValue = statusFilter.value.toLowerCase().trim();
-        
-        const tableBody = document.querySelector('tbody');
-        if (!tableBody) {
-            console.log('Table body not found');
-            return;
-        }
-        
-        const tableRows = tableBody.querySelectorAll('tr');
-        let visibleCount = 0;
-        
-        tableRows.forEach(row => {
-            // Get office name
-            const officeNameElement = row.querySelector('td:first-child .text-sm.font-semibold');
-            const officeName = officeNameElement ? officeNameElement.textContent.toLowerCase().trim() : '';
-            
-            // Get office address
-            const officeAddressElement = row.querySelector('td:first-child .text-sm.text-gray-500');
-            const officeAddress = officeAddressElement ? officeAddressElement.textContent.toLowerCase().trim() : '';
-            
-            // Get contact info
-            const contactCell = row.querySelector('td:nth-child(2)');
-            const contactInfo = contactCell ? contactCell.textContent.toLowerCase().trim() : '';
-            
-            // Get supervisor name
-            const supervisorCell = row.querySelector('td:nth-child(3)');
-            const supervisorName = supervisorCell ? supervisorCell.textContent.toLowerCase().trim() : '';
-            
-            // Get office status
-            const statusElement = row.querySelector('td:nth-child(5) span');
-            const officeStatus = statusElement ? statusElement.textContent.toLowerCase().trim() : '';
-            
-            // Check if search term matches any field
-            const matchesSearch = searchTerm === '' || 
-                                officeName.includes(searchTerm) || 
-                                officeAddress.includes(searchTerm) ||
-                                contactInfo.includes(searchTerm) ||
-                                supervisorName.includes(searchTerm);
-            
-            // Check if status matches
-            const matchesStatus = statusValue === '' || officeStatus.includes(statusValue);
-            
-            // Show or hide row
-            if (matchesSearch && matchesStatus) {
-                row.style.display = '';
-                visibleCount++;
-            } else {
-                row.style.display = 'none';
-            }
-        });
-        
-        // Show/hide "no results" message
-        updateNoResultsMessage(visibleCount, tableBody);
-    }
-    
-    function updateNoResultsMessage(visibleCount, tableBody) {
-        // Remove existing no results message
-        const existingMessage = document.getElementById('noResultsMessage');
-        if (existingMessage) {
-            existingMessage.remove();
-        }
-        
-        // Add no results message if needed
-        if (visibleCount === 0) {
-            const noResultsRow = document.createElement('tr');
-            noResultsRow.id = 'noResultsMessage';
-            noResultsRow.innerHTML = `
-                <td colspan="6" class="px-6 py-12 text-center">
-                    <div class="flex flex-col items-center">
-                        <svg class="w-12 h-12 text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                        <p class="text-gray-500 font-medium">No offices found</p>
-                        <p class="text-gray-400 text-sm mt-1">Try adjusting your search or filter criteria</p>
-                    </div>
-                </td>
-            `;
-            tableBody.appendChild(noResultsRow);
-        }
-    }
-    
-    // Add event listeners
-    searchInput.addEventListener('input', filterTable);
-    statusFilter.addEventListener('change', filterTable);
-    
-    // Clear search button functionality
-    searchInput.addEventListener('keyup', function(e) {
-        if (e.key === 'Escape') {
-            searchInput.value = '';
-            filterTable();
-        }
-    });
-    
-    console.log('Search and filter initialized successfully');
-});
 </script>
 @endsection

@@ -2,36 +2,27 @@
 
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
-    <!-- Search and Filter Bar -->
     <div class="px-6 mb-6">
-        <div class="flex items-center gap-4">
-            <!-- Search Input -->
-            <div class="flex-1 relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                <input type="text" 
-                       id="searchInput" 
-                       placeholder="Search offices by name, address, contact, or supervisor..." 
-                       class="block w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                <button type="button" 
-                        id="clearSearch" 
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 hidden">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                    </svg>
-                </button>
-            </div>
-            
-            <!-- Status Filter -->
-            <div class="w-48">
-                <select id="statusFilter" 
-                        class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <select id="statusFilter" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                     <option value="">All Status</option>
                     <option value="active">Active</option>
                     <option value="inactive">Inactive</option>
+                </select>
+            </div>
+            <div>
+                <select id="supervisorFilter" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <option value="">All Supervisor States</option>
+                    <option value="assigned">Assigned Supervisor</option>
+                    <option value="unassigned">Unassigned Supervisor</option>
+                </select>
+            </div>
+            <div>
+                <select id="capacityFilter" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
+                    <option value="">All Capacity</option>
+                    <option value="available">With Available Slots</option>
+                    <option value="full">Full Capacity</option>
                 </select>
             </div>
         </div>
@@ -337,35 +328,19 @@ document.getElementById('viewModal').addEventListener('click', function(e) {
 
 // Search and Filter Functionality
 document.addEventListener('DOMContentLoaded', function() {
-    const searchInput = document.getElementById('searchInput');
     const statusFilter = document.getElementById('statusFilter');
-    const clearSearchBtn = document.getElementById('clearSearch');
-    
-    if (!searchInput || !statusFilter) {
+    const supervisorFilter = document.getElementById('supervisorFilter');
+    const capacityFilter = document.getElementById('capacityFilter');
+
+    if (!statusFilter || !supervisorFilter || !capacityFilter) {
         console.log('Search elements not found');
         return;
     }
-    
-    // Show/hide clear button based on input
-    searchInput.addEventListener('input', function() {
-        if (this.value.length > 0) {
-            clearSearchBtn.classList.remove('hidden');
-        } else {
-            clearSearchBtn.classList.add('hidden');
-        }
-    });
-    
-    // Clear search functionality
-    clearSearchBtn.addEventListener('click', function() {
-        searchInput.value = '';
-        clearSearchBtn.classList.add('hidden');
-        filterTable();
-        searchInput.focus();
-    });
-    
+
     function filterTable() {
-        const searchTerm = searchInput.value.toLowerCase().trim();
         const statusValue = statusFilter.value.toLowerCase().trim();
+        const supervisorValue = supervisorFilter.value.toLowerCase().trim();
+        const capacityValue = capacityFilter.value.toLowerCase().trim();
         
         const tableBody = document.querySelector('tbody');
         if (!tableBody) {
@@ -377,38 +352,24 @@ document.addEventListener('DOMContentLoaded', function() {
         let visibleCount = 0;
         
         tableRows.forEach(row => {
-            // Get office name
-            const officeNameElement = row.querySelector('td:first-child .text-sm.font-semibold');
-            const officeName = officeNameElement ? officeNameElement.textContent.toLowerCase().trim() : '';
-            
-            // Get office address
-            const officeAddressElement = row.querySelector('td:first-child .text-sm.text-gray-500');
-            const officeAddress = officeAddressElement ? officeAddressElement.textContent.toLowerCase().trim() : '';
-            
-            // Get contact info
-            const contactCell = row.querySelector('td:nth-child(2)');
-            const contactInfo = contactCell ? contactCell.textContent.toLowerCase().trim() : '';
-            
-            // Get supervisor name
             const supervisorCell = row.querySelector('td:nth-child(3)');
             const supervisorName = supervisorCell ? supervisorCell.textContent.toLowerCase().trim() : '';
-            
-            // Get office status
             const statusElement = row.querySelector('td:nth-child(5) span');
             const officeStatus = statusElement ? statusElement.textContent.toLowerCase().trim() : '';
-            
-            // Check if search term matches any field
-            const matchesSearch = searchTerm === '' || 
-                                officeName.includes(searchTerm) || 
-                                officeAddress.includes(searchTerm) ||
-                                contactInfo.includes(searchTerm) ||
-                                supervisorName.includes(searchTerm);
-            
-            // Check if status matches
             const matchesStatus = statusValue === '' || officeStatus.includes(statusValue);
-            
-            // Show or hide row
-            if (matchesSearch && matchesStatus) {
+
+            const hasSupervisor = supervisorName !== '' && !supervisorName.includes('not assigned');
+            const matchesSupervisor = supervisorValue === '' ||
+                (supervisorValue === 'assigned' && hasSupervisor) ||
+                (supervisorValue === 'unassigned' && !hasSupervisor);
+
+            const capacityText = row.querySelector('td:nth-child(4) .text-xs');
+            const capacitySummary = capacityText ? capacityText.textContent.toLowerCase().trim() : '';
+            const matchesCapacity = capacityValue === '' ||
+                (capacityValue === 'available' && !capacitySummary.includes('0 slots available')) ||
+                (capacityValue === 'full' && capacitySummary.includes('0 slots available'));
+
+            if (matchesStatus && matchesSupervisor && matchesCapacity) {
                 row.style.display = '';
                 visibleCount++;
             } else {
@@ -446,17 +407,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Add event listeners
-    searchInput.addEventListener('input', filterTable);
     statusFilter.addEventListener('change', filterTable);
-    
-    // Clear search button functionality
-    searchInput.addEventListener('keyup', function(e) {
-        if (e.key === 'Escape') {
-            searchInput.value = '';
-            filterTable();
-        }
-    });
+    supervisorFilter.addEventListener('change', filterTable);
+    capacityFilter.addEventListener('change', filterTable);
     
     console.log('Search and filter initialized successfully');
 });

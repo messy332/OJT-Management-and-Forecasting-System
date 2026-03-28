@@ -5,353 +5,210 @@
 
 @push('styles')
 <style>
-  .profile-header {
+  .report-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    margin-bottom: 24px;
-    padding: 16px 0;
+    gap: 16px;
+    margin-bottom: 20px;
   }
-  .profile-info {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .profile-avatar {
-    width: 48px;
-    height: 48px;
-    background: #3b82f6;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 20px;
-    font-weight: 600;
-  }
-  .profile-details h1 {
-    font-size: 24px;
-    font-weight: 600;
+  .report-title {
     margin: 0;
-    color: #1f2937;
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
   }
-  .profile-details .student-id {
+  .report-meta {
+    margin-top: 6px;
     color: #6b7280;
-    font-size: 14px;
-    margin: 2px 0;
-  }
-  .profile-details .generated {
-    color: #9ca3af;
-    font-size: 12px;
+    font-size: 13px;
+    line-height: 1.6;
   }
   .print-btn {
-    background: #3b82f6;
-    color: white;
+    background: #2563eb;
+    color: #fff;
     border: none;
     padding: 8px 16px;
     border-radius: 6px;
     font-size: 14px;
     cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
-  .cards-container {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-bottom: 24px;
+  .report-section {
+    margin-bottom: 20px;
   }
-  .card {
-    background: white;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-    padding: 20px;
-  }
-  .card-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .card-icon {
-    width: 20px;
-    height: 20px;
-    color: #6b7280;
-  }
-  .card-title {
+  .section-title {
+    margin: 0 0 10px;
     font-size: 16px;
-    font-weight: 600;
-    color: #1f2937;
-    margin: 0;
+    font-weight: 700;
+    color: #111827;
   }
-  .info-item {
-    margin-bottom: 12px;
+  .report-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #d1d5db;
   }
-  .info-label {
-    font-size: 12px;
-    color: #6b7280;
-    margin-bottom: 2px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .info-value {
+  .report-table th,
+  .report-table td {
+    border: 1px solid #d1d5db;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
     font-size: 14px;
-    color: #1f2937;
-    font-weight: 500;
   }
-  .info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
+  .report-table th {
+    width: 220px;
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 600;
   }
-  .full-width-card {
-    grid-column: 1 / -1;
+  .report-table-wide th,
+  .report-table-wide td {
+    text-align: left;
+  }
+  .report-table-wide thead th {
+    background: #f3f4f6;
+    color: #374151;
+    font-weight: 600;
   }
   .status-badge {
     display: inline-block;
-    padding: 4px 8px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
-    background: #10b981;
-    color: white;
-  }
-  .progress-container {
-    margin: 16px 0;
-  }
-  .progress-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-  }
-  .progress-label {
-    font-size: 14px;
-    color: #1f2937;
-    font-weight: 500;
-  }
-  .progress-value {
-    font-size: 14px;
-    color: #6b7280;
-  }
-  .progress-bar {
-    width: 100%;
-    height: 8px;
-    background: #e5e7eb;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    background: #3b82f6;
-    border-radius: 4px;
-  }
-  .progress-text {
-    font-size: 12px;
-    color: #6b7280;
-    margin-top: 4px;
-  }
-  .dates-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 16px 0;
-  }
-  .supervisors-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-    margin: 16px 0;
-  }
-  .weekly-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 16px;
-  }
-  .weekly-table thead th {
-    background: #f9fafb;
-    padding: 8px 12px;
-    text-align: left;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #dbeafe;
+    color: #1d4ed8;
     font-size: 12px;
     font-weight: 600;
+  }
+  .muted {
     color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    border-bottom: 2px solid #e5e7eb;
-  }
-  .weekly-table tbody td {
-    padding: 10px 12px;
-    font-size: 14px;
-    color: #1f2937;
-    border-bottom: 1px solid #e5e7eb;
-  }
-  .weekly-table tbody tr:last-child td {
-    border-bottom: none;
-  }
-  .weekly-table tbody tr:hover {
-    background: #f9fafb;
   }
   @media print {
-    .print-btn { display: none; }
+    .print-btn {
+      display: none;
+    }
   }
 </style>
 @endpush
 
 @section('content')
-  <!-- Profile Header -->
-  <div class="profile-header">
-    <div class="profile-info">
-      <div class="profile-avatar">
-        {{ strtoupper(substr($student->fname, 0, 1)) }}
-      </div>
-      <div class="profile-details">
-        <h1>{{ $student->fname }} {{ $student->lname }}</h1>
-        <div class="student-id">{{ $student->student_id }}</div>
-        <div class="generated">Generated: {{ now()->format('Y-m-d H:i') }}</div>
+  @php
+    $status = $ojt->ojt_status_overall ?? null;
+  @endphp
+
+  <div class="report-header">
+    <div>
+      <h1 class="report-title">{{ $student->fname }} {{ $student->lname }}</h1>
+      <div class="report-meta">
+        <div>Student ID: {{ $student->student_id }}</div>
+        <div>Generated: {{ now()->format('Y-m-d H:i') }}</div>
       </div>
     </div>
-    <button class="print-btn" onclick="window.print()">
-      <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
-      </svg>
-      Print Report
-    </button>
+
+    <button class="print-btn" onclick="window.print()">Print Report</button>
   </div>
 
-  <!-- Cards Container -->
-  <div class="cards-container">
-    <!-- Student Information Card -->
-    <div class="card">
-      <div class="card-header">
-        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-        </svg>
-        <h3 class="card-title">Student Information</h3>
-      </div>
-      
-      <div class="info-item">
-        <div class="info-label">School</div>
-        <div class="info-value">{{ $student->school_name }}</div>
-      </div>
-      
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">Course</div>
-          <div class="info-value">{{ $student->course }}</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label">Year Level</div>
-          <div class="info-value">{{ $student->year_level }}</div>
-        </div>
-      </div>
-    </div>
+  <div class="report-section">
+    <h2 class="section-title">Student Information</h2>
+    <table class="report-table">
+      <tbody>
+        <tr>
+          <th>Full Name</th>
+          <td>{{ $student->fname }} {{ $student->lname }}</td>
+        </tr>
+        <tr>
+          <th>Student ID</th>
+          <td>{{ $student->student_id }}</td>
+        </tr>
+        <tr>
+          <th>School</th>
+          <td>{{ $student->school_name ?: '—' }}</td>
+        </tr>
+        <tr>
+          <th>Course</th>
+          <td>{{ $student->course ?: '—' }}</td>
+        </tr>
+        <tr>
+          <th>Year Level</th>
+          <td>{{ $student->year_level ?: '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
 
-    <!-- OJT Summary Card -->
-    <div class="card">
-      <div class="card-header">
-        <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
-        </svg>
-        <h3 class="card-title">OJT Summary</h3>
-      </div>
-      
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">Assigned Office</div>
-          <div class="info-value">{{ $ojt->assigned_office ?? '—' }}</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label">Status</div>
-          <div class="info-value">
-            @if($ojt->ojt_status_overall ?? false)
-              <span class="status-badge">{{ $ojt->ojt_status_overall }}</span>
+  <div class="report-section">
+    <h2 class="section-title">OJT Summary</h2>
+    <table class="report-table">
+      <tbody>
+        <tr>
+          <th>Assigned Office</th>
+          <td>{{ $ojt->assigned_office ?? '—' }}</td>
+        </tr>
+        <tr>
+          <th>Status</th>
+          <td>
+            @if($status)
+              <span class="status-badge">{{ $status }}</span>
             @else
               —
             @endif
-          </div>
-        </div>
-      </div>
-
-      <!-- Training Hours Progress -->
-      <div class="progress-container">
-        <div class="progress-header">
-          <div class="progress-label">Training Hours</div>
-          <div class="progress-value">{{ $totalHours }} / {{ $required }} hours</div>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" style="width: {{ min($pct, 100) }}%"></div>
-        </div>
-        <div class="progress-text">{{ number_format($pct, 1) }}% completed • {{ $remaining }} hours remaining</div>
-      </div>
-    </div>
+          </td>
+        </tr>
+        <tr>
+          <th>Training Hours</th>
+          <td>{{ $totalHours }} / {{ $required }} hours</td>
+        </tr>
+        <tr>
+          <th>Completion</th>
+          <td>
+            {{ number_format($pct, 1) }}% completed
+            <span class="muted">({{ $remaining }} hours remaining)</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- OJT Details Card -->
-  <div class="card full-width-card">
-    <div class="card-header">
-      <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-      </svg>
-      <h3 class="card-title">OJT Details</h3>
-    </div>
-
-    <!-- Start and End Dates -->
-    <div class="dates-grid">
-      <div class="info-item">
-        <div class="info-label">Start Date</div>
-        <div class="info-value">{{ $ojt->ojt_start_date ?? '—' }}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">End Date</div>
-        <div class="info-value">{{ $ojt->ojt_end_date ?? '—' }}</div>
-      </div>
-    </div>
-
-    <!-- Supervisor and Coordinator -->
-    <div class="supervisors-grid">
-      <div class="info-item">
-        <div class="info-label">Supervisor</div>
-        <div class="info-value">{{ $ojt->supervisor_fname ?? '—' }}</div>
-      </div>
-      <div class="info-item">
-        <div class="info-label">Coordinator</div>
-        <div class="info-value">
-          {{ $ojt->coordinator_fname ?? '—' }}
-          @if(!empty($ojt?->coordinator_contact_number))
-            <br><small style="color: #6b7280;">({{ $ojt->coordinator_contact_number }})</small>
-          @endif
-        </div>
-      </div>
-    </div>
-
-    <!-- Skills -->
-    @if($ojt->skills_specialization ?? false)
-      <div class="info-item">
-        <div class="info-label">Skills & Specialization</div>
-        <div class="info-value">{{ $ojt->skills_specialization }}</div>
-      </div>
-    @endif
-
-    <!-- Remarks -->
-    @if($ojt->remarks ?? false)
-      <div class="info-item">
-        <div class="info-label">Remarks</div>
-        <div class="info-value">{{ $ojt->remarks }}</div>
-      </div>
-    @endif
+  <div class="report-section">
+    <h2 class="section-title">OJT Details</h2>
+    <table class="report-table">
+      <tbody>
+        <tr>
+          <th>Start Date</th>
+          <td>{{ $ojt->ojt_start_date ?? '—' }}</td>
+        </tr>
+        <tr>
+          <th>End Date</th>
+          <td>{{ $ojt->ojt_end_date ?? '—' }}</td>
+        </tr>
+        <tr>
+          <th>Supervisor</th>
+          <td>{{ $ojt->supervisor_fname ?? '—' }}</td>
+        </tr>
+        <tr>
+          <th>Coordinator</th>
+          <td>
+            {{ $ojt->coordinator_fname ?? '—' }}
+            @if(!empty($ojt?->coordinator_contact_number))
+              <span class="muted">({{ $ojt->coordinator_contact_number }})</span>
+            @endif
+          </td>
+        </tr>
+        <tr>
+          <th>Skills & Specialization</th>
+          <td>{{ $ojt->skills_specialization ?? '—' }}</td>
+        </tr>
+        <tr>
+          <th>Remarks</th>
+          <td>{{ $ojt->remarks ?? '—' }}</td>
+        </tr>
+      </tbody>
+    </table>
   </div>
 
-  <!-- Weekly Hours Breakdown Card -->
-  <div class="card full-width-card">
-    <div class="card-header">
-      <svg class="card-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-      </svg>
-      <h3 class="card-title">Weekly Hours Breakdown</h3>
-    </div>
-
-    <table class="weekly-table">
+  <div class="report-section">
+    <h2 class="section-title">Weekly Hours Breakdown</h2>
+    <table class="report-table report-table-wide">
       <thead>
         <tr>
           <th>Week</th>
@@ -367,7 +224,9 @@
             <td>{{ $w['days'] }}</td>
           </tr>
         @empty
-          <tr><td colspan="3" style="text-align:center; color: #6b7280;">No attendance within OJT window.</td></tr>
+          <tr>
+            <td colspan="3" class="muted">No attendance within OJT window.</td>
+          </tr>
         @endforelse
       </tbody>
     </table>

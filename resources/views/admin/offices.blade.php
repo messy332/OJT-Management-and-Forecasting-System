@@ -2,52 +2,41 @@
 
 @section('content')
 <div class="pt-4 pb-6 px-6">
-    <!-- Search Bar -->
-        <div class="mb-4">
-            <form method="GET" action="{{ route('admin.offices') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Search Input -->
-                <div>
-                    <div class="relative">
-                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                            </svg>
-                        </div>
-                        <input type="text" 
-                               id="search" 
-                               name="search" 
-                               value="{{ request('search') }}" 
-                               placeholder="Search offices by name or address..." 
-                               class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black focus:border-black hover:border-black">
-                    </div>
-                </div>
-
-                <!-- Status Filter -->
-                <div>
-                    <select id="status" name="status" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        <option value="">All Status</option>
-                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
-                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
-                    </select>
-                </div>
-            </form>
-        </div>
-
-        <!-- Manage Offices Title and Add Office Button -->
-        <div class="flex items-center mb-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex items-center mr-4">
+        <form method="GET" action="{{ route('admin.offices') }}" class="grid grid-cols-1 xl:grid-cols-5 gap-4 mb-4 items-center">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight flex items-center whitespace-nowrap">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-6">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                 </svg>
                 <span class="ml-3">Manage Offices</span>
             </h2>
-            <button onclick="openAddModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-flex items-center">
+            <button type="button" onclick="openAddModal()" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition inline-flex items-center justify-center whitespace-nowrap">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
                 <span>Add Office</span>
             </button>
-        </div>
+            <div>
+                <select id="status-filter" name="status" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Status</option>
+                    <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                    <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                </select>
+            </div>
+            <div>
+                <select id="supervisor-filter" name="supervisor_filter" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Supervisor States</option>
+                    <option value="assigned" {{ request('supervisor_filter') == 'assigned' ? 'selected' : '' }}>Assigned Supervisor</option>
+                    <option value="unassigned" {{ request('supervisor_filter') == 'unassigned' ? 'selected' : '' }}>Unassigned Supervisor</option>
+                </select>
+            </div>
+            <div>
+                <select id="capacity-filter" name="capacity_filter" onchange="this.form.submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <option value="">All Capacity</option>
+                    <option value="available" {{ request('capacity_filter') == 'available' ? 'selected' : '' }}>With Available Slots</option>
+                    <option value="full" {{ request('capacity_filter') == 'full' ? 'selected' : '' }}>Full Capacity</option>
+                </select>
+            </div>
+        </form>
 
         @if(session('success'))
             <div class="mb-6 bg-green-50 border border-green-200 rounded-lg p-4">
