@@ -20,7 +20,7 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
     - **Validates: Requirements 8.2, 8.3, 8.4, 8.5, 8.6, 8.8**
 
 
-- [~] 2. Register scanner routes in `routes/web.php`
+- [ ] 2. Register scanner routes in `routes/web.php`
   - Inside the existing `supervisor-or-admin` middleware group, add:
     - `GET /scanner` → `ScannerController@index` named `scanner.index`
     - `POST /scanner/validate` → `ScannerController@validate` named `scanner.validate`
@@ -29,7 +29,7 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
   - Add `use App\Http\Controllers\ScannerController;` import
   - _Requirements: 1.1, 1.2, 9.1–9.5, 9.7_
 
-- [~] 3. Implement `validate()` endpoint
+- [ ] 3. Implement `validate()` endpoint
   - Validate `student_id` input; call `parseStudentId()` and return 400 if null
   - Query `personal_information`, `school_information`, `ojt_infomation` for the student; return 404 if not found
   - Resolve supervisor office via `getSupervisorOffice()`; compare case-insensitively against `assigned_office`; return 403 with office name on mismatch
@@ -38,7 +38,7 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
   - Wrap DB calls in try/catch; log and return 500 on exception
   - _Requirements: 3.1–3.4, 4.1–4.5, 5.1–5.3, 9.1, 9.4–9.6_
 
-- [~] 4. Implement `timeIn()` endpoint
+- [ ] 4. Implement `timeIn()` endpoint
   - Validate and parse `student_id`; return 400 if invalid
   - Resolve supervisor office and validate student office match (same as `validate()`)
   - Call `getCurrentSession()`; return 400 with "Outside working hours" message if `null`
@@ -48,7 +48,7 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
   - Wrap DB calls in try/catch; log and return 500 on exception
   - _Requirements: 6.1–6.9, 5.1–5.3, 9.2, 9.4–9.6_
 
-- [~] 5. Implement `timeOut()` endpoint
+- [ ] 5. Implement `timeOut()` endpoint
   - Validate and parse `student_id`; return 400 if invalid
   - Resolve supervisor office and validate student office match
   - Call `getCurrentSession()`; return 400 if `null`
@@ -59,11 +59,11 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
   - Wrap DB calls in try/catch; log and return 500 on exception
   - _Requirements: 7.1–7.8, 5.1–5.3, 9.3–9.6_
 
-- [~] 6. Checkpoint — verify controller and routes
+- [ ] 6. Checkpoint — verify controller and routes
   - Ensure all tests pass, ask the user if questions arise.
 
 
-- [~] 7. Create `scanner.blade.php`
+- [ ] 7. Create `scanner.blade.php`
   - Create `resources/views/scanner.blade.php` extending the existing app layout
   - Two-column layout: left panel contains the `#qr-reader` div (html5-qrcode mount point) and a `#status-message` bar; right panel contains the "Today Attendance" card
   - Attendance card: student name/course/year placeholder elements (`#student-name`, `#student-course`), AM In/Out and PM In/Out display fields, Time In and Time Out buttons (both `disabled` by default)
@@ -71,7 +71,7 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
   - Ensure `<meta name="csrf-token">` is present (already in base layout — verify and document)
   - _Requirements: 2.1–2.3, 4.5_
 
-- [~] 8. Create `public/js/scanner.js` — core scanning
+- [ ] 8. Create `public/js/scanner.js` — core scanning
   - Implement `parseQrCode(raw)` — mirrors PHP logic: plain alphanumeric/hyphen/underscore string returned as-is; JSON parsed with `student_id` → `id` → `studentId` priority; returns `{ ok, studentId }` or `{ ok: false, error }`
   - Initialize `Html5QrcodeScanner` on `DOMContentLoaded`; configure `fps: 10`, `qrbox: 250`
   - Implement 2-second debounce: track `lastScanTime`; skip decode callback if `Date.now() - lastScanTime < 2000`
@@ -83,7 +83,7 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
     - **Property 1 (Req 8.8): Round-trip consistency** — for any valid plain-string ID, `parseQrCode(id).studentId === id`; for any JSON with a recognized key, result matches the key value
     - **Validates: Requirements 8.2, 8.3, 8.4, 8.5, 8.6, 8.8**
 
-- [~] 9. Implement `scanner.js` — UI update and button logic
+- [ ] 9. Implement `scanner.js` — UI update and button logic
   - Implement `renderStudent(data)` — populates `#student-name`, `#student-course`, AM/PM time fields from `data.student` and `data.dtr`
   - Implement `updateButtons(dtr, session)` — applies the enable/disable rules from the design's button table; disables both buttons when `session` is `null`
   - Implement `showStatus(msg)` — updates `#status-message` text
@@ -91,14 +91,14 @@ Replace the Python desktop QR scanner with a browser-based attendance scanner in
   - On error response: show `error` field in `#status-message`, disable both buttons, clear student card
   - _Requirements: 3.2–3.4, 4.1–4.5, 5.3, 6.1–6.2, 6.7–6.8, 7.1–7.2, 7.6–7.7_
 
-- [~] 10. Implement `scanner.js` — Time In / Time Out button handlers
+- [ ] 10. Implement `scanner.js` — Time In / Time Out button handlers
   - Attach click handler to Time In button: POST to `/scanner/time-in` with `student_id` and CSRF token header; on 200 call `renderStudent` with updated `dtr` and `showStatus(message)`; on error show `error` in status bar
   - Attach click handler to Time Out button: POST to `/scanner/time-out` with same pattern
   - Disable the clicked button immediately on click to prevent double-submit; re-enable on error
   - After a successful time-in or time-out, call `updateButtons` with the refreshed DTR and current session
   - _Requirements: 6.3–6.6, 6.9, 7.3–7.5, 7.8, 9.7_
 
-- [~] 11. Final checkpoint — end-to-end wiring
+- [ ] 11. Final checkpoint — end-to-end wiring
   - Ensure all tests pass, ask the user if questions arise.
 
 ## Notes

@@ -890,6 +890,11 @@ class AdminController extends Controller
         // Update the record (model will auto-calculate statuses and hours)
         $dtr->update($updateData);
 
+        $redirectStudent = $request->input('redirect_student');
+        if ($redirectStudent) {
+            return redirect()->route('admin.student.attendance', $redirectStudent)->with('success', 'DTR record updated successfully!');
+        }
+
         return redirect()->route('admin.attendance')->with('success', 'DTR record updated successfully!');
     }
 
@@ -1955,11 +1960,17 @@ class AdminController extends Controller
     public function deleteDTR($dtrId)
     {
         $dtr = DailyTimeRecord::findOrFail($dtrId);
+        $studentId = $dtr->student_id;
         $studentName = $dtr->personalInformation 
             ? $dtr->personalInformation->fname . ' ' . $dtr->personalInformation->lname 
             : 'Unknown Student';
         
         $dtr->delete();
+
+        $redirectStudent = request()->input('redirect_student');
+        if ($redirectStudent) {
+            return redirect()->route('admin.student.attendance', $redirectStudent)->with('success', "Attendance record for {$studentName} deleted successfully!");
+        }
 
         return redirect()->route('admin.attendance')->with('success', "Attendance record for {$studentName} deleted successfully!");
     }

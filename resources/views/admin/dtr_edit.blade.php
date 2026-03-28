@@ -21,7 +21,7 @@
                             </p>
                         </div>
                     </div>
-                    <a href="{{ route('admin.attendance') }}" 
+                    <a href="{{ request('redirect_student') ? route('admin.student.attendance', request('redirect_student')) : route('admin.attendance') }}" 
                        class="inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
@@ -38,6 +38,9 @@
                 <form method="POST" action="{{ route('admin.dtr.update', $dtr->id) }}">
                     @csrf
                     @method('PUT')
+                    @if(request('redirect_student'))
+                        <input type="hidden" name="redirect_student" value="{{ request('redirect_student') }}">
+                    @endif
 
                     <!-- Student Info (Read-only) -->
                     <div class="mb-6 p-4 bg-gray-50 rounded-lg">
@@ -174,7 +177,7 @@
 
                     <!-- Action Buttons -->
                     <div class="flex items-center justify-end space-x-3">
-                        <a href="{{ route('admin.attendance') }}" 
+                        <a href="{{ request('redirect_student') ? route('admin.student.attendance', request('redirect_student')) : route('admin.attendance') }}" 
                            class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors duration-200">
                             Cancel
                         </a>
