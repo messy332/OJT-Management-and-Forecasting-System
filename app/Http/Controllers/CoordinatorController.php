@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User;
 use App\Models\Role;
@@ -21,6 +22,11 @@ class CoordinatorController extends Controller
 {
     private function deleteStudentRecord(PersonalInformation $personal): void
     {
+        OjtInfomation::where('student_id', $personal->student_id)
+            ->pluck('memo_attachment_path')
+            ->filter()
+            ->each(fn ($path) => Storage::disk('public')->delete($path));
+
         if ($personal->email) {
             $studentRole = Role::where('slug', 'ojt_student')->first();
             if ($studentRole) {
@@ -31,6 +37,27 @@ class CoordinatorController extends Controller
         }
 
         $personal->delete();
+    }
+
+    private function storeMemoAttachment(?\Illuminate\Http\UploadedFile $file, ?string $existingPath = null): array
+    {
+        if (!$file) {
+            return [
+                'path' => $existingPath,
+                'name' => $existingPath ? basename($existingPath) : null,
+            ];
+        }
+
+        if ($existingPath) {
+            Storage::disk('public')->delete($existingPath);
+        }
+
+        $storedPath = $file->store('student-memos', 'public');
+
+        return [
+            'path' => $storedPath,
+            'name' => $file->getClientOriginalName(),
+        ];
     }
 
     /**
@@ -387,6 +414,7 @@ class CoordinatorController extends Controller
             'ojt_end_date' => 'nullable|date',
             'required_ojt_hours' => 'nullable|integer|min:0',
             'skills_specialization' => 'nullable|string',
+            'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ]);
         
         \Log::info('Validation passed, creating student', [
@@ -454,6 +482,7 @@ class CoordinatorController extends Controller
             // Create OJT Information
             // Coordinator assigns student to HTE Admin
             // HTE Admin will later assign to supervisor
+            $memoAttachment = $this->storeMemoAttachment($request->file('memo_attachment'));
             $ojt = OjtInfomation::create([
                 'ojt_id' => $nextOjtId,
                 'student_id' => $validated['student_id'],
@@ -467,6 +496,8 @@ class CoordinatorController extends Controller
                 'ojt_status' => $validated['ojt_status'],
                 'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
                 'skills_specialization' => $validated['skills_specialization'] ?? null,
+                'memo_attachment_path' => $memoAttachment['path'],
+                'memo_attachment_name' => $memoAttachment['name'],
                 'ojt_start_date' => $validated['ojt_start_date'] ?? now(),
                 'ojt_end_date' => $validated['ojt_end_date'] ?? null,
             ]);
@@ -621,6 +652,7 @@ class CoordinatorController extends Controller
             'coordinator_contact_number' => 'nullable|string|max:11',
             'skills_specialization' => 'nullable|string|max:100',
             'ojt_status' => 'required|in:Pending,Ongoing,Completed',
+            'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ]);
         
         try {
@@ -661,7 +693,7 @@ class CoordinatorController extends Controller
             ]);
             
             // Update OJT Information
-            $ojt->update([
+            $ojtUpdateData = [
                 'student_id' => $validated['student_id'],
                 'assigned_office' => $validated['assigned_office'] ?? null,
                 'required_ojt_hours' => $validated['required_ojt_hours'] ?? 486,
@@ -674,7 +706,15 @@ class CoordinatorController extends Controller
                 'coordinator_contact_number' => $validated['coordinator_contact_number'] ?? null,
                 'skills_specialization' => $validated['skills_specialization'] ?? null,
                 'ojt_status' => $validated['ojt_status'],
-            ]);
+            ];
+
+            if ($request->hasFile('memo_attachment')) {
+                $memoAttachment = $this->storeMemoAttachment($request->file('memo_attachment'), $ojt->memo_attachment_path);
+                $ojtUpdateData['memo_attachment_path'] = $memoAttachment['path'];
+                $ojtUpdateData['memo_attachment_name'] = $memoAttachment['name'];
+            }
+
+            $ojt->update($ojtUpdateData);
             
             // Update User record name and email if they changed
             $fullName = $validated['fname'] . ' ' . $validated['lname'];

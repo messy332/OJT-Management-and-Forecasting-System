@@ -53,19 +53,46 @@
       </nav>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Search and Filters -->
     <div class="mb-4">
-      <form method="GET" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="w-full">
-        <div class="relative">
+      <form method="GET" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
           </div>
           <input type="text" name="q" value="<?php echo e(request('q')); ?>" 
-                 placeholder="Search by name, student ID, or course..." 
-                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                 placeholder="Search student..." 
+                 class="block w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
         </div>
+        <select name="gender" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Gender</option>
+          <?php $__currentLoopData = ($filterOptions['genders'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $gender): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <option value="<?php echo e($gender); ?>" <?php echo e(request('gender') === $gender ? 'selected' : ''); ?>><?php echo e($gender); ?></option>
+          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </select>
+        <select name="year_level" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Year</option>
+          <?php $__currentLoopData = ($filterOptions['year_levels'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $yearLevel): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <option value="<?php echo e($yearLevel); ?>" <?php echo e(request('year_level') === $yearLevel ? 'selected' : ''); ?>><?php echo e($yearLevel); ?></option>
+          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </select>
+        <select name="student_type" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Types</option>
+          <?php $__currentLoopData = ($filterOptions['student_types'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $studentType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <option value="<?php echo e($studentType); ?>" <?php echo e(request('student_type') === $studentType ? 'selected' : ''); ?>><?php echo e($studentType); ?></option>
+          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </select>
+        <select name="ojt_status" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All OJT Status</option>
+          <?php $__currentLoopData = ($filterOptions['ojt_statuses'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ojtStatus): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+            <option value="<?php echo e($ojtStatus); ?>" <?php echo e(request('ojt_status') === $ojtStatus ? 'selected' : ''); ?>><?php echo e($ojtStatus); ?></option>
+          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+        </select>
+        <?php if(request()->hasAny(['q', 'gender', 'year_level', 'student_type', 'ojt_status'])): ?>
+          <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
+        <?php endif; ?>
       </form>
     </div>
 
@@ -201,7 +228,7 @@
 
       <!-- Modal panel -->
       <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-4xl sm:w-full">
-        <form method="POST" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.store') : route('students.personal.store')); ?>">
+        <form method="POST" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.store') : route('students.personal.store')); ?>" enctype="multipart/form-data">
           <?php echo csrf_field(); ?>
           <!-- Modal Header -->
           <div class="bg-white px-6 py-4 border-b border-gray-200">
@@ -347,11 +374,12 @@ unset($__errorArgs, $__bag); ?>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Year Level <span class="text-red-500">*</span></label>
-                  <select name="year_level" required 
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">Select Year Level</option>
-                    <option value="4th Year">4th Year</option>
+                  <input type="hidden" name="year_level" value="4th Year">
+                  <select disabled 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none">
+                    <option value="4th Year" selected>4th Year</option>
                   </select>
+                  <p class="mt-1 text-xs text-gray-500">Year level is fixed to 4th Year.</p>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -395,7 +423,7 @@ unset($__errorArgs, $__bag); ?>
             <div class="mb-6">
               <h4 class="text-md font-medium text-gray-900 mb-4">OJT Information</h4>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="md:col-span-2">
+                <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Office <span class="text-red-500">*</span></label>
                   <?php if(request()->routeIs('coordinator.*')): ?>
                     
@@ -427,6 +455,22 @@ unset($__errorArgs, $__bag); ?>
                       <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                     </div>
                   <?php endif; ?>
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Memo Attachment</label>
+                  <input name="memo_attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                         class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                  <p class="mt-1 text-xs text-gray-500">Optional. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                  <?php $__errorArgs = ['memo_attachment'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                    <p class="mt-1 text-sm text-red-600"><?php echo e($message); ?></p>
+                  <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Skills Specialization <span class="text-red-500">*</span></label>
@@ -472,18 +516,25 @@ unset($__errorArgs, $__bag); ?>
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Assign to HTE Admin <span class="text-gray-400 text-xs">(Optional)</span></label>
-                  <select name="hte_admin_fname" 
+                  <?php
+                    $hteAdmins = \App\Models\User::whereHas('role', function($q) {
+                        $q->where('slug', 'hte_admin');
+                    })->where('is_active', true)->orderBy('name')->get();
+                    $officeHteAdminMap = \App\Models\Office::with('createdByHteAdmin')
+                        ->get()
+                        ->filter(fn ($office) => !empty($office->name) && !empty(optional($office->createdByHteAdmin)->name))
+                        ->mapWithKeys(fn ($office) => [$office->name => $office->createdByHteAdmin->name]);
+                    $selectedHteAdmin = old('hte_admin_fname');
+                  ?>
+                  <select name="hte_admin_fname" data-auto-hte-select
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                     <option value="">Select HTE Admin</option>
-                    <?php
-                      $hteAdmins = \App\Models\User::whereHas('role', function($q) {
-                          $q->where('slug', 'hte_admin');
-                      })->where('is_active', true)->get();
-                    ?>
                     <?php $__currentLoopData = $hteAdmins; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $hteAdmin): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                      <option value="<?php echo e($hteAdmin->name); ?>"><?php echo e($hteAdmin->name); ?></option>
+                      <option value="<?php echo e($hteAdmin->name); ?>" <?php echo e($selectedHteAdmin === $hteAdmin->name ? 'selected' : ''); ?>><?php echo e($hteAdmin->name); ?></option>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                   </select>
+                  <p class="mt-1 text-xs text-gray-500">This will auto-select when the chosen office already belongs to an HTE Admin.</p>
+                  <script type="application/json" data-office-hte-map><?php echo json_encode($officeHteAdminMap, 15, 512) ?></script>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -575,6 +626,40 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+function loadOfficeHteAdminMap(form) {
+    const mapScript = form.querySelector('script[data-office-hte-map]');
+
+    if (!mapScript) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(mapScript.textContent || '{}');
+    } catch (error) {
+        return {};
+    }
+}
+
+function syncAutoHteAdmin(form) {
+    const officeSelect = form.querySelector('select[name="assigned_office"]');
+    const customOfficeInput = form.querySelector('input[name="assigned_office_other"]');
+    const hteSelect = form.querySelector('select[name="hte_admin_fname"][data-auto-hte-select]');
+
+    if (!officeSelect || !hteSelect) {
+        return;
+    }
+
+    const officeMap = loadOfficeHteAdminMap(form);
+    const selectedOffice = officeSelect.value === 'Other'
+        ? (customOfficeInput ? customOfficeInput.value.trim() : '')
+        : officeSelect.value;
+    const mappedHteAdmin = officeMap[selectedOffice];
+
+    if (mappedHteAdmin) {
+        hteSelect.value = mappedHteAdmin;
+    }
+}
+
 // Age calculation function for Alpine.js
 window.calculateAge = function(dateOfBirth) {
     if (!dateOfBirth) return '';
@@ -634,6 +719,23 @@ document.addEventListener('DOMContentLoaded', function() {
     const forms = document.querySelectorAll('form[action*="students"]');
     
     forms.forEach(form => {
+        const assignedOffice = form.querySelector('select[name="assigned_office"]');
+        const customOffice = form.querySelector('input[name="assigned_office_other"]');
+
+        if (assignedOffice) {
+            assignedOffice.addEventListener('change', function() {
+                syncAutoHteAdmin(form);
+            });
+        }
+
+        if (customOffice) {
+            customOffice.addEventListener('input', function() {
+                syncAutoHteAdmin(form);
+            });
+        }
+
+        syncAutoHteAdmin(form);
+
         // Real-time validation on input
         const inputs = form.querySelectorAll('input[type="text"], input[type="email"], input[type="number"]');
         

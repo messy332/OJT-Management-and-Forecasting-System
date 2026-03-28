@@ -13,6 +13,7 @@ use App\Models\Office;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Http\Request;
 
@@ -20,6 +21,11 @@ class StudentsController extends Controller
 {
     private function deleteStudentRecord(PersonalInformation $personal): void
     {
+        OjtInfomation::where('student_id', $personal->student_id)
+            ->pluck('memo_attachment_path')
+            ->filter()
+            ->each(fn ($path) => Storage::disk('public')->delete($path));
+
         if ($personal->email) {
             $studentRole = Role::where('slug', 'ojt_student')->first();
             if ($studentRole) {
@@ -73,6 +79,27 @@ class StudentsController extends Controller
         $lastName = preg_replace('/[^a-z0-9]/', '', $lastName);
 
         return $firstName . $lastName;
+    }
+
+    private function storeMemoAttachment(?\Illuminate\Http\UploadedFile $file, ?string $existingPath = null): array
+    {
+        if (!$file) {
+            return [
+                'path' => $existingPath,
+                'name' => $existingPath ? basename($existingPath) : null,
+            ];
+        }
+
+        if ($existingPath) {
+            Storage::disk('public')->delete($existingPath);
+        }
+
+        $storedPath = $file->store('student-memos', 'public');
+
+        return [
+            'path' => $storedPath,
+            'name' => $file->getClientOriginalName(),
+        ];
     }
 
     public function ojtIndex()
@@ -145,6 +172,7 @@ class StudentsController extends Controller
         $yearLevel = trim((string) request('year_level', ''));
         $studentType = trim((string) request('student_type', ''));
         $ojtStatus = trim((string) request('ojt_status', ''));
+        $assignedStudentIds = collect();
 
         // Build base query
         $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
@@ -526,13 +554,15 @@ class StudentsController extends Controller
             'coordinator_contact_number' => 'nullable|string|max:25',
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
             'hte_admin_fname' => 'nullable|string|max:100',
+            'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ]);
 
         try {
-            DB::transaction(function () use ($validated) {
+            DB::transaction(function () use ($validated, $request) {
                 $user = Auth::user();
                 $assignedOffice = $this->resolveAssignedOfficeValue($validated);
                 $hteAdminName = $this->resolveHteAdminName($assignedOffice, $validated['hte_admin_fname'] ?? null);
+                $memoAttachment = $this->storeMemoAttachment($request->file('memo_attachment'));
 
             // If a supervisor is creating the student, use the provided supervisor name
             // (they can set their preferred name in the form)
@@ -594,6 +624,8 @@ class StudentsController extends Controller
             $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
             $oi->skills_specialization = $validated['skills_specialization'];
             $oi->ojt_status = $validated['ojt_status'];
+            $oi->memo_attachment_path = $memoAttachment['path'];
+            $oi->memo_attachment_name = $memoAttachment['name'];
             $oi->register_at = now();
             $oi->school_id = $nextSchoolId;
             $oi->save();
@@ -752,6 +784,7 @@ class StudentsController extends Controller
             'coordinator_fname' => ['nullable','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
             'coordinator_contact_number' => 'nullable|string|max:25',
             'skills_specialization' => 'nullable|string|max:40',
+            'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ]);
 
         // Custom validation for OJT dates
@@ -823,6 +856,9 @@ class StudentsController extends Controller
             $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
             $ojt->skills_specialization = $validated['skills_specialization'] ?? null;
             $ojt->ojt_status = $validated['ojt_status'] ?? 'Pending';
+            $memoAttachment = $this->storeMemoAttachment($request->file('memo_attachment'));
+            $ojt->memo_attachment_path = $memoAttachment['path'];
+            $ojt->memo_attachment_name = $memoAttachment['name'];
             $ojt->register_at = now();
             $ojt->save();
             
@@ -866,6 +902,11 @@ class StudentsController extends Controller
             }
             if (array_key_exists('ojt_status', $validated)) {
                 $ojt->ojt_status = !empty($validated['ojt_status']) ? $validated['ojt_status'] : $ojt->ojt_status;
+            }
+            if ($request->hasFile('memo_attachment')) {
+                $memoAttachment = $this->storeMemoAttachment($request->file('memo_attachment'), $ojt->memo_attachment_path);
+                $ojt->memo_attachment_path = $memoAttachment['path'];
+                $ojt->memo_attachment_name = $memoAttachment['name'];
             }
             // Remarks are no longer editable from this form
             // Do not touch hours_rendered (auto-managed)

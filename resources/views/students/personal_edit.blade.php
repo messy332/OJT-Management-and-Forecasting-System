@@ -40,7 +40,7 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 </style>
-        <form id="edit-student-form" method="POST" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.update', $personal->per_id) : route('students.update', $personal->per_id) }}" class="space-y-8">
+        <form id="edit-student-form" method="POST" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.update', $personal->per_id) : route('students.update', $personal->per_id) }}" class="space-y-8" enctype="multipart/form-data">
           @csrf
           @method('PUT')
 
@@ -260,7 +260,7 @@
           <div id="section-ojt">
             <h3 class="text-lg font-semibold mb-3">OJT Information</h3>
             <div class="grid grid-cols-4 gap-4">
-              <div class="col-span-2">
+              <div>
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
                 @php
                   $standardOffices = ['MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'];
@@ -309,6 +309,22 @@
                   Only Admin can assign/change student offices
                 </p>
                 @endif
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700">Memo Attachment</label>
+                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full border rounded px-3 py-2" />
+                <p class="text-xs text-gray-500 mt-1">Optional. Upload a new file to replace the current memo. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                @if(optional($ojt)->memo_attachment_path)
+                  <p class="mt-2 text-sm text-blue-600">
+                    Current file:
+                    <a href="{{ asset('storage/' . $ojt->memo_attachment_path) }}" target="_blank" class="underline hover:text-blue-800">
+                      {{ $ojt->memo_attachment_name ?: basename($ojt->memo_attachment_path) }}
+                    </a>
+                  </p>
+                @endif
+                @error('memo_attachment')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>

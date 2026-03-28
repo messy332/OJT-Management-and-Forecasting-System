@@ -38,7 +38,7 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 </style>
-        <form id="edit-student-form" method="POST" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.update', $personal->per_id) : route('students.update', $personal->per_id)); ?>" class="space-y-8">
+        <form id="edit-student-form" method="POST" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.update', $personal->per_id) : route('students.update', $personal->per_id)); ?>" class="space-y-8" enctype="multipart/form-data">
           <?php echo csrf_field(); ?>
           <?php echo method_field('PUT'); ?>
 
@@ -384,7 +384,7 @@ unset($__errorArgs, $__bag); ?>
           <div id="section-ojt">
             <h3 class="text-lg font-semibold mb-3">OJT Information</h3>
             <div class="grid grid-cols-4 gap-4">
-              <div class="col-span-2">
+              <div>
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
                 <?php
                   $standardOffices = ['MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'];
@@ -447,6 +447,30 @@ unset($__errorArgs, $__bag); ?>
                   Only Admin can assign/change student offices
                 </p>
                 <?php endif; ?>
+              </div>
+              <div>
+                <label class="block text-sm text-gray-700">Memo Attachment</label>
+                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full border rounded px-3 py-2" />
+                <p class="text-xs text-gray-500 mt-1">Optional. Upload a new file to replace the current memo. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                <?php if(optional($ojt)->memo_attachment_path): ?>
+                  <p class="mt-2 text-sm text-blue-600">
+                    Current file:
+                    <a href="<?php echo e(asset('storage/' . $ojt->memo_attachment_path)); ?>" target="_blank" class="underline hover:text-blue-800">
+                      <?php echo e($ojt->memo_attachment_name ?: basename($ojt->memo_attachment_path)); ?>
+
+                    </a>
+                  </p>
+                <?php endif; ?>
+                <?php $__errorArgs = ['memo_attachment'];
+$__bag = $errors->getBag($__errorArgs[1] ?? 'default');
+if ($__bag->has($__errorArgs[0])) :
+if (isset($message)) { $__messageOriginal = $message; }
+$message = $__bag->first($__errorArgs[0]); ?>
+                  <p class="mt-1 text-sm text-red-600"><?php echo e($message); ?></p>
+                <?php unset($message);
+if (isset($__messageOriginal)) { $message = $__messageOriginal; }
+endif;
+unset($__errorArgs, $__bag); ?>
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>

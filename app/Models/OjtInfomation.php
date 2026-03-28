@@ -32,6 +32,8 @@ class OjtInfomation extends Model
         'coordinator_contact_number',
         'skills_specialization',
         'ojt_status',
+        'memo_attachment_path',
+        'memo_attachment_name',
         'register_at',
         'school_id',
         'created_at',

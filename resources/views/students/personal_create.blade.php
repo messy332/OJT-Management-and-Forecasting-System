@@ -20,7 +20,7 @@
           </div>
         @endif
 
-        <form id="add-student-form" method="POST" action="{{ route('students.personal.store') }}" class="space-y-8" x-data="{ assignedOffice: '{{ old('assigned_office', '') }}' }">
+        <form id="add-student-form" method="POST" action="{{ route('students.personal.store') }}" class="space-y-8" x-data="{ assignedOffice: '{{ old('assigned_office', '') }}' }" enctype="multipart/form-data">
           <style>
             /* Hide server-side per-field errors; client errors use .client-error */
             .mt-1.text-sm.text-red-600:not(.client-error) { display: none; }
@@ -304,6 +304,14 @@
                 </select>
                 <p class="mt-1 text-xs text-gray-500">Status will be automatically updated based on start date. Admin can override if needed.</p>
                 @error('ojt_status')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+              <div class="col-span-2">
+                <label class="block text-sm text-gray-700">Memo Attachment</label>
+                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full border rounded px-3 py-2" />
+                <p class="mt-1 text-xs text-gray-500">Optional. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                @error('memo_attachment')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
