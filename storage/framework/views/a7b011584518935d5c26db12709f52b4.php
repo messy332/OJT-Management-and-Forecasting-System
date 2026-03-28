@@ -286,27 +286,22 @@
                                     <div class="text-sm text-gray-600"><?php echo e($record->remarks ?? '—'); ?></div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <div class="flex items-center justify-center space-x-2">
+                                    <div class="flex items-center justify-center space-x-3">
                                         <a href="<?php echo e(route('admin.dtr.edit', $record->id)); ?>?redirect_student=<?php echo e($student->student_id); ?>"
-                                           class="inline-flex items-center p-1.5 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition-colors"
+                                           class="inline-flex items-center justify-center text-blue-600 hover:text-blue-800 transition-colors duration-200"
                                            title="Edit">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                             </svg>
                                         </a>
-                                        <form method="POST" action="<?php echo e(route('admin.dtr.delete', $record->id)); ?>"
-                                              onsubmit="return confirm('Delete this attendance record?')" class="inline">
-                                            <?php echo csrf_field(); ?>
-                                            <?php echo method_field('DELETE'); ?>
-                                            <input type="hidden" name="redirect_student" value="<?php echo e($student->student_id); ?>">
-                                            <button type="submit"
-                                                    class="inline-flex items-center p-1.5 bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
-                                                    title="Delete">
-                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <button type="button"
+                                                onclick="openDeleteModal(<?php echo e($record->id); ?>, <?php echo \Illuminate\Support\Js::from($student->fname . ' ' . $student->lname)->toHtml() ?>, <?php echo \Illuminate\Support\Js::from(\Carbon\Carbon::parse($record->date)->format('M d, Y'))->toHtml() ?>)"
+                                                class="inline-flex items-center justify-center text-red-600 hover:text-red-800 transition-colors duration-200"
+                                                title="Delete">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                 </svg>
-                                            </button>
-                                        </form>
+                                        </button>
                                     </div>
                                 </td>
                             </tr>
@@ -333,6 +328,69 @@
         </div>
     </div>
 </div>
+
+<div id="deleteAttendanceModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl max-w-md w-full">
+        <div class="p-6">
+            <div class="flex items-center justify-center w-12 h-12 mx-auto bg-red-100 rounded-full mb-4">
+                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Delete Attendance Record</h3>
+            <p class="text-sm text-gray-600 text-center mb-2">
+                You are about to delete the attendance record for <strong id="deleteAttendanceStudent"></strong>.
+            </p>
+            <p class="text-sm text-gray-500 text-center mb-6">
+                Record date: <span id="deleteAttendanceDate" class="font-medium text-gray-700"></span>
+            </p>
+
+            <form id="deleteAttendanceForm" method="POST" action="">
+                <?php echo csrf_field(); ?>
+                <?php echo method_field('DELETE'); ?>
+                <input type="hidden" name="redirect_student" value="<?php echo e($student->student_id); ?>">
+                <div class="flex gap-3">
+                    <button type="button"
+                            onclick="closeDeleteModal()"
+                            class="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            class="flex-1 px-4 py-2.5 bg-red-600 text-white font-medium rounded-lg hover:bg-red-700 transition-colors">
+                        Delete
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function openDeleteModal(recordId, studentName, recordDate) {
+    document.getElementById('deleteAttendanceStudent').textContent = studentName;
+    document.getElementById('deleteAttendanceDate').textContent = recordDate;
+    document.getElementById('deleteAttendanceForm').action = `/admin/dtr/${encodeURIComponent(recordId)}`;
+    document.getElementById('deleteAttendanceModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeDeleteModal() {
+    document.getElementById('deleteAttendanceModal').classList.add('hidden');
+    document.body.style.overflow = 'auto';
+}
+
+document.addEventListener('keydown', function(event) {
+    if (event.key === 'Escape') {
+        closeDeleteModal();
+    }
+});
+
+document.getElementById('deleteAttendanceModal').addEventListener('click', function(event) {
+    if (event.target === this) {
+        closeDeleteModal();
+    }
+});
+</script>
 <?php $__env->stopSection(); ?>
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/admin/student_attendance_view.blade.php ENDPATH**/ ?>
