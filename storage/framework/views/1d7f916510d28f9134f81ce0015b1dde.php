@@ -173,7 +173,7 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                                 </svg>
                                             </button>
-                                            <button onclick="deleteOffice(<?php echo e($office->id); ?>, '<?php echo e($office->name); ?>')" class="text-red-600 hover:text-red-900 transition-colors duration-200">
+                                            <button onclick='openDeleteModal(<?php echo e($office->id); ?>, <?php echo json_encode($office->name, 15, 512) ?>)' class="text-red-600 hover:text-red-900 transition-colors duration-200">
                                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                                 </svg>
@@ -313,9 +313,38 @@
     </div>
 </div>
 
+<!-- Delete Office Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-24 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+        <div class="mt-3">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
+                <svg class="h-6 w-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"></path>
+                </svg>
+            </div>
+            <div class="mt-4 text-center">
+                <h3 class="text-lg font-medium text-gray-900">Delete Office</h3>
+                <p class="mt-2 text-sm text-gray-600">
+                    Are you sure you want to delete <span id="deleteOfficeName" class="font-semibold text-gray-900"></span>?
+                </p>
+                <p class="mt-1 text-sm text-red-600">This action cannot be undone.</p>
+            </div>
+            <div class="mt-6 flex justify-center gap-3">
+                <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition-colors duration-200">
+                    Cancel
+                </button>
+                <button type="button" id="confirmDeleteButton" class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 transition-colors duration-200">
+                    Delete
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 // CSRF Token
 const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+let officeToDelete = null;
 
 function openAddModal() {
     document.getElementById('modalTitle').textContent = 'Add New Office';
@@ -418,28 +447,44 @@ function viewOffice(officeId) {
     });
 }
 
-function deleteOffice(officeId, officeName) {
-    if (confirm(`Are you sure you want to delete "${officeName}"? This action cannot be undone.`)) {
-        fetch(`/admin/offices/${officeId}`, {
-            method: 'DELETE',
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': csrfToken
-            }
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert(data.message || 'Error deleting office');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error deleting office');
-        });
+function openDeleteModal(officeId, officeName) {
+    officeToDelete = officeId;
+    document.getElementById('deleteOfficeName').textContent = `"${officeName}"`;
+    document.getElementById('deleteModal').classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    officeToDelete = null;
+    document.getElementById('deleteModal').classList.add('hidden');
+}
+
+function deleteOffice() {
+    if (!officeToDelete) {
+        return;
     }
+
+    fetch(`/admin/offices/${officeToDelete}`, {
+        method: 'DELETE',
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrfToken
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            location.reload();
+        } else {
+            alert(data.message || 'Error deleting office');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error deleting office');
+    })
+    .finally(() => {
+        closeDeleteModal();
+    });
 }
 
 function closeModal() {
@@ -504,6 +549,14 @@ document.getElementById('viewModal').addEventListener('click', function(e) {
         closeViewModal();
     }
 });
+
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeDeleteModal();
+    }
+});
+
+document.getElementById('confirmDeleteButton').addEventListener('click', deleteOffice);
 </script>
 <?php $__env->stopSection(); ?>
 
