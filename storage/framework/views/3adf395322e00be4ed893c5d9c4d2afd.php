@@ -77,7 +77,7 @@
                             </li>
                             <li>
                                 <a href="<?php echo e(route('students.personal.index')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('students.personal.*') ? 'bg-slate-200' : ''); ?>">
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('students.*') ? 'bg-slate-200' : ''); ?>">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -168,7 +168,7 @@
                             </li>
                             <li>
                                 <a href="<?php echo e(route('students.personal.index')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('students.personal.*') ? 'bg-slate-200' : ''); ?>">
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('students.*') ? 'bg-slate-200' : ''); ?>">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"

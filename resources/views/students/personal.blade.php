@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6" x-data="{ showAddModal: false, showErrorModal: {{ $errors->any() ? 'true' : 'false' }} }">
+<div class="py-6" x-data="{ showAddModal: false }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <!-- Navigation Tabs -->
     <div class="mb-2">
@@ -55,19 +55,46 @@
       </nav>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Search and Filters -->
     <div class="mb-4">
-      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index') }}" class="w-full">
-        <div class="relative">
+      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index') }}" class="flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
           </div>
           <input type="text" name="q" value="{{ request('q') }}" 
-                 placeholder="Search by name, student ID, or course..." 
-                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                 placeholder="Search student..." 
+                 class="block w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
         </div>
+        <select name="gender" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Gender</option>
+          @foreach(($filterOptions['genders'] ?? []) as $gender)
+            <option value="{{ $gender }}" {{ request('gender') === $gender ? 'selected' : '' }}>{{ $gender }}</option>
+          @endforeach
+        </select>
+        <select name="year_level" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Year</option>
+          @foreach(($filterOptions['year_levels'] ?? []) as $yearLevel)
+            <option value="{{ $yearLevel }}" {{ request('year_level') === $yearLevel ? 'selected' : '' }}>{{ $yearLevel }}</option>
+          @endforeach
+        </select>
+        <select name="student_type" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Types</option>
+          @foreach(($filterOptions['student_types'] ?? []) as $studentType)
+            <option value="{{ $studentType }}" {{ request('student_type') === $studentType ? 'selected' : '' }}>{{ $studentType }}</option>
+          @endforeach
+        </select>
+        <select name="ojt_status" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All OJT Status</option>
+          @foreach(($filterOptions['ojt_statuses'] ?? []) as $ojtStatus)
+            <option value="{{ $ojtStatus }}" {{ request('ojt_status') === $ojtStatus ? 'selected' : '' }}>{{ $ojtStatus }}</option>
+          @endforeach
+        </select>
+        @if(request()->hasAny(['q', 'gender', 'year_level', 'student_type', 'ojt_status']))
+          <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index') }}" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
+        @endif
       </form>
     </div>
 
@@ -94,17 +121,6 @@
     </div>
 
 {{-- Main Content --}}
-        @if (session('status'))
-          <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div class="flex items-center">
-              <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span class="text-green-700 font-medium">{{ session('status') }}</span>
-            </div>
-          </div>
-        @endif
-
         <!-- Student Records Table -->
         <div class="overflow-x-auto border-t border-gray-300 pt-2">
           <table class="min-w-full divide-y divide-gray-200">
@@ -153,10 +169,10 @@
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                           <span class="sr-only">Edit</span>
                         </a>
-                        <form action="{{ route('coordinator.students.destroy', $p->per_id) }}" method="POST" class="inline">
+                        <form id="delete-student-{{ $p->per_id }}" action="{{ route('coordinator.students.destroy', $p->per_id) }}" method="POST" class="inline">
                           @csrf
                           @method('DELETE')
-                          <button type="submit" class="text-red-600 hover:text-red-800" title="Delete" onclick="return confirm('Delete this student? This will remove related records due to cascading FKs.')">
+                          <button type="button" class="text-red-600 hover:text-red-800" title="Delete" onclick="openRecordDeleteModal('delete-student-{{ $p->per_id }}', 'Delete this student? This will also remove related records linked to this profile.')">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                             <span class="sr-only">Delete</span>
                           </button>
@@ -169,10 +185,10 @@
                           <span class="sr-only">Edit</span>
                         </a>
                         @if(auth()->user()->isAdmin())
-                          <form action="{{ route('students.destroy', $p->per_id) }}" method="POST" class="inline">
+                          <form id="delete-student-{{ $p->per_id }}" action="{{ route('students.destroy', $p->per_id) }}" method="POST" class="inline">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:text-red-800" title="Delete" onclick="return confirm('Delete this student? This will remove related records due to cascading FKs.')">
+                            <button type="button" class="text-red-600 hover:text-red-800" title="Delete" onclick="openRecordDeleteModal('delete-student-{{ $p->per_id }}', 'Delete this student? This will also remove related records linked to this profile.')">
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                               <span class="sr-only">Delete</span>
                             </button>
@@ -352,11 +368,12 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Year Level <span class="text-red-500">*</span></label>
-                  <select name="year_level" required 
-                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                    <option value="">Select Year Level</option>
-                    <option value="4th Year">4th Year</option>
+                  <input type="hidden" name="year_level" value="4th Year">
+                  <select disabled 
+                          class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed focus:outline-none">
+                    <option value="4th Year" selected>4th Year</option>
                   </select>
+                  <p class="mt-1 text-xs text-gray-500">Year level is fixed to 4th Year.</p>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -477,18 +494,25 @@
                 </div>
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-1">Assign to HTE Admin <span class="text-gray-400 text-xs">(Optional)</span></label>
-                  <select name="hte_admin_fname" 
+                  @php
+                    $hteAdmins = \App\Models\User::whereHas('role', function($q) {
+                        $q->where('slug', 'hte_admin');
+                    })->where('is_active', true)->orderBy('name')->get();
+                    $officeHteAdminMap = \App\Models\Office::with('createdByHteAdmin')
+                        ->get()
+                        ->filter(fn ($office) => !empty($office->name) && !empty(optional($office->createdByHteAdmin)->name))
+                        ->mapWithKeys(fn ($office) => [$office->name => $office->createdByHteAdmin->name]);
+                    $selectedHteAdmin = old('hte_admin_fname');
+                  @endphp
+                  <select name="hte_admin_fname" data-auto-hte-select
                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                     <option value="">Select HTE Admin</option>
-                    @php
-                      $hteAdmins = \App\Models\User::whereHas('role', function($q) {
-                          $q->where('slug', 'hte_admin');
-                      })->where('is_active', true)->get();
-                    @endphp
                     @foreach($hteAdmins as $hteAdmin)
-                      <option value="{{ $hteAdmin->name }}">{{ $hteAdmin->name }}</option>
+                      <option value="{{ $hteAdmin->name }}" {{ $selectedHteAdmin === $hteAdmin->name ? 'selected' : '' }}>{{ $hteAdmin->name }}</option>
                     @endforeach
                   </select>
+                  <p class="mt-1 text-xs text-gray-500">This will auto-select when the chosen office already belongs to an HTE Admin.</p>
+                  <script type="application/json" data-office-hte-map>@json($officeHteAdminMap)</script>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>
                 <div>
@@ -580,6 +604,40 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+function loadOfficeHteAdminMap(form) {
+    const mapScript = form.querySelector('script[data-office-hte-map]');
+
+    if (!mapScript) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(mapScript.textContent || '{}');
+    } catch (error) {
+        return {};
+    }
+}
+
+function syncAutoHteAdmin(form) {
+    const officeSelect = form.querySelector('select[name="assigned_office"]');
+    const customOfficeInput = form.querySelector('input[name="assigned_office_other"]');
+    const hteSelect = form.querySelector('select[name="hte_admin_fname"][data-auto-hte-select]');
+
+    if (!officeSelect || !hteSelect) {
+        return;
+    }
+
+    const officeMap = loadOfficeHteAdminMap(form);
+    const selectedOffice = officeSelect.value === 'Other'
+        ? (customOfficeInput ? customOfficeInput.value.trim() : '')
+        : officeSelect.value;
+    const mappedHteAdmin = officeMap[selectedOffice];
+
+    if (mappedHteAdmin) {
+        hteSelect.value = mappedHteAdmin;
+    }
+}
+
 // Age calculation function for Alpine.js
 window.calculateAge = function(dateOfBirth) {
     if (!dateOfBirth) return '';
@@ -639,6 +697,23 @@ document.addEventListener('DOMContentLoaded', function() {
     const forms = document.querySelectorAll('form[action*="students"]');
     
     forms.forEach(form => {
+        const assignedOffice = form.querySelector('select[name="assigned_office"]');
+        const customOffice = form.querySelector('input[name="assigned_office_other"]');
+
+        if (assignedOffice) {
+            assignedOffice.addEventListener('change', function() {
+                syncAutoHteAdmin(form);
+            });
+        }
+
+        if (customOffice) {
+            customOffice.addEventListener('input', function() {
+                syncAutoHteAdmin(form);
+            });
+        }
+
+        syncAutoHteAdmin(form);
+
         // Real-time validation on input
         const inputs = form.querySelectorAll('input[type="text"], input[type="email"], input[type="number"]');
         
@@ -983,52 +1058,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<!-- Error Popup Modal -->
-<div x-show="showErrorModal" 
-     x-transition:enter="transition ease-out duration-300"
-     x-transition:enter-start="opacity-0"
-     x-transition:enter-end="opacity-100"
-     x-transition:leave="transition ease-in duration-200"
-     x-transition:leave-start="opacity-100"
-     x-transition:leave-end="opacity-0"
-     class="fixed inset-0 z-50 overflow-y-auto" 
-     style="display: none;">
-  <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-    <!-- Background overlay -->
-    <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showErrorModal = false"></div>
-
-    <!-- Modal panel -->
-    <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
-      <div class="bg-white px-6 py-5">
-        <div class="flex items-start">
-          <div class="flex-shrink-0">
-            <svg class="h-10 w-10 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-            </svg>
-          </div>
-          <div class="ml-4 flex-1">
-            <h3 class="text-lg font-semibold text-gray-900 mb-2">Validation Error</h3>
-            <div class="text-sm text-gray-700">
-              @if ($errors->any())
-                <p class="mb-2 font-medium">Please fix the following errors:</p>
-                <ul class="list-disc list-inside space-y-1">
-                  @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                  @endforeach
-                </ul>
-              @endif
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="bg-gray-50 px-6 py-3 flex justify-end">
-        <button type="button" @click="showErrorModal = false; showAddModal = true" 
-                class="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition-colors">
-          OK, Fix Errors
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
+@include('students.partials.record-feedback-modals')
 
 @endsection

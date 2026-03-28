@@ -55,19 +55,46 @@
       </nav>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Search and Filters -->
     <div class="mb-4">
-      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index') }}" class="w-full">
-        <div class="relative">
+      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index') }}" class="flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
           </div>
           <input type="text" name="q" value="{{ request('q') }}" 
-                 placeholder="Search by name, student ID, or school..." 
-                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                 placeholder="Search school record..." 
+                 class="block w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
         </div>
+        <select name="school_name" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Schools</option>
+          @foreach(($filterOptions['schools'] ?? []) as $schoolName)
+            <option value="{{ $schoolName }}" {{ request('school_name') === $schoolName ? 'selected' : '' }}>{{ $schoolName }}</option>
+          @endforeach
+        </select>
+        <select name="department" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Department</option>
+          @foreach(($filterOptions['departments'] ?? []) as $department)
+            <option value="{{ $department }}" {{ request('department') === $department ? 'selected' : '' }}>{{ $department }}</option>
+          @endforeach
+        </select>
+        <select name="year_level" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Year</option>
+          @foreach(($filterOptions['year_levels'] ?? []) as $yearLevel)
+            <option value="{{ $yearLevel }}" {{ request('year_level') === $yearLevel ? 'selected' : '' }}>{{ $yearLevel }}</option>
+          @endforeach
+        </select>
+        <select name="semester" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Semester</option>
+          @foreach(($filterOptions['semesters'] ?? []) as $semester)
+            <option value="{{ $semester }}" {{ request('semester') === $semester ? 'selected' : '' }}>{{ $semester }}</option>
+          @endforeach
+        </select>
+        @if(request()->hasAny(['q', 'school_name', 'department', 'year_level', 'semester']))
+          <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index') }}" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
+        @endif
       </form>
     </div>
 
@@ -94,17 +121,6 @@
     </div>
 
 {{-- Main Content --}}
-        @if (session('status'))
-          <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div class="flex items-center">
-              <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span class="text-green-700 font-medium">{{ session('status') }}</span>
-            </div>
-          </div>
-        @endif
-
         <!-- School Records Table -->
         <div class="overflow-x-auto border-t border-gray-300 pt-2">
           <table class="min-w-full divide-y divide-gray-200">
@@ -166,10 +182,10 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                             <span class="sr-only">Edit</span>
                           </a>
-                          <form action="{{ route('coordinator.students.destroy', $pi->per_id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this student? This will remove related records.')">
+                          <form id="delete-school-student-{{ $pi->per_id }}" action="{{ route('coordinator.students.destroy', $pi->per_id) }}" method="POST" class="inline">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="text-red-600 hover:text-red-700" title="Delete">
+                            <button type="button" class="text-red-600 hover:text-red-700" title="Delete" onclick="openRecordDeleteModal('delete-school-student-{{ $pi->per_id }}', 'Delete this student? This will also remove the related school and OJT records.')">
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                               <span class="sr-only">Delete</span>
                             </button>
@@ -180,10 +196,10 @@
                             <span class="sr-only">Edit</span>
                           </a>
                           @if(auth()->user()->isAdmin())
-                            <form action="{{ route('students.school.destroy', $s->school_id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this school record? This action cannot be undone.')">
+                            <form id="delete-school-record-{{ $s->school_id }}" action="{{ route('students.school.destroy', $s->school_id) }}" method="POST" class="inline">
                               @csrf
                               @method('DELETE')
-                              <button type="submit" class="text-red-600 hover:text-red-700" title="Delete">
+                              <button type="button" class="text-red-600 hover:text-red-700" title="Delete" onclick="openRecordDeleteModal('delete-school-record-{{ $s->school_id }}', 'Delete this school record? This action cannot be undone.')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                                 <span class="sr-only">Delete</span>
                               </button>
@@ -218,5 +234,5 @@
         </div>
   </div>
 </div>
+@include('students.partials.record-feedback-modals')
 @endsection
-

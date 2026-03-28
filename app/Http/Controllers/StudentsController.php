@@ -9,6 +9,7 @@ use App\Models\DailyTimeRecord;
 use App\Models\Task;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\Office;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
@@ -17,11 +18,72 @@ use Illuminate\Http\Request;
 
 class StudentsController extends Controller
 {
+    private function deleteStudentRecord(PersonalInformation $personal): void
+    {
+        if ($personal->email) {
+            $studentRole = Role::where('slug', 'ojt_student')->first();
+            if ($studentRole) {
+                User::where('email', $personal->email)
+                    ->where('role_id', $studentRole->id)
+                    ->delete();
+            }
+        }
+
+        $personal->delete();
+    }
+
+    private function resolveAssignedOfficeValue(array $validated): ?string
+    {
+        if (!array_key_exists('assigned_office', $validated)) {
+            return null;
+        }
+
+        if (($validated['assigned_office'] ?? null) === 'Other') {
+            return $validated['assigned_office_other'] ?? 'Other';
+        }
+
+        return $validated['assigned_office'] ?? null;
+    }
+
+    private function resolveHteAdminName(?string $assignedOffice, ?string $submittedHteAdmin = null): ?string
+    {
+        $normalizedOffice = trim((string) $assignedOffice);
+
+        if ($normalizedOffice !== '' && !in_array($normalizedOffice, ['Other', 'Not Assigned', 'To be assigned by Admin'], true)) {
+            $office = Office::with('createdByHteAdmin')
+                ->where('name', $normalizedOffice)
+                ->first();
+
+            if ($office?->createdByHteAdmin?->name) {
+                return $office->createdByHteAdmin->name;
+            }
+        }
+
+        $submitted = trim((string) $submittedHteAdmin);
+
+        return $submitted !== '' ? $submitted : null;
+    }
+
+    private function buildStudentUsername(string $firstName, string $lastName): string
+    {
+        $firstName = strtolower(trim($firstName));
+        $lastName = strtolower(trim($lastName));
+
+        $firstName = preg_replace('/[^a-z0-9]/', '', $firstName);
+        $lastName = preg_replace('/[^a-z0-9]/', '', $lastName);
+
+        return $firstName . $lastName;
+    }
+
     public function ojtIndex()
     {
         $currentUser = auth()->user();
         $q = trim((string) request('q', ''));
-        
+        $office = trim((string) request('office', ''));
+        $status = trim((string) request('status', ''));
+        $supervisor = trim((string) request('supervisor', ''));
+        $hteAdmin = trim((string) request('hte_admin', ''));
+
         $query = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
@@ -35,20 +97,26 @@ class StudentsController extends Controller
                             ->orWhere('email', 'like', "%$q%");
                       });
                 });
-            });
-        
+            })
+            ->when($office !== '', fn ($query) => $query->where('assigned_office', $office))
+            ->when($status !== '', fn ($query) => $query->where('ojt_status', $status))
+            ->when($supervisor !== '', fn ($query) => $query->where('supervisor_fname', $supervisor))
+            ->when($hteAdmin !== '', fn ($query) => $query->where('hte_admin_fname', $hteAdmin));
+
         // HTE Admin can only see OJT records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $query->where('hte_admin_fname', $currentUser->name);
         }
-        
+
+        $filterQuery = clone $query;
+
         $ojts = $query->orderByDesc('ojt_start_date')
             ->paginate(15)
-            ->appends(['q' => $q]);
+            ->appends(request()->query());
 
         // Calculate real-time statistics for total students
         $totalStudentsQuery = PersonalInformation::query();
-        
+
         // HTE Admin can only see their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
@@ -56,17 +124,28 @@ class StudentsController extends Controller
                 ->pluck('student_id');
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
         }
-        
+
         $totalStudents = $totalStudentsQuery->count();
-        
-        return view('students.ojt', compact('ojts', 'totalStudents'));
+
+        $filterOptions = [
+            'offices' => (clone $filterQuery)->select('assigned_office')->distinct()->orderBy('assigned_office')->pluck('assigned_office')->filter()->values(),
+            'statuses' => (clone $filterQuery)->select('ojt_status')->distinct()->orderBy('ojt_status')->pluck('ojt_status')->filter()->values(),
+            'supervisors' => (clone $filterQuery)->select('supervisor_fname')->distinct()->orderBy('supervisor_fname')->pluck('supervisor_fname')->filter()->values(),
+            'hte_admins' => (clone $filterQuery)->select('hte_admin_fname')->distinct()->orderBy('hte_admin_fname')->pluck('hte_admin_fname')->filter()->values(),
+        ];
+
+        return view('students.ojt', compact('ojts', 'totalStudents', 'filterOptions'));
     }
 
     public function personalIndex()
     {
         $currentUser = auth()->user();
         $q = trim((string) request('q', ''));
-        
+        $gender = trim((string) request('gender', ''));
+        $yearLevel = trim((string) request('year_level', ''));
+        $studentType = trim((string) request('student_type', ''));
+        $ojtStatus = trim((string) request('ojt_status', ''));
+
         // Build base query
         $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
             ->when($q !== '', function ($query) use ($q) {
@@ -76,47 +155,53 @@ class StudentsController extends Controller
                       ->orWhere('lname', 'like', "%$q%")
                       ->orWhere('email', 'like', "%$q%");
                 });
-            });
-        
+            })
+            ->when($gender !== '', fn ($query) => $query->where('gender', $gender))
+            ->when($yearLevel !== '', fn ($query) => $query->whereHas('schoolInformation', fn ($schoolQuery) => $schoolQuery->where('year_level', $yearLevel)))
+            ->when($studentType !== '', fn ($query) => $query->whereHas('schoolInformation', fn ($schoolQuery) => $schoolQuery->where('student_type', $studentType)))
+            ->when($ojtStatus !== '', fn ($query) => $query->whereHas('schoolInformation.ojtInfomation', fn ($ojtQuery) => $ojtQuery->where('ojt_status', $ojtStatus)));
+
         // HTE Admin can only see students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
-            
+
             $query->whereIn('student_id', $assignedStudentIds);
         }
-        
+
+        $filterQuery = clone $query;
+
         $people = $query->orderBy('lname')
             ->paginate(15)
-            ->appends(['q' => $q]);
+            ->appends(request()->query());
 
         // Calculate real-time statistics for all students (not just current page)
         $statsQuery = PersonalInformation::with(['schoolInformation.ojtInfomation']);
-        
+
         // HTE Admin can only see statistics for their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
             $statsQuery->whereIn('student_id', $assignedStudentIds);
         }
-        
+
         $allStudents = $statsQuery->get();
-        
+
         $completeProfiles = 0;
         $pendingOJT = 0;
         $ongoingOJT = 0;
         $completedOJT = 0;
-        
+
         foreach($allStudents as $student) {
             $hasBasicInfo = !empty($student->fname) && !empty($student->lname) && !empty($student->email) && !empty($student->contact_number);
             $hasSchoolInfo = $student->schoolInformation !== null;
             $hasOjtInfo = false;
             $studentCounted = false; // Flag to ensure each student is counted only once per status
-            
+
             if ($hasSchoolInfo) {
                 $school = $student->schoolInformation;
                 if ($school->ojtInfomation->isNotEmpty()) {
                     $hasOjtInfo = true;
-                    
+
                     // Count OJT statuses - prioritize latest status per student
                     $latestOjt = $school->ojtInfomation->sortByDesc('ojt_start_date')->first();
                     if ($latestOjt && !$studentCounted) {
@@ -133,12 +218,12 @@ class StudentsController extends Controller
                     }
                 }
             }
-            
+
             if ($hasBasicInfo && $hasSchoolInfo && $hasOjtInfo) {
                 $completeProfiles++;
             }
         }
-        
+
         $statistics = [
             'total' => $allStudents->count(),
             'completeProfiles' => $completeProfiles,
@@ -146,8 +231,25 @@ class StudentsController extends Controller
             'ongoingOJT' => $ongoingOJT,
             'completedOJT' => $completedOJT
         ];
-        
-        return view('students.personal', compact('people', 'statistics'));
+
+        $filterOptions = [
+            'genders' => (clone $filterQuery)->select('gender')->distinct()->orderBy('gender')->pluck('gender')->filter()->values(),
+            'year_levels' => SchoolInformation::query()
+                ->when($currentUser && $currentUser->isHteAdmin(), function ($schoolQuery) use ($assignedStudentIds) {
+                    $schoolQuery->whereIn('student_id', $assignedStudentIds);
+                })
+                ->select('year_level')->distinct()->orderBy('year_level')->pluck('year_level')->filter()->values(),
+            'student_types' => SchoolInformation::query()
+                ->when($currentUser && $currentUser->isHteAdmin(), function ($schoolQuery) use ($assignedStudentIds) {
+                    $schoolQuery->whereIn('student_id', $assignedStudentIds);
+                })
+                ->select('student_type')->distinct()->orderBy('student_type')->pluck('student_type')->filter()->values(),
+            'ojt_statuses' => OjtInfomation::query()
+                ->when($currentUser && $currentUser->isHteAdmin(), fn ($ojtQuery) => $ojtQuery->where('hte_admin_fname', $currentUser->name))
+                ->select('ojt_status')->distinct()->orderBy('ojt_status')->pluck('ojt_status')->filter()->values(),
+        ];
+
+        return view('students.personal', compact('people', 'statistics', 'filterOptions'));
     }
 
     /**
@@ -162,7 +264,11 @@ class StudentsController extends Controller
     {
         $currentUser = auth()->user();
         $q = trim((string) request('q', ''));
-        
+        $schoolName = trim((string) request('school_name', ''));
+        $department = trim((string) request('department', ''));
+        $yearLevel = trim((string) request('year_level', ''));
+        $semester = trim((string) request('semester', ''));
+
         $query = SchoolInformation::with('personalInformation')
             ->when($q !== '', function ($query) use ($q) {
                 $query->where(function ($w) use ($q) {
@@ -179,34 +285,47 @@ class StudentsController extends Controller
                             ->orWhere('email', 'like', "%$q%");
                       });
                 });
-            });
-        
+            })
+            ->when($schoolName !== '', fn ($query) => $query->where('school_name', $schoolName))
+            ->when($department !== '', fn ($query) => $query->where('department', $department))
+            ->when($yearLevel !== '', fn ($query) => $query->where('year_level', $yearLevel))
+            ->when($semester !== '', fn ($query) => $query->where('semester', $semester));
+
         // HTE Admin can only see school records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
-            
+
             $query->whereHas('personalInformation', function($q) use ($assignedStudentIds) {
                 $q->whereIn('student_id', $assignedStudentIds);
             });
         }
-        
+
+        $filterQuery = clone $query;
+
         $schools = $query->orderBy('school_name')
             ->paginate(15)
-            ->appends(['q' => $q]);
+            ->appends(request()->query());
 
         // Calculate real-time statistics for total students
         $totalStudentsQuery = PersonalInformation::query();
-        
+
         // HTE Admin can only see their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
         }
-        
+
         $totalStudents = $totalStudentsQuery->count();
-        
-        return view('students.school', compact('schools', 'totalStudents'));
+
+        $filterOptions = [
+            'schools' => (clone $filterQuery)->select('school_name')->distinct()->orderBy('school_name')->pluck('school_name')->filter()->values(),
+            'departments' => (clone $filterQuery)->select('department')->distinct()->orderBy('department')->pluck('department')->filter()->values(),
+            'year_levels' => (clone $filterQuery)->select('year_level')->distinct()->orderBy('year_level')->pluck('year_level')->filter()->values(),
+            'semesters' => (clone $filterQuery)->select('semester')->distinct()->orderBy('semester')->pluck('semester')->filter()->values(),
+        ];
+
+        return view('students.school', compact('schools', 'totalStudents', 'filterOptions'));
     }
 
 
@@ -342,6 +461,11 @@ class StudentsController extends Controller
             'ojt_status' => 'required|string|max:40',
         ]);
 
+        $existingOjt = OjtInfomation::where('school_id', $school->school_id)->exists();
+        if ($existingOjt) {
+            return redirect()->route('students.ojt.index')->with('error', 'This student already has an OJT record. Edit the existing OJT information instead of adding a duplicate.');
+        }
+
         $nextId = ((int) (OjtInfomation::max('ojt_id') ?? 0)) + 1;
 
         OjtInfomation::create(array_merge($validated, [
@@ -407,7 +531,9 @@ class StudentsController extends Controller
         try {
             DB::transaction(function () use ($validated) {
                 $user = Auth::user();
-            
+                $assignedOffice = $this->resolveAssignedOfficeValue($validated);
+                $hteAdminName = $this->resolveHteAdminName($assignedOffice, $validated['hte_admin_fname'] ?? null);
+
             // If a supervisor is creating the student, use the provided supervisor name
             // (they can set their preferred name in the form)
             if ($user->role && $user->role->slug === 'supervisor') {
@@ -456,9 +582,7 @@ class StudentsController extends Controller
             $oi = new OjtInfomation();
             $oi->ojt_id = $nextOjtId;
             $oi->student_id = $pi->student_id; // optional link
-            $oi->assigned_office = ($validated['assigned_office'] === 'Other')
-                ? ($validated['assigned_office_other'] ?? 'Other')
-                : $validated['assigned_office'];
+            $oi->assigned_office = $assignedOffice;
             $oi->required_ojt_hours = $validated['required_ojt_hours'];
             $oi->hours_rendered = $validated['hours_rendered'];
             $oi->ojt_start_date = $validated['ojt_start_date'];
@@ -466,7 +590,7 @@ class StudentsController extends Controller
             $oi->hte_name = $validated['hte_name'];
             $oi->supervisor_fname = $validated['supervisor_fname'];
             $oi->coordinator_fname = $validated['coordinator_fname'];
-            $oi->hte_admin_fname = $validated['hte_admin_fname'] ?? null;
+            $oi->hte_admin_fname = $hteAdminName;
             $oi->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
             $oi->skills_specialization = $validated['skills_specialization'];
             $oi->ojt_status = $validated['ojt_status'];
@@ -506,16 +630,18 @@ class StudentsController extends Controller
     {
         $currentUser = auth()->user();
         $school = SchoolInformation::where('school_id', $schoolId)->firstOrFail();
-        
+
         // Only Coordinators and Super Admins can delete school records
         // HTE Admins and Supervisors are NOT allowed
         if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
             return redirect()->route('students.school.index')
                 ->with('error', 'You do not have permission to delete school records. Only coordinators and super admins can delete student data.');
         }
-        
-        $school->delete();
-        return redirect()->route('students.school.index')->with('status', 'School record deleted.');
+
+        $personal = PersonalInformation::findOrFail($school->per_id);
+        $this->deleteStudentRecord($personal);
+
+        return redirect()->route('students.school.index')->with('status', 'Student and all related records deleted successfully.');
     }
 
     // Delete OJT Information by ojt_id
@@ -523,43 +649,55 @@ class StudentsController extends Controller
     {
         $currentUser = auth()->user();
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->firstOrFail();
-        
+
         // Only Coordinators and Super Admins can delete OJT records
         // HTE Admins and Supervisors are NOT allowed
         if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
             return redirect()->route('students.ojt.index')
                 ->with('error', 'You do not have permission to delete OJT records. Only coordinators and super admins can delete student data.');
         }
-        
-        $ojt->delete();
-        return redirect()->route('students.ojt.index')->with('status', 'OJT record deleted.');
+
+        $school = SchoolInformation::where('school_id', $ojt->school_id)->firstOrFail();
+        $personal = PersonalInformation::findOrFail($school->per_id);
+        $this->deleteStudentRecord($personal);
+
+        return redirect()->route('students.ojt.index')->with('status', 'Student and all related records deleted successfully.');
     }
 
     public function edit($perId)
     {
         $currentUser = auth()->user();
         $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
-        
+
         // HTE Admin can only edit students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $isAssigned = \DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
-            
+
             if (!$isAssigned) {
                 abort(404, 'Student not found or you do not have permission to edit this student');
             }
         }
-        
+
         $school = $personal->schoolInformation;
         $ojt = $school && $school->ojtInfomation ? $school->ojtInfomation->sortByDesc('ojt_start_date')->first() : null;
-        
+
         // Get HTE Admins for assignment
         $hteAdmins = \App\Models\User::whereHas('role', function($q) {
             $q->where('slug', 'hte_admin');
-        })->where('is_active', true)->get();
-        
+        })
+        ->where(function ($query) use ($ojt) {
+            $query->where('is_active', true);
+
+            if (!empty(optional($ojt)->hte_admin_fname)) {
+                $query->orWhere('name', optional($ojt)->hte_admin_fname);
+            }
+        })
+        ->orderBy('name')
+        ->get();
+
         return view('students.personal_edit', compact('personal', 'school', 'ojt', 'hteAdmins'));
     }
 
@@ -567,14 +705,14 @@ class StudentsController extends Controller
     {
         $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
-        
+
         // HTE Admin can only update students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
             $isAssigned = \DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
-            
+
             if (!$isAssigned) {
                 abort(404, 'Student not found or you do not have permission to update this student');
             }
@@ -595,7 +733,7 @@ class StudentsController extends Controller
             'school_name' => 'nullable|string|max:64',
             'department' => 'nullable|string|max:64',
             'course' => 'nullable|string|max:64',
-            'year_level' => 'nullable|string|max:40',
+            'year_level' => 'nullable|string|in:4th Year',
             'semester' => 'nullable|string|in:1st Sem,2nd Sem',
             'section' => 'nullable|string|max:40',
             'student_type' => 'nullable|string|max:40',
@@ -605,7 +743,7 @@ class StudentsController extends Controller
             'assigned_office' => 'nullable|string|max:40',
             'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
             'required_ojt_hours' => 'nullable|integer|min:0',
-            'ojt_start_date' => 'nullable|date|after_or_equal:today',
+            'ojt_start_date' => 'nullable|date',
             'ojt_end_date' => 'nullable|date|after_or_equal:ojt_start_date',
             'ojt_status' => 'nullable|string|in:Pending,Ongoing,Completed',
             'hte_admin_fname' => 'nullable|string|max:100',
@@ -623,6 +761,9 @@ class StudentsController extends Controller
             }
         }
 
+        $assignedOfficeValue = $this->resolveAssignedOfficeValue($validated);
+        $resolvedHteAdminName = $this->resolveHteAdminName($assignedOfficeValue, $validated['hte_admin_fname'] ?? null);
+
         $personal->fname = $validated['fname'];
         $personal->lname = $validated['lname'];
         $personal->age = array_key_exists('age', $validated) ? $validated['age'] : $personal->age;
@@ -636,96 +777,99 @@ class StudentsController extends Controller
         $personal->person_contact_number = array_key_exists('person_contact_number', $validated) ? $validated['person_contact_number'] : $personal->person_contact_number;
         $personal->save();
 
-        // Update School (if exists)
-        $school = SchoolInformation::where('per_id', $perId)->first();
-        if ($school) {
-            $school->school_name = array_key_exists('school_name', $validated) ? $validated['school_name'] : $school->school_name;
-            $school->department = array_key_exists('department', $validated) ? $validated['department'] : $school->department;
-            $school->course = array_key_exists('course', $validated) ? $validated['course'] : $school->course;
-            $school->year_level = array_key_exists('year_level', $validated) ? $validated['year_level'] : $school->year_level;
-            $school->semester = array_key_exists('semester', $validated) ? $validated['semester'] : $school->semester;
-            $school->section = array_key_exists('section', $validated) ? $validated['section'] : $school->section;
-            $school->student_type = array_key_exists('student_type', $validated) ? $validated['student_type'] : $school->student_type;
-            $school->academic_year = array_key_exists('academic_year', $validated) ? $validated['academic_year'] : $school->academic_year;
-            $school->save();
+        // Update or create School
+        $school = SchoolInformation::firstOrNew(['per_id' => $perId]);
+        if (!$school->exists) {
+            $school->school_id = ((int) SchoolInformation::max('school_id') ?? 0) + 1;
+            $school->student_id = $personal->student_id;
+            $school->per_id = $perId;
+            $school->year_level = '4th Year';
+        }
 
-            // Update latest OJT (if exists) or create new one
-            $ojt = OjtInfomation::where('school_id', $school->school_id)
-                ->orderByDesc('ojt_start_date')
-                ->first();
+        $school->school_name = array_key_exists('school_name', $validated) ? $validated['school_name'] : $school->school_name;
+        $school->department = array_key_exists('department', $validated) ? $validated['department'] : $school->department;
+        $school->course = array_key_exists('course', $validated) ? $validated['course'] : $school->course;
+        $school->year_level = array_key_exists('year_level', $validated) ? $validated['year_level'] : ($school->year_level ?: '4th Year');
+        $school->semester = array_key_exists('semester', $validated) ? $validated['semester'] : $school->semester;
+        $school->section = array_key_exists('section', $validated) ? $validated['section'] : $school->section;
+        $school->student_type = array_key_exists('student_type', $validated) ? $validated['student_type'] : $school->student_type;
+        $school->academic_year = array_key_exists('academic_year', $validated) ? $validated['academic_year'] : $school->academic_year;
+        $school->save();
+
+        // Update latest OJT (if exists) or create new one
+        $ojt = OjtInfomation::where('school_id', $school->school_id)
+            ->orderByDesc('ojt_start_date')
+            ->first();
+        
+        // If no OJT record exists and HTE admin is being assigned, create one
+        if (!$ojt && !empty($resolvedHteAdminName)) {
+            $nextOjtId = ((int) OjtInfomation::max('ojt_id') ?? 0) + 1;
+            $ojt = new OjtInfomation();
+            $ojt->ojt_id = $nextOjtId;
+            $ojt->student_id = $personal->student_id;
+            $ojt->school_id = $school->school_id;
+            // Only Admin and HTE Admin can set assigned_office
+            $ojt->assigned_office = ($currentUser->isAdmin() || $currentUser->isHteAdmin())
+                ? ($assignedOfficeValue ?? 'Not Assigned')
+                : 'Not Assigned';
+            $ojt->required_ojt_hours = $validated['required_ojt_hours'] ?? 486;
+            $ojt->hours_rendered = 0;
+            $ojt->ojt_start_date = $validated['ojt_start_date'] ?? now();
+            $ojt->ojt_end_date = $validated['ojt_end_date'] ?? now()->addMonths(3);
+            $ojt->hte_admin_fname = $resolvedHteAdminName;
+            $ojt->hte_name = $validated['hte_name'] ?? $resolvedHteAdminName;
+            $ojt->supervisor_fname = $validated['supervisor_fname'] ?? 'Not Assigned';
+            $ojt->coordinator_fname = $validated['coordinator_fname'] ?? 'Not Assigned';
+            $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
+            $ojt->skills_specialization = $validated['skills_specialization'] ?? null;
+            $ojt->ojt_status = $validated['ojt_status'] ?? 'Pending';
+            $ojt->register_at = now();
+            $ojt->save();
             
-            // If no OJT record exists and HTE admin is being assigned, create one
-            if (!$ojt && !empty($validated['hte_admin_fname'])) {
-                $nextOjtId = ((int) OjtInfomation::max('ojt_id') ?? 0) + 1;
-                $ojt = new OjtInfomation();
-                $ojt->ojt_id = $nextOjtId;
-                $ojt->student_id = $personal->student_id;
-                $ojt->school_id = $school->school_id;
-                // Only Admin and HTE Admin can set assigned_office
-                $ojt->assigned_office = ($currentUser->isAdmin() || $currentUser->isHteAdmin()) 
-                    ? ($validated['assigned_office'] ?? 'Not Assigned')
-                    : 'Not Assigned';
-                $ojt->required_ojt_hours = $validated['required_ojt_hours'] ?? 486;
-                $ojt->hours_rendered = 0;
-                $ojt->ojt_start_date = $validated['ojt_start_date'] ?? now();
-                $ojt->ojt_end_date = $validated['ojt_end_date'] ?? now()->addMonths(3);
-                $ojt->hte_admin_fname = $validated['hte_admin_fname'];
-                $ojt->hte_name = $validated['hte_name'] ?? $validated['hte_admin_fname'];
-                $ojt->supervisor_fname = $validated['supervisor_fname'] ?? 'Not Assigned';
-                $ojt->coordinator_fname = $validated['coordinator_fname'] ?? 'Not Assigned';
-                $ojt->coordinator_contact_number = $validated['coordinator_contact_number'] ?? null;
-                $ojt->skills_specialization = $validated['skills_specialization'] ?? null;
-                $ojt->ojt_status = $validated['ojt_status'] ?? 'Pending';
-                $ojt->register_at = now();
-                $ojt->save();
-                
-                \Log::info('Created new OJT record for student', [
-                    'student_id' => $personal->student_id,
-                    'ojt_id' => $ojt->ojt_id,
-                    'hte_admin' => $validated['hte_admin_fname']
-                ]);
-            } elseif ($ojt) {
-                // Update existing OJT record
-                // Only Admin and HTE Admin can modify assigned_office
-                if (array_key_exists('assigned_office', $validated) && ($currentUser->isAdmin() || $currentUser->isHteAdmin())) {
-                    $ojt->assigned_office = ($validated['assigned_office'] === 'Other')
-                        ? ($validated['assigned_office_other'] ?? $ojt->assigned_office)
-                        : ($validated['assigned_office'] ?: $ojt->assigned_office);
-                }
-                if (array_key_exists('required_ojt_hours', $validated) && $validated['required_ojt_hours'] !== null) {
-                    $ojt->required_ojt_hours = $validated['required_ojt_hours'];
-                }
-                if (array_key_exists('ojt_start_date', $validated)) {
-                    $ojt->ojt_start_date = !empty($validated['ojt_start_date']) ? $validated['ojt_start_date'] : $ojt->ojt_start_date;
-                }
-                if (array_key_exists('ojt_end_date', $validated)) {
-                    $ojt->ojt_end_date = !empty($validated['ojt_end_date']) ? $validated['ojt_end_date'] : $ojt->ojt_end_date;
-                }
-                if (array_key_exists('hte_admin_fname', $validated)) {
-                    $ojt->hte_admin_fname = !empty($validated['hte_admin_fname']) ? $validated['hte_admin_fname'] : $ojt->hte_admin_fname;
-                }
-                if (array_key_exists('hte_name', $validated)) {
-                    $ojt->hte_name = !empty($validated['hte_name']) ? $validated['hte_name'] : $ojt->hte_name;
-                }
-                if (array_key_exists('supervisor_fname', $validated)) {
-                    $ojt->supervisor_fname = !empty($validated['supervisor_fname']) ? $validated['supervisor_fname'] : $ojt->supervisor_fname;
-                }
-                if (array_key_exists('coordinator_fname', $validated)) {
-                    $ojt->coordinator_fname = !empty($validated['coordinator_fname']) ? $validated['coordinator_fname'] : $ojt->coordinator_fname;
-                }
-                if (array_key_exists('coordinator_contact_number', $validated)) {
-                    $ojt->coordinator_contact_number = !empty($validated['coordinator_contact_number']) ? $validated['coordinator_contact_number'] : $ojt->coordinator_contact_number;
-                }
-                if (array_key_exists('skills_specialization', $validated)) {
-                    $ojt->skills_specialization = !empty($validated['skills_specialization']) ? $validated['skills_specialization'] : $ojt->skills_specialization;
-                }
-                if (array_key_exists('ojt_status', $validated)) {
-                    $ojt->ojt_status = !empty($validated['ojt_status']) ? $validated['ojt_status'] : $ojt->ojt_status;
-                }
-                // Remarks are no longer editable from this form
-                // Do not touch hours_rendered (auto-managed)
-                $ojt->save();
+            \Log::info('Created new OJT record for student', [
+                'student_id' => $personal->student_id,
+                'ojt_id' => $ojt->ojt_id,
+                'hte_admin' => $resolvedHteAdminName
+            ]);
+        } elseif ($ojt) {
+            // Update existing OJT record
+            // Only Admin and HTE Admin can modify assigned_office
+            if (array_key_exists('assigned_office', $validated) && ($currentUser->isAdmin() || $currentUser->isHteAdmin())) {
+                $ojt->assigned_office = $assignedOfficeValue ?: $ojt->assigned_office;
             }
+            if (array_key_exists('required_ojt_hours', $validated) && $validated['required_ojt_hours'] !== null) {
+                $ojt->required_ojt_hours = $validated['required_ojt_hours'];
+            }
+            if (array_key_exists('ojt_start_date', $validated)) {
+                $ojt->ojt_start_date = !empty($validated['ojt_start_date']) ? $validated['ojt_start_date'] : $ojt->ojt_start_date;
+            }
+            if (array_key_exists('ojt_end_date', $validated)) {
+                $ojt->ojt_end_date = !empty($validated['ojt_end_date']) ? $validated['ojt_end_date'] : $ojt->ojt_end_date;
+            }
+            if (array_key_exists('hte_admin_fname', $validated)) {
+                $ojt->hte_admin_fname = $resolvedHteAdminName ?? $ojt->hte_admin_fname;
+            }
+            if (array_key_exists('hte_name', $validated)) {
+                $ojt->hte_name = !empty($validated['hte_name']) ? $validated['hte_name'] : $ojt->hte_name;
+            }
+            if (array_key_exists('supervisor_fname', $validated)) {
+                $ojt->supervisor_fname = !empty($validated['supervisor_fname']) ? $validated['supervisor_fname'] : $ojt->supervisor_fname;
+            }
+            if (array_key_exists('coordinator_fname', $validated)) {
+                $ojt->coordinator_fname = !empty($validated['coordinator_fname']) ? $validated['coordinator_fname'] : $ojt->coordinator_fname;
+            }
+            if (array_key_exists('coordinator_contact_number', $validated)) {
+                $ojt->coordinator_contact_number = !empty($validated['coordinator_contact_number']) ? $validated['coordinator_contact_number'] : $ojt->coordinator_contact_number;
+            }
+            if (array_key_exists('skills_specialization', $validated)) {
+                $ojt->skills_specialization = !empty($validated['skills_specialization']) ? $validated['skills_specialization'] : $ojt->skills_specialization;
+            }
+            if (array_key_exists('ojt_status', $validated)) {
+                $ojt->ojt_status = !empty($validated['ojt_status']) ? $validated['ojt_status'] : $ojt->ojt_status;
+            }
+            // Remarks are no longer editable from this form
+            // Do not touch hours_rendered (auto-managed)
+            $ojt->save();
         }
 
         return redirect()->route('students.personal.index')->with('status', 'Student updated.');
@@ -735,25 +879,15 @@ class StudentsController extends Controller
     {
         $currentUser = auth()->user();
         $personal = PersonalInformation::findOrFail($perId);
-        
+
         // Only Coordinators and Super Admins can delete students
         // HTE Admins and Supervisors are NOT allowed to delete students
         if ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor())) {
             return redirect()->route('students.personal.index')
                 ->with('error', 'You do not have permission to delete students. Only coordinators and super admins can delete students.');
         }
-        
-        // Delete associated user account first (if exists)
-        if ($personal->email) {
-            $studentRole = \App\Models\Role::where('slug', 'ojt_student')->first();
-            if ($studentRole) {
-                \App\Models\User::where('email', $personal->email)
-                    ->where('role_id', $studentRole->id)
-                    ->delete();
-            }
-        }
-        
-        $personal->delete(); // Cascades via DB FKs down the chain
+
+        $this->deleteStudentRecord($personal);
         return redirect()->route('students.personal.index')->with('status', 'Student and associated account deleted successfully.');
     }
 
@@ -775,7 +909,7 @@ class StudentsController extends Controller
             ]);
 
             $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
-            
+
             if (!$ojt) {
                 \Log::warning('OJT record not found', ['ojt_id' => $ojtId]);
                 return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
@@ -783,13 +917,13 @@ class StudentsController extends Controller
 
             $requestedStatus = $request->status;
             $oldStatus = $ojt->ojt_status;
-            
+
             \Log::info('OJT Status Change', [
                 'ojt_id' => $ojtId,
                 'old_status' => $oldStatus,
                 'new_status' => $requestedStatus
             ]);
-            
+
             // Update the status using Eloquent model with manual override flag
             $ojt->ojt_status = $requestedStatus;
             $ojt->manual_status_override = true;
@@ -808,7 +942,7 @@ class StudentsController extends Controller
 
             // Verify the update by re-fetching the record
             $updatedOjt = OjtInfomation::where('ojt_id', $ojtId)->first();
-            
+
             \Log::info('OJT Status Update Success', [
                 'ojt_id' => $ojtId,
                 'old_status' => $oldStatus,
@@ -828,14 +962,14 @@ class StudentsController extends Controller
             }
 
             return redirect()->route('students.ojt.index')->with('success', 'OJT status updated successfully!');
-            
+
         } catch (\Exception $e) {
             \Log::error('OJT Status Update Error', [
                 'ojt_id' => $ojtId,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            
+
             return response()->json([
                 'success' => false,
                 'message' => 'An error occurred while updating the status: ' . $e->getMessage()
@@ -849,7 +983,7 @@ class StudentsController extends Controller
     public function getSuggestedOJTStatus($ojtId)
     {
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
-        
+
         if (!$ojt) {
             return response()->json(['error' => 'OJT record not found'], 404);
         }
@@ -871,7 +1005,7 @@ class StudentsController extends Controller
     public function dtrIndex($perId)
     {
         $personal = PersonalInformation::findOrFail($perId);
-        
+
         // Get DTR records for the student
         $records = DB::table('daily_time_records')
             ->where('student_id', $personal->student_id)
@@ -894,7 +1028,7 @@ class StudentsController extends Controller
         ]);
 
         $personal = PersonalInformation::findOrFail($perId);
-        
+
         // Get OJT information
         $ojtInfo = OjtInfomation::where('student_id', $personal->student_id)
             ->orderBy('ojt_start_date', 'desc')
@@ -906,21 +1040,21 @@ class StudentsController extends Controller
 
         // Use the same DTR recording method
         $dtr = $this->recordToDTR(
-            $personal->student_id, 
-            $ojtInfo->ojt_id, 
-            $request->date, 
-            $request->session, 
-            $request->action, 
+            $personal->student_id,
+            $ojtInfo->ojt_id,
+            $request->date,
+            $request->session,
+            $request->action,
             $request->time
         );
 
         // Also update legacy attendance for backward compatibility
         $this->createOrUpdateAttendance(
-            $personal->student_id, 
-            $ojtInfo->ojt_id, 
-            $request->date, 
-            $request->session, 
-            $request->action, 
+            $personal->student_id,
+            $ojtInfo->ojt_id,
+            $request->date,
+            $request->session,
+            $request->action,
             $request->time
         );
 
@@ -995,7 +1129,7 @@ class StudentsController extends Controller
     public function dtrPrint($perId)
     {
         $personal = PersonalInformation::findOrFail($perId);
-        
+
         // Get DTR records for the student
         $records = DB::table('daily_time_records')
             ->where('student_id', $personal->student_id)
@@ -1022,7 +1156,7 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             // Show debug information instead of logging out
             return view('errors.student-not-found', [
@@ -1049,11 +1183,11 @@ class StudentsController extends Controller
 
         // Get OJT information - prioritize Ongoing status, then most recent
         $ojt = OjtInfomation::where('student_id', $student->student_id)
-            ->orderByRaw("CASE 
-                WHEN ojt_status = 'Ongoing' THEN 1 
-                WHEN ojt_status = 'Pending' THEN 2 
-                WHEN ojt_status = 'Completed' THEN 3 
-                ELSE 4 
+            ->orderByRaw("CASE
+                WHEN ojt_status = 'Ongoing' THEN 1
+                WHEN ojt_status = 'Pending' THEN 2
+                WHEN ojt_status = 'Completed' THEN 3
+                ELSE 4
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
@@ -1079,11 +1213,11 @@ class StudentsController extends Controller
         for ($i = 3; $i >= 0; $i--) {
             $startOfWeek = now()->subWeeks($i)->startOfWeek();
             $endOfWeek = now()->subWeeks($i)->endOfWeek();
-            
+
             $hours = DailyTimeRecord::where('student_id', $student->student_id)
                 ->whereBetween('date', [$startOfWeek, $endOfWeek])
                 ->sum('total_hours') ?? 0;
-            
+
             $weeklyHours[] = round($hours, 1);
         }
 
@@ -1097,7 +1231,7 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1120,7 +1254,7 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1151,7 +1285,7 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1189,7 +1323,7 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1212,12 +1346,10 @@ class StudentsController extends Controller
     public function updateProfile(Request $request)
     {
         $user = Auth::user();
-        
-        // Get student information
-        $student = PersonalInformation::where('username', $user->name)
-            ->orWhere('email', $user->email)
-            ->first();
-            
+
+        // Get student information using the same shared lookup logic
+        $student = $this->getAuthenticatedStudent();
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1271,7 +1403,7 @@ class StudentsController extends Controller
     {
         // Get student role
         $studentRole = Role::where('slug', 'ojt_student')->first();
-        
+
         if (!$studentRole) {
             // Create student role if it doesn't exist
             $studentRole = Role::create([
@@ -1289,20 +1421,13 @@ class StudentsController extends Controller
             ]);
         }
 
-        // Generate username from first name and last name (fnamelname format - no spaces, no dots)
-        $firstName = strtolower(trim($student->fname));
-        $lastName = strtolower(trim($student->lname));
-        
-        // Remove spaces and special characters, keep only letters and numbers
-        $firstName = preg_replace('/[^a-z0-9]/', '', $firstName);
-        $lastName = preg_replace('/[^a-z0-9]/', '', $lastName);
-        
         // Username format: fname+lname (e.g., juandelacruz)
-        $username = $firstName . $lastName;
-        
+        $username = $this->buildStudentUsername($student->fname, $student->lname);
+
         // Email format: firstname.lastname@gmail.com (all lowercase)
-        $defaultEmail = strtolower($firstName . '.' . $lastName . '@gmail.com');
-        
+        $defaultEmail = strtolower(trim($student->fname)) . '.' . strtolower(trim($student->lname)) . '@gmail.com';
+        $defaultEmail = preg_replace('/\s+/', '', $defaultEmail);
+
         // Create user account
         $user = User::create([
             'name' => $student->fname . ' ' . $student->lname, // Display name
@@ -1326,30 +1451,31 @@ class StudentsController extends Controller
     private function getAuthenticatedStudent()
     {
         $user = Auth::user();
-        
+
         // Get student information based on email (primary)
         $student = PersonalInformation::where('email', $user->email)->first();
-        
+
         // If not found by email, try by username (generated from name)
         if (!$student) {
             $nameParts = explode(' ', $user->name);
             if (count($nameParts) >= 2) {
-                $firstName = strtolower(preg_replace('/[^a-z0-9]/', '-', trim($nameParts[0])));
-                $lastName = strtolower(preg_replace('/[^a-z0-9]/', '-', trim($nameParts[count($nameParts) - 1])));
-                $firstName = preg_replace('/-+/', '-', trim($firstName, '-'));
-                $lastName = preg_replace('/-+/', '-', trim($lastName, '-'));
-                $username = $firstName . '.' . $lastName;
-                
-                $student = PersonalInformation::where('username', $username)->first();
+                $firstName = $nameParts[0];
+                $lastName = $nameParts[count($nameParts) - 1];
+                $username = $this->buildStudentUsername($firstName, $lastName);
+                $legacyUsername = strtolower(preg_replace('/[^a-z0-9]/', '-', trim($firstName))) . '.' . strtolower(preg_replace('/[^a-z0-9]/', '-', trim($lastName)));
+
+                $student = PersonalInformation::where('username', $username)
+                    ->orWhere('username', $legacyUsername)
+                    ->first();
             }
         }
-        
+
         // If still not found, try by name match
         if (!$student) {
             $student = PersonalInformation::where('fname', 'like', '%' . explode(' ', $user->name)[0] . '%')
                 ->first();
         }
-        
+
         return $student;
     }
 
@@ -1363,10 +1489,10 @@ class StudentsController extends Controller
     public function studentAttendance(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1376,11 +1502,11 @@ class StudentsController extends Controller
 
         // Get OJT information - prioritize Ongoing status
         $ojtInfo = OjtInfomation::where('student_id', $student->student_id)
-            ->orderByRaw("CASE 
-                WHEN ojt_status = 'Ongoing' THEN 1 
-                WHEN ojt_status = 'Pending' THEN 2 
-                WHEN ojt_status = 'Completed' THEN 3 
-                ELSE 4 
+            ->orderByRaw("CASE
+                WHEN ojt_status = 'Ongoing' THEN 1
+                WHEN ojt_status = 'Pending' THEN 2
+                WHEN ojt_status = 'Completed' THEN 3
+                ELSE 4
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
@@ -1477,10 +1603,10 @@ class StudentsController extends Controller
     public function studentAttendanceDetail(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1495,7 +1621,7 @@ class StudentsController extends Controller
 
         // Calculate summary statistics
         $allRecords = DailyTimeRecord::where('student_id', $student->student_id)->get();
-        
+
         $summary = [
             'total_days' => $allRecords->count(),
             'present_days' => $allRecords->where('daily_status', 'Present')->count(),
@@ -1503,8 +1629,8 @@ class StudentsController extends Controller
             'absent_days' => $allRecords->where('daily_status', 'Absent')->count(),
             'excused_days' => $allRecords->where('daily_status', 'Excused')->count(),
             'total_hours' => $allRecords->sum('total_hours') ?? 0,
-            'attendance_rate' => $allRecords->count() > 0 
-                ? round(($allRecords->whereIn('daily_status', ['Present', 'Late'])->count() / $allRecords->count()) * 100, 1) 
+            'attendance_rate' => $allRecords->count() > 0
+                ? round(($allRecords->whereIn('daily_status', ['Present', 'Late'])->count() / $allRecords->count()) * 100, 1)
                 : 0
         ];
 
@@ -1519,35 +1645,35 @@ class StudentsController extends Controller
                 $present = $weekRecords->where('daily_status', 'Present')->count();
                 $late = $weekRecords->where('daily_status', 'Late')->count();
                 $absent = $weekRecords->where('daily_status', 'Absent')->count();
-                
+
                 // Count undertime (less than expected hours OR missing afternoon session)
                 $undertime = $weekRecords->filter(function($record) {
                     $hasAmSession = $record->am_time_in && $record->am_time_out;
                     $hasPmSession = $record->pm_time_in && $record->pm_time_out;
-                    
-                    return ($record->total_hours < 8 && $record->total_hours > 0) || 
+
+                    return ($record->total_hours < 8 && $record->total_hours > 0) ||
                            ($hasAmSession && !$hasPmSession);
                 })->count();
-                
+
                 // Count missed time in
                 $missedTimeIn = $weekRecords->filter(function($record) {
                     $missingAmIn = !$record->am_time_in;
                     $missingPmIn = !$record->pm_time_in;
                     $hasAnyAttendance = $record->am_time_in || $record->am_time_out || $record->pm_time_in || $record->pm_time_out;
-                    
+
                     return ($missingAmIn || $missingPmIn) && $hasAnyAttendance;
                 })->count();
-                
+
                 // Count missed time out
                 $missedTimeOut = $weekRecords->filter(function($record) {
                     $missingAmOut = $record->am_time_in && !$record->am_time_out;
                     $missingPmOut = $record->pm_time_in && !$record->pm_time_out;
-                    
+
                     return $missingAmOut || $missingPmOut;
                 })->count();
-                
+
                 $totalHours = $weekRecords->sum('total_hours');
-                
+
                 return [
                     'week_start' => $weekStart,
                     'week_end' => \Carbon\Carbon::parse($weekStart)->endOfWeek()->format('Y-m-d'),
@@ -1576,17 +1702,17 @@ class StudentsController extends Controller
     public function studentDtrPrint()
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $personal = $this->getAuthenticatedStudent();
-            
+
         if (!$personal) {
             return view('errors.student-not-found', [
                 'user' => $user,
                 'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
             ]);
         }
-        
+
         // Get DTR records for the student
         $records = DB::table('daily_time_records')
             ->where('student_id', $personal->student_id)
@@ -1595,10 +1721,10 @@ class StudentsController extends Controller
 
         // Get OJT information - prioritize Ongoing status
         $ojtInfo = OjtInfomation::where('student_id', $personal->student_id)
-            ->orderByRaw("CASE 
-                WHEN ojt_status = 'Ongoing' THEN 1 
-                WHEN ojt_status = 'Pending' THEN 2 
-                WHEN ojt_status = 'Completed' THEN 3 
+            ->orderByRaw("CASE
+                WHEN ojt_status = 'Ongoing' THEN 1
+                WHEN ojt_status = 'Pending' THEN 2
+                WHEN ojt_status = 'Completed' THEN 3
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
@@ -1625,10 +1751,10 @@ class StudentsController extends Controller
     public function studentCheckin()
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1643,11 +1769,11 @@ class StudentsController extends Controller
 
         // Get OJT information - prioritize Ongoing status
         $ojtInfo = OjtInfomation::where('student_id', $student->student_id)
-            ->orderByRaw("CASE 
-                WHEN ojt_status = 'Ongoing' THEN 1 
-                WHEN ojt_status = 'Pending' THEN 2 
-                WHEN ojt_status = 'Completed' THEN 3 
-                ELSE 4 
+            ->orderByRaw("CASE
+                WHEN ojt_status = 'Ongoing' THEN 1
+                WHEN ojt_status = 'Pending' THEN 2
+                WHEN ojt_status = 'Completed' THEN 3
+                ELSE 4
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
@@ -1661,10 +1787,10 @@ class StudentsController extends Controller
     public function storeCheckin(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1672,40 +1798,39 @@ class StudentsController extends Controller
             ]);
         }
 
-        // Check if already checked in today
+        $now = now();
+        $session = $now->hour < 12 ? 'AM' : 'PM';
+
+        // Check if already checked in for this session today
         $todayRecord = DailyTimeRecord::where('student_id', $student->student_id)
             ->whereDate('date', today())
             ->first();
 
-        if ($todayRecord && $todayRecord->time_in) {
-            return redirect()->back()->with('error', 'You have already checked in today.');
-        }
-
-        $timeIn = now();
-        $status = 'Present';
-
-        // Check if late (assuming 8:00 AM is the standard time)
-        if ($timeIn->format('H:i') > '08:00') {
-            $status = 'Late';
-        }
-
         if ($todayRecord) {
-            // Update existing record
-            $todayRecord->update([
-                'time_in' => $timeIn,
-                'daily_status' => $status,
-            ]);
-        } else {
-            // Create new record
-            DailyTimeRecord::create([
-                'student_id' => $student->student_id,
-                'date' => today(),
-                'time_in' => $timeIn,
-                'daily_status' => $status,
-            ]);
+            $alreadyCheckedIn = $session === 'AM' ? !empty($todayRecord->am_time_in) : !empty($todayRecord->pm_time_in);
+            if ($alreadyCheckedIn) {
+                return redirect()->back()->with('error', 'You have already checked in for the ' . $session . ' session today.');
+            }
         }
 
-        return redirect()->back()->with('success', 'Checked in successfully at ' . $timeIn->format('h:i A'));
+        $ojtInfo = OjtInfomation::where('student_id', $student->student_id)
+            ->orderBy('ojt_start_date', 'desc')
+            ->first();
+
+        if (!$ojtInfo) {
+            return redirect()->back()->with('error', 'No OJT record found for this student.');
+        }
+
+        $this->recordToDTR(
+            $student->student_id,
+            $ojtInfo->ojt_id,
+            $now->toDateString(),
+            $session,
+            'time_in',
+            $now->format('H:i')
+        );
+
+        return redirect()->back()->with('success', 'Checked in for the ' . $session . ' session at ' . $now->format('h:i A'));
     }
 
     /**
@@ -1714,10 +1839,10 @@ class StudentsController extends Controller
     public function storeCheckout(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1725,29 +1850,39 @@ class StudentsController extends Controller
             ]);
         }
 
+        $now = now();
+        $session = $now->hour < 12 ? 'AM' : 'PM';
+
         // Get today's record
         $todayRecord = DailyTimeRecord::where('student_id', $student->student_id)
             ->whereDate('date', today())
             ->first();
 
-        if (!$todayRecord || !$todayRecord->time_in) {
+        if (!$todayRecord) {
             return redirect()->back()->with('error', 'You must check in first before checking out.');
         }
 
-        if ($todayRecord->time_out) {
-            return redirect()->back()->with('error', 'You have already checked out today.');
+        $sessionTimeIn = $session === 'AM' ? $todayRecord->am_time_in : $todayRecord->pm_time_in;
+        $sessionTimeOut = $session === 'AM' ? $todayRecord->am_time_out : $todayRecord->pm_time_out;
+
+        if (!$sessionTimeIn) {
+            return redirect()->back()->with('error', 'You must check in for the ' . $session . ' session before checking out.');
         }
 
-        $timeOut = now();
-        $timeIn = \Carbon\Carbon::parse($todayRecord->time_in);
-        $hoursRendered = $timeOut->diffInHours($timeIn, false);
+        if ($sessionTimeOut) {
+            return redirect()->back()->with('error', 'You have already checked out for the ' . $session . ' session today.');
+        }
 
-        $todayRecord->update([
-            'time_out' => $timeOut,
-            'hours_rendered' => max(0, $hoursRendered), // Ensure non-negative
-        ]);
+        $this->recordToDTR(
+            $student->student_id,
+            $todayRecord->ojt_id,
+            $now->toDateString(),
+            $session,
+            'time_out',
+            $now->format('H:i')
+        );
 
-        return redirect()->back()->with('success', 'Checked out successfully at ' . $timeOut->format('h:i A'));
+        return redirect()->back()->with('success', 'Checked out for the ' . $session . ' session at ' . $now->format('h:i A'));
     }
 
     /**
@@ -1756,10 +1891,10 @@ class StudentsController extends Controller
     public function submitAttendanceRequest(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1780,7 +1915,7 @@ class StudentsController extends Controller
             ->whereDate('date', $validated['date'])
             ->first();
 
-        $requestText = "REQUEST: " . strtoupper(str_replace('_', ' ', $validated['request_type'])) . 
+        $requestText = "REQUEST: " . strtoupper(str_replace('_', ' ', $validated['request_type'])) .
                       " - " . $validated['reason'];
 
         if ($existingRecord) {
@@ -1806,10 +1941,10 @@ class StudentsController extends Controller
     public function completeTask(Request $request, $taskId)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return view('errors.student-not-found', [
                 'user' => $user,
@@ -1843,10 +1978,10 @@ class StudentsController extends Controller
     public function studentRequests()
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return redirect()->route('login')->with('error', 'Student profile not found.');
         }
@@ -1867,10 +2002,10 @@ class StudentsController extends Controller
     public function submitRequest(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student information using consistent method
         $student = $this->getAuthenticatedStudent();
-            
+
         if (!$student) {
             return redirect()->route('login')->with('error', 'Student profile not found.');
         }
@@ -1883,8 +2018,8 @@ class StudentsController extends Controller
         ]);
 
         // Create a request record using DailyTimeRecord
-        $requestText = "REQUEST: " . strtoupper(str_replace('_', ' ', $validated['request_type'])) . 
-                      "\nSubject: " . $validated['subject'] . 
+        $requestText = "REQUEST: " . strtoupper(str_replace('_', ' ', $validated['request_type'])) .
+                      "\nSubject: " . $validated['subject'] .
                       "\nMessage: " . $validated['message'];
 
         if ($validated['related_date']) {
@@ -1924,12 +2059,12 @@ class StudentsController extends Controller
     public function showRequest($requestId)
     {
         $user = Auth::user();
-        
+
         // Get student information
         $student = PersonalInformation::where('username', $user->name)
             ->orWhere('email', $user->email)
             ->first();
-            
+
         if (!$student) {
             return redirect()->route('login')->with('error', 'Student profile not found.');
         }
@@ -1948,10 +2083,10 @@ class StudentsController extends Controller
     public function showOjtProfile()
     {
         $user = Auth::user();
-        
+
         // Use the same authentication logic as dashboard
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             \Log::error('Student profile not found', [
                 'user_id' => $user->id,
@@ -1963,18 +2098,18 @@ class StudentsController extends Controller
                 'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
             ]);
         }
-        
+
         // Get school information
         $school = $student->schoolInformation;
-        
+
         // Get the most relevant OJT information directly by student_id
         // Priority: 1) Ongoing status, 2) Most recent start date
         $ojt = OjtInfomation::where('student_id', $student->student_id)
-            ->orderByRaw("CASE 
-                WHEN ojt_status = 'Ongoing' THEN 1 
-                WHEN ojt_status = 'Pending' THEN 2 
-                WHEN ojt_status = 'Completed' THEN 3 
-                ELSE 4 
+            ->orderByRaw("CASE
+                WHEN ojt_status = 'Ongoing' THEN 1
+                WHEN ojt_status = 'Pending' THEN 2
+                WHEN ojt_status = 'Completed' THEN 3
+                ELSE 4
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
@@ -1983,25 +2118,25 @@ class StudentsController extends Controller
         if ($ojt) {
             // Try to match by OJT ID first
             $dtrHours = \App\Models\DailyTimeRecord::where('ojt_id', $ojt->ojt_id)->sum('total_hours');
-            
+
             // If 0, maybe DTRs don't have OJT ID, so sum by student ID
             if ($dtrHours == 0) {
                 $dtrHours = \App\Models\DailyTimeRecord::where('student_id', $student->student_id)->sum('total_hours');
             }
-            
+
             // Update if different
             if (abs($ojt->hours_rendered - $dtrHours) > 0.01) {
                 $ojt->hours_rendered = round($dtrHours, 2);
                 $ojt->save();
             }
         }
-        
+
         // Debug: Check all OJT records for this student
         $allOjtRecords = OjtInfomation::where('student_id', $student->student_id)->get();
-        
+
         // Check if profile is incomplete
         $isIncomplete = empty($student->fname) || empty($student->lname) || empty($student->email);
-        
+
         \Log::info('OJT Profile View', [
             'student_id' => $student->student_id,
             'student_email' => $student->email,
@@ -2015,7 +2150,7 @@ class StudentsController extends Controller
             'all_ojt_ids' => $allOjtRecords->pluck('ojt_id')->toArray(),
             'is_incomplete' => $isIncomplete
         ]);
-        
+
         return view('ojt.profile.show', compact('student', 'school', 'ojt'));
     }
 
@@ -2025,10 +2160,10 @@ class StudentsController extends Controller
     public function editOjtProfile()
     {
         $user = Auth::user();
-        
+
         // Use the same authentication logic as dashboard
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             \Log::error('Student profile not found for edit', [
                 'user_id' => $user->id,
@@ -2040,10 +2175,10 @@ class StudentsController extends Controller
                 'message' => 'Your student profile could not be found. We tried to match by email (' . $user->email . ') and name (' . $user->name . '). Please contact your administrator to link your account.'
             ]);
         }
-        
+
         // Get school information
         $school = $student->schoolInformation;
-        
+
         // Create school information if it doesn't exist
         if (!$school) {
             $school = new SchoolInformation();
@@ -2059,24 +2194,24 @@ class StudentsController extends Controller
             $school->student_type = 'Regular';
             $school->academic_year = '';
             $school->save();
-            
+
             // Refresh the relationship
             $student->load('schoolInformation');
             $school = $student->schoolInformation;
         }
-        
+
         // Get the most relevant OJT information directly by student_id
         // Priority: 1) Ongoing status, 2) Most recent start date
         $ojt = OjtInfomation::where('student_id', $student->student_id)
-            ->orderByRaw("CASE 
-                WHEN ojt_status = 'Ongoing' THEN 1 
-                WHEN ojt_status = 'Pending' THEN 2 
-                WHEN ojt_status = 'Completed' THEN 3 
-                ELSE 4 
+            ->orderByRaw("CASE
+                WHEN ojt_status = 'Ongoing' THEN 1
+                WHEN ojt_status = 'Pending' THEN 2
+                WHEN ojt_status = 'Completed' THEN 3
+                ELSE 4
             END")
             ->orderBy('ojt_start_date', 'desc')
             ->first();
-        
+
         \Log::info('OJT Profile Edit', [
             'student_id' => $student->student_id,
             'has_school' => $school !== null,
@@ -2085,7 +2220,7 @@ class StudentsController extends Controller
             'ojt_id' => $ojt ? $ojt->ojt_id : null,
             'ojt_school_id' => $ojt ? $ojt->school_id : null
         ]);
-        
+
         return view('ojt.profile.edit', compact('student', 'school', 'ojt'));
     }
 
@@ -2095,14 +2230,14 @@ class StudentsController extends Controller
     public function updateOjtProfile(Request $request)
     {
         $user = Auth::user();
-        
+
         // Use the same authentication logic as dashboard
         $student = $this->getAuthenticatedStudent();
-        
+
         if (!$student) {
             return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found. Please contact your coordinator.');
         }
-        
+
         $validated = $request->validate([
             // Personal Information
             'fname' => 'required|string|max:64',
@@ -2115,21 +2250,21 @@ class StudentsController extends Controller
             'email' => 'nullable|email|max:64',
             'person_contact' => 'nullable|string|max:64',
             'person_contact_number' => 'nullable|string|max:25',
-            
+
             // School Information
             'school_name' => 'required|string|max:64',
             'department' => 'required|string|max:64',
             'course' => 'required|string|max:64',
-            'year_level' => 'required|string|in:1st Year,2nd Year,3rd Year,4th Year',
+            'year_level' => 'required|string|in:4th Year',
             'semester' => 'required|string|in:1st Sem,2nd Sem',
             'section' => 'required|string|max:40',
             'student_type' => 'required|string|in:Regular,Irregular',
             'academic_year' => 'required|string|max:40',
-            
+
             // OJT Information (limited fields students can edit)
             'skills_specialization' => 'nullable|string|max:255',
         ]);
-        
+
         DB::transaction(function () use ($student, $validated, $user) {
             // Update Personal Information
             $student->fname = $validated['fname'];
@@ -2143,7 +2278,7 @@ class StudentsController extends Controller
             $student->person_contact = $validated['person_contact'] ?? null;
             $student->person_contact_number = $validated['person_contact_number'] ?? null;
             $student->save();
-            
+
             // Update the user's name in the users table for display in logout dropdown
             $fullName = trim($validated['fname'] . ' ' . $validated['lname']);
             \Log::info('Updating user name', [
@@ -2154,7 +2289,7 @@ class StudentsController extends Controller
             $user->name = $fullName;
             $user->save();
             \Log::info('User name updated', ['current_name' => $user->fresh()->name]);
-            
+
             // Update or Create School Information
             $school = $student->schoolInformation;
             if (!$school) {
@@ -2163,7 +2298,7 @@ class StudentsController extends Controller
                 $school->per_id = $student->per_id;
                 $school->student_id = $student->student_id;
             }
-            
+
             $school->school_name = $validated['school_name'];
             $school->department = $validated['department'];
             $school->course = $validated['course'];
@@ -2173,19 +2308,19 @@ class StudentsController extends Controller
             $school->student_type = $validated['student_type'];
             $school->academic_year = $validated['academic_year'];
             $school->save();
-            
+
             // Update OJT Information (limited fields) if it exists
             // Get OJT directly by student_id for reliability
             $ojt = OjtInfomation::where('student_id', $student->student_id)
-                ->orderByRaw("CASE 
-                    WHEN ojt_status = 'Ongoing' THEN 1 
-                    WHEN ojt_status = 'Pending' THEN 2 
-                    WHEN ojt_status = 'Completed' THEN 3 
-                    ELSE 4 
+                ->orderByRaw("CASE
+                    WHEN ojt_status = 'Ongoing' THEN 1
+                    WHEN ojt_status = 'Pending' THEN 2
+                    WHEN ojt_status = 'Completed' THEN 3
+                    ELSE 4
                 END")
                 ->orderBy('ojt_start_date', 'desc')
                 ->first();
-                
+
             if ($ojt) {
                 if (isset($validated['skills_specialization'])) {
                     $ojt->skills_specialization = $validated['skills_specialization'];
@@ -2193,10 +2328,10 @@ class StudentsController extends Controller
                 $ojt->save();
             }
         });
-        
+
         // Refresh the authenticated user to reflect the name change immediately
         Auth::setUser($user->fresh());
-        
+
         return redirect()->route('ojt.profile.show')->with('success', 'Profile updated successfully!');
     }
 
@@ -2208,13 +2343,13 @@ class StudentsController extends Controller
     {
         $user = Auth::user();
         $person = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
-        
+
         // Check access permissions based on role
         if ($user->role->slug === 'supervisor') {
             // Supervisor can only view their assigned students
             $supervisorName = $user->name;
             $hasAccess = false;
-            
+
             if ($person->schoolInformation && $person->schoolInformation->ojtInfomation) {
                 foreach ($person->schoolInformation->ojtInfomation as $ojt) {
                     if ($ojt->supervisor_fname === $supervisorName) {
@@ -2223,7 +2358,7 @@ class StudentsController extends Controller
                     }
                 }
             }
-            
+
             if (!$hasAccess) {
                 abort(403, 'You do not have permission to view this student.');
             }
@@ -2231,7 +2366,7 @@ class StudentsController extends Controller
             // Coordinator can only view their assigned students
             $coordinatorName = $user->name;
             $hasAccess = false;
-            
+
             if ($person->schoolInformation && $person->schoolInformation->ojtInfomation) {
                 foreach ($person->schoolInformation->ojtInfomation as $ojt) {
                     if ($ojt->coordinator_fname === $coordinatorName) {
@@ -2240,13 +2375,13 @@ class StudentsController extends Controller
                     }
                 }
             }
-            
+
             if (!$hasAccess) {
                 abort(403, 'You do not have permission to view this student.');
             }
         }
         // Super admin has access to all students
-        
+
         return view('students.personal_view', compact('person'));
     }
 
@@ -2256,10 +2391,10 @@ class StudentsController extends Controller
     public function ojtStudentFeedback(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student's personal information
         $personal = PersonalInformation::where('student_id', $user->username)->first();
-        
+
         if (!$personal) {
             return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
         }
@@ -2329,10 +2464,10 @@ class StudentsController extends Controller
     public function storeOjtFeedback(Request $request)
     {
         $user = Auth::user();
-        
+
         // Get student's personal information
         $personal = PersonalInformation::where('student_id', $user->username)->first();
-        
+
         if (!$personal) {
             return back()->with('error', 'Student profile not found.');
         }
@@ -2364,10 +2499,10 @@ class StudentsController extends Controller
     public function viewOjtFeedback($id)
     {
         $user = Auth::user();
-        
+
         // Get student's personal information
         $personal = PersonalInformation::where('student_id', $user->username)->first();
-        
+
         if (!$personal) {
             return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
         }
@@ -2401,10 +2536,10 @@ class StudentsController extends Controller
     public function updateOjtFeedback(Request $request, $id)
     {
         $user = Auth::user();
-        
+
         // Get student's personal information
         $personal = PersonalInformation::where('student_id', $user->username)->first();
-        
+
         if (!$personal) {
             return back()->with('error', 'Student profile not found.');
         }
@@ -2450,10 +2585,10 @@ class StudentsController extends Controller
     public function deleteOjtFeedback($id)
     {
         $user = Auth::user();
-        
+
         // Get student's personal information
         $personal = PersonalInformation::where('student_id', $user->username)->first();
-        
+
         if (!$personal) {
             return back()->with('error', 'Student profile not found.');
         }
@@ -2484,10 +2619,10 @@ class StudentsController extends Controller
     public function createOjtFeedbackForm()
     {
         $user = Auth::user();
-        
+
         // Get student's personal information
         $personal = PersonalInformation::where('student_id', $user->username)->first();
-        
+
         if (!$personal) {
             return redirect()->route('ojt.dashboard')->with('error', 'Student profile not found.');
         }

@@ -55,19 +55,46 @@
       </nav>
     </div>
 
-    <!-- Search Bar -->
+    <!-- Search and Filters -->
     <div class="mb-4">
-      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index') }}" class="w-full">
-        <div class="relative">
+      <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index') }}" class="flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px] max-w-md">
           <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
             </svg>
           </div>
           <input type="text" name="q" value="{{ request('q') }}" 
-                 placeholder="Search by name, student ID, or office..." 
-                 class="block w-full pl-12 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
+                 placeholder="Search OJT record..." 
+                 class="block w-full pl-12 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm">
         </div>
+        <select name="office" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Offices</option>
+          @foreach(($filterOptions['offices'] ?? []) as $office)
+            <option value="{{ $office }}" {{ request('office') === $office ? 'selected' : '' }}>{{ $office }}</option>
+          @endforeach
+        </select>
+        <select name="status" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Status</option>
+          @foreach(($filterOptions['statuses'] ?? []) as $status)
+            <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>{{ $status }}</option>
+          @endforeach
+        </select>
+        <select name="supervisor" onchange="this.form.submit()" class="min-w-[160px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All Supervisor</option>
+          @foreach(($filterOptions['supervisors'] ?? []) as $supervisor)
+            <option value="{{ $supervisor }}" {{ request('supervisor') === $supervisor ? 'selected' : '' }}>{{ $supervisor }}</option>
+          @endforeach
+        </select>
+        <select name="hte_admin" onchange="this.form.submit()" class="min-w-[160px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
+          <option value="">All HTE Admin</option>
+          @foreach(($filterOptions['hte_admins'] ?? []) as $hteAdmin)
+            <option value="{{ $hteAdmin }}" {{ request('hte_admin') === $hteAdmin ? 'selected' : '' }}>{{ $hteAdmin }}</option>
+          @endforeach
+        </select>
+        @if(request()->hasAny(['q', 'office', 'status', 'supervisor', 'hte_admin']))
+          <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index') }}" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
+        @endif
       </form>
     </div>
 
@@ -94,17 +121,6 @@
     </div>
 
 {{-- Main Content --}}
-        @if (session('status'))
-          <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div class="flex items-center">
-              <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span class="text-green-700 font-medium">{{ session('status') }}</span>
-            </div>
-          </div>
-        @endif
-
         <!-- OJT Table -->
         <div class="overflow-x-auto border-t border-gray-300 pt-2">
           <table class="min-w-full divide-y divide-gray-200">
@@ -166,22 +182,32 @@
                     @if($pi)
                       <div class="flex items-center gap-2">
                         @php
-                          // Check if student has tasks
                           $hasTasks = \App\Models\Task::where('student_id', $pi->student_id)->exists();
-                          $taskRoute = $hasTasks 
-                            ? route('admin.tasks.view', $pi->student_id) 
-                            : route('admin.tasks.add', $pi->student_id);
+                          if (request()->routeIs('coordinator.*')) {
+                              $taskRoute = route('coordinator.tasks.student', $pi->student_id);
+                              $taskTitle = 'View Tasks';
+                          } elseif (auth()->user()->isHteAdmin()) {
+                              $taskRoute = $hasTasks
+                                ? route('hte.tasks.view', $pi->student_id)
+                                : route('hte.tasks.add', $pi->student_id);
+                              $taskTitle = $hasTasks ? 'View Tasks' : 'Add Task';
+                          } else {
+                              $taskRoute = $hasTasks
+                                ? route('admin.tasks.view', $pi->student_id)
+                                : route('admin.tasks.add', $pi->student_id);
+                              $taskTitle = $hasTasks ? 'View Tasks' : 'Add Task';
+                          }
                         @endphp
                         
                         <!-- Manage Tasks Button -->
                         <a href="{{ $taskRoute }}" 
                            class="text-indigo-600 hover:text-indigo-800 transition-colors" 
-                           title="{{ $hasTasks ? 'View Tasks' : 'Add Task' }}">
+                           title="{{ $taskTitle }}">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
                             <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
                           </svg>
-                          <span class="sr-only">{{ $hasTasks ? 'View Tasks' : 'Add Task' }}</span>
+                          <span class="sr-only">{{ $taskTitle }}</span>
                         </a>
                         
                         <!-- OJT Report Button -->
@@ -209,15 +235,15 @@
                           </a>
                           
                           <!-- Delete Button -->
-                          <form action="{{ route('coordinator.students.destroy', $pi->per_id) }}" 
+                          <form id="delete-ojt-student-{{ $pi->per_id }}" action="{{ route('coordinator.students.destroy', $pi->per_id) }}" 
                                 method="POST" 
-                                class="inline" 
-                                onsubmit="return confirm('Delete this student? This will remove related records.')">
+                                class="inline">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" 
+                            <button type="button" 
                                     class="text-red-600 hover:text-red-800 transition-colors" 
-                                    title="Delete">
+                                    title="Delete"
+                                    onclick="openRecordDeleteModal('delete-ojt-student-{{ $pi->per_id }}', 'Delete this student? This will also remove related school and OJT records.')">
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
                               </svg>
@@ -235,15 +261,15 @@
                             <span class="sr-only">Edit</span>
                           </a>
                           @if(auth()->user()->isAdmin())
-                            <form action="{{ route('students.ojt.destroy', $o->ojt_id) }}" 
+                            <form id="delete-ojt-record-{{ $o->ojt_id }}" action="{{ route('students.ojt.destroy', $o->ojt_id) }}" 
                                   method="POST" 
-                                  class="inline" 
-                                  onsubmit="return confirm('Delete this OJT record? This action cannot be undone.')">
+                                  class="inline">
                               @csrf
                               @method('DELETE')
-                              <button type="submit" 
+                              <button type="button" 
                                       class="text-red-600 hover:text-red-800 transition-colors" 
-                                      title="Delete">
+                                      title="Delete"
+                                      onclick="openRecordDeleteModal('delete-ojt-record-{{ $o->ojt_id }}', 'Delete this OJT record? This action cannot be undone.')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                   <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
                                 </svg>
@@ -281,6 +307,7 @@
     </div>
   </div>
 </div>
+@include('students.partials.record-feedback-modals')
 @endsection
 
 @push('scripts')
@@ -379,4 +406,3 @@ function showNotification(message, type = 'success') {
 }
 </script>
 @endpush
-

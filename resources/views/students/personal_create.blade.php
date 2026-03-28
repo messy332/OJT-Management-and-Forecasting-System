@@ -156,10 +156,11 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Year Level <span class="text-red-500">*</span></label>
-                <select name="year_level" class="w-full border rounded px-3 py-2" data-required="true">
-                  <option value="">Select Year Level</option>
-                  <option value="4th Year" @selected(old('year_level')==='4th Year')>4th Year</option>
+                <input type="hidden" name="year_level" value="4th Year">
+                <select class="w-full border rounded px-3 py-2 bg-gray-100 cursor-not-allowed" disabled>
+                  <option value="4th Year" selected>4th Year</option>
                 </select>
+                <p class="mt-1 text-xs text-gray-500">Year level is fixed to 4th Year.</p>
                 @error('year_level')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

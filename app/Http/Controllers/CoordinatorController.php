@@ -19,6 +19,20 @@ use Carbon\Carbon;
 
 class CoordinatorController extends Controller
 {
+    private function deleteStudentRecord(PersonalInformation $personal): void
+    {
+        if ($personal->email) {
+            $studentRole = Role::where('slug', 'ojt_student')->first();
+            if ($studentRole) {
+                User::where('email', $personal->email)
+                    ->where('role_id', $studentRole->id)
+                    ->delete();
+            }
+        }
+
+        $personal->delete();
+    }
+
     /**
      * Coordinator Dashboard - Overview of all OJT placements and student performance
      * COORDINATOR FUNCTIONALITY:
@@ -1945,7 +1959,7 @@ class CoordinatorController extends Controller
             $q->where('coordinator_fname', $coordinatorName);
         })->findOrFail($perId);
         
-        $personal->delete();
+        $this->deleteStudentRecord($personal);
         
         return redirect()->route('coordinator.students.personal.index')->with('status', 'Student deleted successfully.');
     }
@@ -1961,9 +1975,10 @@ class CoordinatorController extends Controller
             $q->where('coordinator_fname', $coordinatorName);
         })->where('school_id', $schoolId)->firstOrFail();
         
-        $school->delete();
+        $personal = PersonalInformation::findOrFail($school->per_id);
+        $this->deleteStudentRecord($personal);
         
-        return redirect()->route('coordinator.students.school.index')->with('status', 'School record deleted.');
+        return redirect()->route('coordinator.students.school.index')->with('status', 'Student and all related records deleted successfully.');
     }
 
     /**
@@ -1977,9 +1992,11 @@ class CoordinatorController extends Controller
             ->where('ojt_id', $ojtId)
             ->firstOrFail();
             
-        $ojt->delete();
+        $school = SchoolInformation::where('school_id', $ojt->school_id)->firstOrFail();
+        $personal = PersonalInformation::findOrFail($school->per_id);
+        $this->deleteStudentRecord($personal);
         
-        return redirect()->route('coordinator.students.ojt.index')->with('status', 'OJT record deleted.');
+        return redirect()->route('coordinator.students.ojt.index')->with('status', 'Student and all related records deleted successfully.');
     }
 
     /**

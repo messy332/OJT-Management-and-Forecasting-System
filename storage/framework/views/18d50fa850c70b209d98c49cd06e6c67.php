@@ -92,17 +92,6 @@
     </div>
 
 
-        <?php if(session('status')): ?>
-          <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div class="flex items-center">
-              <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span class="text-green-700 font-medium"><?php echo e(session('status')); ?></span>
-            </div>
-          </div>
-        <?php endif; ?>
-
         <!-- OJT Table -->
         <div class="overflow-x-auto border-t border-gray-300 pt-2">
           <table class="min-w-full divide-y divide-gray-200">
@@ -165,22 +154,32 @@
                     <?php if($pi): ?>
                       <div class="flex items-center gap-2">
                         <?php
-                          // Check if student has tasks
                           $hasTasks = \App\Models\Task::where('student_id', $pi->student_id)->exists();
-                          $taskRoute = $hasTasks 
-                            ? route('admin.tasks.view', $pi->student_id) 
-                            : route('admin.tasks.add', $pi->student_id);
+                          if (request()->routeIs('coordinator.*')) {
+                              $taskRoute = route('coordinator.tasks.student', $pi->student_id);
+                              $taskTitle = 'View Tasks';
+                          } elseif (auth()->user()->isHteAdmin()) {
+                              $taskRoute = $hasTasks
+                                ? route('hte.tasks.view', $pi->student_id)
+                                : route('hte.tasks.add', $pi->student_id);
+                              $taskTitle = $hasTasks ? 'View Tasks' : 'Add Task';
+                          } else {
+                              $taskRoute = $hasTasks
+                                ? route('admin.tasks.view', $pi->student_id)
+                                : route('admin.tasks.add', $pi->student_id);
+                              $taskTitle = $hasTasks ? 'View Tasks' : 'Add Task';
+                          }
                         ?>
                         
                         <!-- Manage Tasks Button -->
                         <a href="<?php echo e($taskRoute); ?>" 
                            class="text-indigo-600 hover:text-indigo-800 transition-colors" 
-                           title="<?php echo e($hasTasks ? 'View Tasks' : 'Add Task'); ?>">
+                           title="<?php echo e($taskTitle); ?>">
                           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
                             <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
                           </svg>
-                          <span class="sr-only"><?php echo e($hasTasks ? 'View Tasks' : 'Add Task'); ?></span>
+                          <span class="sr-only"><?php echo e($taskTitle); ?></span>
                         </a>
                         
                         <!-- OJT Report Button -->
@@ -208,15 +207,15 @@
                           </a>
                           
                           <!-- Delete Button -->
-                          <form action="<?php echo e(route('coordinator.students.destroy', $pi->per_id)); ?>" 
+                          <form id="delete-ojt-student-<?php echo e($pi->per_id); ?>" action="<?php echo e(route('coordinator.students.destroy', $pi->per_id)); ?>" 
                                 method="POST" 
-                                class="inline" 
-                                onsubmit="return confirm('Delete this student? This will remove related records.')">
+                                class="inline">
                             <?php echo csrf_field(); ?>
                             <?php echo method_field('DELETE'); ?>
-                            <button type="submit" 
+                            <button type="button" 
                                     class="text-red-600 hover:text-red-800 transition-colors" 
-                                    title="Delete">
+                                    title="Delete"
+                                    onclick="openRecordDeleteModal('delete-ojt-student-<?php echo e($pi->per_id); ?>', 'Delete this student? This will also remove related school and OJT records.')">
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                 <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
                               </svg>
@@ -234,15 +233,15 @@
                             <span class="sr-only">Edit</span>
                           </a>
                           <?php if(auth()->user()->isAdmin()): ?>
-                            <form action="<?php echo e(route('students.ojt.destroy', $o->ojt_id)); ?>" 
+                            <form id="delete-ojt-record-<?php echo e($o->ojt_id); ?>" action="<?php echo e(route('students.ojt.destroy', $o->ojt_id)); ?>" 
                                   method="POST" 
-                                  class="inline" 
-                                  onsubmit="return confirm('Delete this OJT record? This action cannot be undone.')">
+                                  class="inline">
                               <?php echo csrf_field(); ?>
                               <?php echo method_field('DELETE'); ?>
-                              <button type="submit" 
+                              <button type="button" 
                                       class="text-red-600 hover:text-red-800 transition-colors" 
-                                      title="Delete">
+                                      title="Delete"
+                                      onclick="openRecordDeleteModal('delete-ojt-record-<?php echo e($o->ojt_id); ?>', 'Delete this OJT record? This action cannot be undone.')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                   <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
                                 </svg>
@@ -281,6 +280,7 @@
     </div>
   </div>
 </div>
+<?php echo $__env->make('students.partials.record-feedback-modals', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php $__env->stopSection(); ?>
 
 <?php $__env->startPush('scripts'); ?>
@@ -379,6 +379,5 @@ function showNotification(message, type = 'success') {
 }
 </script>
 <?php $__env->stopPush(); ?>
-
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/students/ojt.blade.php ENDPATH**/ ?>

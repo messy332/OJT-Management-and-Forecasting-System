@@ -92,17 +92,6 @@
     </div>
 
 
-        <?php if(session('status')): ?>
-          <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
-            <div class="flex items-center">
-              <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-              <span class="text-green-700 font-medium"><?php echo e(session('status')); ?></span>
-            </div>
-          </div>
-        <?php endif; ?>
-
         <!-- School Records Table -->
         <div class="overflow-x-auto border-t border-gray-300 pt-2">
           <table class="min-w-full divide-y divide-gray-200">
@@ -164,10 +153,10 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                             <span class="sr-only">Edit</span>
                           </a>
-                          <form action="<?php echo e(route('coordinator.students.destroy', $pi->per_id)); ?>" method="POST" class="inline" onsubmit="return confirm('Delete this student? This will remove related records.')">
+                          <form id="delete-school-student-<?php echo e($pi->per_id); ?>" action="<?php echo e(route('coordinator.students.destroy', $pi->per_id)); ?>" method="POST" class="inline">
                             <?php echo csrf_field(); ?>
                             <?php echo method_field('DELETE'); ?>
-                            <button type="submit" class="text-red-600 hover:text-red-700" title="Delete">
+                            <button type="button" class="text-red-600 hover:text-red-700" title="Delete" onclick="openRecordDeleteModal('delete-school-student-<?php echo e($pi->per_id); ?>', 'Delete this student? This will also remove the related school and OJT records.')">
                               <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                               <span class="sr-only">Delete</span>
                             </button>
@@ -178,10 +167,10 @@
                             <span class="sr-only">Edit</span>
                           </a>
                           <?php if(auth()->user()->isAdmin()): ?>
-                            <form action="<?php echo e(route('students.school.destroy', $s->school_id)); ?>" method="POST" class="inline" onsubmit="return confirm('Delete this school record? This action cannot be undone.')">
+                            <form id="delete-school-record-<?php echo e($s->school_id); ?>" action="<?php echo e(route('students.school.destroy', $s->school_id)); ?>" method="POST" class="inline">
                               <?php echo csrf_field(); ?>
                               <?php echo method_field('DELETE'); ?>
-                              <button type="submit" class="text-red-600 hover:text-red-700" title="Delete">
+                              <button type="button" class="text-red-600 hover:text-red-700" title="Delete" onclick="openRecordDeleteModal('delete-school-record-<?php echo e($s->school_id); ?>', 'Delete this school record? This action cannot be undone.')">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/></svg>
                                 <span class="sr-only">Delete</span>
                               </button>
@@ -217,7 +206,7 @@
         </div>
   </div>
 </div>
+<?php echo $__env->make('students.partials.record-feedback-modals', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
 <?php $__env->stopSection(); ?>
-
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/students/school.blade.php ENDPATH**/ ?>

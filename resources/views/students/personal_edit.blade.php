@@ -3,12 +3,12 @@
 @section('content')
 <script src="{{ asset('js/student-edit-validation.js') }}" defer></script>
 <script src="{{ asset('js/ojt-date-calculator.js') }}" defer></script>
-<div class="py-8" x-data="{ assignedOffice: '{{ old('assigned_office', $ojt->assigned_office ?? '') }}' }">
+<div class="py-8" x-data="{ assignedOffice: '{{ old('assigned_office', optional($ojt)->assigned_office ?? '') }}' }">
   <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="text-xl font-semibold">Edit Student — {{ $personal->fname }} {{ $personal->lname }}</h2>
+          <h2 class="text-xl font-semibold">{{ $personal->fname }} {{ $personal->lname }}</h2>
           <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index') }}" class="px-3 py-2 bg-gray-200 text-gray-800 rounded">Back</a>
         </div>
 
@@ -194,14 +194,14 @@
 
               <div>
                 <label class="block text-sm text-gray-700">Year Level <span class="text-red-500">*</span></label>
-                <select name="year_level" class="w-full border rounded px-3 py-2" required>
-                  <option value="">Select Year Level</option>
-                  <option value="1st Year" {{ old('year_level', optional($school)->year_level) === '1st Year' ? 'selected' : '' }}>1st Year</option>
-                  <option value="2nd Year" {{ old('year_level', optional($school)->year_level) === '2nd Year' ? 'selected' : '' }}>2nd Year</option>
-                  <option value="3rd Year" {{ old('year_level', optional($school)->year_level) === '3rd Year' ? 'selected' : '' }}>3rd Year</option>
-                  <option value="4th Year" {{ old('year_level', optional($school)->year_level) === '4th Year' ? 'selected' : '' }}>4th Year</option>
+                @php
+                  $yearLevelValue = old('year_level', optional($school)->year_level ?: '4th Year');
+                @endphp
+                <input type="hidden" name="year_level" value="4th Year">
+                <select class="w-full border rounded px-3 py-2 bg-gray-100 cursor-not-allowed" disabled>
+                  <option value="4th Year" {{ $yearLevelValue === '4th Year' ? 'selected' : '' }}>4th Year</option>
                 </select>
-                {{-- DEBUG: Current value = "{{ optional($school)->year_level }}" --}}
+                <p class="mt-1 text-xs text-gray-500">Year level is fixed to 4th Year.</p>
                 @error('year_level')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -264,7 +264,7 @@
                 <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
                 @php
                   $standardOffices = ['MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'];
-                  $currentOffice = old('assigned_office', $ojt->assigned_office ?? '');
+                  $currentOffice = old('assigned_office', optional($ojt)->assigned_office ?? '');
                   // Check if current office is one of the standard options
                   $isStandard = in_array($currentOffice, $standardOffices);
                   // If it has a value but not standard, it's 'Other'
@@ -312,7 +312,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
-                <input type="number" min="1" max="2000" name="required_ojt_hours" id="required_ojt_hours" value="{{ old('required_ojt_hours', $ojt->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
+                <input type="number" min="1" max="2000" name="required_ojt_hours" id="required_ojt_hours" value="{{ old('required_ojt_hours', optional($ojt)->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
                        title="Required hours must be between 1-2000" 
                        placeholder="486 hours (standard)" readonly />
                 @error('required_ojt_hours')
@@ -321,7 +321,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Hours Rendered</label>
-                <input value="{{ $ojt->hours_rendered ?? '' }}" class="w-full border rounded px-3 py-2 bg-gray-100" disabled />
+                <input value="{{ optional($ojt)->hours_rendered ?? '' }}" class="w-full border rounded px-3 py-2 bg-gray-100" disabled />
               </div>
 
               <div>
@@ -333,8 +333,8 @@
                     $ojtStartDate = substr($ojtStartDate, 0, 10);
                   }
                 @endphp
-                <input type="date" name="ojt_start_date" id="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required min="{{ date('Y-m-d') }}" onchange="calculateEndDate()" />
-                <p class="text-xs text-gray-500 mt-1">Cannot select past dates</p>
+                <input type="date" name="ojt_start_date" id="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required onchange="calculateEndDate()" />
+                <p class="text-xs text-gray-500 mt-1">You can update the recorded OJT start date when correcting student information.</p>
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -362,24 +362,32 @@
                 <label class="block text-sm text-gray-700">
                   Assign to HTE Admin <span class="text-red-500">*</span>
                 </label>
-                <select name="hte_admin_fname" class="w-full border rounded px-3 py-2 bg-gray-50" required 
+                @php
+                  $officeHteAdminMap = \App\Models\Office::with('createdByHteAdmin')
+                    ->get()
+                    ->filter(fn ($office) => !empty($office->name) && !empty(optional($office->createdByHteAdmin)->name))
+                    ->mapWithKeys(fn ($office) => [$office->name => $office->createdByHteAdmin->name]);
+                  $selectedHteAdmin = trim((string) old('hte_admin_fname', optional($ojt)->hte_admin_fname));
+                @endphp
+                <select name="hte_admin_fname" data-auto-hte-select class="w-full border rounded px-3 py-2 bg-gray-50" required 
                         @if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'hte_admin') disabled @endif>
                   <option value="">Select HTE Admin</option>
                   @if(isset($hteAdmins))
                     @foreach($hteAdmins as $hteAdmin)
-                      <option value="{{ $hteAdmin->name }}" {{ old('hte_admin_fname', optional($ojt)->hte_admin_fname ?? '') === $hteAdmin->name ? 'selected' : '' }}>
+                      <option value="{{ $hteAdmin->name }}" {{ $selectedHteAdmin === trim((string) $hteAdmin->name) ? 'selected' : '' }}>
                         {{ $hteAdmin->name }}
                       </option>
                     @endforeach
                   @endif
                 </select>
                 @if(auth()->user()->role->slug !== 'supervisor' && auth()->user()->role->slug !== 'hte_admin')
-                    <p class="text-xs text-gray-500 mt-1">Select which HTE Admin will manage this student</p>
+                    <p class="text-xs text-gray-500 mt-1">This auto-selects from the assigned office when the office already belongs to an HTE Admin.</p>
                 @endif
                 @if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'hte_admin')
                     {{-- Add hidden input to retain value --}}
-                    <input type="hidden" name="hte_admin_fname" value="{{ optional($ojt)->hte_admin_fname }}">
+                    <input type="hidden" name="hte_admin_fname" value="{{ $selectedHteAdmin }}">
                 @endif
+                <script type="application/json" data-office-hte-map>@json($officeHteAdminMap)</script>
                 @error('hte_admin_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
@@ -408,7 +416,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Coordinator Name</label>
-                <input name="coordinator_fname" value="{{ old('coordinator_fname', $ojt->coordinator_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
+                <input name="coordinator_fname" value="{{ old('coordinator_fname', optional($ojt)->coordinator_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
                        pattern="[A-Za-z\s]{2,50}" 
                        title="Name must be 2-50 letters only" 
                        maxlength="50" 
@@ -419,7 +427,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Coordinator Contact</label>
-                <input name="coordinator_contact_number" value="{{ old('coordinator_contact_number', $ojt->coordinator_contact_number ?? '') }}" class="w-full border rounded px-3 py-2" 
+                <input name="coordinator_contact_number" value="{{ old('coordinator_contact_number', optional($ojt)->coordinator_contact_number ?? '') }}" class="w-full border rounded px-3 py-2" 
                        pattern="[0-9]{11}" 
                        title="Contact number must be 11 digits" 
                        maxlength="11" 
@@ -430,7 +438,7 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Skills Specialization</label>
-                <input name="skills_specialization" value="{{ old('skills_specialization', $ojt->skills_specialization ?? '') }}" class="w-full border rounded px-3 py-2" 
+                <input name="skills_specialization" value="{{ old('skills_specialization', optional($ojt)->skills_specialization ?? '') }}" class="w-full border rounded px-3 py-2" 
                        maxlength="100" 
                        placeholder="Enter skills specialization" />
                 @error('skills_specialization')
@@ -441,15 +449,16 @@
               <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
                 @php
-                  $autoStatus = $ojt->auto_ojt_status ?? 'Pending';
-                  $currentStatus = old('ojt_status', $ojt->ojt_status ?? $autoStatus);
+                  $ojtStatus = optional($ojt)->ojt_status;
+                  $autoStatus = optional($ojt)->auto_ojt_status ?? 'Pending';
+                  $currentStatus = old('ojt_status', $ojtStatus ?? $autoStatus);
                 @endphp
                 <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
                   <option value="Pending" {{ $currentStatus == 'Pending' ? 'selected' : '' }}>Pending</option>
                   <option value="Ongoing" {{ $currentStatus == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
                   <option value="Completed" {{ $currentStatus == 'Completed' ? 'selected' : '' }}>Completed</option>
                 </select>
-                @if($autoStatus !== $ojt->ojt_status)
+                @if($ojtStatus && $autoStatus !== $ojtStatus)
                   <p class="mt-1 text-xs text-blue-600">
                     <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -477,6 +486,65 @@
 @endsection
 
 <script>
+function loadEditOfficeHteAdminMap(form) {
+    const mapScript = form.querySelector('script[data-office-hte-map]');
+
+    if (!mapScript) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(mapScript.textContent || '{}');
+    } catch (error) {
+        return {};
+    }
+}
+
+function syncEditHteAdmin(form) {
+    const officeSelect = form.querySelector('select[name="assigned_office"]');
+    const customOfficeInput = form.querySelector('input[name="assigned_office_other"]');
+    const hteSelect = form.querySelector('select[name="hte_admin_fname"][data-auto-hte-select]');
+
+    if (!officeSelect || !hteSelect) {
+        return;
+    }
+
+    const officeMap = loadEditOfficeHteAdminMap(form);
+    const selectedOffice = officeSelect.value === 'Other'
+        ? (customOfficeInput ? customOfficeInput.value.trim() : '')
+        : officeSelect.value;
+    const mappedHteAdmin = officeMap[selectedOffice];
+
+    if (mappedHteAdmin) {
+        hteSelect.value = mappedHteAdmin;
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('edit-student-form');
+
+    if (!form) {
+        return;
+    }
+
+    const assignedOffice = form.querySelector('select[name="assigned_office"]');
+    const customOffice = form.querySelector('input[name="assigned_office_other"]');
+
+    if (assignedOffice) {
+        assignedOffice.addEventListener('change', function () {
+            syncEditHteAdmin(form);
+        });
+    }
+
+    if (customOffice) {
+        customOffice.addEventListener('input', function () {
+            syncEditHteAdmin(form);
+        });
+    }
+
+    syncEditHteAdmin(form);
+});
+
 function validateEditForm() {
     const form = document.querySelector('form[action*="students.update"]');
     const requiredFields = form.querySelectorAll('input[required], select[required]');
