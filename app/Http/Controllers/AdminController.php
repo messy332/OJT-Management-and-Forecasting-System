@@ -1025,6 +1025,9 @@ class AdminController extends Controller
     {
         $search = $request->get('search');
         $office = $request->get('office');
+        $supervisor = $request->get('supervisor');
+        $status = $request->get('status');
+        $progress = $request->get('progress');
 
         // Use Eloquent with relationships - Admin sees ALL students
         $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
@@ -1044,6 +1047,40 @@ class AdminController extends Controller
         if ($office) {
             $query->whereHas('schoolInformation.ojtInfomation', function ($q) use ($office) {
                 $q->where('assigned_office', $office);
+            });
+        }
+
+        if ($supervisor) {
+            $query->whereHas('schoolInformation.ojtInfomation', function ($q) use ($supervisor) {
+                $q->where('company_institution', $supervisor);
+            });
+        }
+
+        if ($status) {
+            $query->whereHas('schoolInformation.ojtInfomation', function ($q) use ($status) {
+                $q->where('ojt_status', $status);
+            });
+        }
+
+        if ($progress) {
+            $query->whereHas('schoolInformation.ojtInfomation', function ($q) use ($progress) {
+                $requiredHoursSql = 'COALESCE(NULLIF(required_ojt_hours, 0), 480)';
+
+                if ($progress === 'not_started') {
+                    $q->where(function ($subQ) {
+                        $subQ->whereNull('hours_rendered')
+                            ->orWhere('hours_rendered', '<=', 0);
+                    });
+                } elseif ($progress === 'below_50') {
+                    $q->where('hours_rendered', '>', 0)
+                        ->whereRaw("(hours_rendered * 100.0 / {$requiredHoursSql}) < 50");
+                } elseif ($progress === 'above_50') {
+                    $q->where('hours_rendered', '>', 0)
+                        ->whereRaw("(hours_rendered * 100.0 / {$requiredHoursSql}) >= 50")
+                        ->whereRaw("(hours_rendered * 100.0 / {$requiredHoursSql}) < 100");
+                } elseif ($progress === 'completed') {
+                    $q->whereRaw("(hours_rendered * 100.0 / {$requiredHoursSql}) >= 100");
+                }
             });
         }
 
@@ -1076,7 +1113,28 @@ class AdminController extends Controller
             ->orderBy('assigned_office')
             ->pluck('assigned_office');
 
-        return view('admin.tasks', compact('students', 'offices'));
+        $supervisors = OjtInfomation::select('company_institution')
+            ->whereNotNull('company_institution')
+            ->where('company_institution', '!=', '')
+            ->distinct()
+            ->orderBy('company_institution')
+            ->pluck('company_institution');
+
+        $statuses = OjtInfomation::select('ojt_status')
+            ->whereNotNull('ojt_status')
+            ->where('ojt_status', '!=', '')
+            ->distinct()
+            ->orderBy('ojt_status')
+            ->pluck('ojt_status');
+
+        $progressOptions = [
+            'not_started' => 'Not Started',
+            'below_50' => 'Below 50%',
+            'above_50' => '50% to 99%',
+            'completed' => 'Completed',
+        ];
+
+        return view('admin.tasks', compact('students', 'offices', 'supervisors', 'statuses', 'progressOptions'));
     }
 
     /**

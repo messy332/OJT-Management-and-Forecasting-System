@@ -27,47 +27,82 @@
             </div>
         @endif
 
-        <!-- Filters Section -->
-        <form method="GET" action="{{ route('admin.tasks') }}" id="filterForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div>
-                <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                <input type="text" 
-                       id="search" 
-                       name="search" 
-                       value="{{ request('search') }}" 
-                       placeholder="Student name, ID, or email..."
-                       onkeypress="if(event.key === 'Enter') { document.getElementById('filterForm').submit(); }"
-                       class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black hover:border-black">
-            </div>
-            <div>
-                <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                <select id="office" 
-                        name="office"
-                        onchange="document.getElementById('filterForm').submit()"
-                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">All Offices</option>
-                    @if(isset($offices))
-                        @foreach($offices as $office)
-                            <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
-                        @endforeach
-                    @endif
-                </select>
-            </div>
-        </form>
-
-        <!-- Page Header -->
+        <!-- Page Header and Filters -->
         <div class="mb-6">
-            <div class="flex items-center">
-                <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
-                    <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
+            <form method="GET" action="{{ route('admin.tasks') }}" id="filterForm" class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex items-center">
+                    <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
+                        <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Task Management</h1>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 mb-1">Task Management</h1>
-                    {{-- <p class="text-gray-600 text-sm">Manage and monitor tasks for all students</p> --}}
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:min-w-[860px]">
+                    <div>
+                        <label for="office" class="sr-only">Office</label>
+                        <select id="office" 
+                                name="office"
+                                onchange="document.getElementById('filterForm').submit()"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Offices</option>
+                            @if(isset($offices))
+                                @foreach($offices as $office)
+                                    <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="supervisor" class="sr-only">Supervisor</label>
+                        <select id="supervisor"
+                                name="supervisor"
+                                onchange="document.getElementById('filterForm').submit()"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Supervisors</option>
+                            @if(isset($supervisors))
+                                @foreach($supervisors as $supervisor)
+                                    <option value="{{ $supervisor }}" {{ request('supervisor') == $supervisor ? 'selected' : '' }}>{{ $supervisor }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="status" class="sr-only">OJT Status</label>
+                        <select id="status"
+                                name="status"
+                                onchange="document.getElementById('filterForm').submit()"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Statuses</option>
+                            @if(isset($statuses))
+                                @foreach($statuses as $status)
+                                    <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ $status }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="progress" class="sr-only">Hours Progress</label>
+                        <select id="progress"
+                                name="progress"
+                                onchange="document.getElementById('filterForm').submit()"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Progress</option>
+                            @if(isset($progressOptions))
+                                @foreach($progressOptions as $value => $label)
+                                    <option value="{{ $value }}" {{ request('progress') == $value ? 'selected' : '' }}>{{ $label }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
                 </div>
-            </div>
+            </form>
         </div>
 
         <!-- Students Table -->
@@ -191,7 +226,10 @@
                             <!-- Actions -->
                             <td class="px-6 py-4 whitespace-nowrap text-center">
                                 <div class="flex items-center justify-center space-x-2">
-                                    <button onclick="viewStudentTasks('{{ $student->student_id }}', '{{ $student->fname }} {{ $student->lname }}')" 
+                                    <button type="button"
+                                            data-student-id="{{ $student->student_id }}"
+                                            data-student-name="{{ trim($student->fname . ' ' . $student->lname) }}"
+                                            onclick="viewStudentTasks(this.dataset.studentId, this.dataset.studentName)" 
                                             class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
                                             title="View Tasks">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -199,14 +237,20 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                         </svg>
                                     </button>
-                                    <button onclick="openAddTaskModal('{{ $student->student_id }}', '{{ $student->fname }} {{ $student->lname }}')" 
+                                    <button type="button"
+                                            data-student-id="{{ $student->student_id }}"
+                                            data-student-name="{{ trim($student->fname . ' ' . $student->lname) }}"
+                                            onclick="openAddTaskModal(this.dataset.studentId, this.dataset.studentName)" 
                                             class="p-2 text-green-600 hover:bg-green-50 rounded-lg transition-colors" 
                                             title="Add Task">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
                                         </svg>
                                     </button>
-                                    <button onclick="confirmDeleteAllTasks('{{ $student->student_id }}', '{{ $student->fname }} {{ $student->lname }}')" 
+                                    <button type="button"
+                                            data-student-id="{{ $student->student_id }}"
+                                            data-student-name="{{ trim($student->fname . ' ' . $student->lname) }}"
+                                            onclick="confirmDeleteAllTasks(this.dataset.studentId, this.dataset.studentName)" 
                                             class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" 
                                             title="Delete All Tasks">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -405,7 +449,7 @@ function closeModal(modalId) {
 // Add Task Modal
 function openAddTaskModal(studentId, studentName) {
     document.getElementById('addTaskStudentName').textContent = studentName;
-    document.getElementById('addTaskForm').action = '/admin/tasks/' + studentId + '/store';
+    document.getElementById('addTaskForm').action = '/admin/tasks/' + encodeURIComponent(studentId) + '/store';
     document.getElementById('task_title').value = '';
     document.getElementById('task_description').value = '';
     document.getElementById('task_deadline').value = '';
@@ -428,8 +472,18 @@ function viewStudentTasks(studentId, studentName) {
     `;
     
     // Fetch tasks via AJAX
-    fetch('/admin/tasks/' + studentId + '/view')
-        .then(response => response.json())
+    fetch('/admin/tasks/' + encodeURIComponent(studentId) + '/view', {
+        headers: {
+            'Accept': 'application/json'
+        }
+    })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Failed to load tasks');
+            }
+
+            return response.json();
+        })
         .then(data => {
             let html = '';
             if (data.tasks && data.tasks.length > 0) {
@@ -475,7 +529,7 @@ function viewStudentTasks(studentId, studentName) {
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                         </svg>
                                     </a>
-                                    <button onclick="deleteTask(${task.id})" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
+                                    <button type="button" onclick="deleteTask(${task.id})" class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Delete">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                         </svg>
@@ -514,7 +568,7 @@ function viewStudentTasks(studentId, studentName) {
 // Delete All Tasks
 function confirmDeleteAllTasks(studentId, studentName) {
     document.getElementById('deleteStudentName').textContent = studentName;
-    document.getElementById('deleteForm').action = '/admin/tasks/student/' + studentId + '/delete-all';
+    document.getElementById('deleteForm').action = '/admin/tasks/student/' + encodeURIComponent(studentId) + '/delete-all';
     openModal('deleteModal');
 }
 
@@ -523,7 +577,7 @@ function deleteTask(taskId) {
     if (confirm('Are you sure you want to delete this task?')) {
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = '/admin/tasks/' + taskId;
+        form.action = '/admin/tasks/' + encodeURIComponent(taskId);
         
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         const csrfInput = document.createElement('input');
