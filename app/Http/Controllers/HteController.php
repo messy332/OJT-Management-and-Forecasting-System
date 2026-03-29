@@ -1025,6 +1025,8 @@ class HteController extends Controller
     public function attendanceRecords(Request $request)
     {
         $currentUser = auth()->user();
+        $approval = $request->get('approval');
+        $period = $request->get('period');
         
         // Build base query
         $query = DB::table('daily_time_records as dtr')
@@ -1062,23 +1064,53 @@ class HteController extends Controller
             $query->where('oi.assigned_office', $request->office);
         }
 
-        if ($request->filled('status')) {
-            $query->where('dtr.daily_status', $request->status);
-        }
+          if ($request->filled('status')) {
+              $query->where('dtr.daily_status', $request->status);
+          }
 
-        if ($request->filled('date_from')) {
-            $query->where('dtr.date', '>=', $request->date_from);
+          if ($approval === 'approved') {
+              $query->where('dtr.supervisor_approved', true);
+          } elseif ($approval === 'pending') {
+              $query->where(function ($q) {
+                  $q->whereNull('dtr.supervisor_approved')
+                      ->orWhere('dtr.supervisor_approved', false);
+              });
+          }
+
+          if ($request->filled('date_from')) {
+              $query->where('dtr.date', '>=', $request->date_from);
         }
 
         if ($request->filled('date_to')) {
             $query->where('dtr.date', '<=', $request->date_to);
         }
 
-        if ($request->filled('week')) {
-            $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
-            $weekEnd = $weekStart->copy()->endOfWeek();
-            $query->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
-        }
+          if ($request->filled('week')) {
+              $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
+              $weekEnd = $weekStart->copy()->endOfWeek();
+              $query->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
+          }
+
+          if ($period) {
+              $today = \Carbon\Carbon::today();
+
+              if ($period === 'today') {
+                  $query->whereDate('dtr.date', $today);
+              } elseif ($period === 'this_week') {
+                  $query->whereBetween('dtr.date', [
+                      $today->copy()->startOfWeek()->format('Y-m-d'),
+                      $today->copy()->endOfWeek()->format('Y-m-d'),
+                  ]);
+              } elseif ($period === 'this_month') {
+                  $query->whereYear('dtr.date', $today->year)
+                      ->whereMonth('dtr.date', $today->month);
+              } elseif ($period === 'unverified') {
+                  $query->where(function ($q) {
+                      $q->whereNull('dtr.supervisor_approved')
+                          ->orWhere('dtr.supervisor_approved', false);
+                  });
+              }
+          }
 
         // Apply sorting
         $sortBy = $request->get('sort', 'date');
@@ -1114,10 +1146,20 @@ class HteController extends Controller
             $officesQuery->where('hte_admin_fname', $currentUser->name);
         }
         
-        $offices = $officesQuery->orderBy('assigned_office')
-            ->pluck('assigned_office');
+          $offices = $officesQuery->orderBy('assigned_office')
+              ->pluck('assigned_office');
 
-        $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+          $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+          $approvalOptions = [
+              'approved' => 'Approved',
+              'pending' => 'Pending Approval',
+          ];
+          $periodOptions = [
+              'today' => 'Today',
+              'this_week' => 'This Week',
+              'this_month' => 'This Month',
+              'unverified' => 'Unverified',
+          ];
 
         // Calculate summary statistics - filtered by HTE Admin if applicable
         $statsQuery = DB::table('daily_time_records as dtr')
@@ -1157,7 +1199,7 @@ class HteController extends Controller
             ->orderBy('pi.fname')
             ->get();
 
-        return view('hte.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents'));
+         return view('hte.attendance', compact('attendanceRecords', 'offices', 'statuses', 'stats', 'allStudents', 'approvalOptions', 'periodOptions'));
     }
 
     /**

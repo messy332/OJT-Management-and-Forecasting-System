@@ -27,47 +27,47 @@
             </div>
         @endif
 
-        <!-- Filters Section -->
-        <form method="GET" action="{{ route('hte.tasks') }}" id="filterForm" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-            <div>
-                <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search</label>
-                <input type="text" 
-                       id="search" 
-                       name="search" 
-                       value="{{ request('search') }}" 
-                       placeholder="Student name, ID, or email..."
-                       onkeypress="if(event.key === 'Enter') { document.getElementById('filterForm').submit(); }"
-                       class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-black focus:border-black hover:border-black">
-            </div>
-            <div>
-                <label for="office" class="block text-sm font-medium text-gray-700 mb-2">Office</label>
-                <select id="office" 
-                        name="office"
-                        onchange="document.getElementById('filterForm').submit()"
-                        class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    <option value="">All Offices</option>
-                    @if(isset($offices))
-                        @foreach($offices as $office)
-                            <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
-                        @endforeach
-                    @endif
-                </select>
-            </div>
-        </form>
-
-        <!-- Page Header -->
         <div class="mb-6">
-            <div class="flex items-center">
-                <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
-                    <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                    </svg>
+            <form method="GET" action="{{ route('hte.tasks') }}" id="filterForm" class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+                <div class="flex items-center">
+                    <div class="w-14 h-14 bg-gray-100 rounded-xl flex items-center justify-center mr-4">
+                        <svg class="w-7 h-7 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900">Task Management</h1>
+                    </div>
                 </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-gray-900 mb-1">Task Management</h1>
-                    {{-- <p class="text-gray-600 text-sm">Manage and monitor tasks for all students</p> --}}
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-2 xl:min-w-[420px]">
+                    <div>
+                        <label for="search" class="sr-only">Search</label>
+                        <input type="text"
+                               id="search"
+                               name="search"
+                               value="{{ request('search') }}"
+                               placeholder="Student name, ID, or email..."
+                               onkeypress="if(event.key === 'Enter') { document.getElementById('filterForm').submit(); }"
+                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
+
+                    <div>
+                        <label for="office" class="sr-only">Office</label>
+                        <select id="office"
+                                name="office"
+                                onchange="document.getElementById('filterForm').submit()"
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Offices</option>
+                            @if(isset($offices))
+                                @foreach($offices as $office)
+                                    <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
+                                @endforeach
+                            @endif
+                        </select>
+                    </div>
                 </div>
-            </div>
+            </form>
         </div>
 
         <!-- Students Table -->

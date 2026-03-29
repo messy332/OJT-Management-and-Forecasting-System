@@ -25,20 +25,10 @@
                     @endif
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6 2xl:min-w-[1120px]">
-                    <div class="sm:col-span-2">
-                        <label for="search" class="sr-only">Search</label>
-                        <input type="text"
-                               id="search"
-                               name="search"
-                               value="{{ request('search') }}"
-                               placeholder="Student name, ID, or office..."
-                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    </div>
-
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:min-w-[820px]">
                     <div>
                         <label for="office" class="sr-only">Office</label>
-                        <select id="office" name="office" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <select id="office" name="office" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
                             <option value="">All Offices</option>
                             @foreach($offices as $office)
                                 <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
@@ -49,9 +39,9 @@
                     </div>
 
                     <div>
-                        <label for="status" class="sr-only">Status</label>
-                        <select id="status" name="status" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">All Status</option>
+                        <label for="status" class="sr-only">Attendance Status</label>
+                        <select id="status" name="status" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                            <option value="">All Attendance Status</option>
                             @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
                                     {{ $status }}
@@ -61,21 +51,27 @@
                     </div>
 
                     <div>
-                        <label for="date_from" class="sr-only">Date From</label>
-                        <input type="date"
-                               id="date_from"
-                               name="date_from"
-                               value="{{ request('date_from') }}"
-                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="approval" class="sr-only">Approval Status</label>
+                        <select id="approval" name="approval" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                            <option value="">All Approval Status</option>
+                            @foreach($approvalOptions as $value => $label)
+                                <option value="{{ $value }}" {{ request('approval') == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
                     <div>
-                        <label for="date_to" class="sr-only">Date To</label>
-                        <input type="date"
-                               id="date_to"
-                               name="date_to"
-                               value="{{ request('date_to') }}"
-                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="period" class="sr-only">Period</label>
+                        <select id="period" name="period" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" onchange="document.getElementById('filterForm').submit()">
+                            <option value="">All Periods</option>
+                            @foreach($periodOptions as $value => $label)
+                                <option value="{{ $value }}" {{ request('period') == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </form>
