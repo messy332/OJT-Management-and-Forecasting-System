@@ -167,47 +167,6 @@
                         </div>
                     <?php endif; ?>
                 </div>
-                <!-- Task Management -->
-                <div class="grid grid-cols-1 gap-6 mb-6">
-                    <!-- Task Management Card -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8" data-dashboard-search-item data-dashboard-search-label="Task Management">
-                        <div class="flex items-center mb-8">
-                            <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mr-3">
-                                <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
-                                </svg>
-                            </div>
-                            <h3 class="text-xl font-bold text-gray-900">Task Management</h3>
-                        </div>
-
-                        <div class="grid grid-cols-4 gap-6 mb-8">
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-blue-600 mb-2">1</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">Pending</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-purple-600 mb-2">0</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">In Progress</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-green-600 mb-2">0</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">Completed</div>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-4xl font-bold text-red-600 mb-2">0</div>
-                                <div class="text-xs text-gray-500 uppercase tracking-wide">Overdue</div>
-                            </div>
-                        </div>
-
-                        <a href="<?php echo e(route('coordinator.tasks')); ?>" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-center font-semibold py-3.5 px-4 rounded-xl transition-colors duration-200 flex items-center justify-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                            </svg>
-                            Manage All Tasks
-                        </a>
-                    </div>
-
-                </div>
                 <!-- Skills Distribution Chart -->
                 <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Skills Distribution Among OJT Students">
                     <div class="flex items-center justify-between mb-6">
