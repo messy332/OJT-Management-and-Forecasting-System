@@ -59,6 +59,24 @@ function initAdminDashboardSearchVoice() {
         speakMessage(message);
     }
 
+    function announcePageSearchResults(term, resultCount, options) {
+        var settings = options || {};
+        var message = '';
+
+        if (settings.navigation) {
+            message = 'Opening ' + settings.navigation + ' for ' + term + '.';
+        } else if (!term) {
+            message = 'Showing all records.';
+        } else if (resultCount === 0) {
+            message = 'No results found for ' + term + '.';
+        } else {
+            message = resultCount + ' result' + (resultCount === 1 ? '' : 's') + ' found for ' + term + '.';
+        }
+
+        if (searchStatus) searchStatus.textContent = message;
+        speakMessage(message);
+    }
+
     function showNoResults(term) {
         let noResultsDiv = document.getElementById('noSearchResults');
         if (!noResultsDiv) {
@@ -197,7 +215,7 @@ function initAdminDashboardSearchVoice() {
         if (tableRows.length > 0) {
             if (!term) {
                 tableRows.forEach(function(row) { row.style.display = ''; });
-                if (searchStatus) searchStatus.textContent = '';
+                announcePageSearchResults('', tableRows.length);
                 return;
             }
             var visibleCount = 0;
@@ -206,11 +224,7 @@ function initAdminDashboardSearchVoice() {
                 row.style.display = match ? '' : 'none';
                 if (match) visibleCount++;
             });
-            if (searchStatus) {
-                searchStatus.textContent = visibleCount
-                    ? visibleCount + ' result' + (visibleCount === 1 ? '' : 's') + ' found for "' + term + '".'
-                    : 'No results found for "' + term + '".';
-            }
+            announcePageSearchResults(term, visibleCount);
             return;
         }
 
@@ -218,6 +232,7 @@ function initAdminDashboardSearchVoice() {
         if (term) {
             var navRoute = resolveNavigationRoute(term);
             if (navRoute) {
+                announcePageSearchResults(term, 0, { navigation: term });
                 window.location.href = navRoute + '?search=' + encodeURIComponent(term);
             }
         }
@@ -253,6 +268,10 @@ function initAdminDashboardSearchVoice() {
             var urlParams = new URLSearchParams(window.location.search);
             var searchParam = urlParams.get('search');
             if (searchParam) searchInput.value = searchParam;
+        }
+
+        if (searchInput.value.trim()) {
+            performSearch(searchInput.value);
         }
     }
 
