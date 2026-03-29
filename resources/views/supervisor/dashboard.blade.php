@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6 bg-gray-50 min-h-screen">
+<div id="adminDashboardPage" class="py-6 bg-gray-50 min-h-screen">
     <!-- Dashboard Header -->
     <div class="px-6 py-6">
                 <div class="flex items-center justify-between flex-wrap gap-4">
@@ -24,7 +24,7 @@
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Assigned Students -->
-                    <a href="{{ route('supervisor.students') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('supervisor.students') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Total Assigned Students">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Assigned</p>
@@ -40,7 +40,7 @@
                     </a>
 
                     <!-- Active Students -->
-                    <a href="{{ route('supervisor.students', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('supervisor.students', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Active Students">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Active Students</p>
@@ -56,7 +56,7 @@
                     </a>
 
                     <!-- Completed Students -->
-                    <a href="{{ route('supervisor.students', ['status' => 'Completed']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('supervisor.students', ['status' => 'Completed']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Completed Students">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Completed</p>
@@ -72,7 +72,7 @@
                     </a>
 
                     <!-- Pending Approvals -->
-                    <a href="{{ route('supervisor.attendance') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('supervisor.attendance') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Pending Approvals">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pending Approvals</p>
@@ -91,7 +91,7 @@
                 <!-- Task Management Row -->
                 <div class="grid grid-cols-1 gap-4 mb-6">
                     <!-- Task Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Task Management">
                         <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -153,7 +153,7 @@
                 <!-- Charts Section -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                     <!-- Bar Chart - Students by Status -->
-                    <div class="bg-gray-50 rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="OJT Students by Status">
                         <div class="px-5 py-4 bg-white border-b border-gray-200 rounded-t-xl">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -168,7 +168,7 @@
                     </div>
 
                     <!-- Pie Chart - Most Acquired Skills -->
-                    <div class="bg-gray-50 rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Most Acquired Skills of OJT Students">
                         <div class="px-5 py-4 bg-white border-b border-gray-200 rounded-t-xl">
                             <h3 class="text-base font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -184,7 +184,7 @@
                 </div>
 
                 <!-- Line Chart - Weekly Attendance -->
-                <div class="bg-gray-50 rounded-xl border border-gray-200 mb-6">
+                <div class="bg-gray-50 rounded-xl border border-gray-200 mb-6" data-dashboard-search-item data-dashboard-search-label="Weekly Attendance Trend">
                     <div class="px-5 py-4 bg-white border-b border-gray-200 rounded-t-xl">
                         <h3 class="text-base font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -201,7 +201,7 @@
                 <!-- Main Content Grid -->
                 <div class="grid grid-cols-1 gap-4">
                     <!-- Combined Students and Attendance Card -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students and Recent Attendance">
                         <!-- Assigned Students Section -->
                         <div class="border-b border-gray-200">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">

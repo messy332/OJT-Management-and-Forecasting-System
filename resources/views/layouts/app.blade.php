@@ -197,6 +197,30 @@
                                 </div>
                             </li>
                             <li>
+                                <a href="{{ route('hte.scanner') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('hte.scanner') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+                                    </svg>
+                                    <span>QR Scanner</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('hte.tasks') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('hte.tasks*') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                    </svg>
+                                    <span>Manage All Tasks</span>
+                                </a>
+                            </li>
+                            <li>
                                 <a href="{{ route('hte.attendance') }}"
                                     class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('hte.attendance') ? 'bg-slate-200' : '' }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -331,7 +355,7 @@
                             </li>
                             <li>
                                 <a href="{{ route('scanner.index') }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('scanner.index') ? 'bg-slate-200' : '' }}">
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('scanner.*') ? 'bg-slate-200' : '' }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -426,11 +450,29 @@
             </header>
         @endisset
 
+        @php
+            $routeName = request()->route()?->getName() ?? '';
+            $quickSearchPlaceholder = 'Quick Search';
+
+            if (str_starts_with($routeName, 'admin.')) {
+                $quickSearchPlaceholder = 'Search users, students, attendance, tasks, or offices';
+            } elseif (str_starts_with($routeName, 'hte.')) {
+                $quickSearchPlaceholder = 'Search users, students, attendance, tasks, or offices';
+            } elseif (str_starts_with($routeName, 'coordinator.')) {
+                $quickSearchPlaceholder = 'Search students, attendance, tasks, offices, or reports';
+            } elseif (str_starts_with($routeName, 'supervisor.')) {
+                $quickSearchPlaceholder = 'Search students, attendance, tasks, office, or reports';
+            } elseif (str_starts_with($routeName, 'ojt.')) {
+                $quickSearchPlaceholder = 'Search attendance, tasks, requests, or profile';
+            }
+        @endphp
+
         @if (
             (Auth::user()->isSuperAdmin() && request()->routeIs('admin.*')) ||
             (Auth::user()->isHteAdmin() && request()->routeIs('hte.*')) ||
             (Auth::user()->isCoordinator() && request()->routeIs('coordinator.*')) ||
-            (Auth::user()->isSupervisor() && request()->routeIs('supervisor.*'))
+            (Auth::user()->isSupervisor() && request()->routeIs('supervisor.*')) ||
+            (Auth::user()->isOjtStudent() && request()->routeIs('ojt.*'))
         )
             <div class="px-4 sm:px-6 lg:px-8 mb-4">
                 <div>
@@ -447,7 +489,7 @@
                                         </div>
                                         <input type="text" id="dashboardSearch" name="search"
                                             value="{{ request('search') }}"
-                                            placeholder="Quick Search"
+                                            placeholder="{{ $quickSearchPlaceholder }}"
                                             class="block min-w-0 flex-1 border-0 bg-transparent p-0 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:outline-none focus:ring-0">
                                         <button type="button" id="voiceSearchBtn"
                                             class="ml-3 inline-flex h-8 w-8 shrink-0 items-center justify-center border-0 bg-transparent p-0 text-black shadow-none outline-none transition hover:text-slate-800 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:text-slate-300"

@@ -178,6 +178,12 @@ Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-passwo
     Route::get('/hte/dashboard', [\App\Http\Controllers\HteController::class, 'dashboard'])->name('hte.dashboard');
     Route::get('/hte/attendance-heatmap', [\App\Http\Controllers\HteController::class, 'getAttendanceHeatmapData'])->name('hte.attendance.heatmap');
 
+    // QR Scanner
+    Route::get('/hte/scanner', [ScannerController::class, 'index'])->name('hte.scanner');
+    Route::post('/hte/scanner/validate', [ScannerController::class, 'validate'])->name('hte.scanner.validate');
+    Route::post('/hte/scanner/time-in', [ScannerController::class, 'timeIn'])->name('hte.scanner.time-in');
+    Route::post('/hte/scanner/time-out', [ScannerController::class, 'timeOut'])->name('hte.scanner.time-out');
+
     // User Management
     Route::get('/hte/users', [\App\Http\Controllers\HteController::class, 'manageUsers'])->name('hte.users');
     Route::post('/hte/users', [\App\Http\Controllers\HteController::class, 'createUser'])->name('hte.users.create');

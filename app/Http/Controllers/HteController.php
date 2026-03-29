@@ -1166,7 +1166,7 @@ class HteController extends Controller
     public function exportAttendance()
     {
         // In a real implementation, you'd generate Excel/PDF export
-        return redirect()->route('admin.attendance')->with('info', 'Export functionality will be implemented soon.');
+        return redirect()->route('hte.attendance')->with('info', 'Export functionality will be implemented soon.');
     }
 
     /**
@@ -1182,7 +1182,7 @@ class HteController extends Controller
             'approved_by' => Auth::user()->name
         ]);
 
-        return redirect()->route('admin.attendance')->with('success', 'Attendance verified successfully!');
+        return redirect()->route('hte.attendance')->with('success', 'Attendance verified successfully!');
     }
 
     /**
@@ -1245,7 +1245,7 @@ class HteController extends Controller
         // Update the record (model will auto-calculate statuses and hours)
         $dtr->update($updateData);
 
-        return redirect()->route('admin.attendance')->with('success', 'DTR record updated successfully!');
+        return redirect()->route('hte.attendance')->with('success', 'DTR record updated successfully!');
     }
 
 
@@ -2183,7 +2183,7 @@ class HteController extends Controller
         
         $dtr->delete();
 
-        return redirect()->route('admin.attendance')->with('success', "Attendance record for {$studentName} deleted successfully!");
+        return redirect()->route('hte.attendance')->with('success', "Attendance record for {$studentName} deleted successfully!");
     }
 
     /**
@@ -2258,7 +2258,7 @@ class HteController extends Controller
             ]);
         }
 
-        return redirect()->route('admin.attendance')->with('success', 'Attendance record added successfully!');
+        return redirect()->route('hte.attendance')->with('success', 'Attendance record added successfully!');
     }
 
     /**

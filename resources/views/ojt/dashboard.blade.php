@@ -14,32 +14,18 @@
     $progress = min(100, $progress); // Cap at 100%
 @endphp
 
-<div class="py-6 bg-gray-50 min-h-screen">
+<div id="adminDashboardPage" class="py-6 bg-gray-50 min-h-screen">
     <div class="w-full px-4 sm:px-6 lg:px-8">
         <!-- Dashboard Header -->
         <div class="mb-6 animate-fade-in-down">
             <h1 class="text-3xl font-bold text-gray-900 mb-4">OJT Student Dashboard</h1>
             <p class="text-gray-600 mb-4">Welcome back, <span class="font-semibold text-gray-800">{{ $student->fname }} {{ $student->lname }}</span></p>
-            
-            <!-- Search Bar -->
-            <div class="w-full">
-                <div class="relative">
-                    <input type="text" 
-                           id="dashboardSearch" 
-                           placeholder="Search tasks, hours, or activities..." 
-                           class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all">
-                    <svg class="absolute left-3 top-3 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                <div id="searchResults" class="hidden mt-2 bg-white border border-gray-200 rounded-lg shadow-lg max-h-96 overflow-y-auto"></div>
-            </div>
         </div>
 
         <!-- Key Metrics Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             <!-- Hours Completed Card -->
-            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-100 hover-lift card-hover">
+            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-100 hover-lift card-hover" data-dashboard-search-item data-dashboard-search-label="Hours Completed">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Hours Completed</p>
@@ -64,7 +50,7 @@
             </div>
 
             <!-- Tasks Completed Card -->
-            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-200 hover-lift card-hover">
+            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-200 hover-lift card-hover" data-dashboard-search-item data-dashboard-search-label="Tasks Completed">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Tasks Completed</p>
@@ -80,7 +66,7 @@
             </div>
 
             <!-- Days Remaining Card -->
-            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-300 hover-lift card-hover">
+            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-300 hover-lift card-hover" data-dashboard-search-item data-dashboard-search-label="Days Remaining">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Days Remaining</p>
@@ -96,7 +82,7 @@
             </div>
 
             <!-- Overall Progress Card -->
-            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-400 hover-lift card-hover">
+            <div class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 animate-fade-in-up delay-400 hover-lift card-hover" data-dashboard-search-item data-dashboard-search-label="Overall Progress">
                 <div class="flex items-center justify-between">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Overall Progress</p>
@@ -120,7 +106,7 @@
             <!-- Analytics Charts -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <!-- Task Status Donut Chart -->
-                <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-700 hover-lift">
+                <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-700 hover-lift" data-dashboard-search-item data-dashboard-search-label="Task Status Distribution">
                     <div class="px-5 py-4 bg-white border-b border-gray-200">
                         <h3 class="text-base font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,7 +123,7 @@
                 </div>
 
                 <!-- Weekly Hours Bar Chart -->
-                <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-700 hover-lift">
+                <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 animate-fade-in-up delay-700 hover-lift" data-dashboard-search-item data-dashboard-search-label="Weekly Hours Log">
                     <div class="px-5 py-4 bg-white border-b border-gray-200">
                         <h3 class="text-base font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -159,95 +145,6 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-    // Dashboard Search Functionality
-    document.addEventListener('DOMContentLoaded', function() {
-        const searchInput = document.getElementById('dashboardSearch');
-        const searchResults = document.getElementById('searchResults');
-        
-        // Searchable content
-        const searchableData = {
-            metrics: [
-                { title: 'Hours Completed', value: '{{ $hoursRendered }}', type: 'metric' },
-                { title: 'Tasks Completed', value: '{{ $taskStats["completed"] }}', type: 'metric' },
-                { title: 'Days Remaining', value: '{{ $daysRemaining }}', type: 'metric' },
-                { title: 'Overall Progress', value: '{{ number_format($progress, 0) }}%', type: 'metric' }
-            ],
-            links: [
-                { title: 'View All Tasks', url: '{{ route("ojt.tasks") }}', type: 'link' },
-                { title: 'Attendance Records', url: '{{ route("ojt.attendance.list") }}', type: 'link' },
-                { title: 'My Profile', url: '{{ route("ojt.profile.show") }}', type: 'link' }
-            ]
-        };
-        
-        searchInput.addEventListener('input', function(e) {
-            const query = e.target.value.toLowerCase().trim();
-            
-            if (query.length === 0) {
-                searchResults.classList.add('hidden');
-                return;
-            }
-            
-            // Search through all data
-            const results = [];
-            
-            // Search metrics
-            searchableData.metrics.forEach(item => {
-                if (item.title.toLowerCase().includes(query) || item.value.toString().includes(query)) {
-                    results.push(item);
-                }
-            });
-            
-            // Search links
-            searchableData.links.forEach(item => {
-                if (item.title.toLowerCase().includes(query)) {
-                    results.push(item);
-                }
-            });
-            
-            // Display results
-            if (results.length > 0) {
-                let html = '<div class="p-2">';
-                html += '<p class="text-xs font-semibold text-gray-500 uppercase px-3 py-2">Search Results</p>';
-                
-                results.forEach(result => {
-                    if (result.type === 'metric') {
-                        html += `
-                            <div class="px-3 py-2 hover:bg-gray-50 rounded cursor-default">
-                                <p class="text-sm font-medium text-gray-900">${result.title}</p>
-                                <p class="text-xs text-gray-600">${result.value}</p>
-                            </div>
-                        `;
-                    } else if (result.type === 'link') {
-                        html += `
-                            <a href="${result.url}" class="block px-3 py-2 hover:bg-blue-50 rounded transition-colors">
-                                <p class="text-sm font-medium text-blue-600">${result.title}</p>
-                                <p class="text-xs text-gray-500">Click to navigate</p>
-                            </a>
-                        `;
-                    }
-                });
-                
-                html += '</div>';
-                searchResults.innerHTML = html;
-                searchResults.classList.remove('hidden');
-            } else {
-                searchResults.innerHTML = `
-                    <div class="p-4 text-center">
-                        <p class="text-sm text-gray-500">No results found for "${query}"</p>
-                    </div>
-                `;
-                searchResults.classList.remove('hidden');
-            }
-        });
-        
-        // Close search results when clicking outside
-        document.addEventListener('click', function(e) {
-            if (!searchInput.contains(e.target) && !searchResults.contains(e.target)) {
-                searchResults.classList.add('hidden');
-            }
-        });
-    });
-
     // Tasks Donut Chart
     const tasksCtx = document.getElementById('tasksChart').getContext('2d');
     const completedTasks = {{ $taskStats['completed'] }};

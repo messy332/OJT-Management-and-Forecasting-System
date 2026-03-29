@@ -1,29 +1,11 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6 bg-gray-50 min-h-screen">
+<div id="adminDashboardPage" class="py-6 bg-gray-50 min-h-screen">
     <div class="w-full px-4 sm:px-6 lg:px-8">
         <!-- Dashboard Header -->
         <div class="mb-6 animate-fade-in-down">
             <h1 class="text-3xl font-bold text-gray-900 mb-4">HTE Admin Dashboard</h1>
-            
-            <!-- Search Bar -->
-            <form id="dashboardSearchForm" class="relative w-full">
-                <!-- Search Icon - Left -->
-                <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                
-                <input 
-                    type="text" 
-                    id="dashboardSearch"
-                    name="search"
-                    placeholder="Search dashboard (try: users, students, tasks, attendance)..." 
-                    class="w-full pl-12 pr-12 py-3 bg-transparent border border-black rounded-lg text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 focus:border-black hover:border-black transition-all"
-                >
-            </form>
         </div>
         
         <!-- Key Metrics Cards -->
@@ -98,67 +80,6 @@
 
         <!-- Content with side margins starts here -->
         <div class="mx-4 sm:mx-6 lg:mx-8">
-                <!-- Task Management Row -->
-                <div class="grid grid-cols-1 gap-4 mb-6">
-                    <!-- Task Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200 animate-fade-in-left delay-500 hover-lift">
-                        <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
-                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
-                                <svg class="w-5 h-5 mr-2 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                                </svg>
-                                Task Management
-                            </h3>
-                        </div>
-                        <div class="p-5 flex-1 flex flex-col">
-                            @if(isset($taskStats))
-                                <div class="grid grid-cols-4 gap-4 text-center mb-5">
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-blue-600">{{ $taskStats['pending'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Pending</div>
-                                    </div>
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-indigo-600">{{ $taskStats['in_progress'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">In Progress</div>
-                                    </div>
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-green-600">{{ $taskStats['completed'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Completed</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-2xl font-bold text-red-600">{{ $taskStats['overdue'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Overdue</div>
-                                    </div>
-                                </div>
-
-                                <div class="flex-1 mb-4">
-                                    @if($taskStats['overdue'] > 0)
-                                        <div class="bg-red-50 border border-red-200 rounded-lg p-3">
-                                            <div class="flex items-center">
-                                                <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                                                </svg>
-                                                <span class="text-sm text-red-800"><strong>{{ $taskStats['overdue'] }}</strong> tasks require immediate attention</span>
-                                            </div>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <a href="{{ route('hte.tasks') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition-colors">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                                    </svg>
-                                    Manage All Tasks
-                                </a>
-                            @else
-                                <div class="text-center py-8 text-gray-500">
-                                    <p class="font-medium">Task statistics not available</p>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-
-                </div>
 
                 <!-- Recent Activities & System Overview -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
@@ -689,138 +610,6 @@
     currentMonthIndex = today.getMonth();
     currentYear = today.getFullYear();
     createAttendanceHeatmap(currentMonthIndex);
-
-    // Dashboard Search Functionality
-    const searchInput = document.getElementById('dashboardSearch');
-    const searchForm = document.getElementById('dashboardSearchForm');
-
-    // Store original display values
-    const originalDisplays = new Map();
-
-    // Function to perform search/filter
-    function performSearch(searchTerm) {
-        const term = searchTerm.toLowerCase().trim();
-        
-        // Get all searchable containers
-        const metricCards = document.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4 > div');
-        const taskPanel = document.querySelector('.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-left');
-        const recentActivities = document.querySelectorAll('.space-y-3 > div');
-        const systemOverviewItems = document.querySelectorAll('.grid.grid-cols-1.gap-3 > div');
-        const chartContainers = document.querySelectorAll('.grid.grid-cols-1.lg\\:grid-cols-2.gap-4 > div');
-
-        if (!term) {
-            // Show all elements if search is empty
-            metricCards.forEach(card => card.style.display = '');
-            if (taskPanel) taskPanel.style.display = '';
-            recentActivities.forEach(item => item.style.display = '');
-            systemOverviewItems.forEach(item => item.style.display = '');
-            chartContainers.forEach(chart => chart.style.display = '');
-            return;
-        }
-
-        // Search metric cards (Total Users, Total Students, etc.)
-        metricCards.forEach(card => {
-            const text = card.textContent.toLowerCase();
-            if (text.includes(term)) {
-                card.style.display = '';
-                card.classList.add('animate-scale-in');
-            } else {
-                card.style.display = 'none';
-            }
-        });
-
-        // Search Task Management panel
-        if (taskPanel) {
-            const taskText = taskPanel.textContent.toLowerCase();
-            taskPanel.style.display = taskText.includes(term) ? '' : 'none';
-        }
-
-        // Search Recent Activities
-        recentActivities.forEach(activity => {
-            const text = activity.textContent.toLowerCase();
-            if (text.includes(term)) {
-                activity.style.display = '';
-                activity.classList.add('animate-fade-in');
-            } else {
-                activity.style.display = 'none';
-            }
-        });
-
-        // Search System Overview items
-        systemOverviewItems.forEach(item => {
-            const text = item.textContent.toLowerCase();
-            if (text.includes(term)) {
-                item.style.display = '';
-                item.classList.add('animate-fade-in');
-            } else {
-                item.style.display = 'none';
-            }
-        });
-
-        // Search Chart containers
-        chartContainers.forEach(chart => {
-            const text = chart.textContent.toLowerCase();
-            if (text.includes(term)) {
-                chart.style.display = '';
-                chart.classList.add('animate-scale-in');
-            } else {
-                chart.style.display = 'none';
-            }
-        });
-
-        // Show "No results" message if nothing found
-        const allHidden = [...metricCards, ...recentActivities, ...systemOverviewItems, ...chartContainers]
-            .every(el => el.style.display === 'none');
-        
-        if (allHidden && taskPanel?.style.display === 'none') {
-            showNoResults(term);
-        } else {
-            hideNoResults();
-        }
-    }
-
-    // Show no results message
-    function showNoResults(term) {
-        let noResultsDiv = document.getElementById('noSearchResults');
-        if (!noResultsDiv) {
-            noResultsDiv = document.createElement('div');
-            noResultsDiv.id = 'noSearchResults';
-            noResultsDiv.className = 'text-center py-12 animate-fade-in';
-            noResultsDiv.innerHTML = `
-                <svg class="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                </svg>
-                <p class="text-xl font-semibold text-gray-700 mb-2">No results found</p>
-                <p class="text-gray-500">Try searching for: users, students, tasks, attendance, or charts</p>
-            `;
-            document.querySelector('.mx-4.sm\\:mx-6.lg\\:mx-8').appendChild(noResultsDiv);
-        }
-        noResultsDiv.querySelector('p.text-xl').textContent = `No results found for "${term}"`;
-        noResultsDiv.style.display = 'block';
-    }
-
-    // Hide no results message
-    function hideNoResults() {
-        const noResultsDiv = document.getElementById('noSearchResults');
-        if (noResultsDiv) {
-            noResultsDiv.style.display = 'none';
-        }
-    }
-
-    // Handle search form submission
-    searchForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        performSearch(searchInput.value);
-    });
-
-    // Real-time search as user types
-    let searchTimeout;
-    searchInput.addEventListener('input', function(e) {
-        clearTimeout(searchTimeout);
-        searchTimeout = setTimeout(() => {
-            performSearch(e.target.value);
-        }, 300); // Debounce for better performance
-    });
 
 </script>
 @endsection

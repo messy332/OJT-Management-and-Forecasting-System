@@ -3,45 +3,42 @@
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header -->
-        <!-- Header -->
-        <div class="flex items-center mb-4">
-            <div class="w-12 h-12 rounded-full flex items-center justify-center mr-4">
-                <svg class="w-6 h-6 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-            </div>
-            <div>
-                <h2 class="text-2xl font-bold text-gray-900">OJT Student Attendance</h2>
-            </div>
-            @if(isset($allStudents) && $allStudents->count() > 0)
-            <button onclick="showGeneralAttendanceModal()" 
-                    class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200 ml-4">
-                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
-                </svg>
-                Add Attendance
-            </button>
-            @endif
-        </div>
-
-        <!-- Filters and Search -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('admin.attendance') }}">
-                <div class="grid grid-cols-1 md:grid-cols-6 gap-4">
-                    <!-- Search -->
-                    <div class="md:col-span-2">
-                        <input type="text" 
-                               id="search" 
-                               name="search" 
+            <form method="GET" action="{{ route('hte.attendance') }}" id="filterForm" class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+                <div class="flex items-center gap-3 xl:gap-4">
+                    <div class="flex h-11 w-11 items-center justify-center">
+                        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold leading-tight text-gray-900 xl:text-2xl">OJT Student Attendance</h2>
+                    </div>
+                    @if(isset($allStudents) && $allStudents->count() > 0)
+                    <button type="button" onclick="showGeneralAttendanceModal()"
+                            class="inline-flex items-center px-4 py-2.5 text-base font-medium bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 whitespace-nowrap">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Attendance
+                    </button>
+                    @endif
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6 2xl:min-w-[1120px]">
+                    <div class="sm:col-span-2">
+                        <label for="search" class="sr-only">Search</label>
+                        <input type="text"
+                               id="search"
+                               name="search"
                                value="{{ request('search') }}"
                                placeholder="Student name, ID, or office..."
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
 
-                    <!-- Office Filter -->
                     <div>
-                        <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="office" class="sr-only">Office</label>
+                        <select id="office" name="office" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Offices</option>
                             @foreach($offices as $office)
                                 <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
@@ -51,9 +48,9 @@
                         </select>
                     </div>
 
-                    <!-- Status Filter -->
                     <div>
-                        <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <label for="status" class="sr-only">Status</label>
+                        <select id="status" name="status" class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Status</option>
                             @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
@@ -63,22 +60,22 @@
                         </select>
                     </div>
 
-                    <!-- Date From -->
                     <div>
-                        <input type="date" 
-                               id="date_from" 
-                               name="date_from" 
+                        <label for="date_from" class="sr-only">Date From</label>
+                        <input type="date"
+                               id="date_from"
+                               name="date_from"
                                value="{{ request('date_from') }}"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
 
-                    <!-- Date To -->
                     <div>
-                        <input type="date" 
-                               id="date_to" 
-                               name="date_to" 
+                        <label for="date_to" class="sr-only">Date To</label>
+                        <input type="date"
+                               id="date_to"
+                               name="date_to"
                                value="{{ request('date_to') }}"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                     </div>
                 </div>
             </form>
@@ -561,7 +558,7 @@ function closeManualAttendanceModal() {
 function submitManualAttendance(form) {
     const formData = new FormData(form);
     
-    fetch('/admin/attendance/manual/store', {
+    fetch('{{ route('hte.attendance.manual.store') }}', {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': '{{ csrf_token() }}',
@@ -589,7 +586,7 @@ function submitManualAttendance(form) {
 function exportAttendance() {
     // Get current filters
     const params = new URLSearchParams(window.location.search);
-    window.open(`{{ route('admin.attendance.export') }}?${params.toString()}`, '_blank');
+    window.open(`{{ route('hte.attendance.export') }}?${params.toString()}`, '_blank');
 }
 
 function approveAttendance(recordId) {
@@ -597,7 +594,7 @@ function approveAttendance(recordId) {
         // Create a form and submit it
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = `/admin/attendance/${recordId}/verify`;
+        form.action = `{{ url('/hte/attendance') }}/${recordId}/verify`;
         
         // Add CSRF token
         const csrfInput = document.createElement('input');
@@ -623,7 +620,7 @@ function confirmDelete(recordId) {
         // Create a form and submit it
         const form = document.createElement('form');
         form.method = 'POST';
-        form.action = `/admin/dtr/${recordId}`;
+        form.action = `{{ url('/hte/dtr') }}/${recordId}`;
         
         // Add CSRF token
         const csrfInput = document.createElement('input');

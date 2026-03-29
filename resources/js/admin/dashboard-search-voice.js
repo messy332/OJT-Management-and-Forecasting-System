@@ -1,23 +1,81 @@
-// Keywords that map to admin pages for navigation-based search
-const KEYWORD_MAP = [
-    { keywords: ['user', 'users', 'account', 'coordinator', 'supervisor'], route: '/admin/users' },
-    { keywords: ['student', 'students', 'ojt', 'intern'], route: '/admin/students' },
-    { keywords: ['attendance', 'dtr', 'time', 'record', 'scan', 'scanner'], route: '/admin/attendance' },
-    { keywords: ['task', 'tasks', 'assignment'], route: '/admin/tasks' },
-    { keywords: ['office', 'offices', 'company', 'hte'], route: '/admin/offices' },
-    { keywords: ['role', 'roles', 'hierarchy', 'permission'], route: '/admin/roles' },
-    { keywords: ['overview', 'summary'], route: '/admin/overview' },
-    { keywords: ['report', 'reports', 'export'], route: '/admin/reports' },
-];
+const ROLE_KEYWORD_MAP = {
+    admin: [
+        { keywords: ['user', 'users', 'account', 'coordinator', 'supervisor'], route: '/admin/users', label: 'Manage Users' },
+        { keywords: ['student', 'students', 'ojt', 'intern'], route: '/admin/students', label: 'Student Records' },
+        { keywords: ['attendance', 'dtr', 'time', 'record', 'scan', 'scanner'], route: '/admin/attendance', label: 'Attendance Records' },
+        { keywords: ['task', 'tasks', 'assignment'], route: '/admin/tasks', label: 'Manage All Tasks' },
+        { keywords: ['office', 'offices', 'company', 'hte'], route: '/admin/offices', label: 'Manage Offices' },
+        { keywords: ['overview', 'summary'], route: '/admin/dashboard', label: 'Dashboard' },
+        { keywords: ['report', 'reports', 'export'], route: '/admin/dashboard', label: 'Dashboard' },
+    ],
+    hte: [
+        { keywords: ['user', 'users', 'account', 'supervisor'], route: '/hte/users', label: 'Manage Users' },
+        { keywords: ['student', 'students', 'ojt', 'intern'], route: '/hte/students', label: 'Student Records' },
+        { keywords: ['attendance', 'dtr', 'time', 'record'], route: '/hte/attendance', label: 'Attendance Records' },
+        { keywords: ['scanner', 'scan', 'qr'], route: '/hte/scanner', label: 'QR Scanner' },
+        { keywords: ['task', 'tasks', 'assignment'], route: '/hte/tasks', label: 'Manage All Tasks' },
+        { keywords: ['office', 'offices', 'company'], route: '/hte/offices', label: 'Manage Offices' },
+        { keywords: ['overview', 'summary', 'dashboard'], route: '/hte/dashboard', label: 'Dashboard' },
+    ],
+    coordinator: [
+        { keywords: ['student', 'students', 'ojt', 'intern'], route: '/coordinator/students', label: 'My Students' },
+        { keywords: ['attendance', 'dtr', 'time', 'record'], route: '/coordinator/attendance', label: 'Attendance' },
+        { keywords: ['task', 'tasks', 'assignment'], route: '/coordinator/tasks', label: 'Tasks' },
+        { keywords: ['office', 'offices', 'company', 'companies'], route: '/coordinator/offices', label: 'Offices' },
+        { keywords: ['report', 'reports', 'export'], route: '/coordinator/reports', label: 'Reports' },
+        { keywords: ['leave', 'request', 'requests'], route: '/coordinator/leave-requests', label: 'Leave Requests' },
+        { keywords: ['dashboard', 'overview', 'summary'], route: '/coordinator/dashboard', label: 'Dashboard' },
+    ],
+    supervisor: [
+        { keywords: ['student', 'students', 'ojt', 'intern'], route: '/supervisor/students', label: 'Assigned Students' },
+        { keywords: ['attendance', 'dtr', 'time', 'record'], route: '/supervisor/attendance', label: 'Attendance' },
+        { keywords: ['scanner', 'scan', 'qr'], route: '/scanner', label: 'QR Scanner' },
+        { keywords: ['task', 'tasks', 'assignment'], route: '/supervisor/tasks', label: 'Tasks' },
+        { keywords: ['office', 'offices', 'company'], route: '/supervisor/office', label: 'Office' },
+        { keywords: ['report', 'reports'], route: '/supervisor/reports', label: 'Reports' },
+        { keywords: ['dashboard', 'overview', 'summary'], route: '/supervisor/dashboard', label: 'Dashboard' },
+    ],
+    ojt: [
+        { keywords: ['attendance', 'dtr', 'time', 'record', 'check in', 'check out'], route: '/ojt/attendance', label: 'My Attendance' },
+        { keywords: ['task', 'tasks', 'assignment'], route: '/ojt/tasks', label: 'My Tasks' },
+        { keywords: ['profile', 'information', 'account'], route: '/ojt/profile', label: 'My Information' },
+        { keywords: ['request', 'requests', 'leave'], route: '/ojt/requests', label: 'Requests' },
+        { keywords: ['dashboard', 'overview', 'summary', 'progress', 'hours'], route: '/ojt/dashboard', label: 'Dashboard' },
+    ],
+};
 
-function resolveNavigationRoute(term) {
+function resolveRoleKey(currentRoute) {
+    if (currentRoute.startsWith('admin.')) return 'admin';
+    if (currentRoute.startsWith('hte.')) return 'hte';
+    if (currentRoute.startsWith('coordinator.')) return 'coordinator';
+    if (currentRoute.startsWith('supervisor.')) return 'supervisor';
+    if (currentRoute.startsWith('ojt.')) return 'ojt';
+    return 'admin';
+}
+
+function resolveNavigationRoute(term, roleKey) {
     const lower = term.toLowerCase().trim();
-    for (const entry of KEYWORD_MAP) {
+    const keywordMap = ROLE_KEYWORD_MAP[roleKey] || ROLE_KEYWORD_MAP.admin;
+
+    for (const entry of keywordMap) {
         if (entry.keywords.some((kw) => lower.includes(kw))) {
             return entry.route;
         }
     }
     return null;
+}
+
+function resolveNavigationLabel(term, roleKey) {
+    const lower = term.toLowerCase().trim();
+    const keywordMap = ROLE_KEYWORD_MAP[roleKey] || ROLE_KEYWORD_MAP.admin;
+
+    for (const entry of keywordMap) {
+        if (entry.keywords.some((kw) => lower.includes(kw))) {
+            return entry.label;
+        }
+    }
+
+    return 'results';
 }
 
 function initAdminDashboardSearchVoice() {
@@ -29,9 +87,10 @@ function initAdminDashboardSearchVoice() {
     if (!searchInput || !searchForm) return;
 
     const currentRoute = searchForm.dataset.currentRoute || '';
-    const dashboardRoutes = ['admin.dashboard', 'hte.dashboard', 'coordinator.dashboard', 'supervisor.dashboard'];
+    const dashboardRoutes = ['admin.dashboard', 'hte.dashboard', 'coordinator.dashboard', 'supervisor.dashboard', 'ojt.dashboard'];
     const isDashboard = dashboardRoutes.includes(currentRoute);
     const dashboardRoot = document.getElementById('adminDashboardPage');
+    const roleKey = resolveRoleKey(currentRoute);
 
     const speechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
     const speechSynthesisApi = window.speechSynthesis;
@@ -90,7 +149,10 @@ function initAdminDashboardSearchVoice() {
                 '<p class="text-xl font-semibold text-gray-700 mb-2">No results found</p>' +
                 '<p class="text-gray-500">Try searching for: users, students, tasks, attendance, or offices</p>';
             if (dashboardRoot) {
-                var container = dashboardRoot.querySelector('.mx-4');
+                var container = dashboardRoot.querySelector('.mx-4') ||
+                    dashboardRoot.querySelector('.mx-4.sm\\:mx-6.lg\\:mx-8') ||
+                    dashboardRoot.querySelector('.w-full') ||
+                    dashboardRoot;
                 if (container) container.appendChild(noResultsDiv);
             }
         }
@@ -103,86 +165,71 @@ function initAdminDashboardSearchVoice() {
         if (noResultsDiv) noResultsDiv.style.display = 'none';
     }
 
+    function getDashboardItems() {
+        if (!dashboardRoot) return;
+        var declaredItems = Array.from(dashboardRoot.querySelectorAll('[data-dashboard-search-item]'));
+
+        if (declaredItems.length > 0) {
+            return declaredItems;
+        }
+
+        var fallbackItems = [];
+        var selectors = [
+            '.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4 > a',
+            '.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-left',
+            '.space-y-3 > div',
+            '.grid.grid-cols-1.gap-3 > div',
+            '.grid.grid-cols-1.lg\\:grid-cols-2.gap-4 > div',
+        ];
+
+        selectors.forEach(function(selector) {
+            dashboardRoot.querySelectorAll(selector).forEach(function(element) {
+                if (fallbackItems.indexOf(element) === -1) {
+                    fallbackItems.push(element);
+                }
+            });
+        });
+
+        return fallbackItems;
+    }
+
+    function getItemLabel(item) {
+        return item.dataset.dashboardSearchLabel ||
+            (item.querySelector('[data-dashboard-search-title]') ? item.querySelector('[data-dashboard-search-title]').textContent.trim() : '') ||
+            (item.querySelector('h1, h2, h3, h4, p.font-semibold, p.text-xs.font-semibold, .font-semibold') ? item.querySelector('h1, h2, h3, h4, p.font-semibold, p.text-xs.font-semibold, .font-semibold').textContent.trim() : '') ||
+            item.textContent.trim().split('\n')[0].trim();
+    }
+
     function performDashboardSearch(searchTerm) {
         if (!dashboardRoot) return;
         var term = searchTerm.toLowerCase().trim();
         var visibleItems = [];
+        var dashboardItems = getDashboardItems();
 
-        var metricCards = dashboardRoot.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-4 > a');
-        var taskPanel = dashboardRoot.querySelector('.bg-gray-50.rounded-xl.flex.flex-col.border.border-gray-200.animate-fade-in-left');
-        var recentActivities = dashboardRoot.querySelectorAll('.space-y-3 > div');
-        var systemOverviewItems = dashboardRoot.querySelectorAll('.grid.grid-cols-1.gap-3 > div');
-        var chartContainers = dashboardRoot.querySelectorAll('.grid.grid-cols-1.lg\\:grid-cols-2.gap-4 > div');
+        if (!Array.isArray(dashboardItems) || dashboardItems.length === 0) return;
 
         if (!term) {
-            metricCards.forEach(function(c) { c.style.display = ''; });
-            if (taskPanel) taskPanel.style.display = '';
-            recentActivities.forEach(function(i) { i.style.display = ''; });
-            systemOverviewItems.forEach(function(i) { i.style.display = ''; });
-            chartContainers.forEach(function(c) { c.style.display = ''; });
+            dashboardItems.forEach(function(item) { item.style.display = ''; });
             hideNoResults();
             announceSearchResults('', []);
             return;
         }
 
-        metricCards.forEach(function(card) {
-            var text = card.textContent.toLowerCase();
-            if (text.includes(term)) {
-                card.style.display = '';
-                card.classList.add('animate-scale-in');
-                var label = card.querySelector('p') ? card.querySelector('p').textContent.trim() : null;
-                if (label) visibleItems.push(label);
-            } else {
-                card.style.display = 'none';
-            }
-        });
-
-        if (taskPanel) {
-            var taskText = taskPanel.textContent.toLowerCase();
-            taskPanel.style.display = taskText.includes(term) ? '' : 'none';
-            if (taskPanel.style.display !== 'none') visibleItems.push('Task Management');
-        }
-
-        recentActivities.forEach(function(activity) {
-            var text = activity.textContent.toLowerCase();
-            if (text.includes(term)) {
-                activity.style.display = '';
-                activity.classList.add('animate-fade-in');
-                var el = activity.querySelector('.font-semibold');
-                if (el) visibleItems.push('Recent activity ' + el.textContent.trim());
-            } else {
-                activity.style.display = 'none';
-            }
-        });
-
-        systemOverviewItems.forEach(function(item) {
-            var text = item.textContent.toLowerCase();
+        dashboardItems.forEach(function(item) {
+            var text = (item.dataset.dashboardSearchTerms || item.textContent || '').toLowerCase();
             if (text.includes(term)) {
                 item.style.display = '';
-                item.classList.add('animate-fade-in');
-                var label = item.textContent.trim().split('\n')[0].trim();
+                item.classList.add('animate-scale-in');
+                var label = getItemLabel(item);
                 if (label) visibleItems.push(label);
             } else {
                 item.style.display = 'none';
             }
         });
 
-        chartContainers.forEach(function(chart) {
-            var text = chart.textContent.toLowerCase();
-            if (text.includes(term)) {
-                chart.style.display = '';
-                chart.classList.add('animate-scale-in');
-                var h3 = chart.querySelector('h3');
-                if (h3) visibleItems.push(h3.textContent.trim());
-            } else {
-                chart.style.display = 'none';
-            }
-        });
+        var allHidden = dashboardItems.every(function(item) { return item.style.display === 'none'; });
 
-        var allCards = Array.from(metricCards).concat(Array.from(recentActivities), Array.from(systemOverviewItems), Array.from(chartContainers));
-        var allHidden = allCards.every(function(el) { return el.style.display === 'none'; });
-
-        if (allHidden && (!taskPanel || taskPanel.style.display === 'none')) {
+        if (allHidden) {
             showNoResults(term);
         } else {
             hideNoResults();
@@ -230,9 +277,9 @@ function initAdminDashboardSearchVoice() {
 
         // No search input and no table — navigate to the best matching admin page
         if (term) {
-            var navRoute = resolveNavigationRoute(term);
+            var navRoute = resolveNavigationRoute(term, roleKey);
             if (navRoute) {
-                announcePageSearchResults(term, 0, { navigation: term });
+                announcePageSearchResults(term, 0, { navigation: resolveNavigationLabel(term, roleKey) });
                 window.location.href = navRoute + '?search=' + encodeURIComponent(term);
             }
         }

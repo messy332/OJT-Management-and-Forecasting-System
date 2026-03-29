@@ -1,31 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="bg-gray-50 min-h-screen">
+<div id="adminDashboardPage" class="bg-gray-50 min-h-screen">
     <!-- Main Dashboard Container -->
     <div class="bg-white overflow-hidden">
         <!-- Dashboard Header with Search -->
         <div class="px-6 pt-6 pb-4 max-w-7xl mx-auto">
             <h1 class="text-2xl font-bold text-black mb-4">Coordinator Dashboard</h1>
-            
-            <!-- Search Bar -->
-            <form action="{{ route('coordinator.students') }}" method="GET">
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                        </svg>
-                    </div>
-                    <input 
-                        type="text" 
-                        name="search" 
-                        id="studentSearch"
-                        class="block w-full pl-12 pr-4 py-3.5 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200" 
-                        placeholder="Search by student name, ID, office, or supervisor..."
-                        value="{{ request('search') }}"
-                    >
-                </div>
-            </form>
         </div>
         <!-- Dashboard Content -->
         <div class="px-6 py-6 max-w-7xl mx-auto">
@@ -33,7 +14,7 @@
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                     <!-- Total Students -->
-                    <a href="{{ route('coordinator.students') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('coordinator.students') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Total Students">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Total Students</p>
@@ -49,7 +30,7 @@
                     </a>
 
                     <!-- Ongoing OJT Students -->
-                    <a href="{{ route('coordinator.students', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('coordinator.students', ['status' => 'Ongoing']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Ongoing OJT Students">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Ongoing OJT Students</p>
@@ -65,7 +46,7 @@
                     </a>
 
                     <!-- Partner Companies -->
-                    <a href="{{ route('coordinator.offices') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('coordinator.offices') }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Partner Companies">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Partner Companies</p>
@@ -81,7 +62,7 @@
                     </a>
 
                     <!-- Pending Students -->
-                    <a href="{{ route('coordinator.students', ['status' => 'Pending']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md">
+                    <a href="{{ route('coordinator.students', ['status' => 'Pending']) }}" class="bg-gray-50 rounded-xl p-5 hover:bg-gray-100 transition-all duration-200 border border-gray-200 cursor-pointer hover:shadow-md" data-dashboard-search-item data-dashboard-search-label="Pending Students">
                         <div class="flex items-center justify-between">
                             <div class="flex-1">
                                 <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Pending Students</p>
@@ -98,7 +79,7 @@
                 </div>
 
                 <!-- Recent Student Distributions -->
-                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6">
+                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Recent Student Distributions">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -188,7 +169,7 @@
                 <!-- Task Management -->
                 <div class="grid grid-cols-1 gap-6 mb-6">
                     <!-- Task Management Card -->
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-8" data-dashboard-search-item data-dashboard-search-label="Task Management">
                         <div class="flex items-center mb-8">
                             <div class="w-12 h-12 bg-blue-50 rounded-xl flex items-center justify-center mr-3">
                                 <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -227,7 +208,7 @@
 
                 </div>
                 <!-- Skills Distribution Chart -->
-                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6">
+                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Skills Distribution Among OJT Students">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -281,7 +262,7 @@
                 <!-- Office Distribution and Status Charts -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
                     <!-- Office Distribution Pie Chart -->
-                    <div class="bg-white rounded-2xl shadow-sm p-8">
+                    <div class="bg-white rounded-2xl shadow-sm p-8" data-dashboard-search-item data-dashboard-search-label="Students by Office">
                         <div class="mb-6">
                             <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -330,7 +311,7 @@
                     </div>
 
                     <!-- OJT Status Doughnut Chart -->
-                    <div class="bg-white rounded-2xl shadow-sm p-8">
+                    <div class="bg-white rounded-2xl shadow-sm p-8" data-dashboard-search-item data-dashboard-search-label="OJT Status Distribution">
                         <div class="mb-6">
                             <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                                 <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
