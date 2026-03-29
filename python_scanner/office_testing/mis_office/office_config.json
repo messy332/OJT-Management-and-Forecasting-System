@@ -1,6 +1,0 @@
-{
-  "office": "MIS Office",
-  "laptop_id": "LAPTOP-MIS-001",
-  "description": "MIS Office testing laptop",
-  "web_registration_url": "http://127.0.0.1:8000/register"
-}
