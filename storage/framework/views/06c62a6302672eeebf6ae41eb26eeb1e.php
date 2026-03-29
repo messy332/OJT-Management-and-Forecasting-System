@@ -943,14 +943,14 @@
         <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="pt-0 ">
                 <div class="flex flex-col md:flex-row justify-between items-center">
-                    <p class="text-slate-600 text-sm">
-                        &copy; 2025 NextGen Internship Progress and Assessment System. All rights reserved.
+                    <p class="text-black text-sm">
+                        &copy; 2026 NextGen Internship Progress and Assessment System. All rights reserved.
                     </p>
                     <br>
-                </div>
-                    <ul class="flex flex-row justify-center text-slate-600 text-sm">
-                        <a>Privacy Policy |</a>
-                        <a>Terms of Use |</a>
+                </div class="tracking-[0.25em]">
+                    <ul class="flex flex-row justify-center text-black text-sm">
+                        <a>Privacy Policy <strong>|</strong></a>
+                        <a>Terms of Use <strong>|</strong></a>
                         <a>Support</a>
                     </ul>
             </div>
