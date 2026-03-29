@@ -467,6 +467,13 @@ class SupervisorController extends Controller
             });
         }
 
+        if ($request->filled('office')) {
+            $office = $request->office;
+            $query->whereHas('ojtInformation', function ($q) use ($office) {
+                $q->where('assigned_office', $office);
+            });
+        }
+
         // Apply status filter
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -489,6 +496,10 @@ class SupervisorController extends Controller
                 ->get();
         }
 
+        $offices = $students->pluck('assigned_office')->filter()->unique()->sort()->values();
+        $statuses = ['Assigned', 'In Progress', 'Submitted', 'Completed', 'Overdue'];
+        $priorities = ['High', 'Medium', 'Low'];
+
         // Calculate task statistics
         $taskStats = [
             'total' => $tasks->total(),
@@ -504,7 +515,7 @@ class SupervisorController extends Controller
                 ->overdue()->count()
         ];
 
-        return view('supervisor.tasks', compact('tasks', 'students', 'taskStats'));
+        return view('supervisor.tasks', compact('tasks', 'students', 'taskStats', 'offices', 'statuses', 'priorities'));
     }
 
     public function createTask()
@@ -1474,6 +1485,39 @@ class SupervisorController extends Controller
             $query->where('dtr.daily_status', $request->status);
         }
 
+        if ($request->filled('approval')) {
+            if ($request->approval === 'approved') {
+                $query->where('dtr.supervisor_approved', true);
+            } elseif ($request->approval === 'pending') {
+                $query->where(function ($q) {
+                    $q->whereNull('dtr.supervisor_approved')
+                        ->orWhere('dtr.supervisor_approved', false);
+                });
+            }
+        }
+
+        if ($request->filled('period')) {
+            $today = Carbon::today();
+            $period = $request->period;
+
+            if ($period === 'today') {
+                $query->whereDate('dtr.date', $today);
+            } elseif ($period === 'this_week') {
+                $query->whereBetween('dtr.date', [
+                    $today->copy()->startOfWeek()->format('Y-m-d'),
+                    $today->copy()->endOfWeek()->format('Y-m-d'),
+                ]);
+            } elseif ($period === 'this_month') {
+                $query->whereYear('dtr.date', $today->year)
+                    ->whereMonth('dtr.date', $today->month);
+            } elseif ($period === 'unverified') {
+                $query->where(function ($q) {
+                    $q->whereNull('dtr.supervisor_approved')
+                        ->orWhere('dtr.supervisor_approved', false);
+                });
+            }
+        }
+
         if ($request->filled('date_from')) {
             $query->where('dtr.date', '>=', $request->date_from);
         }
@@ -1524,6 +1568,16 @@ class SupervisorController extends Controller
         $offices = $officesQuery->orderBy('assigned_office')->pluck('assigned_office');
 
         $statuses = ['Present', 'Late', 'Absent', 'Excused'];
+        $approvalOptions = [
+            'approved' => 'Approved',
+            'pending' => 'Pending Approval',
+        ];
+        $periodOptions = [
+            'today' => 'Today',
+            'this_week' => 'This Week',
+            'this_month' => 'This Month',
+            'unverified' => 'Needs Approval',
+        ];
 
         // Calculate summary statistics
         $totalRecords = $attendanceRecords->total();
@@ -1563,7 +1617,7 @@ class SupervisorController extends Controller
             ->orderBy('pi.fname')
             ->get();
 
-        return view('supervisor.attendance.index', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats', 'allStudents'));
+        return view('supervisor.attendance.index', compact('attendanceRecords', 'offices', 'statuses', 'attendanceStats', 'allStudents', 'approvalOptions', 'periodOptions'));
     }
 
     /**
@@ -1897,7 +1951,7 @@ class SupervisorController extends Controller
      * Display office information for supervisor (View Only)
      * Shows the office assigned to the supervisor and student statistics
      */
-    public function manageOffice()
+    public function manageOffice(Request $request)
     {
         $supervisorId = auth()->id();
         $supervisorName = auth()->user()->name;
@@ -1909,8 +1963,32 @@ class SupervisorController extends Controller
                 $q->where('supervisor_id', $supervisorId)
                   ->orWhere('supervisor_name', $supervisorName);
             });
+
+        if ($request->filled('status')) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->filled('supervisor_filter')) {
+            if ($request->supervisor_filter === 'assigned') {
+                $query->where(function ($q) {
+                    $q->whereNotNull('supervisor_id')
+                        ->orWhereNotNull('supervisor_name');
+                });
+            } elseif ($request->supervisor_filter === 'unassigned') {
+                $query->whereNull('supervisor_id')
+                    ->whereNull('supervisor_name');
+            }
+        }
+
+        if ($request->filled('capacity_filter')) {
+            if ($request->capacity_filter === 'available') {
+                $query->havingRaw('students_count < capacity');
+            } elseif ($request->capacity_filter === 'full') {
+                $query->havingRaw('students_count >= capacity');
+            }
+        }
         
-        $offices = $query->paginate(15);
+        $offices = $query->orderBy('name')->paginate(15)->withQueryString();
         
         // Add available_slots attribute to each office
         foreach ($offices as $office) {
@@ -1955,7 +2033,5 @@ class SupervisorController extends Controller
         return view('supervisor.office_show', compact('office'));
     }
 }
-
-
 
 

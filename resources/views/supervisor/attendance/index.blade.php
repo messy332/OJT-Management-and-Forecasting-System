@@ -1,24 +1,8 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6">
+<div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header -->
-        <div class="mb-6">
-            <div class="flex items-center gap-4">
-                <svg class="w-8 h-8 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                </svg>
-                <h2 class="text-2xl font-bold text-gray-900">OJT Student Attendance</h2>
-                <button onclick="openAddAttendanceModal()" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors duration-200">
-                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                    </svg>
-                    Add Attendance
-                </button>
-            </div>
-        </div>
-
         <!-- Success/Error Messages -->
         @if(session('success'))
             <div class="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
@@ -31,27 +15,33 @@
             </div>
         @endif
 
-        <!-- Filters -->
         <div class="mb-6">
-            <form method="GET" action="{{ route('supervisor.attendance') }}" id="filterForm">
-                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                    <!-- Search -->
-                    <div>
-                        <input type="text" 
-                               id="search" 
-                               name="search" 
-                               value="{{ request('search') }}"
-                               placeholder="Student name, ID, or office..."
-                               onchange="document.getElementById('filterForm').submit()"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <form method="GET" action="{{ route('supervisor.attendance') }}" id="filterForm" class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
+                <div class="flex items-center gap-3 xl:gap-4">
+                    <div class="flex h-11 w-11 items-center justify-center">
+                        <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
                     </div>
-
-                    <!-- Office Filter -->
                     <div>
-                        <select id="office" 
-                                name="office" 
+                        <h2 class="text-xl font-bold leading-tight text-gray-900 xl:text-2xl">OJT Student Attendance</h2>
+                    </div>
+                    <button type="button" onclick="openAddAttendanceModal()"
+                            class="inline-flex items-center px-4 py-2.5 text-base font-medium bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 whitespace-nowrap">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+                        </svg>
+                        Add Attendance
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:min-w-[820px]">
+                    <div>
+                        <label for="office" class="sr-only">Office</label>
+                        <select id="office"
+                                name="office"
                                 onchange="document.getElementById('filterForm').submit()"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Offices</option>
                             @foreach($offices as $office)
                                 <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
@@ -61,13 +51,13 @@
                         </select>
                     </div>
 
-                    <!-- Status Filter -->
                     <div>
-                        <select id="status" 
-                                name="status" 
+                        <label for="status" class="sr-only">Attendance Status</label>
+                        <select id="status"
+                                name="status"
                                 onchange="document.getElementById('filterForm').submit()"
-                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">All Status</option>
+                                class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Attendance Status</option>
                             @foreach($statuses as $status)
                                 <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
                                     {{ $status }}
@@ -76,26 +66,34 @@
                         </select>
                     </div>
 
-                    <!-- Date From -->
                     <div>
-                        <input type="date" 
-                               id="date_from" 
-                               name="date_from" 
-                               value="{{ request('date_from') }}"
-                               placeholder="dd/mm/yyyy"
+                        <label for="approval" class="sr-only">Approval Status</label>
+                        <select id="approval"
+                               name="approval"
                                onchange="document.getElementById('filterForm').submit()"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Approval Status</option>
+                            @foreach($approvalOptions as $value => $label)
+                                <option value="{{ $value }}" {{ request('approval') == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
 
-                    <!-- Date To -->
                     <div>
-                        <input type="date" 
-                               id="date_to" 
-                               name="date_to" 
-                               value="{{ request('date_to') }}"
-                               placeholder="dd/mm/yyyy"
+                        <label for="period" class="sr-only">Period</label>
+                        <select id="period"
+                               name="period"
                                onchange="document.getElementById('filterForm').submit()"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                            <option value="">All Periods</option>
+                            @foreach($periodOptions as $value => $label)
+                                <option value="{{ $value }}" {{ request('period') == $value ? 'selected' : '' }}>
+                                    {{ $label }}
+                                </option>
+                            @endforeach
+                        </select>
                     </div>
                 </div>
             </form>

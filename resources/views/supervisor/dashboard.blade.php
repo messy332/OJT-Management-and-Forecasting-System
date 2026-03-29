@@ -88,68 +88,6 @@
                     </a>
                 </div>
 
-                <!-- Task Management Row -->
-                <div class="grid grid-cols-1 gap-4 mb-6">
-                    <!-- Task Management Panel -->
-                    <div class="bg-gray-50 rounded-xl flex flex-col border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Task Management">
-                        <div class="px-5 py-4 border-b border-gray-200 bg-white rounded-t-xl">
-                            <h3 class="text-base font-semibold text-gray-900 flex items-center">
-                                <svg class="w-5 h-5 mr-2 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                                </svg>
-                                Task Management
-                            </h3>
-                        </div>
-                        <div class="p-5 flex-1 flex flex-col">
-                            @if(isset($taskStats))
-                                <div class="grid grid-cols-4 gap-4 text-center mb-5">
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-green-600">{{ $taskStats['pending'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Pending</div>
-                                    </div>
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-indigo-600">{{ $taskStats['in_progress'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">In Progress</div>
-                                    </div>
-                                    <div class="border-r border-gray-300 last:border-r-0">
-                                        <div class="text-2xl font-bold text-green-600">{{ $taskStats['completed'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Completed</div>
-                                    </div>
-                                    <div>
-                                        <div class="text-2xl font-bold text-red-600">{{ $taskStats['overdue'] }}</div>
-                                        <div class="text-xs uppercase text-gray-500 font-medium">Overdue</div>
-                                    </div>
-                                </div>
-
-                                <div class="flex-1 mb-4">
-                                    @if($taskStats['overdue'] > 0)
-                                        <div class="bg-red-50 border border-red-200 rounded-lg p-3">
-                                            <div class="flex items-center">
-                                                <svg class="w-5 h-5 text-red-400 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
-                                                </svg>
-                                                <span class="text-sm text-red-800"><strong>{{ $taskStats['overdue'] }}</strong> tasks require immediate attention</span>
-                                            </div>
-                                        </div>
-                                    @endif
-                                </div>
-
-                                <a href="{{ route('supervisor.tasks') }}" class="w-full inline-flex justify-center items-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-green-600 hover:bg-green-700 transition-colors">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-                                    </svg>
-                                    Manage All Tasks
-                                </a>
-                            @else
-                                <div class="text-center py-8 text-gray-500">
-                                    <p class="font-medium">Task statistics not available</p>
-                                </div>
-                            @endif
-                        </div>
-                    </div>
-
-                </div>
-
                 <!-- Charts Section -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
                     <!-- Bar Chart - Students by Status -->

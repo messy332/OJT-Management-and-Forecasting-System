@@ -3,44 +3,17 @@
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="px-6 mb-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-                <select id="statusFilter" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <option value="">All Status</option>
-                    <option value="active">Active</option>
-                    <option value="inactive">Inactive</option>
-                </select>
-            </div>
-            <div>
-                <select id="supervisorFilter" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <option value="">All Supervisor States</option>
-                    <option value="assigned">Assigned Supervisor</option>
-                    <option value="unassigned">Unassigned Supervisor</option>
-                </select>
-            </div>
-            <div>
-                <select id="capacityFilter" class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm">
-                    <option value="">All Capacity</option>
-                    <option value="available">With Available Slots</option>
-                    <option value="full">Full Capacity</option>
-                </select>
-            </div>
-        </div>
-    </div>
-
-    <!-- Header with Title -->
-    <div class="px-6 mb-6">
-        <div class="flex items-center gap-4">
-            <div class="flex items-center gap-2">
-                <div class="w-10 h-10 rounded flex items-center justify-center">
+        <form method="GET" action="{{ route('supervisor.office') }}" id="filterForm" class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+            <div class="flex items-center gap-3 xl:gap-4">
+                <div class="flex h-11 w-11 items-center justify-center">
                     <svg class="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                     </svg>
                 </div>
-                <h2 class="text-xl font-bold text-gray-900">My Offices</h2>
-            </div>
-            <div class="ml-auto">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                <div>
+                    <h2 class="text-xl font-bold leading-tight text-gray-900 xl:text-2xl">My Offices</h2>
+                </div>
+                <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 whitespace-nowrap">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
@@ -48,7 +21,34 @@
                     View Only
                 </span>
             </div>
-        </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 xl:min-w-[640px]">
+                <div>
+                    <label for="status-filter" class="sr-only">Status</label>
+                    <select id="status-filter" name="status" onchange="document.getElementById('filterForm').submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Status</option>
+                        <option value="active" {{ request('status') == 'active' ? 'selected' : '' }}>Active</option>
+                        <option value="inactive" {{ request('status') == 'inactive' ? 'selected' : '' }}>Inactive</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="supervisor-filter" class="sr-only">Supervisor State</label>
+                    <select id="supervisor-filter" name="supervisor_filter" onchange="document.getElementById('filterForm').submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Supervisor States</option>
+                        <option value="assigned" {{ request('supervisor_filter') == 'assigned' ? 'selected' : '' }}>Assigned Supervisor</option>
+                        <option value="unassigned" {{ request('supervisor_filter') == 'unassigned' ? 'selected' : '' }}>Unassigned Supervisor</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="capacity-filter" class="sr-only">Capacity</label>
+                    <select id="capacity-filter" name="capacity_filter" onchange="document.getElementById('filterForm').submit()" class="block w-full py-2.5 px-3 border border-gray-300 bg-white rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">All Capacity</option>
+                        <option value="available" {{ request('capacity_filter') == 'available' ? 'selected' : '' }}>With Available Slots</option>
+                        <option value="full" {{ request('capacity_filter') == 'full' ? 'selected' : '' }}>Full Capacity</option>
+                    </select>
+                </div>
+            </div>
+        </form>
     </div>
 
     @if(session('success'))
@@ -78,7 +78,7 @@
     @endif
 
     <!-- Offices List -->
-    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
+    <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg border-t border-gray-300">
         <div class="p-6">
             <div class="flex items-center justify-between mb-6">
             </div>

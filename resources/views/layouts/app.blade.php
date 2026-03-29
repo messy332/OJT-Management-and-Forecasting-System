@@ -331,6 +331,9 @@
                                     <span>Dashboard</span>
                                 </a>
                             </li>
+                            <li class="pt-2">
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Student Records</div>
+                            </li>
                             <li>
                                 <a href="{{ route('supervisor.students') }}"
                                     class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
@@ -342,27 +345,22 @@
                                     <span>Student Records</span>
                                 </a>
                             </li>
-                            <li>
-                                <a href="{{ route('supervisor.attendance') }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
-                                    </svg>
-                                    <span>Attendance Monitoring</span>
-                                </a>
+                            <li class="pt-2">
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Task Management</div>
                             </li>
                             <li>
-                                <a href="{{ route('supervisor.office') }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('supervisor.office') ? 'bg-slate-200' : '' }}">
+                                <a href="{{ route('supervisor.tasks') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('supervisor.tasks*') ? 'bg-slate-200' : '' }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                            d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                                     </svg>
-                                    <span>Manage Offices</span>
+                                    <span>Manage Tasks</span>
                                 </a>
+                            </li>
+                            <li class="pt-2">
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Monitoring</div>
                             </li>
                             <li>
                                 <a href="{{ route('scanner.index') }}"
@@ -375,6 +373,31 @@
                                             d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
                                     </svg>
                                     <span>QR Scanner</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('supervisor.attendance') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('supervisor.attendance*') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+                                    </svg>
+                                    <span>Attendance Records</span>
+                                </a>
+                            </li>
+                            <li class="pt-2">
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Manage Office</div>
+                            </li>
+                            <li>
+                                <a href="{{ route('supervisor.office') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('supervisor.office') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                    </svg>
+                                    <span>Manage Offices</span>
                                 </a>
                             </li>
                         @elseif(Auth::user()->isOjtStudent())
@@ -649,5 +672,3 @@
 </body>
 
 </html>
-
-
