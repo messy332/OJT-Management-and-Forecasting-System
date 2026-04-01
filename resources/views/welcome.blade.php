@@ -167,24 +167,6 @@
                         </div>
                     </div>
 
-                    <!-- Floating Stats Card -->
-                    {{-- <div
-                        class="absolute -bottom-6 -left-6 bg-white rounded-xl shadow-xl p-6 border border-slate-200 max-w-xs z-20">
-                        <div class="flex items-center space-x-4"> --}}
-                            {{-- <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            </div> --}}
-                            {{-- <div>
-                                <div class="text-2xl font-bold text-slate-900">
-                                    {{ number_format($stats['activeInterns']) }}</div>
-                                <div class="text-sm text-slate-600">Active Interns</div>
-                            </div> --}}
-                        {{-- </div>
-                    </div> --}}
                 </div>
             </div>
         </div>
@@ -205,14 +187,14 @@
                     <!-- Feature 1 -->
                     <div
                         class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
-                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <div class="w-14 h-14  flex items-center justify-center mb-[-45px]">
                             <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Advanced Analytics</h3>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-3 mr-[50px]">Advanced Analytics</h3>
                         <p class="text-slate-600 leading-relaxed">
                             Monitor intern progress with interactive dashboards and AI-powered insights that update in
                             real-time.
@@ -222,7 +204,7 @@
                     <!-- Feature 2 -->
                     <div
                         class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
-                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <div class="w-14 h-14 flex items-center justify-center mb-[-45px]">
                             <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -239,7 +221,7 @@
                     <!-- Feature 3 -->
                     <div
                         class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
-                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <div class="w-14 h-14 flex items-center justify-center mb-[-45px]">
                             <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -256,7 +238,7 @@
                     <!-- Feature 4 -->
                     <div
                         class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
-                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <div class="w-14 h-14 flex items-center justify-center mb-[-45px]">
                             <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -273,7 +255,7 @@
                     <!-- Feature 5 -->
                     <div
                         class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
-                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <div class="w-14 h-14 flex items-center justify-center mb-[-45px]">
                             <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -290,7 +272,7 @@
                     <!-- Feature 6 -->
                     <div
                         class="bg-white rounded-2xl p-8 shadow-sm border border-slate-200 hover:shadow-lg transition duration-300">
-                        <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center mb-6">
+                        <div class="w-14 h-14 flex items-center justify-center mb-[-45px]">
                             <svg class="w-7 h-7 text-blue-600" fill="none" stroke="currentColor"
                                 viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
