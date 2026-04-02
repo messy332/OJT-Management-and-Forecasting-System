@@ -14,7 +14,7 @@
         <div>
             <label for="email" class="block text-sm font-medium text-slate-700 mb-2">Email Address</label>
             <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-                class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
+                class="w-full round%ed-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                 placeholder="Enter your email">
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>

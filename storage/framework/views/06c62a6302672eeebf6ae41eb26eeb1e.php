@@ -41,7 +41,7 @@
                         </form>
                     <?php else: ?>
                         <a href="<?php echo e(route('login')); ?>"
-                            class="text-slate-600 hover:text-slate-900 px-4 py-2 rounded-lg text-sm font-medium transition duration-300">
+                            class="text-slate-600 hover:text-slate-900 px-6 py-2.5 rounded-lg text-sm font-medium transition duration-300 border-2 border-slate-60">
                             Login
                         </a>
                         <a href="<?php echo e(route('register')); ?>"
@@ -130,8 +130,7 @@
                     <div class="rounded-2xl overflow-hidden shadow-2xl border border-slate-200 relative">
                         <div id="heroCarousel" class="relative h-[500px] overflow-hidden">
                             <!-- Slides Container - Horizontal Sliding -->
-                            <div id="slidesContainer"
-                                class="flex transition-transform duration-500 ease-in-out h-full"
+                            <div id="slidesContainer" class="flex transition-transform duration-500 ease-in-out h-full"
                                 style="transform: translateX(0%);">
                                 <!-- Slide 1 -->
                                 <div class="carousel-slide min-w-full h-full flex-shrink-0">
@@ -189,8 +188,8 @@
                                     d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3 mr-[50px]">Advanced Analytics</h3>
-                        <p class="text-slate-600 leading-relaxed">
+                        <h3 dir="rtl" class="text-2xl font-bold text-slate-900 mb-3 ms-8">Advanced Analytics</h3>
+                        <p class="text-slate-600 leading-relaxed text-justify">
                             Monitor intern progress with interactive dashboards and AI-powered insights that update in
                             real-time.
                         </p>
@@ -206,8 +205,8 @@
                                     d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Smart Scheduling</h3>
-                        <p class="text-slate-600 leading-relaxed">
+                        <h3 dir="rtl" class="text-2xl font-bold text-slate-900 mb-3 ms-8">Smart Scheduling</h3>
+                        <p class="text-slate-600 leading-relaxed text-justify">
                             Automate internship schedules, rotations, and task assignments with intelligent workflow
                             management.
                         </p>
@@ -223,8 +222,8 @@
                                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Multi-Level Access</h3>
-                        <p class="text-slate-600 leading-relaxed">
+                        <h3 dir="rtl" class="text-2xl font-bold text-slate-900 mb-3 ms-8">Multi-Level Access</h3>
+                        <p class="text-slate-600 leading-relaxed text-justify">
                             Granular permissions for administrators, supervisors, mentors, and interns with role-based
                             controls.
                         </p>
@@ -240,8 +239,9 @@
                                     d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Digital Assessments</h3>
-                        <p class="text-slate-600 leading-relaxed">
+                        <h3 dir="rtl" class="text-2xl font-bold text-slate-900 mb-3 ms-8">Digital Assessments
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed text-justify">
                             Create, manage, and evaluate performance reviews with comprehensive assessment tools and
                             templates.
                         </p>
@@ -257,8 +257,8 @@
                                     d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Intelligent Alerts</h3>
-                        <p class="text-slate-600 leading-relaxed">
+                        <h3 dir="rtl" class="text-2xl font-bold text-slate-900 mb-3 ms-8">Intelligent Alerts</h3>
+                        <p class="text-slate-600 leading-relaxed text-justify">
                             Automated notifications for milestones, deadlines, evaluations, and critical progress
                             updates.
                         </p>
@@ -274,8 +274,9 @@
                                     d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                             </svg>
                         </div>
-                        <h3 class="text-2xl font-bold text-slate-900 mb-3">Enterprise Security</h3>
-                        <p class="text-slate-600 leading-relaxed">
+                        <h3 dir="rtl" class="text-2xl font-bold text-slate-900 mb-3 ms-8">Enterprise Security
+                        </h3>
+                        <p class="text-slate-600 leading-relaxed text-justify text-justify">
                             Bank-level encryption, secure data storage, and full compliance with educational data
                             standards.
                         </p>
@@ -553,8 +554,8 @@
                             <div
                                 class="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 flex-shrink-0 w-96 h-[520px] flex flex-col">
                                 <div class="relative h-48 overflow-hidden flex-shrink-0">
-                                    <img src="<?php echo e(asset('images/startech.png')); ?>" alt="Startech Computer Sales Center"
-                                        class="w-full h-full object-cover">
+                                    <img src="<?php echo e(asset('images/startech.png')); ?>"
+                                        alt="Startech Computer Sales Center" class="w-full h-full object-cover">
                                     <div
                                         class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent">
                                     </div>
@@ -934,23 +935,71 @@
     </main>
 
     <!-- Footer -->
-    <footer class="bg-white border-t border-slate-300">
-        <div class="max-w-xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="pt-0 ">
-                <div class="flex flex-col md:flex-row justify-between items-center">
-                    <p class="text-black text-sm">
+    <footer class="bg-white">
+        <div
+            class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+            <div class="text-4xl">
+                <strong>
+                    <span class="text-blue-600">Next</span>
+                    <span class="text-green-600">Gen</span>
+                </strong>
+            </div>
+            <div class="gap-4">
+                <div>
+                    <strong>
+                        System
+                    </strong>
+                </div>
+                <ul class="mt-3 space-y-2 text-state-700" >
+                    <li><a href="" class="hover:text-blue-600">Dashboard</a></li>
+                    <li><a href="" class="hover:text-blue-600">Demo</a></li>
+                    <li><a href="" class="hover:text-blue-600">Features</a></li>
+                    <li><a href="" class="hover:text-blue-600">Reports</a></li>
+                </ul>
+            </div>
+
+            <div class="gap-4">
+                <div> <strong>
+                        Roles
+                    </strong>
+                </div>
+                <ul class="mt-3 space-y-2 text-state-700">
+                    <li><a href="" class="hover:text-blue-600">Student</a></li>
+                    <li><a href="" class="hover:text-blue-600">Supervisor</a></li>
+                    <li><a href="" class="hover:text-blue-600">Coordinator</a></li>
+                    <li><a href="" class="hover:text-blue-600">HTE Admin</a></li>
+                </ul>
+            </div>
+            <div class="gap-4">
+                <div>
+                    <strong>Support
+                    </strong>
+                </div>
+                <ul class="mt-3 space-y-2 text-state-700">
+                    <li><a href="" class="hover:text-blue-600">Help Center</a></li>
+                    <li><a href="" class="hover:text-blue-600">FAQs</a></li>
+                    <li><a href="" class="hover:text-blue-600">Contact Support</a></li>
+                    <li><a href="" class="hover:text-blue-600">User Guide</a></li>
+                </ul>
+            </div>
+
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-300">
+            <div class="w-full p-8">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                    <p class="text-sm text-black">
                         &copy; 2026 NextGen Internship Progress and Assessment System. All rights reserved.
                     </p>
-                    <br>
-                </div class="tracking-[0.25em]">
-                    <ul class="flex flex-row justify-center text-black text-sm">
-                        <a>Privacy Policy <strong>|</strong></a>
-                        <a>Terms of Use <strong>|</strong></a>
-                        <a>Support</a>
+                    <ul class="flex flex-wrap items-center gap-6 text-sm text-black">
+                        <li><a href="#" class="hover:text-blue-600">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-blue-600">Terms of Use</a></li>
+                        <li><a href="#" class="hover:text-blue-600">Support</a></li>
                     </ul>
+                </div>
             </div>
         </div>
     </footer>
+
 
     <script src="<?php echo e(asset('js/animations.js')); ?>"></script>
     <script>
