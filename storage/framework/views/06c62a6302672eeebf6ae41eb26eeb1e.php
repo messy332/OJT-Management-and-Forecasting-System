@@ -13,7 +13,7 @@
 
     <!-- Navigation (Kept the same) -->
     <nav class="absolute top-0 w-full z-50 bg-transparent">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
             <div class="flex justify-between items-center h-20">
                 <div class="flex items-center">
                     <div class="flex items-center space-x-2">
@@ -23,8 +23,10 @@
                                 d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
                         </svg>
 
-                        <h1 class="text-2xl font-bold text-slate-900">NGIPA</h1>
-                    </div>
+<strong>
+                    <span class="text-blue-600">Next</span>
+                    <span class="text-green-600">Gen</span>
+                </strong>                    </div>
                 </div>
                 <div class="flex items-center space-x-4">
                     <?php if(auth()->guard()->check()): ?>
@@ -64,7 +66,7 @@
                     <h2 class="text-5xl md:text-6xl font-extrabold leading-tight text-slate-900 mb-6">
                         NextGen <span class="text-blue-600">Internship Progress</span> and Assessment System
                     </h2>
-                    <p class="text-xl text-slate-600 leading-relaxed mb-8">
+                    <p class="text-xl text-slate-600 leading-relaxed mb-8 text-justify">
                         Revolutionize internship management with advanced progress tracking, automated assessments, and
                         real-time analytics. Empower supervisors and interns with cutting-edge tools for excellence.
                     </p>
@@ -286,86 +288,143 @@
         </div>
 
         <!-- Why Choose Section -->
-        <div class="bg-white py-20">
+        <div class="bg-gradient-to-br from-white via-slate-50 to-blue-50 py-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-                    <!-- Left Content -->
+                <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 xl:gap-16 items-start">
                     <div>
-                        <h2 class="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
-                            Why Universities & Companies Choose <span class="text-blue-600">NGIPA</span>
+                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-slate-900">
+                            A smarter internship system for
+                            <span class="text-blue-600">universities</span>
+                            and
+                            <span class="text-green-600">companies</span>
                         </h2>
-                        <p class="text-lg text-slate-600 mb-8">
-                            Built by education technology experts for academic institutions and corporate partners.
-                            NGIPA transforms how organizations manage and assess internship programs.
+                        <p class="mt-6 max-w-2xl text-lg md:text-xl leading-8 text-slate-600">
+                            Built for academic institutions and corporate partners, NGIPA streamlines onboarding,
+                            monitoring, assessments, and reporting in one connected experience.
                         </p>
 
-                        <div class="space-y-4 mb-8">
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0">
-                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd"
-                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clip-rule="evenodd" />
-                                    </svg>
+                        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                <div class="flex items-start gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-base font-medium leading-7 text-slate-700">Reduce administrative
+                                        overhead by up to 80%</p>
                                 </div>
-                                <p class="ml-3 text-lg text-slate-700">Reduce administrative overhead by up to 80%</p>
                             </div>
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0">
-                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd"
-                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clip-rule="evenodd" />
-                                    </svg>
+                            <div
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                <div class="flex items-start gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-base font-medium leading-7 text-slate-700">Improve intern
+                                        completion and satisfaction rates</p>
                                 </div>
-                                <p class="ml-3 text-lg text-slate-700">Improve intern completion and satisfaction rates
-                                </p>
                             </div>
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0">
-                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd"
-                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clip-rule="evenodd" />
-                                    </svg>
+                            <div
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                <div class="flex items-start gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-base font-medium leading-7 text-slate-700">Generate performance
+                                        reports instantly</p>
                                 </div>
-                                <p class="ml-3 text-lg text-slate-700">Generate comprehensive performance reports
-                                    instantly</p>
                             </div>
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0">
-                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd"
-                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clip-rule="evenodd" />
-                                    </svg>
+                            <div
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                <div class="flex items-start gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-base font-medium leading-7 text-slate-700">Ensure compliance with
+                                        academic and industry standards</p>
                                 </div>
-                                <p class="ml-3 text-lg text-slate-700">Ensure compliance with academic and industry
-                                    standards</p>
                             </div>
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0">
-                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd"
-                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clip-rule="evenodd" />
-                                    </svg>
+                            <div
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                <div class="flex items-start gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-base font-medium leading-7 text-slate-700">Enhance collaboration
+                                        between supervisors and interns</p>
                                 </div>
-                                <p class="ml-3 text-lg text-slate-700">Enhance collaboration between supervisors and
-                                    interns</p>
                             </div>
-                            <div class="flex items-start">
-                                <div class="flex-shrink-0">
-                                    <svg class="w-6 h-6 text-green-500 mt-1" fill="currentColor" viewBox="0 0 20 20">
-                                        <path fill-rule="evenodd"
-                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                                            clip-rule="evenodd" />
-                                    </svg>
+                            <div
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                <div class="flex items-start gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
+                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd"
+                                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                                clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                    <p class="text-base font-medium leading-7 text-slate-700">Access from any device,
+                                        anywhere, anytime</p>
                                 </div>
-                                <p class="ml-3 text-lg text-slate-700">Access from any device, anywhere, anytime</p>
                             </div>
                         </div>
+                    </div>
 
+                    <div class="relative flex justify-center">
+                        <div
+                            class="absolute -top-6 -left-6 h-24 w-24 rounded-full bg-blue-200/40 blur-2xl pointer-events-none">
+                        </div>
+                        <div
+                            class="absolute -bottom-8 -right-6 h-32 w-32 rounded-full bg-green-200/40 blur-2xl pointer-events-none">
+                        </div>
+                        <div class="relative w-full max-w-4xl p-0 text-slate-900">
+                            <div class="relative">
+                                <div
+                                    class="rounded-3xl border border-slate-200 bg-white p-4 md:p-5 text-slate-900 shadow-xl">
+                                    <div class="mb-4 flex items-center justify-between gap-4">
+                                        <div>
+                                            <p class="text-lg font-semibold">Program Growth</p>
+                                            <p class="text-sm text-slate-500">Recent internship activity and outcomes
+                                            </p>
+                                        </div>
+                                        <span
+                                            class="rounded-full bg-green-400/15 px-3 py-1 text-xs font-semibold text-green-300">
+                                            Updated Weekly
+                                        </span>
+                                    </div>
+                                    <div class="h-72">
+                                        <canvas id="statsLineChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <!-- Chart.js Script -->
                     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -462,7 +521,7 @@
                                                     size: 13,
                                                     family: "'Inter', sans-serif"
                                                 },
-                                                color: '#64748b'
+                                                color: '#475569'
                                             }
                                         },
                                         tooltip: {
@@ -483,7 +542,7 @@
                                         y: {
                                             beginAtZero: true,
                                             grid: {
-                                                color: 'rgba(148, 163, 184, 0.15)',
+                                                color: 'rgba(148, 163, 184, 0.25)',
                                                 drawBorder: false
                                             },
                                             border: {
@@ -493,7 +552,7 @@
                                                 font: {
                                                     size: 12
                                                 },
-                                                color: '#94a3b8',
+                                                color: '#64748b',
                                                 padding: 10
                                             }
                                         },
@@ -509,7 +568,7 @@
                                                 font: {
                                                     size: 12
                                                 },
-                                                color: '#94a3b8',
+                                                color: '#64748b',
                                                 padding: 10
                                             }
                                         }
@@ -938,7 +997,12 @@
     <footer class="bg-white">
         <div
             class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 p-8 flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-            <div class="text-4xl">
+            <div class="flex items-center gap-3 text-4xl">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            stroke-width="1.5" stroke="currentColor" class="size-[50px]">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
+                        </svg>
                 <strong>
                     <span class="text-blue-600">Next</span>
                     <span class="text-green-600">Gen</span>
@@ -950,7 +1014,7 @@
                         System
                     </strong>
                 </div>
-                <ul class="mt-3 space-y-2 text-state-700" >
+                <ul class="mt-3 space-y-2 text-state-700">
                     <li><a href="" class="hover:text-blue-600">Dashboard</a></li>
                     <li><a href="" class="hover:text-blue-600">Demo</a></li>
                     <li><a href="" class="hover:text-blue-600">Features</a></li>
