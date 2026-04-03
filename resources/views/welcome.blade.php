@@ -295,9 +295,9 @@
         <!-- Why Choose Section -->
         <div class="bg-gradient-to-br from-white via-slate-50 to-blue-50 py-24">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="grid grid-cols-1 lg:grid-cols-[1.1fr_0.9fr] gap-12 xl:gap-16 items-start">
-                    <div>
-                        <h2 class="text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-slate-900">
+                <div class="grid grid-cols-1 lg:grid-cols-[1fr_0.95fr] gap-12 xl:gap-14 items-start">
+                    <div class="max-w-3xl">
+                        <h2 class="text-4xl md:text-5xl lg:text-[3.4rem] font-extrabold leading-tight text-slate-900">
                             A smarter internship system for
                             <span class="text-blue-600">universities</span>
                             and
@@ -308,9 +308,9 @@
                             monitoring, assessments, and reporting in one connected experience.
                         </p>
 
-                        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4 auto-rows-fr">
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg h-full">
                                 <div class="flex items-start gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
@@ -325,7 +325,7 @@
                                 </div>
                             </div>
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg h-full">
                                 <div class="flex items-start gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
@@ -340,7 +340,7 @@
                                 </div>
                             </div>
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg h-full">
                                 <div class="flex items-start gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
@@ -355,7 +355,7 @@
                                 </div>
                             </div>
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg h-full">
                                 <div class="flex items-start gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
@@ -370,7 +370,7 @@
                                 </div>
                             </div>
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg h-full">
                                 <div class="flex items-start gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
@@ -385,7 +385,7 @@
                                 </div>
                             </div>
                             <div
-                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                                class="rounded-2xl border border-slate-200 bg-white/90 p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg h-full">
                                 <div class="flex items-start gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-green-100 text-green-600">
