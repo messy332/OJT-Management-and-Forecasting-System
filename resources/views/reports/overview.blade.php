@@ -229,8 +229,6 @@
   <div class="section">
     <h3>Generate Detailed Reports</h3>
     <div class="panel" style="display:flex; gap:8px; flex-wrap:wrap;">
-      <a class="btn" href="{{ route('reports.profile', $student->per_id) }}" target="_blank">Personal Info</a>
-      <a class="btn" href="{{ route('reports.profile', $student->per_id) }}#academic" target="_blank">School Info</a>
       <a class="btn" href="{{ route('reports.ojt', $student->per_id) }}" target="_blank">OJT Details</a>
       <a class="btn" href="{{ route('students.attendance.student', $student->per_id) }}" target="_blank">Full DTR</a>
       <a class="btn" href="#" target="_blank">Monthly Report</a>
