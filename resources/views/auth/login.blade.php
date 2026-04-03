@@ -21,6 +21,10 @@
                     <p class="mt-4 text-[18px]">A Smarter Way to Measure Internship Progress.</p>
                     <p class="mt-3 text-justify text-[16px]">A smart platform for tracking intern progress,
                         automating evaluations, and delivering real-time insights for all stakeholders.</p>
+                    <div class="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
+                        <img src="{{ asset('images/hero1.jpg') }}" alt="NextGen internship collaboration"
+                            class="h-64 w-full object-cover">
+                    </div>
                 </div>
             </div>
 
