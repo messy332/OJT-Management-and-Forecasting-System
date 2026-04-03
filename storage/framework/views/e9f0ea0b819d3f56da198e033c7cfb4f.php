@@ -31,7 +31,7 @@
                     </p>
 
                     <div class="mt-8 flex justify-center overflow-hidden rounded-2xl">
-                        <img src="<?php echo e(asset('images/auth/image1.png')); ?>" alt="Password reset illustration"
+                        <img src="<?php echo e(asset('images/auth/image4.png')); ?>" alt="Password reset illustration"
                             class="h-72 w-full max-w-lg object-contain">
                     </div>
                 </div>

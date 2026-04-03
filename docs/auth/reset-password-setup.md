@@ -112,6 +112,76 @@ This makes Laravel reload the new mail settings.
 7. Enter the new password
 8. Submit the reset form
 
+## Why `/reset-password` Does Not Open Directly
+
+The reset-password page is not meant to be opened manually by visiting:
+
+```text
+/reset-password
+```
+
+If you open that URL directly in the browser, Laravel will return a method error because that route is used for submitting the new password with `POST`.
+
+### How The Routes Work
+
+- `GET /forgot-password` shows the forgot-password page
+- `POST /forgot-password` sends the reset password email
+- `GET /reset-password/{token}` opens the reset-password page using the token from the email
+- `POST /reset-password` submits the new password
+
+### Why A Token Is Required
+
+Laravel needs a reset token to verify that the password reset request is valid.
+
+That token comes from the reset link sent by email.
+
+A valid reset link looks like this:
+
+```text
+http://127.0.0.1:8000/reset-password/{token}?email=user@example.com
+```
+
+Because of this, the reset-password page only opens correctly when the user clicks the link from their email.
+
+## How To Test It Without Real Email
+
+If you are still using:
+
+```env
+MAIL_MAILER=log
+```
+
+then Laravel stores the email content in:
+
+```text
+storage/logs/laravel.log
+```
+
+To test manually:
+
+1. Open the forgot-password page
+2. Submit the email address
+3. Open `storage/logs/laravel.log`
+4. Find the password reset email
+5. Copy the full reset link
+6. Paste that link into the browser
+7. The reset-password page should open correctly
+
+## Common Mistake
+
+Do not open:
+
+```text
+http://127.0.0.1:8000/reset-password
+```
+
+by itself.
+
+That URL is incomplete because it does not contain:
+
+- the reset token
+- the email query parameter
+
 ## If You Still Use `MAIL_MAILER=log`
 
 You can still test the reset feature by opening:
