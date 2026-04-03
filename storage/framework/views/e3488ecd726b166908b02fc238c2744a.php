@@ -8,38 +8,6 @@
             </div>
 
             <div class="p-6 space-y-8">
-                <!-- Slideshow -->
-                <section aria-label="Help slideshow">
-                    <div id="help-slideshow" class="relative h-[240px] sm:h-[320px] lg:h-[420px] overflow-hidden rounded-3xl bg-slate-900">
-                        <div id="help-slides" class="flex h-full gap-4 px-4 sm:px-6 transition-transform duration-700 ease-out will-change-transform">
-                            <article class="relative h-full w-[88%] sm:w-[84%] lg:w-[82%] flex-none overflow-hidden rounded-2xl" data-carousel-slide>
-                                <img src="<?php echo e(asset('images/slide1.jpg')); ?>" alt="Team reviewing performance dashboard" class="h-full w-full object-cover">
-                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 sm:p-6">
-                                    <p class="text-sm sm:text-base font-medium text-white">Get quick answers for common platform tasks</p>
-                                </div>
-                            </article>
-                            <article class="relative h-full w-[88%] sm:w-[84%] lg:w-[82%] flex-none overflow-hidden rounded-2xl" data-carousel-slide>
-                                <img src="<?php echo e(asset('images/slide2.jpg')); ?>" alt="Supervisor discussing tasks with student" class="h-full w-full object-cover">
-                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 sm:p-6">
-                                    <p class="text-sm sm:text-base font-medium text-white">Navigate support links faster from one page</p>
-                                </div>
-                            </article>
-                            <article class="relative h-full w-[88%] sm:w-[84%] lg:w-[82%] flex-none overflow-hidden rounded-2xl" data-carousel-slide>
-                                <img src="<?php echo e(asset('images/slide3.jpg')); ?>" alt="Office team collaborating at workstations" class="h-full w-full object-cover">
-                                <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-4 sm:p-6">
-                                    <p class="text-sm sm:text-base font-medium text-white">Search FAQs instantly with keywords</p>
-                                </div>
-                            </article>
-                        </div>
-
-                        <div id="help-dots" class="absolute inset-x-0 bottom-4 z-10 flex items-center justify-center gap-2">
-                            <button type="button" class="h-3 w-3 rounded-full bg-white/50 transition-all duration-300" aria-label="Slide 1" data-dot="0"></button>
-                            <button type="button" class="h-3 w-3 rounded-full bg-white/50 transition-all duration-300" aria-label="Slide 2" data-dot="1"></button>
-                            <button type="button" class="h-3 w-3 rounded-full bg-white/50 transition-all duration-300" aria-label="Slide 3" data-dot="2"></button>
-                        </div>
-                    </div>
-                </section>
-
                 <!-- Search -->
                 <div class="relative">
                     <input id="help-search" type="text" placeholder="Search FAQs..." class="w-full pl-10 pr-4 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-1 focus:ring-slate-900 focus:border-slate-900"/>
@@ -123,66 +91,6 @@
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const slideshow = document.getElementById('help-slideshow');
-    const slidesTrack = document.getElementById('help-slides');
-    const slides = Array.from(document.querySelectorAll('[data-carousel-slide]'));
-    const dots = Array.from(document.querySelectorAll('[data-dot]'));
-    let activeIndex = 0;
-    let autoSlideTimer = null;
-
-    function setActiveDot(index) {
-        dots.forEach((dot, i) => {
-            const isActive = i === index;
-            dot.classList.toggle('w-10', isActive);
-            dot.classList.toggle('bg-white', isActive);
-            dot.classList.toggle('bg-white/50', !isActive);
-        });
-    }
-
-    function moveToSlide(index) {
-        if (!slideshow || !slidesTrack || slides.length === 0) return;
-        activeIndex = (index + slides.length) % slides.length;
-
-        const activeSlide = slides[activeIndex];
-        const trackPaddingLeft = parseFloat(window.getComputedStyle(slidesTrack).paddingLeft) || 0;
-        const centeredOffset = activeSlide.offsetLeft - ((slideshow.clientWidth - activeSlide.clientWidth) / 2) - trackPaddingLeft;
-        slidesTrack.style.transform = `translateX(${-Math.max(centeredOffset, 0)}px)`;
-        setActiveDot(activeIndex);
-    }
-
-    function startAutoSlide() {
-        if (slides.length <= 1) return;
-        stopAutoSlide();
-        autoSlideTimer = window.setInterval(() => {
-            moveToSlide(activeIndex + 1);
-        }, 4500);
-    }
-
-    function stopAutoSlide() {
-        if (autoSlideTimer) {
-            window.clearInterval(autoSlideTimer);
-            autoSlideTimer = null;
-        }
-    }
-
-    if (slideshow && slidesTrack && slides.length > 0) {
-        moveToSlide(0);
-        startAutoSlide();
-
-        dots.forEach((dot, i) => {
-            dot.addEventListener('click', function () {
-                moveToSlide(i);
-                startAutoSlide();
-            });
-        });
-
-        slideshow.addEventListener('mouseenter', stopAutoSlide);
-        slideshow.addEventListener('mouseleave', startAutoSlide);
-        window.addEventListener('resize', function () {
-            moveToSlide(activeIndex);
-        });
-    }
-
     const input = document.getElementById('help-search');
     const items = Array.from(document.querySelectorAll('#faq-list details'));
     if (!input) return;

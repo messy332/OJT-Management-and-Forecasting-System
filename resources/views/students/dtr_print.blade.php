@@ -152,26 +152,27 @@
         }
         
         .print-button {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #007bff;
-            color: white;
+            display: inline-block;
+            background: transparent;
+            color: #000;
             border: none;
-            padding: 10px 20px;
+            padding: 8px 0;
             border-radius: 5px;
             cursor: pointer;
             font-size: 12px;
-            z-index: 1000;
+            margin-bottom: 12px;
         }
         
         .print-button:hover {
-            background: #0056b3;
+            color: #1d4ed8;
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
-    <button class="print-button no-print" onclick="window.print()">Print DTR</button>
+    <div class="no-print" style="text-align: right;">
+        <button class="print-button" onclick="window.print()">Print DTR</button>
+    </div>
     
     @php
         // If no records, show current month
