@@ -6,26 +6,13 @@
   .report-header {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
+    justify-content: flex-end;
     margin-bottom: 20px;
   }
-  .report-title {
-    margin: 0;
-    font-size: 24px;
-    font-weight: 700;
-    color: #111827;
-  }
-  .report-meta {
-    margin-top: 6px;
-    color: #6b7280;
-    font-size: 13px;
-    line-height: 1.6;
-  }
   .print-btn {
-    background: #2563eb;
-    color: #fff;
-    border: none;
+    background: transparent;
+    color: #374151;
+    border: 1px solid #d1d5db;
     padding: 8px 16px;
     border-radius: 6px;
     font-size: 14px;
@@ -44,11 +31,11 @@
     width: 100%;
     border-collapse: collapse;
     background: #fff;
-    border: 1px solid #d1d5db;
+    border: 1px solid #000;
   }
   .report-table th,
   .report-table td {
-    border: 1px solid #d1d5db;
+    border: 1px solid #000;
     padding: 10px 12px;
     text-align: left;
     vertical-align: top;
@@ -56,7 +43,7 @@
   }
   .report-table th {
     width: 220px;
-    background: #f3f4f6;
+    background: transparent;
     color: #374151;
     font-weight: 600;
   }
@@ -89,14 +76,7 @@
   ?>
 
   <div class="report-header">
-    <div>
-      <h1 class="report-title"><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></h1>
-      <div class="report-meta">
-        <div>Student ID: <?php echo e($student->student_id); ?></div>
-        <div>Generated: <?php echo e(now()->format('Y-m-d H:i')); ?></div>
-      </div>
-    </div>
-
+    <div></div>
     <button class="print-btn" onclick="window.print()">Print Profile</button>
   </div>
 
@@ -107,6 +87,14 @@
         <tr>
           <th>Full Name</th>
           <td><?php echo e($student->fname); ?> <?php echo e($student->lname); ?></td>
+        </tr>
+        <tr>
+          <th>Student ID</th>
+          <td><?php echo e($student->student_id); ?></td>
+        </tr>
+        <tr>
+          <th>Generated</th>
+          <td><?php echo e(now()->format('Y-m-d H:i')); ?></td>
         </tr>
         <tr>
           <th>Date of Birth</th>

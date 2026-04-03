@@ -80,12 +80,6 @@
             <option value="{{ $department }}" {{ request('department') === $department ? 'selected' : '' }}>{{ $department }}</option>
           @endforeach
         </select>
-        <select name="year_level" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Year</option>
-          @foreach(($filterOptions['year_levels'] ?? []) as $yearLevel)
-            <option value="{{ $yearLevel }}" {{ request('year_level') === $yearLevel ? 'selected' : '' }}>{{ $yearLevel }}</option>
-          @endforeach
-        </select>
         <select name="semester" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
           <option value="">All Semester</option>
           @foreach(($filterOptions['semesters'] ?? []) as $semester)

@@ -72,12 +72,6 @@
             <option value="<?php echo e($gender); ?>" <?php echo e(request('gender') === $gender ? 'selected' : ''); ?>><?php echo e($gender); ?></option>
           <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
         </select>
-        <select name="year_level" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Year</option>
-          <?php $__currentLoopData = ($filterOptions['year_levels'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $yearLevel): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($yearLevel); ?>" <?php echo e(request('year_level') === $yearLevel ? 'selected' : ''); ?>><?php echo e($yearLevel); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
         <select name="student_type" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
           <option value="">All Types</option>
           <?php $__currentLoopData = ($filterOptions['student_types'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $studentType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
