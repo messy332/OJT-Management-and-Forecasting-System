@@ -29,6 +29,9 @@ Route::middleware('guest')->group(function () {
     Route::get('auth/google/callback', [GoogleAuthenticatedSessionController::class, 'callback'])
         ->name('login.google.callback');
 
+    Route::get('auth/google/signup', [GoogleAuthenticatedSessionController::class, 'redirectForSignup'])
+        ->name('register.google');
+
     Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
         ->name('password.request');
 

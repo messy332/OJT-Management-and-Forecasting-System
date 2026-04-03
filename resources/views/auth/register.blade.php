@@ -99,11 +99,11 @@
 
                 <div class="flex items-center gap-3 text-sm text-slate-600">
                     <div class="h-px flex-1 bg-slate-300"></div>
-                    <span>Or SignUp With</span>
+                    <span>Or Sign Up With</span>
                     <div class="h-px flex-1 bg-slate-300"></div>
                 </div>
 
-                <a href="{{ route('login.google') }}"
+                <a href="{{ route('register.google', ['role_id' => old('role_id')]) }}" id="googleSignUpLink"
                     class="flex w-full items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-3 font-medium text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
                     <svg class="h-5 w-5" viewBox="0 0 48 48" aria-hidden="true">
                         <path fill="#FFC107"
@@ -132,6 +132,7 @@
         document.addEventListener('DOMContentLoaded', function() {
             const select = document.getElementById('role_id');
             const desc = document.getElementById('roleDescription');
+            const googleSignUpLink = document.getElementById('googleSignUpLink');
             if (!select || !desc) return;
 
             const roleDescriptions = {
@@ -144,6 +145,15 @@
                 const selected = select.options[select.selectedIndex];
                 const slug = selected ? selected.getAttribute('data-slug') : '';
                 const text = slug ? roleDescriptions[slug] || '' : '';
+                if (googleSignUpLink) {
+                    const url = new URL(googleSignUpLink.href, window.location.origin);
+                    if (select.value) {
+                        url.searchParams.set('role_id', select.value);
+                    } else {
+                        url.searchParams.delete('role_id');
+                    }
+                    googleSignUpLink.href = url.pathname + url.search;
+                }
                 if (text) {
                     desc.textContent = text;
                     desc.classList.remove('hidden');
