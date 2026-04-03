@@ -42,8 +42,8 @@
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                         <label for="name" class="mb-2 block text-sm font-medium text-slate-700">Full Name</label>
-                        <input id="name" name="name" type="text" value="<?php echo e(old('name')); ?>" required autofocus
-                            autocomplete="name"
+                        <input id="name" name="name" type="text" value="<?php echo e(old('name')); ?>" required
+                            autofocus autocomplete="name"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
                             placeholder="Enter your full name">
                         <?php if (isset($component)) { $__componentOriginalf94ed9c5393ef72725d159fe01139746 = $component; } ?>
@@ -69,7 +69,8 @@
                     </div>
 
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email Address</label>
+                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email
+                            Address</label>
                         <input id="email" name="email" type="email" value="<?php echo e(old('email')); ?>" required
                             autocomplete="username"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"

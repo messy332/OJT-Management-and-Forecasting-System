@@ -2,10 +2,14 @@
     <form method="POST" action="{{ route('login') }}" class="space-y-4">
         @csrf
 
-        <div class="mx-auto grid max-w-6xl grid-cols-2 gap-0 px-20 py-32 bg-white border border-slate-200 rounded-lg relative">
+        <div
+            class="mx-auto grid max-w-6xl grid-cols-2 gap-0 px-20 py-32 bg-white border border-slate-200 rounded-lg relative">
 
-            <a href="{{ route('welcome') }}" class="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-full border border-slate-300 text-slate-500 hover:text-slate-800 hover:border-slate-500 transition" title="Back to home">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <a href="{{ route('welcome') }}"
+                class="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-full border border-slate-300 text-slate-500 hover:text-slate-800 hover:border-slate-500 transition"
+                title="Back to home">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
             </a>
@@ -32,9 +36,10 @@
             <div class="flex justify-start">
                 <div class="w-full max-w-md space-y-6 pl-16">
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email Address</label>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-                            autocomplete="username"
+                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email
+                            Address</label>
+                        <input id="email" name="email" type="email" value="{{ old('email') }}" required
+                            autofocus autocomplete="username"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30"
                             placeholder="Enter your email">
                         <x-input-error :messages="$errors->get('email')" class="mt-2" />
@@ -85,7 +90,8 @@
 
                     <p class="text-center text-sm text-slate-600">
                         Don't have an account?
-                        <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:text-blue-700">Create one</a>
+                        <a href="{{ route('register') }}" class="font-medium text-blue-600 hover:text-blue-700">Create
+                            one</a>
                     </p>
                 </div>
             </div>
