@@ -3,7 +3,6 @@
 @section('content')
 <div class="py-6">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Header with Back Button -->
         <div class="mb-6">
             <a href="{{ route('supervisor.attendance') }}" class="inline-flex items-center text-blue-600 hover:text-blue-800 mb-4">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -13,7 +12,18 @@
             </a>
         </div>
 
-        <!-- Student Info Card -->
+        @if(session('success'))
+        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+            {{ session('success') }}
+        </div>
+        @endif
+
+        @if($errors->any())
+        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ $errors->first() }}
+        </div>
+        @endif
+
         <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
             <div class="flex items-center">
                 <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mr-4">
@@ -29,7 +39,6 @@
             </div>
         </div>
 
-        <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
             <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
                 <div class="flex items-start">
@@ -88,11 +97,10 @@
             </div>
         </div>
 
-        <!-- Weekly Attendance Summary -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg mb-6">
             <div class="p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Weekly Attendance Summary</h3>
-                
+
                 @if($weeklyData->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
@@ -116,34 +124,22 @@
                                     <div class="text-sm text-gray-500">{{ \Carbon\Carbon::parse($week['week_start'])->format('Y-m-d') }} - {{ \Carbon\Carbon::parse($week['week_end'])->format('Y-m-d') }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                        {{ $week['present'] }}
-                                    </span>
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">{{ $week['present'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
-                                        {{ $week['late'] }}
-                                    </span>
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">{{ $week['late'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
-                                        {{ $week['absent'] }}
-                                    </span>
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">{{ $week['absent'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">
-                                        {{ $week['undertime'] }}
-                                    </span>
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">{{ $week['undertime'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                        {{ $week['missed_time_in'] }}
-                                    </span>
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">{{ $week['missed_time_in'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                                        {{ $week['missed_time_out'] }}
-                                    </span>
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">{{ $week['missed_time_out'] }}</span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
                                     <div class="text-sm font-medium text-gray-900">{{ number_format($week['total_hours'], 1) }} hrs</div>
@@ -161,11 +157,10 @@
             </div>
         </div>
 
-        <!-- Daily Time Records (DTR) -->
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-6">
                 <h3 class="text-lg font-semibold text-gray-900 mb-4">Daily Time Records</h3>
-                
+
                 @if($records->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
@@ -179,6 +174,7 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Status</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Remarks</th>
+                                <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="bg-white divide-y divide-gray-200">
@@ -267,9 +263,9 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm font-medium text-gray-900">{{ number_format($record->total_hours ?? 0, 1) }} hrs</div>
                                     @if($record->supervisor_approved)
-                                        <div class="text-xs text-green-600">✓ Approved</div>
+                                        <div class="text-xs text-green-600">Approved</div>
                                     @else
-                                        <div class="text-xs text-yellow-600">⏳ Pending</div>
+                                        <div class="text-xs text-yellow-600">Pending</div>
                                     @endif
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -282,7 +278,33 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="text-sm text-gray-600">{{ $record->remarks ?? '—' }}</div>
+                                    <div class="text-sm text-gray-600">{{ $record->remarks ?? '-' }}</div>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="flex items-center justify-center gap-3">
+                                        <a href="{{ route('supervisor.dtr.edit', ['dtr' => $record->id, 'return' => request()->fullUrl()]) }}"
+                                           class="inline-flex h-9 w-9 items-center justify-center text-blue-600 transition hover:text-blue-700"
+                                           title="Edit attendance record"
+                                           aria-label="Edit attendance record for {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                            </svg>
+                                        </a>
+                                        <form method="POST" action="{{ route('supervisor.dtr.delete', $record->id) }}" id="delete-dtr-{{ $record->id }}">
+                                            @csrf
+                                            @method('DELETE')
+                                            <input type="hidden" name="return_url" value="{{ request()->fullUrl() }}">
+                                            <button type="button"
+                                                    onclick="confirmDeleteAttendance('delete-dtr-{{ $record->id }}', '{{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}')"
+                                                    class="inline-flex h-9 w-9 items-center justify-center text-red-600 transition hover:text-red-700"
+                                                    title="Delete attendance record"
+                                                    aria-label="Delete attendance record for {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                             @endforeach
@@ -290,7 +312,6 @@
                     </table>
                 </div>
 
-                <!-- Pagination -->
                 <div class="mt-6">
                     {{ $records->links() }}
                 </div>
@@ -308,3 +329,19 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function confirmDeleteAttendance(formId, attendanceDate) {
+    _popup.confirm(`Are you sure you want to delete the attendance record for ${attendanceDate}? This action cannot be undone.`, 'Delete Attendance Record')
+        .then(confirmed => {
+            if (!confirmed) return;
+
+            const form = document.getElementById(formId);
+            if (form) {
+                form.submit();
+            }
+        });
+}
+</script>
+@endpush

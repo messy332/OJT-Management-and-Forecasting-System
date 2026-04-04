@@ -1738,7 +1738,9 @@ class SupervisorController extends Controller
             ->select('pi.*', 'si.student_id', 'si.course', 'si.year_level')
             ->first();
 
-        return view('supervisor.dtr_edit', compact('dtr', 'studentInfo'));
+        $returnUrl = request('return');
+
+        return view('supervisor.dtr_edit', compact('dtr', 'studentInfo', 'returnUrl'));
     }
 
     /**
@@ -1782,6 +1784,12 @@ class SupervisorController extends Controller
         $dtr->remarks = $request->remarks;
         $dtr->save();
 
+        $returnUrl = $request->input('return_url');
+
+        if ($returnUrl && \Illuminate\Support\Str::startsWith($returnUrl, url('/'))) {
+            return redirect()->to($returnUrl)->with('success', 'Attendance updated successfully.');
+        }
+
         return redirect()->route('supervisor.attendance')->with('success', 'Attendance updated successfully.');
     }
 
@@ -1809,6 +1817,12 @@ class SupervisorController extends Controller
         }
 
         $dtr->delete();
+
+        $returnUrl = request('return_url');
+
+        if ($returnUrl && \Illuminate\Support\Str::startsWith($returnUrl, url('/'))) {
+            return redirect()->to($returnUrl)->with('success', 'Attendance deleted successfully.');
+        }
 
         return redirect()->route('supervisor.attendance')->with('success', 'Attendance deleted successfully.');
     }
@@ -2033,5 +2047,4 @@ class SupervisorController extends Controller
         return view('supervisor.office_show', compact('office'));
     }
 }
-
 

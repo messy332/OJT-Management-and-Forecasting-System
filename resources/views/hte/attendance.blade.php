@@ -305,13 +305,6 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                             </svg>
                                         </a>
-                                        <a href="{{ route('hte.dtr.edit', $record->id) }}" 
-                                           class="text-blue-600 hover:text-blue-800 transition-colors duration-200"
-                                           title="Edit Record">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
-                                            </svg>
-                                        </a>
                                         <button onclick="confirmDelete({{ $record->id }})" 
                                                 class="text-red-600 hover:text-red-800 transition-colors duration-200"
                                                 title="Delete Record">
@@ -612,29 +605,29 @@ function approveAttendance(recordId) {
 }
 
 function confirmDelete(recordId) {
-    if (confirm('Are you sure you want to delete this attendance record? This action cannot be undone.')) {
-        // Create a form and submit it
-        const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = `{{ url('/hte/dtr') }}/${recordId}`;
-        
-        // Add CSRF token
-        const csrfInput = document.createElement('input');
-        csrfInput.type = 'hidden';
-        csrfInput.name = '_token';
-        csrfInput.value = '{{ csrf_token() }}';
-        form.appendChild(csrfInput);
-        
-        // Add DELETE method
-        const methodInput = document.createElement('input');
-        methodInput.type = 'hidden';
-        methodInput.name = '_method';
-        methodInput.value = 'DELETE';
-        form.appendChild(methodInput);
-        
-        document.body.appendChild(form);
-        form.submit();
-    }
+    _popup.confirm('Are you sure you want to delete this attendance record? This action cannot be undone.', 'Delete Attendance Record')
+        .then(confirmed => {
+            if (!confirmed) return;
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{{ url('/hte/dtr') }}/${recordId}`;
+
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = '{{ csrf_token() }}';
+            form.appendChild(csrfInput);
+
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = 'DELETE';
+            form.appendChild(methodInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        });
 }
 </script>
 @endsection
