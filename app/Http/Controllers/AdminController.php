@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\Office;
 use App\Models\Task;
 use App\Models\OjtInfomation;
+use Illuminate\Validation\Rule;
 use App\Models\SchoolInformation;
 use App\Models\DailyTimeRecord;
 
@@ -529,7 +530,10 @@ class AdminController extends Controller
     public function createOffice(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:offices,name',
+            'name' => [
+                'required', 'string', 'max:255',
+                Rule::unique('offices', 'name')->whereNull('created_by_hte_admin_id'),
+            ],
             'address' => 'required|string|max:500',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
@@ -600,7 +604,10 @@ class AdminController extends Controller
     public function updateOffice(Request $request, Office $office)
     {
         $request->validate([
-            'name' => 'required|string|max:255|unique:offices,name,' . $office->id,
+            'name' => [
+                'required', 'string', 'max:255',
+                Rule::unique('offices', 'name')->whereNull('created_by_hte_admin_id')->ignore($office->id),
+            ],
             'address' => 'required|string|max:500',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',

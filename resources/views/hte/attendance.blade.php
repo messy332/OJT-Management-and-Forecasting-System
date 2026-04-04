@@ -568,12 +568,12 @@ function submitManualAttendance(form) {
             closeGeneralAttendanceModal();
             location.reload();
         } else {
-            alert('Error: ' + (data.message || 'Failed to add attendance'));
+            _popup.alert('Error: ' + (data.message || 'Failed to add attendance'), 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error adding attendance');
+        _popup.alert('Error adding attendance', 'error');
     });
 }
 

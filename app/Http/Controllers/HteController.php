@@ -14,6 +14,7 @@ use App\Models\Task;
 use App\Models\OjtInfomation;
 use App\Models\SchoolInformation;
 use App\Models\DailyTimeRecord;
+use Illuminate\Validation\Rule;
 
 
 
@@ -810,8 +811,13 @@ class HteController extends Controller
     {
         $currentUser = auth()->user();
         
+        $hteAdminId = $currentUser->isHteAdmin() ? $currentUser->id : null;
+
         $request->validate([
-            'name' => 'required|string|max:255|unique:offices,name',
+            'name' => [
+                'required', 'string', 'max:255',
+                Rule::unique('offices', 'name')->where('created_by_hte_admin_id', $hteAdminId),
+            ],
             'address' => 'required|string|max:500',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
@@ -935,8 +941,15 @@ class HteController extends Controller
             }
         }
         
+        $hteAdminId = $currentUser->isHteAdmin() ? $currentUser->id : $office->created_by_hte_admin_id;
+
         $request->validate([
-            'name' => 'required|string|max:255|unique:offices,name,' . $office->id,
+            'name' => [
+                'required', 'string', 'max:255',
+                Rule::unique('offices', 'name')
+                    ->where('created_by_hte_admin_id', $hteAdminId)
+                    ->ignore($office->id),
+            ],
             'address' => 'required|string|max:500',
             'contact_number' => 'nullable|string|max:20',
             'email' => 'nullable|email|max:255',
@@ -1233,8 +1246,9 @@ class HteController extends Controller
     public function editDTR($dtrId)
     {
         $dtr = DailyTimeRecord::with(['personalInformation', 'ojtInformation'])->findOrFail($dtrId);
-        
-        return view('hte.dtr_edit', compact('dtr'));
+        $returnUrl = request('return');
+
+        return view('hte.dtr_edit', compact('dtr', 'returnUrl'));
     }
 
     /**
@@ -1287,7 +1301,13 @@ class HteController extends Controller
         // Update the record (model will auto-calculate statuses and hours)
         $dtr->update($updateData);
 
-        return redirect()->route('hte.attendance')->with('success', 'DTR record updated successfully!');
+        $returnUrl = $request->input('return_url');
+
+        if ($returnUrl && \Illuminate\Support\Str::startsWith($returnUrl, url('/'))) {
+            return redirect()->to($returnUrl)->with('success', 'DTR record updated successfully!');
+        }
+
+        return redirect()->route('hte.student.attendance', $dtr->student_id)->with('success', 'DTR record updated successfully!');
     }
 
 
@@ -2222,10 +2242,17 @@ class HteController extends Controller
         $studentName = $dtr->personalInformation 
             ? $dtr->personalInformation->fname . ' ' . $dtr->personalInformation->lname 
             : 'Unknown Student';
+        $studentId = $dtr->student_id;
         
         $dtr->delete();
 
-        return redirect()->route('hte.attendance')->with('success', "Attendance record for {$studentName} deleted successfully!");
+        $returnUrl = request('return_url');
+
+        if ($returnUrl && \Illuminate\Support\Str::startsWith($returnUrl, url('/'))) {
+            return redirect()->to($returnUrl)->with('success', "Attendance record for {$studentName} deleted successfully!");
+        }
+
+        return redirect()->route('hte.student.attendance', $studentId)->with('success', "Attendance record for {$studentName} deleted successfully!");
     }
 
     /**
@@ -2392,53 +2419,6 @@ class HteController extends Controller
         ]);
 
         return redirect()->route('admin.ojt.feedback')->with('success', 'Feedback added successfully!');
-    }
-
-    /**
-     * View single feedback detail
-     */
-    public function viewFeedback($id)
-    {
-        $currentUser = Auth::user();
-        
-        $feedbackQuery = DB::table('ojt_feedback as of')
-            ->join('personal_information as pi', 'of.student_id', '=', 'pi.student_id')
-            ->leftJoin('offices as o', 'of.office_id', '=', 'o.id')
-            ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
-            ->leftJoin('school_information as si', 'pi.per_id', '=', 'si.per_id')
-            ->leftJoin('users as u', 'of.reviewed_by', '=', 'u.id')
-            ->select(
-                'of.*',
-                'pi.fname',
-                'pi.lname',
-                'pi.email',
-                'pi.student_id',
-                'o.name as office_name',
-                'o.address as office_address',
-                'oi.company_institution as supervisor_fname',
-                'oi.ojt_status',
-                'si.course',
-                'u.name as reviewer_name'
-            )
-            ->where('of.id', $id);
-
-        // Filter by HTE Admin - only show feedback from their assigned students
-        if ($currentUser->isHteAdmin()) {
-            $feedbackQuery->where('oi.hte_admin_fname', $currentUser->name);
-        }
-        
-        $feedback = $feedbackQuery->first();
-
-        if (!$feedback) {
-            abort(404, 'Feedback not found or you do not have permission to view it.');
-        }
-
-        // Return JSON for AJAX requests, otherwise return view
-        if (request()->wantsJson() || request()->ajax()) {
-            return response()->json($feedback);
-        }
-
-        return view('hte.feedback_view', compact('feedback'));
     }
 
     /**

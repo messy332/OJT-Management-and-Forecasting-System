@@ -222,7 +222,7 @@
                             </li>
                             <li>
                                 <a href="{{ route('hte.attendance') }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('hte.attendance') ? 'bg-slate-200' : '' }}">
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('hte.attendance', 'hte.attendance.*', 'hte.dtr.*', 'hte.student.attendance') ? 'bg-slate-200' : '' }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -669,6 +669,85 @@
     </script>
 
     @stack('scripts')
+
+<!-- Global Popup System -->
+<div id="popupOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-[9999] hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform transition-all">
+        <div class="p-6">
+            <div class="flex items-center mb-4">
+                <div id="popupIconWrap" class="w-10 h-10 rounded-full flex items-center justify-center mr-3 flex-shrink-0">
+                    <!-- icon injected by JS -->
+                </div>
+                <h3 id="popupTitle" class="text-lg font-semibold text-gray-900"></h3>
+            </div>
+            <p id="popupMessage" class="text-sm text-gray-600 mb-6"></p>
+            <div id="popupActions" class="flex gap-3 justify-end"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const _popup = {
+    _resolve: null,
+
+    _icons: {
+        success: { bg: 'bg-green-100', svg: '<svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>' },
+        error:   { bg: 'bg-red-100',   svg: '<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' },
+        warning: { bg: 'bg-yellow-100', svg: '<svg class="w-5 h-5 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>' },
+        confirm: { bg: 'bg-red-100',   svg: '<svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>' },
+        info:    { bg: 'bg-blue-100',  svg: '<svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' },
+    },
+
+    show(type, title, message, buttons) {
+        const overlay = document.getElementById('popupOverlay');
+        const icon = this._icons[type] || this._icons.info;
+        document.getElementById('popupIconWrap').className = `w-10 h-10 rounded-full flex items-center justify-center mr-3 flex-shrink-0 ${icon.bg}`;
+        document.getElementById('popupIconWrap').innerHTML = icon.svg;
+        document.getElementById('popupTitle').textContent = title;
+        document.getElementById('popupMessage').textContent = message;
+        const actions = document.getElementById('popupActions');
+        actions.innerHTML = '';
+        buttons.forEach(btn => {
+            const el = document.createElement('button');
+            el.textContent = btn.label;
+            el.className = btn.class;
+            el.onclick = () => { this.close(); if (btn.onClick) btn.onClick(); };
+            actions.appendChild(el);
+        });
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    },
+
+    close() {
+        const overlay = document.getElementById('popupOverlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+    },
+
+    alert(message, type = 'info', title = null) {
+        const titles = { success: 'Success', error: 'Error', warning: 'Warning', info: 'Notice' };
+        return new Promise(resolve => {
+            this.show(type, title || titles[type] || 'Notice', message, [
+                { label: 'OK', class: 'px-5 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-colors', onClick: resolve }
+            ]);
+        });
+    },
+
+    confirm(message, title = 'Confirm Action') {
+        return new Promise(resolve => {
+            this.show('confirm', title, message, [
+                { label: 'Cancel', class: 'px-5 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors', onClick: () => resolve(false) },
+                { label: 'Confirm', class: 'px-5 py-2 bg-red-600 text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors', onClick: () => resolve(true) },
+            ]);
+        });
+    }
+};
+
+// Close on backdrop click
+document.getElementById('popupOverlay').addEventListener('click', function(e) {
+    if (e.target === this) _popup.close();
+});
+</script>
 </body>
 
 </html>
