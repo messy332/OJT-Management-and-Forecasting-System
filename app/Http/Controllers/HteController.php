@@ -21,6 +21,41 @@ use Illuminate\Validation\Rule;
 class HteController extends Controller
 {
     /**
+     * Fix legacy HTE manual attendance rows that were auto-marked as approved.
+     */
+    private function normalizeIncorrectAutoApprovedAttendance($studentId = null): void
+    {
+        $hteAdminNames = User::whereHas('role', function ($query) {
+                $query->where('slug', 'hte_admin');
+            })
+            ->pluck('name')
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($hteAdminNames)) {
+            return;
+        }
+
+        $query = DailyTimeRecord::where('supervisor_approved', true)
+            ->whereIn('approved_by', $hteAdminNames)
+            ->whereNotNull('approved_at')
+            ->whereNotNull('created_at')
+            ->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+
+        if ($studentId !== null) {
+            $query->where('student_id', $studentId);
+        }
+
+        $query->update([
+            'supervisor_approved' => false,
+            'approved_at' => null,
+            'approved_by' => null,
+        ]);
+    }
+
+    /**
      * Check if current admin can override actions from other roles
      */
     private function canOverrideRole($targetRole)
@@ -1037,6 +1072,8 @@ class HteController extends Controller
      */
     public function attendanceRecords(Request $request)
     {
+        $this->normalizeIncorrectAutoApprovedAttendance();
+
         $currentUser = auth()->user();
         $approval = $request->get('approval');
         $period = $request->get('period');
@@ -1970,6 +2007,8 @@ class HteController extends Controller
      */
     public function viewStudentAttendance($studentId)
     {
+        $this->normalizeIncorrectAutoApprovedAttendance($studentId);
+
         // Get student information - HTE Admin has full access
         $student = DB::table('personal_information as pi')
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
@@ -2394,9 +2433,9 @@ class HteController extends Controller
             'date' => $request->attendance_date,
             'daily_status' => $request->daily_status,
             'remarks' => $request->remarks,
-            'supervisor_approved' => true,
-            'approved_by' => auth()->user()->name,
-            'approved_at' => now(),
+            'supervisor_approved' => false,
+            'approved_by' => null,
+            'approved_at' => null,
         ];
 
         // Add time fields if provided

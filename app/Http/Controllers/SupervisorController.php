@@ -11,10 +11,48 @@ use App\Models\PersonalInformation;
 use App\Models\Task;
 use App\Models\DailyTimeRecord;
 use App\Models\Office;
+use App\Models\User;
 use Carbon\Carbon;
 
 class SupervisorController extends Controller
 {
+    /**
+     * Fix legacy supervisor manual attendance rows that were auto-marked as approved.
+     */
+    private function normalizeIncorrectAutoApprovedAttendance($studentId = null): void
+    {
+        $supervisorIdentifiers = User::whereHas('role', function ($query) {
+                $query->whereIn('slug', ['supervisor', 'super_admin']);
+            })
+            ->get()
+            ->flatMap(function ($user) {
+                return array_filter([$user->name, (string) $user->id]);
+            })
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($supervisorIdentifiers)) {
+            return;
+        }
+
+        $query = DailyTimeRecord::where('supervisor_approved', true)
+            ->whereIn('approved_by', $supervisorIdentifiers)
+            ->whereNotNull('approved_at')
+            ->whereNotNull('created_at')
+            ->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+
+        if ($studentId !== null) {
+            $query->where('student_id', $studentId);
+        }
+
+        $query->update([
+            'supervisor_approved' => false,
+            'approved_at' => null,
+            'approved_by' => null,
+        ]);
+    }
+
     /**
      * Supervisor Dashboard
      * SUPERVISOR FUNCTIONALITY:
@@ -1176,6 +1214,7 @@ class SupervisorController extends Controller
         }
 
         $studentId = $student->schoolInformation->personalInformation->student_id;
+        $this->normalizeIncorrectAutoApprovedAttendance($studentId);
 
         // Get attendance records for the student
         $attendance = DailyTimeRecord::where('student_id', $studentId)
@@ -1442,6 +1481,7 @@ class SupervisorController extends Controller
     public function attendanceRecords(Request $request)
     {
         $user = Auth::user();
+        $this->normalizeIncorrectAutoApprovedAttendance();
         $latestRecordConstraint = "dtr.id = (
             SELECT dtr_latest.id
             FROM daily_time_records as dtr_latest
@@ -1743,9 +1783,9 @@ class SupervisorController extends Controller
         $dtr->pm_time_out = $request->pm_time_out ? $request->attendance_date . ' ' . $request->pm_time_out : null;
         $dtr->daily_status = $request->daily_status;
         $dtr->remarks = $request->remarks;
-        $dtr->supervisor_approved = true;
-        $dtr->approved_by = $user->id;
-        $dtr->approved_at = now();
+        $dtr->supervisor_approved = false;
+        $dtr->approved_by = null;
+        $dtr->approved_at = null;
         $dtr->save();
 
         return response()->json(['success' => true, 'message' => 'Attendance added successfully.']);

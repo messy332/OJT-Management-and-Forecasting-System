@@ -22,6 +22,43 @@ use App\Models\DailyTimeRecord;
 class AdminController extends Controller
 {
     /**
+     * Fix legacy admin manual attendance rows that were auto-marked as approved.
+     */
+    private function normalizeIncorrectAutoApprovedAttendance($studentId = null): void
+    {
+        $adminIdentifiers = User::whereHas('role', function ($query) {
+                $query->whereIn('slug', ['admin', 'super_admin']);
+            })
+            ->get()
+            ->flatMap(function ($user) {
+                return array_filter([$user->name, (string) $user->id]);
+            })
+            ->unique()
+            ->values()
+            ->all();
+
+        if (empty($adminIdentifiers)) {
+            return;
+        }
+
+        $query = DailyTimeRecord::where('supervisor_approved', true)
+            ->whereIn('approved_by', $adminIdentifiers)
+            ->whereNotNull('approved_at')
+            ->whereNotNull('created_at')
+            ->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+
+        if ($studentId !== null) {
+            $query->where('student_id', $studentId);
+        }
+
+        $query->update([
+            'supervisor_approved' => false,
+            'approved_at' => null,
+            'approved_by' => null,
+        ]);
+    }
+
+    /**
      * Check if current admin can override actions from other roles
      */
     private function canOverrideRole($targetRole)
@@ -667,6 +704,8 @@ class AdminController extends Controller
      */
     public function attendanceRecords(Request $request)
     {
+        $this->normalizeIncorrectAutoApprovedAttendance();
+
         $supervisorColumn = Schema::hasColumn('ojt_infomation', 'company_institution')
             ? 'company_institution'
             : 'supervisor_fname';
@@ -1031,6 +1070,8 @@ class AdminController extends Controller
         if (!$student) {
             abort(404, 'Student not found');
         }
+
+        $this->normalizeIncorrectAutoApprovedAttendance($student->student_id);
 
         $attendance = DB::table('daily_time_records as dtr')
             ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
@@ -1565,6 +1606,8 @@ class AdminController extends Controller
      */
     public function viewStudentAttendance($studentId)
     {
+        $this->normalizeIncorrectAutoApprovedAttendance($studentId);
+
         // Get student information
         $student = DB::table('personal_information as pi')
             ->leftJoin('ojt_infomation as oi', 'pi.student_id', '=', 'oi.student_id')
@@ -2097,9 +2140,9 @@ class AdminController extends Controller
             'date' => $request->attendance_date,
             'daily_status' => $request->daily_status,
             'remarks' => $request->remarks,
-            'supervisor_approved' => true,
-            'approved_by' => auth()->user()->name,
-            'approved_at' => now(),
+            'supervisor_approved' => false,
+            'approved_by' => null,
+            'approved_at' => null,
         ];
 
         // Add time fields if provided
