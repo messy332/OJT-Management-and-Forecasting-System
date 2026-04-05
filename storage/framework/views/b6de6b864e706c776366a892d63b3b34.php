@@ -76,8 +76,11 @@
                     </a>
                 </div>
 
+                <!-- Recent Student Distributions + Skills Distribution -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+
                 <!-- Recent Student Distributions -->
-                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Recent Student Distributions">
+                <div class="bg-white rounded-2xl shadow-sm p-8" data-dashboard-search-item data-dashboard-search-label="Recent Student Distributions">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -85,7 +88,7 @@
                             </svg>
                             Recent Student Distributions
                         </h3>
-                        <a href="<?php echo e(route('students.personal.index')); ?>" class="text-green-600 hover:text-green-800 text-sm font-medium flex items-center">
+                        <a href="<?php echo e(route('coordinator.students.personal.index')); ?>" class="text-green-600 hover:text-green-800 text-sm font-medium flex items-center">
                             View All
                             <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -165,7 +168,7 @@
                     <?php endif; ?>
                 </div>
                 <!-- Skills Distribution Chart -->
-                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Skills Distribution Among OJT Students">
+                <div class="bg-white rounded-2xl shadow-sm p-8" data-dashboard-search-item data-dashboard-search-label="Skills Distribution Among OJT Students">
                     <div class="flex items-center justify-between mb-6">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -215,6 +218,8 @@
                         </div>
                     <?php endif; ?>
                 </div>
+
+                </div><!-- end grid: Recent Student Distributions + Skills Distribution -->
 
                 <!-- Office Distribution and Status Charts -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
