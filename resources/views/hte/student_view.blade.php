@@ -36,13 +36,13 @@
 
                     <!-- Quick Actions -->
                     <div class="flex space-x-3 mb-6">
-                        <a href="{{ route('admin.students.attendance', $student->per_id) }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                        <a href="{{ route('hte.students.attendance', $student->per_id) }}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                             <svg class="w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
                             </svg>
                             View Attendance
                         </a>
-                        <a href="{{ route('admin.students.reports', $student->per_id) }}" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                        <a href="{{ route('hte.students.reports', $student->per_id) }}" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
                             <svg class="w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
@@ -67,7 +67,7 @@
                         <div class="space-y-3">
                             <div>
                                 <label class="block text-sm font-medium text-gray-600">Full Name</label>
-                                <p class="text-gray-900">{{ $student->fname }} {{ $student->mname }} {{ $student->lname }}</p>
+                                <p class="text-gray-900">{{ $student->fname }} {{ $student->mname ?? '' }} {{ $student->lname }}</p>
                             </div>
                             <div>
                                 <label class="block text-sm font-medium text-gray-600">Student ID</label>

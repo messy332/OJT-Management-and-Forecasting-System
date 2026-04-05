@@ -211,7 +211,7 @@ class HteController extends Controller
             $recentOjts = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
                 ->where('oi.hte_admin_fname', $currentUser->name)
-                ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
+                ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
                 ->latest('oi.created_at')
                 ->limit(5)
                 ->get();
@@ -219,7 +219,7 @@ class HteController extends Controller
             $recentUsers = User::with('role')->latest()->limit(5)->get();
             $recentOjts = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-                ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id')
+                ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
                 ->latest('oi.created_at')
                 ->limit(5)
                 ->get();
