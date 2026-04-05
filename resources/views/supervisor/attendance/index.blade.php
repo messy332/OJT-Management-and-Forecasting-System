@@ -107,7 +107,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600 font-medium">Total Records</p>
+                        <p class="text-sm text-blue-600 font-medium">Total Students</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($attendanceStats['total_records']) }}</p>
                     </div>
                 </div>
@@ -264,23 +264,15 @@
                                             </svg>
                                         </span>
                                         @endif
-                                        <a href="{{ route('supervisor.dtr.edit', $record->dtr_id) }}" 
-                                           class="text-blue-600 hover:text-blue-800" 
-                                           title="Edit">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/>
-                                                <path d="M15 7l-2-2"/>
-                                            </svg>
-                                        </a>
-                                        <form action="{{ route('supervisor.dtr.delete', $record->dtr_id) }}" 
+                                        <form action="{{ route('supervisor.attendance.student.delete.all', $record->student_id) }}" 
                                               method="POST" 
                                               class="inline"
-                                              onsubmit="return confirm('Delete this attendance record?')">
+                                              onsubmit="return confirm('Delete all attendance records for this student?')">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" 
                                                     class="text-red-600 hover:text-red-800" 
-                                                    title="Delete">
+                                                    title="Delete All Attendance Records">
                                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                                                     <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
                                                 </svg>
@@ -296,7 +288,7 @@
                                         <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                                         </svg>
-                                        <p class="text-lg font-medium">No attendance records found</p>
+                                        <p class="text-lg font-medium">No student attendance found</p>
                                         <p class="text-sm">Try adjusting your filters or add new attendance records.</p>
                                     </div>
                                 </td>

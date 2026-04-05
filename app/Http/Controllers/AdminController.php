@@ -672,6 +672,13 @@ class AdminController extends Controller
             : 'supervisor_fname';
         $approval = $request->get('approval');
         $period = $request->get('period');
+        $latestRecordConstraint = "dtr.id = (
+            SELECT dtr_latest.id
+            FROM daily_time_records as dtr_latest
+            WHERE dtr_latest.student_id = dtr.student_id
+            ORDER BY dtr_latest.date DESC, dtr_latest.id DESC
+            LIMIT 1
+        )";
 
         // Admin always sees ALL attendance records from all supervisors and coordinators
         $query = DB::table('daily_time_records as dtr')
@@ -687,6 +694,8 @@ class AdminController extends Controller
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
+
+        $query->whereRaw($latestRecordConstraint);
 
         // Apply filters
         if ($request->filled('office')) {
@@ -785,11 +794,68 @@ class AdminController extends Controller
         ];
 
         // Calculate summary statistics
+        $statsQuery = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->leftJoin('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->whereRaw($latestRecordConstraint);
+
+        if ($request->filled('office')) {
+            $statsQuery->where('oi.assigned_office', $request->office);
+        }
+
+        if ($request->filled('status')) {
+            $statsQuery->where('dtr.daily_status', $request->status);
+        }
+
+        if ($approval === 'approved') {
+            $statsQuery->where('dtr.supervisor_approved', true);
+        } elseif ($approval === 'pending') {
+            $statsQuery->where(function ($q) {
+                $q->whereNull('dtr.supervisor_approved')
+                    ->orWhere('dtr.supervisor_approved', false);
+            });
+        }
+
+        if ($request->filled('date_from')) {
+            $statsQuery->where('dtr.date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $statsQuery->where('dtr.date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('week')) {
+            $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
+            $weekEnd = $weekStart->copy()->endOfWeek();
+            $statsQuery->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
+        }
+
+        if ($period) {
+            $today = \Carbon\Carbon::today();
+
+            if ($period === 'today') {
+                $statsQuery->whereDate('dtr.date', $today);
+            } elseif ($period === 'this_week') {
+                $statsQuery->whereBetween('dtr.date', [
+                    $today->copy()->startOfWeek()->format('Y-m-d'),
+                    $today->copy()->endOfWeek()->format('Y-m-d'),
+                ]);
+            } elseif ($period === 'this_month') {
+                $statsQuery->whereYear('dtr.date', $today->year)
+                    ->whereMonth('dtr.date', $today->month);
+            } elseif ($period === 'unverified') {
+                $statsQuery->where(function ($q) {
+                    $q->whereNull('dtr.supervisor_approved')
+                        ->orWhere('dtr.supervisor_approved', false);
+                });
+            }
+        }
+
         $totalRecords = $attendanceRecords->total();
-        $presentCount = DB::table('daily_time_records')->where('daily_status', 'Present')->count();
-        $lateCount = DB::table('daily_time_records')->where('daily_status', 'Late')->count();
-        $absentCount = DB::table('daily_time_records')->where('daily_status', 'Absent')->count();
-        $excusedCount = DB::table('daily_time_records')->where('daily_status', 'Excused')->count();
+        $presentCount = (clone $statsQuery)->where('dtr.daily_status', 'Present')->count();
+        $lateCount = (clone $statsQuery)->where('dtr.daily_status', 'Late')->count();
+        $absentCount = (clone $statsQuery)->where('dtr.daily_status', 'Absent')->count();
+        $excusedCount = (clone $statsQuery)->where('dtr.daily_status', 'Excused')->count();
 
         $attendanceStats = [
             'total_records' => $totalRecords,
@@ -1980,6 +2046,18 @@ class AdminController extends Controller
         }
 
         return redirect()->route('admin.attendance')->with('success', "Attendance record for {$studentName} deleted successfully!");
+    }
+
+    public function deleteAllStudentAttendance($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+
+        DailyTimeRecord::where('student_id', $studentId)->delete();
+
+        return redirect()->route('admin.attendance')->with(
+            'success',
+            "All attendance records for {$student->fname} {$student->lname} deleted successfully!"
+        );
     }
 
     /**

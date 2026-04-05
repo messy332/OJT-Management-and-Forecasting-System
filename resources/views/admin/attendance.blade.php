@@ -86,7 +86,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600">Total Records</p>
+                        <p class="text-sm text-blue-600">Total Students</p>
                         <p class="text-2xl font-bold text-blue-900">{{ number_format($attendanceStats['total_records']) }}</p>
                     </div>
                 </div>
@@ -140,8 +140,8 @@
         <!-- Attendance Records Table -->
         <div class="flex items-center justify-between mb-6">
             <h3 class="text-lg font-semibold text-gray-900">
-                Attendance Records 
-                <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} total)</span>
+                Latest Student Attendance
+                <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} students)</span>
             </h3>
             {{-- <div class="flex items-center gap-3">
                 <span class="text-sm font-medium text-gray-600">Sort by:</span>
@@ -277,9 +277,9 @@
                                             </svg>
                                         </a>
                                         <button type="button"
-                                                onclick="openDeleteModal({{ $record->id }}, @js($record->fname . ' ' . $record->lname), @js(\Carbon\Carbon::parse($record->date)->format('M d, Y')))" 
+                                                onclick="openDeleteModal(@js($record->student_id), @js($record->fname . ' ' . $record->lname))" 
                                                 class="text-red-600 hover:text-red-800 transition-colors duration-200"
-                                                title="Delete Record">
+                                                title="Delete All Attendance Records">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                             </svg>
@@ -317,12 +317,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                 </svg>
             </div>
-            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Delete Attendance Record</h3>
+            <h3 class="text-lg font-semibold text-gray-900 text-center mb-2">Delete All Attendance Records</h3>
             <p class="text-sm text-gray-600 text-center mb-2">
-                You are about to delete the attendance record for <strong id="deleteAttendanceStudent"></strong>.
-            </p>
-            <p class="text-sm text-gray-500 text-center mb-6">
-                Record date: <span id="deleteAttendanceDate" class="font-medium text-gray-700"></span>
+                You are about to delete all attendance records for <strong id="deleteAttendanceStudent"></strong>.
             </p>
 
             <form id="deleteAttendanceForm" method="POST" action="">
@@ -621,10 +618,9 @@ function approveAttendance(recordId) {
     }
 }
 
-function openDeleteModal(recordId, studentName, recordDate) {
+function openDeleteModal(studentId, studentName) {
     document.getElementById('deleteAttendanceStudent').textContent = studentName;
-    document.getElementById('deleteAttendanceDate').textContent = recordDate;
-    document.getElementById('deleteAttendanceForm').action = `/admin/dtr/${encodeURIComponent(recordId)}`;
+    document.getElementById('deleteAttendanceForm').action = `/admin/attendance/student/${encodeURIComponent(studentId)}/delete-all`;
     document.getElementById('deleteAttendanceModal').classList.remove('hidden');
     document.body.style.overflow = 'hidden';
 }

@@ -125,6 +125,7 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::get('/admin/attendance/export', [AdminController::class, 'exportAttendance'])->name('admin.attendance.export');
     Route::post('/admin/attendance/manual/store', [AdminController::class, 'storeManualAttendance'])->name('admin.attendance.manual.store');
     Route::patch('/admin/attendance/{attendance}/verify', [AdminController::class, 'verifyAttendance'])->name('admin.attendance.verify');
+    Route::delete('/admin/attendance/student/{studentId}/delete-all', [AdminController::class, 'deleteAllStudentAttendance'])->name('admin.attendance.student.delete.all');
     Route::get('/admin/dtr/{dtr}/edit', [AdminController::class, 'editDTR'])->name('admin.dtr.edit');
     Route::put('/admin/dtr/{dtr}', [AdminController::class, 'updateDTR'])->name('admin.dtr.update');
     Route::delete('/admin/dtr/{dtr}', [AdminController::class, 'deleteDTR'])->name('admin.dtr.delete');
@@ -265,6 +266,7 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
     Route::get('/supervisor/attendance', [SupervisorController::class, 'attendanceRecords'])->name('supervisor.attendance');
     Route::post('/supervisor/attendance/manual/store', [SupervisorController::class, 'storeManualAttendance'])->name('supervisor.attendance.manual.store');
     Route::patch('/supervisor/attendance/{dtr}/approve', [SupervisorController::class, 'approveAttendance'])->name('supervisor.attendance.approve');
+    Route::delete('/supervisor/attendance/student/{studentId}/delete-all', [SupervisorController::class, 'deleteAllStudentAttendance'])->name('supervisor.attendance.student.delete.all');
     Route::get('/supervisor/dtr/{dtr}', [SupervisorController::class, 'showDTR'])->name('supervisor.dtr.show');
     Route::get('/supervisor/dtr/{dtr}/edit', [SupervisorController::class, 'editDTR'])->name('supervisor.dtr.edit');
     Route::put('/supervisor/dtr/{dtr}', [SupervisorController::class, 'updateDTR'])->name('supervisor.dtr.update');

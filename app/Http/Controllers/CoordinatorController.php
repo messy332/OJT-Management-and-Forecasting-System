@@ -1198,6 +1198,13 @@ class CoordinatorController extends Controller
     public function attendanceRecords(Request $request)
     {
         $coordinatorName = Auth::user()->name;
+        $latestRecordConstraint = "dtr.id = (
+            SELECT dtr_latest.id
+            FROM daily_time_records as dtr_latest
+            WHERE dtr_latest.student_id = dtr.student_id
+            ORDER BY dtr_latest.date DESC, dtr_latest.id DESC
+            LIMIT 1
+        )";
 
         // Use the EXACT same query structure as admin, but filter by coordinator
         $query = DB::table('daily_time_records as dtr')
@@ -1214,6 +1221,8 @@ class CoordinatorController extends Controller
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
+
+        $query->whereRaw($latestRecordConstraint);
 
         // Apply filters (same as admin)
         if ($request->filled('search')) {
@@ -1283,27 +1292,49 @@ class CoordinatorController extends Controller
         $statuses = ['Present', 'Late', 'Absent', 'Excused'];
 
         // Calculate summary statistics (only for coordinator's students)
+        $statsQuery = DB::table('daily_time_records as dtr')
+            ->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->where('oi.coordinator_fname', $coordinatorName)
+            ->whereRaw($latestRecordConstraint);
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $statsQuery->where(function($q) use ($search) {
+                $q->where('pi.fname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                  ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                  ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+            });
+        }
+
+        if ($request->filled('office')) {
+            $statsQuery->where('oi.assigned_office', $request->office);
+        }
+
+        if ($request->filled('status')) {
+            $statsQuery->where('dtr.daily_status', $request->status);
+        }
+
+        if ($request->filled('date_from')) {
+            $statsQuery->where('dtr.date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $statsQuery->where('dtr.date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('week')) {
+            $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
+            $weekEnd = $weekStart->copy()->endOfWeek();
+            $statsQuery->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
+        }
+
         $totalRecords = $attendanceRecords->total();
-        $presentCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.coordinator_fname', $coordinatorName)
-            ->where('dtr.daily_status', 'Present')
-            ->count();
-        $lateCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.coordinator_fname', $coordinatorName)
-            ->where('dtr.daily_status', 'Late')
-            ->count();
-        $absentCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.coordinator_fname', $coordinatorName)
-            ->where('dtr.daily_status', 'Absent')
-            ->count();
-        $excusedCount = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
-            ->where('oi.coordinator_fname', $coordinatorName)
-            ->where('dtr.daily_status', 'Excused')
-            ->count();
+        $presentCount = (clone $statsQuery)->where('dtr.daily_status', 'Present')->count();
+        $lateCount = (clone $statsQuery)->where('dtr.daily_status', 'Late')->count();
+        $absentCount = (clone $statsQuery)->where('dtr.daily_status', 'Absent')->count();
+        $excusedCount = (clone $statsQuery)->where('dtr.daily_status', 'Excused')->count();
 
         $attendanceStats = [
             'total_records' => $totalRecords,

@@ -1442,6 +1442,13 @@ class SupervisorController extends Controller
     public function attendanceRecords(Request $request)
     {
         $user = Auth::user();
+        $latestRecordConstraint = "dtr.id = (
+            SELECT dtr_latest.id
+            FROM daily_time_records as dtr_latest
+            WHERE dtr_latest.student_id = dtr.student_id
+            ORDER BY dtr_latest.date DESC, dtr_latest.id DESC
+            LIMIT 1
+        )";
 
         // Build base query
         $query = DB::table('daily_time_records as dtr')
@@ -1459,6 +1466,8 @@ class SupervisorController extends Controller
                 'oi.coordinator_fname',
                 'oi.ojt_status'
             );
+
+        $query->whereRaw($latestRecordConstraint);
 
         // Filter by supervisor (unless super admin)
         if ($user->role->slug !== 'super_admin') {
@@ -1583,10 +1592,77 @@ class SupervisorController extends Controller
         $totalRecords = $attendanceRecords->total();
         
         $statsQuery = DB::table('daily_time_records as dtr')
-            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id');
+            ->join('ojt_infomation as oi', 'dtr.student_id', '=', 'oi.student_id')
+            ->whereRaw($latestRecordConstraint);
         
         if ($user->role->slug !== 'super_admin') {
             $statsQuery->where('oi.company_institution', $user->name);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $statsQuery->join('personal_information as pi', 'dtr.student_id', '=', 'pi.student_id')
+                ->where(function($q) use ($search) {
+                    $q->where('pi.fname', 'LIKE', "%{$search}%")
+                      ->orWhere('pi.lname', 'LIKE', "%{$search}%")
+                      ->orWhere('pi.student_id', 'LIKE', "%{$search}%")
+                      ->orWhere('oi.assigned_office', 'LIKE', "%{$search}%");
+                });
+        }
+
+        if ($request->filled('office')) {
+            $statsQuery->where('oi.assigned_office', $request->office);
+        }
+
+        if ($request->filled('status')) {
+            $statsQuery->where('dtr.daily_status', $request->status);
+        }
+
+        if ($request->filled('approval')) {
+            if ($request->approval === 'approved') {
+                $statsQuery->where('dtr.supervisor_approved', true);
+            } elseif ($request->approval === 'pending') {
+                $statsQuery->where(function ($q) {
+                    $q->whereNull('dtr.supervisor_approved')
+                        ->orWhere('dtr.supervisor_approved', false);
+                });
+            }
+        }
+
+        if ($request->filled('period')) {
+            $today = Carbon::today();
+            $period = $request->period;
+
+            if ($period === 'today') {
+                $statsQuery->whereDate('dtr.date', $today);
+            } elseif ($period === 'this_week') {
+                $statsQuery->whereBetween('dtr.date', [
+                    $today->copy()->startOfWeek()->format('Y-m-d'),
+                    $today->copy()->endOfWeek()->format('Y-m-d'),
+                ]);
+            } elseif ($period === 'this_month') {
+                $statsQuery->whereYear('dtr.date', $today->year)
+                    ->whereMonth('dtr.date', $today->month);
+            } elseif ($period === 'unverified') {
+                $statsQuery->where(function ($q) {
+                    $q->whereNull('dtr.supervisor_approved')
+                        ->orWhere('dtr.supervisor_approved', false);
+                });
+            }
+        }
+
+        if ($request->filled('date_from')) {
+            $statsQuery->where('dtr.date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $statsQuery->where('dtr.date', '<=', $request->date_to);
+        }
+
+        if ($request->filled('week')) {
+            $weekStart = \Carbon\Carbon::parse($request->week)->startOfWeek();
+            $weekEnd = $weekStart->copy()->endOfWeek();
+            $statsQuery->whereBetween('dtr.date', [$weekStart->format('Y-m-d'), $weekEnd->format('Y-m-d')]);
         }
         
         $presentCount = (clone $statsQuery)->where('dtr.daily_status', 'Present')->count();
@@ -1827,6 +1903,31 @@ class SupervisorController extends Controller
         return redirect()->route('supervisor.attendance')->with('success', 'Attendance deleted successfully.');
     }
 
+    public function deleteAllStudentAttendance($studentId)
+    {
+        $user = Auth::user();
+
+        $studentQuery = PersonalInformation::where('student_id', $studentId);
+
+        if ($user->role->slug !== 'super_admin') {
+            $studentQuery->whereExists(function ($query) use ($user) {
+                $query->select(DB::raw(1))
+                    ->from('ojt_infomation as oi')
+                    ->whereColumn('oi.student_id', 'personal_information.student_id')
+                    ->where('oi.company_institution', $user->name);
+            });
+        }
+
+        $student = $studentQuery->firstOrFail();
+
+        DailyTimeRecord::where('student_id', $studentId)->delete();
+
+        return redirect()->route('supervisor.attendance')->with(
+            'success',
+            "All attendance records for {$student->fname} {$student->lname} deleted successfully!"
+        );
+    }
+
     /**
      * Approve/Verify Attendance - Supervisor can approve attendance for their students
      */
@@ -2047,4 +2148,3 @@ class SupervisorController extends Controller
         return view('supervisor.office_show', compact('office'));
     }
 }
-
