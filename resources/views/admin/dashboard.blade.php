@@ -87,7 +87,7 @@
                                     </svg>
                                     Recent Activities
                                 </h3>
-                                <a href="{{ route('admin.users') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
+                                <a href="{{ route('students.personal.index') }}" class="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center">
                                     View All
                                     <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
@@ -97,28 +97,34 @@
                         </div>
 
                         <div class="p-5">
-                            @if($recentUsers->count() > 0)
+                            @if(count($recentOjts) > 0)
                                 <div class="space-y-3">
-                                    @foreach($recentUsers->take(5) as $user)
-                                        <div class="flex items-center p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
-                                            <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-3 shadow-sm">
+                                    @foreach($recentOjts as $ojt)
+                                        <a href="{{ route('reports.profile', $ojt->per_id) }}" class="flex items-center p-3 bg-white rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
+                                            <div class="w-10 h-10 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center mr-3 shadow-sm flex-shrink-0">
                                                 <span class="text-white text-sm font-semibold">
-                                                    {{ substr($user->name, 0, 1) }}
+                                                    {{ strtoupper(substr($ojt->fname, 0, 1)) }}
                                                 </span>
                                             </div>
-                                            <div class="flex-1">
-                                                <p class="font-semibold text-gray-900 text-sm">{{ $user->name }}</p>
+                                            <div class="flex-1 min-w-0">
+                                                <p class="font-semibold text-gray-900 text-sm truncate">{{ $ojt->fname }} {{ $ojt->lname }}</p>
                                                 <p class="text-xs text-gray-600 flex items-center mt-0.5">
-                                                    <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                    <svg class="w-3 h-3 mr-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                                     </svg>
-                                                    {{ $user->role->name ?? 'No Role' }}
+                                                    {{ $ojt->assigned_office ?? 'No Office Assigned' }}
                                                 </p>
                                             </div>
-                                            <div class="text-right">
-                                                <p class="text-xs text-gray-500">{{ $user->created_at->diffForHumans() }}</p>
+                                            <div class="text-right flex-shrink-0 ml-2">
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium
+                                                    @if($ojt->ojt_status == 'Ongoing') bg-green-100 text-green-800
+                                                    @elseif($ojt->ojt_status == 'Completed') bg-blue-100 text-blue-800
+                                                    @elseif($ojt->ojt_status == 'Pending') bg-yellow-100 text-yellow-800
+                                                    @else bg-gray-100 text-gray-800 @endif">
+                                                    {{ $ojt->ojt_status ?? 'N/A' }}
+                                                </span>
                                             </div>
-                                        </div>
+                                        </a>
                                     @endforeach
                                 </div>
                             @else

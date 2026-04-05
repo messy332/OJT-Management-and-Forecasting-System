@@ -87,18 +87,24 @@
                             </svg>
                             Recent Student Distributions
                         </h3>
-                        <span class="text-xs text-gray-500">Last updated assignments</span>
+                        <a href="{{ route('students.personal.index') }}" class="text-green-600 hover:text-green-800 text-sm font-medium flex items-center">
+                            View All
+                            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </a>
                     </div>
                     
                     @if(isset($recentStudents) && $recentStudents->count() > 0)
                         <div class="space-y-3">
                             @foreach($recentStudents as $student)
-                                <div class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
+                                @php $perId = $student->schoolInformation?->personalInformation?->per_id; @endphp
+                                <a href="{{ $perId ? route('reports.profile', $perId) : '#' }}" class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
                                     <div class="flex-shrink-0">
                                         <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-                                            <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-                                            </svg>
+                                            <span class="text-green-700 text-sm font-semibold">
+                                                {{ strtoupper(substr($student->schoolInformation?->personalInformation?->fname ?? 'S', 0, 1)) }}
+                                            </span>
                                         </div>
                                     </div>
                                     <div class="ml-3 flex-1 min-w-0">
@@ -126,7 +132,6 @@
                                             @else
                                                 <span class="text-gray-400 italic">No office assigned</span>
                                             @endif
-                                            
                                             @if($student->supervisor_fname && $student->supervisor_fname != 'Not Assigned')
                                                 <span class="mx-2">•</span>
                                                 <svg class="w-4 h-4 mr-1 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -142,17 +147,8 @@
                                             Updated {{ $student->updated_at->diffForHumans() }}
                                         </div>
                                     </div>
-                                </div>
-                            @endforeach
-                            
-                            <div class="text-center pt-4 border-t border-gray-200">
-                                <a href="{{ route('coordinator.students') }}" class="text-sm text-green-600 hover:text-green-800 font-medium inline-flex items-center">
-                                    View All Students
-                                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
-                                    </svg>
                                 </a>
-                            </div>
+                            @endforeach
                         </div>
                     @else
                         <div class="text-center py-12 text-gray-500">
