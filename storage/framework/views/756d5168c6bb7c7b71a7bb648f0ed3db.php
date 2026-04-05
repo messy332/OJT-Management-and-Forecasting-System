@@ -315,9 +315,9 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                             </svg>
                                         </a>
-                                        <button onclick="confirmDelete(<?php echo e($record->id); ?>)" 
+                                        <button onclick="confirmDelete('<?php echo e($record->student_id); ?>', '<?php echo e(addslashes($record->fname . ' ' . $record->lname)); ?>')" 
                                                 class="text-red-600 hover:text-red-800 transition-colors duration-200"
-                                                title="Delete Record">
+                                                title="Delete All Attendance Records">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                                             </svg>
@@ -615,14 +615,14 @@ function approveAttendance(recordId) {
     }
 }
 
-function confirmDelete(recordId) {
-    _popup.confirm('Are you sure you want to delete this attendance record? This action cannot be undone.', 'Delete Attendance Record')
+function confirmDelete(studentId, studentName) {
+    _popup.confirm(`Are you sure you want to delete all attendance records for ${studentName}? This action cannot be undone.`, 'Delete All Attendance Records')
         .then(confirmed => {
             if (!confirmed) return;
 
             const form = document.createElement('form');
             form.method = 'POST';
-            form.action = `<?php echo e(url('/hte/dtr')); ?>/${recordId}`;
+            form.action = `<?php echo e(url('/hte/attendance/student')); ?>/${studentId}/delete-all`;
 
             const csrfInput = document.createElement('input');
             csrfInput.type = 'hidden';

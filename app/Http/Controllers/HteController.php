@@ -2336,6 +2336,21 @@ class HteController extends Controller
     }
 
     /**
+     * Delete all attendance records for a student
+     */
+    public function deleteAllStudentAttendance($studentId)
+    {
+        $student = PersonalInformation::where('student_id', $studentId)->firstOrFail();
+
+        DailyTimeRecord::where('student_id', $studentId)->delete();
+
+        return redirect()->route('hte.attendance')->with(
+            'success',
+            "All attendance records for {$student->fname} {$student->lname} deleted successfully!"
+        );
+    }
+
+    /**
      * Store manual attendance record
      */
     public function storeManualAttendance(Request $request)

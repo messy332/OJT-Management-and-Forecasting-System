@@ -215,6 +215,7 @@ Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-passwo
     Route::get('/hte/attendance/export', [\App\Http\Controllers\HteController::class, 'exportAttendance'])->name('hte.attendance.export');
     Route::post('/hte/attendance/manual/store', [\App\Http\Controllers\HteController::class, 'storeManualAttendance'])->name('hte.attendance.manual.store');
     Route::patch('/hte/attendance/{attendance}/verify', [\App\Http\Controllers\HteController::class, 'verifyAttendance'])->name('hte.attendance.verify');
+    Route::delete('/hte/attendance/student/{studentId}/delete-all', [\App\Http\Controllers\HteController::class, 'deleteAllStudentAttendance'])->name('hte.attendance.student.delete.all');
     Route::get('/hte/dtr/{dtr}/edit', [\App\Http\Controllers\HteController::class, 'editDTR'])->name('hte.dtr.edit');
     Route::put('/hte/dtr/{dtr}', [\App\Http\Controllers\HteController::class, 'updateDTR'])->name('hte.dtr.update');
     Route::delete('/hte/dtr/{dtr}', [\App\Http\Controllers\HteController::class, 'deleteDTR'])->name('hte.dtr.delete');
