@@ -341,7 +341,7 @@ function editOffice(officeId) {
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading office data');
+        _popup.alert('Error loading office data', 'error');
     });
 }
 
@@ -401,12 +401,14 @@ function viewOffice(officeId) {
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error loading office details');
+        _popup.alert('Error loading office details', 'error');
     });
 }
 
 function deleteOffice(officeId, officeName) {
-    if (confirm(`Are you sure you want to delete "${officeName}"? This action cannot be undone.`)) {
+    _popup.confirm(`Are you sure you want to delete "${officeName}"? This action cannot be undone.`, 'Delete Office')
+    .then(confirmed => {
+        if (!confirmed) return;
         fetch(`/hte/offices/${officeId}`, {
             method: 'DELETE',
             headers: {
@@ -414,19 +416,19 @@ function deleteOffice(officeId, officeName) {
                 'X-CSRF-TOKEN': csrfToken
             }
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
+        .then(response => response.json().then(data => ({ ok: response.ok, data })))
+        .then(({ ok, data }) => {
+            if (ok && data.success) {
                 location.reload();
             } else {
-                alert(data.message || 'Error deleting office');
+                _popup.alert(data.message || 'Error deleting office', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error deleting office');
+            _popup.alert('Error deleting office', 'error');
         });
-    }
+    });
 }
 
 function closeModal() {
@@ -514,14 +516,14 @@ document.getElementById('officeForm').addEventListener('submit', function(e) {
         } else if (data.errors) {
             // Show first validation error
             const firstError = Object.values(data.errors)[0][0];
-            alert(firstError);
+            _popup.alert(firstError, 'error', 'Validation Error');
         } else {
-            alert(data.message || 'Error saving office');
+            _popup.alert(data.message || 'Error saving office', 'error');
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('Error saving office');
+        _popup.alert('Error saving office', 'error');
     });
 });
 
