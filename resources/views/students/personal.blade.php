@@ -514,7 +514,7 @@
                       <option value="{{ $hteAdmin->name }}" {{ $selectedHteAdmin === $hteAdmin->name ? 'selected' : '' }}>{{ $hteAdmin->name }}</option>
                     @endforeach
                   </select>
-                  <p class="mt-1 text-xs text-gray-500">This will auto-select when the chosen office already belongs to an HTE Admin.</p>
+                  <p class="mt-1 text-xs text-gray-500">Selecting an office above will automatically fill this field if that office is managed by an HTE Admin.</p>
                   <script type="application/json" data-office-hte-map>@json($officeHteAdminMap)</script>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>

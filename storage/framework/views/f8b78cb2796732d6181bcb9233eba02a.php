@@ -527,7 +527,7 @@ unset($__errorArgs, $__bag); ?>
                       <option value="<?php echo e($hteAdmin->name); ?>" <?php echo e($selectedHteAdmin === $hteAdmin->name ? 'selected' : ''); ?>><?php echo e($hteAdmin->name); ?></option>
                     <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                   </select>
-                  <p class="mt-1 text-xs text-gray-500">This will auto-select when the chosen office already belongs to an HTE Admin.</p>
+                  <p class="mt-1 text-xs text-gray-500">Selecting an office above will automatically fill this field if that office is managed by an HTE Admin.</p>
                   <script type="application/json" data-office-hte-map><?php echo json_encode($officeHteAdminMap, 15, 512) ?></script>
                   <div class="error-message text-red-500 text-sm mt-1 hidden"></div>
                 </div>

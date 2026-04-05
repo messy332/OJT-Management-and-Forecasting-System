@@ -307,8 +307,8 @@
                     $ojtStartDate = substr($ojtStartDate, 0, 10);
                   }
                 @endphp
-                <input type="date" name="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required min="{{ date('Y-m-d') }}" />
-                <p class="text-xs text-gray-500 mt-1">Cannot select past dates</p>
+                <input type="date" name="ojt_start_date" value="{{ $ojtStartDate }}" class="w-full border rounded px-3 py-2" required />
+                <p class="text-xs text-gray-500 mt-1">OJT start date</p>
                 @error('ojt_start_date')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

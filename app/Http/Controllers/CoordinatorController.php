@@ -646,7 +646,7 @@ class CoordinatorController extends Controller
             'assigned_office' => 'nullable|string|max:255',
             'assigned_office_other' => 'nullable|string|max:50',
             'required_ojt_hours' => 'nullable|integer|min:0',
-            'ojt_start_date' => 'required|date|after_or_equal:today',
+            'ojt_start_date' => 'required|date',
             'ojt_end_date' => 'nullable|date|after:ojt_start_date',
             'hte_name' => 'nullable|string|max:100',
             'hte_admin_fname' => 'required|string|max:255',
