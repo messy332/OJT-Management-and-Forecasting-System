@@ -2192,18 +2192,31 @@ class CoordinatorController extends Controller
     public function manageOffices(Request $request)
     {
         $coordinatorName = Auth::user()->name;
-        
-        // Get unique office names where coordinator's students are assigned
-        $assignedOfficeNames = OjtInfomation::where('coordinator_fname', $coordinatorName)
+
+        // Get normalized office names where this coordinator has assigned students.
+        // Use trimmed/case-insensitive matching to avoid missing records due to data casing/spaces.
+        $assignedOfficeNames = OjtInfomation::whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))])
             ->whereNotNull('assigned_office')
             ->where('assigned_office', '!=', '')
-            ->distinct()
-            ->pluck('assigned_office');
-        
-        // Get only offices that have coordinator's students
+            ->pluck('assigned_office')
+            ->map(fn ($office) => strtolower(trim((string) $office)))
+            ->filter(fn ($office) => $office !== '' && !in_array($office, [
+                'to be assigned by admin',
+                'to be assigned by hte admin',
+                'n/a',
+                'na',
+            ], true))
+            ->unique()
+            ->values();
+
+        // Get only offices that have this coordinator's students
         $offices = Office::with('supervisor')
             ->withCount('students')
-            ->whereIn('name', $assignedOfficeNames);
+            ->when(
+                $assignedOfficeNames->isNotEmpty(),
+                fn ($query) => $query->whereIn(DB::raw('LOWER(TRIM(name))'), $assignedOfficeNames->all()),
+                fn ($query) => $query->whereRaw('1 = 0')
+            );
 
         if ($request->filled('status')) {
             $offices->where('status', $request->status);

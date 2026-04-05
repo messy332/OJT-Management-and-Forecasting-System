@@ -224,7 +224,7 @@
                         
                         <!-- Edit Button -->
                         @if(request()->routeIs('coordinator.*'))
-                          <a href="{{ route('coordinator.students.edit', $pi->per_id) }}?focus=ojt" 
+                          <a href="{{ route('coordinator.students.edit', $o->ojt_id) }}?focus=ojt" 
                              class="text-yellow-600 hover:text-yellow-800 transition-colors" 
                              title="Edit (OJT Section)">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -235,7 +235,7 @@
                           </a>
                           
                           <!-- Delete Button -->
-                          <form id="delete-ojt-student-{{ $pi->per_id }}" action="{{ route('coordinator.students.destroy', $pi->per_id) }}" 
+                          <form id="delete-ojt-student-{{ $pi->per_id }}" action="{{ route('coordinator.students.destroy', $o->ojt_id) }}" 
                                 method="POST" 
                                 class="inline">
                             @csrf

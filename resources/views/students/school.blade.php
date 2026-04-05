@@ -172,11 +172,11 @@
                           <span class="sr-only">Report</span>
                         </a>
                         @if(request()->routeIs('coordinator.*'))
-                          <a href="{{ route('coordinator.students.edit', $pi->per_id) }}?focus=school" class="text-yellow-600 hover:text-yellow-800" title="Edit (School Section)">
+                          <a href="{{ route('coordinator.students.personal.edit', $pi->per_id) }}?focus=school" class="text-yellow-600 hover:text-yellow-800" title="Edit (School Section)">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/><path d="M15 7l-2-2"/></svg>
                             <span class="sr-only">Edit</span>
                           </a>
-                          <form id="delete-school-student-{{ $pi->per_id }}" action="{{ route('coordinator.students.destroy', $pi->per_id) }}" method="POST" class="inline">
+                          <form id="delete-school-student-{{ $pi->per_id }}" action="{{ route('coordinator.students.personal.destroy', $pi->per_id) }}" method="POST" class="inline">
                             @csrf
                             @method('DELETE')
                             <button type="button" class="text-red-600 hover:text-red-700" title="Delete" onclick="openRecordDeleteModal('delete-school-student-{{ $pi->per_id }}', 'Delete this student? This will also remove the related school and OJT records.')">
