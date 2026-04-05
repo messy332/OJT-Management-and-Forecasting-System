@@ -85,7 +85,7 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600">Total Records</p>
+                        <p class="text-sm text-blue-600">Total Students</p>
                         <p class="text-2xl font-bold text-blue-900">{{ number_format($stats['total']) }}</p>
                     </div>
                 </div>
@@ -139,8 +139,8 @@
         <!-- Attendance Records Table -->
         <div class="flex items-center justify-between mb-6">
             <h3 class="text-lg font-semibold text-gray-900">
-                Attendance Records 
-                <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} total)</span>
+                Latest Student Attendance
+                <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} students)</span>
             </h3>
             <div class="flex items-center gap-3">
                 <span class="text-sm font-medium text-gray-600">Sort by:</span>
