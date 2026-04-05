@@ -290,6 +290,29 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center justify-center gap-3">
+                                        <?php if(!$record->supervisor_approved): ?>
+                                        <form method="POST" action="<?php echo e(route('hte.attendance.verify', $record->id)); ?>" class="inline">
+                                            <?php echo csrf_field(); ?>
+                                            <?php echo method_field('PATCH'); ?>
+                                            <input type="hidden" name="return_url" value="<?php echo e(request()->fullUrl()); ?>">
+                                            <button type="submit"
+                                                    class="inline-flex h-9 w-9 items-center justify-center text-green-600 transition hover:text-green-700"
+                                                    title="Approve attendance record"
+                                                    aria-label="Approve attendance record for <?php echo e(\Carbon\Carbon::parse($record->date)->format('M d, Y')); ?>">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                        <?php else: ?>
+                                        <span class="inline-flex h-9 w-9 items-center justify-center text-green-600"
+                                              title="Attendance record approved"
+                                              aria-label="Attendance record approved for <?php echo e(\Carbon\Carbon::parse($record->date)->format('M d, Y')); ?>">
+                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                            </svg>
+                                        </span>
+                                        <?php endif; ?>
                                         <a href="<?php echo e(route('hte.dtr.edit', ['dtr' => $record->id, 'return' => request()->fullUrl()])); ?>"
                                            class="inline-flex h-9 w-9 items-center justify-center text-blue-600 transition hover:text-blue-700"
                                            title="Edit attendance record"

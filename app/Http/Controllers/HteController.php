@@ -1237,6 +1237,12 @@ class HteController extends Controller
             'approved_by' => Auth::user()->name
         ]);
 
+        $returnUrl = request('return_url');
+
+        if ($returnUrl && \Illuminate\Support\Str::startsWith($returnUrl, url('/'))) {
+            return redirect()->to($returnUrl)->with('success', 'Attendance verified successfully!');
+        }
+
         return redirect()->route('hte.attendance')->with('success', 'Attendance verified successfully!');
     }
 
