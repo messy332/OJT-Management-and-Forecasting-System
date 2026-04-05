@@ -20,6 +20,12 @@
           </div>
         @endif
 
+        @error('student_id')
+          <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ $message }}
+          </div>
+        @enderror
+
         <form id="add-student-form" method="POST" action="{{ route('students.personal.store') }}" class="space-y-8" x-data="{ assignedOffice: '{{ old('assigned_office', '') }}' }" enctype="multipart/form-data">
           <style>
             /* Hide server-side per-field errors; client errors use .client-error */

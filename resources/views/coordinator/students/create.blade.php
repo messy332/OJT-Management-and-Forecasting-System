@@ -20,6 +20,12 @@
           </div>
         @endif
 
+        @error('student_id')
+          <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {{ $message }}
+          </div>
+        @enderror
+
         <form method="POST" action="{{ route('coordinator.students.store') }}" class="space-y-8">
           @csrf
           

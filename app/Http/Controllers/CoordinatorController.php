@@ -415,6 +415,9 @@ class CoordinatorController extends Controller
             'required_ojt_hours' => 'nullable|integer|min:0',
             'skills_specialization' => 'nullable|string',
             'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
+        ], [
+            'student_id.unique' => 'This student ID already exists. Please use a different student ID.',
+            'email.unique' => 'This email address is already in use.',
         ]);
         
         \Log::info('Validation passed, creating student', [

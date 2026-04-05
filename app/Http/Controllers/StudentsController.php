@@ -555,6 +555,10 @@ class StudentsController extends Controller
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
             'hte_admin_fname' => 'nullable|string|max:100',
             'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
+        ], [
+            'student_id.unique' => 'This student ID already exists. Please use a different student ID.',
+            'student_id.regex' => 'Student ID must use the format YYYY-NNNN, for example 2024-0001.',
+            'email.unique' => 'This email address is already in use.',
         ]);
 
         try {

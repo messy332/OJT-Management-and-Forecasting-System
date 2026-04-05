@@ -551,10 +551,21 @@ function submitManualAttendance(form) {
         method: 'POST',
         headers: {
             'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Accept': 'application/json'
         },
         body: formData
     })
-    .then(response => response.json())
+    .then(async response => {
+        const contentType = response.headers.get('content-type');
+
+        if (contentType && contentType.includes('application/json')) {
+            return response.json();
+        }
+
+        const text = await response.text();
+        console.error('Non-JSON response:', text);
+        throw new Error('Server returned a non-JSON response.');
+    })
     .then(data => {
         if (data.success) {
             closeManualAttendanceModal();
@@ -566,7 +577,7 @@ function submitManualAttendance(form) {
     })
     .catch(error => {
         console.error('Error:', error);
-        _popup.alert('Error adding attendance', 'error');
+        _popup.alert('Error adding attendance: ' + error.message, 'error');
     });
 }
 
