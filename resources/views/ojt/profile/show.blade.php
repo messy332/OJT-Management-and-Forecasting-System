@@ -38,55 +38,55 @@
         @endif
 
         <!-- Student Identity Banner -->
-        <div class="bg-gradient-to-r from-green-600 to-green-700 rounded-lg px-6 py-5 mb-6 flex items-center gap-5">
-            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-green-700 text-2xl font-bold shrink-0">
+        <div class="bg-white border border-gray-200 rounded-lg px-6 py-5 mb-6 flex items-center gap-5">
+            <div class="w-14 h-14 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xl font-bold shrink-0">
                 {{ strtoupper(substr($student->fname ?? 'S', 0, 1)) }}
             </div>
-            <div class="text-white">
-                <p class="text-xl font-bold">{{ $student->fname ?? '' }} {{ $student->lname ?? '' }}</p>
-                <p class="text-green-100 text-sm">{{ $student->student_id ?? 'N/A' }}</p>
+            <div>
+                <p class="text-lg font-bold text-gray-900">{{ $student->fname ?? '' }} {{ $student->lname ?? '' }}</p>
+                <p class="text-gray-500 text-sm">{{ $student->student_id ?? 'N/A' }}</p>
             </div>
         </div>
 
         <!-- Personal Information -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
-            <div class="bg-green-600 px-5 py-3 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white">
+        <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden">
+            <div class="px-5 py-3 border-b border-gray-200 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-500">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
                 </svg>
-                <h3 class="text-white font-semibold">Personal Information</h3>
+                <h3 class="text-gray-700 font-semibold text-sm">Personal Information</h3>
             </div>
             <table class="w-full text-sm">
                 <tbody class="divide-y divide-gray-100">
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 w-1/3 text-gray-500 font-medium">Date of Birth</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('Y-m-d') : 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Age</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->age ?? 'N/A' }} years</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Gender</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->gender ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Email</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->email ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Contact Number</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->contact_number ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Address</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->address ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Emergency Contact</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->person_contact ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Emergency Number</td>
                         <td class="px-5 py-3 text-gray-900">{{ $student->person_contact_number ?? 'N/A' }}</td>
                     </tr>
@@ -95,45 +95,45 @@
         </div>
 
         <!-- Academic Information -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 mb-6 overflow-hidden">
-            <div class="bg-green-600 px-5 py-3 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white">
+        <div class="bg-white rounded-lg border border-gray-200 mb-6 overflow-hidden">
+            <div class="px-5 py-3 border-b border-gray-200 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-500">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.636 50.636 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.903 59.903 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M6.75 15a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm0 0v-3.675A55.378 55.378 0 0 1 12 8.443m-7.007 11.55A5.981 5.981 0 0 0 6.75 15.75v-1.5" />
                 </svg>
-                <h3 class="text-white font-semibold">Academic Information</h3>
+                <h3 class="text-gray-700 font-semibold text-sm">Academic Information</h3>
             </div>
             @if($school)
             <table class="w-full text-sm">
                 <tbody class="divide-y divide-gray-100">
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 w-1/3 text-gray-500 font-medium">School</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->school_name ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Department</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->department ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Course</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->course ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Year Level</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->year_level ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Semester</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->semester ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Section</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->section ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Student Type</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->student_type ?? 'N/A' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Academic Year</td>
                         <td class="px-5 py-3 text-gray-900">{{ $school->academic_year ?? 'N/A' }}</td>
                     </tr>
@@ -145,21 +145,21 @@
         </div>
 
         <!-- OJT Information -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-            <div class="bg-green-600 px-5 py-3 flex items-center gap-2">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 text-white">
+        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+            <div class="px-5 py-3 border-b border-gray-200 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-gray-500">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 00.75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 00-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0112 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 01-.673-.38m0 0A2.18 2.18 0 013 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 013.413-.387m7.5 0V5.25A2.25 2.25 0 0013.5 3h-3a2.25 2.25 0 00-2.25 2.25v.894m7.5 0a48.667 48.667 0 00-7.5 0M12 12.75h.008v.008H12v-.008z" />
                 </svg>
-                <h3 class="text-white font-semibold">OJT Information</h3>
+                <h3 class="text-gray-700 font-semibold text-sm">OJT Information</h3>
             </div>
             @if($ojt)
             <table class="w-full text-sm">
                 <tbody class="divide-y divide-gray-100">
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 w-1/3 text-gray-500 font-medium">Assigned Office</td>
                         <td class="px-5 py-3 text-gray-900">{{ $ojt->assigned_office ?? 'Not Assigned' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Status</td>
                         <td class="px-5 py-3">
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
@@ -171,7 +171,7 @@
                             </span>
                         </td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Training Hours</td>
                         <td class="px-5 py-3 text-gray-900">
                             {{ $ojt->hours_rendered ?? 0 }} / {{ $ojt->required_ojt_hours ?? 0 }} hours
@@ -183,19 +183,19 @@
                             @endif
                         </td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Start Date</td>
                         <td class="px-5 py-3 text-gray-900">{{ $ojt->ojt_start_date ? \Carbon\Carbon::parse($ojt->ojt_start_date)->format('Y-m-d') : 'Not Set' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">End Date</td>
                         <td class="px-5 py-3 text-gray-900">{{ $ojt->ojt_end_date ? \Carbon\Carbon::parse($ojt->ojt_end_date)->format('Y-m-d') : 'Not Set' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Supervisor</td>
                         <td class="px-5 py-3 text-gray-900">{{ $ojt->supervisor_fname ?? 'Not Assigned' }}</td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Coordinator</td>
                         <td class="px-5 py-3 text-gray-900">
                             {{ $ojt->coordinator_fname ?? 'Not Assigned' }}
@@ -204,12 +204,12 @@
                             @endif
                         </td>
                     </tr>
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">HTE Admin</td>
                         <td class="px-5 py-3 text-gray-900">{{ $ojt->hte_admin_fname ?? 'Not Assigned' }}</td>
                     </tr>
                     @if($ojt->skills_specialization)
-                    <tr class="hover:bg-gray-50">
+                    <tr>
                         <td class="px-5 py-3 text-gray-500 font-medium">Skills</td>
                         <td class="px-5 py-3 text-gray-900">{{ $ojt->skills_specialization }}</td>
                     </tr>
