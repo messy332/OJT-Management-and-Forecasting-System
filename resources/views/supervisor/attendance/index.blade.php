@@ -113,57 +113,57 @@
 
         <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <a href="{{ route('supervisor.attendance') }}" class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500 hover:shadow-md transition-shadow cursor-pointer">
+            <a href="{{ route('supervisor.attendance') }}" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div class="flex items-start">
-                    <svg class="w-10 h-10 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 text-gray-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600 font-medium">Total Students</p>
+                        <p class="text-sm text-gray-500 font-medium">Total Students</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($attendanceStats['total_records']) }}</p>
                     </div>
                 </div>
             </a>
-            <a href="{{ route('supervisor.attendance', ['status' => 'Present']) }}" class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500 hover:shadow-md transition-shadow cursor-pointer">
+            <a href="{{ route('supervisor.attendance', ['status' => 'Present']) }}" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div class="flex items-start">
-                    <svg class="w-10 h-10 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 text-gray-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-green-600 font-medium">Present</p>
+                        <p class="text-sm text-gray-500 font-medium">Present</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($attendanceStats['present']) }}</p>
                     </div>
                 </div>
             </a>
-            <a href="{{ route('supervisor.attendance', ['status' => 'Late']) }}" class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500 hover:shadow-md transition-shadow cursor-pointer">
+            <a href="{{ route('supervisor.attendance', ['status' => 'Late']) }}" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div class="flex items-start">
-                    <svg class="w-10 h-10 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 text-gray-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-yellow-600 font-medium">Late</p>
+                        <p class="text-sm text-gray-500 font-medium">Late</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($attendanceStats['late']) }}</p>
                     </div>
                 </div>
             </a>
-            <a href="{{ route('supervisor.attendance', ['status' => 'Absent']) }}" class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500 hover:shadow-md transition-shadow cursor-pointer">
+            <a href="{{ route('supervisor.attendance', ['status' => 'Absent']) }}" class="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer">
                 <div class="flex items-start">
-                    <svg class="w-10 h-10 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 text-gray-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-red-600 font-medium">Absent</p>
+                        <p class="text-sm text-gray-500 font-medium">Absent</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($attendanceStats['absent']) }}</p>
                     </div>
                 </div>
             </a>
-            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+            <div class="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
                 <div class="flex items-start">
-                    <svg class="w-10 h-10 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-10 h-10 text-gray-500 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-purple-600 font-medium">Attendance Rate</p>
+                        <p class="text-sm text-gray-500 font-medium">Attendance Rate</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ $attendanceStats['attendance_rate'] }}%</p>
                     </div>
                 </div>

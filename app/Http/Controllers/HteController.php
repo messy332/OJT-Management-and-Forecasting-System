@@ -1341,20 +1341,30 @@ class HteController extends Controller
     public function verifyAttendance($attendanceId)
     {
         $dtr = DailyTimeRecord::findOrFail($attendanceId);
-        
-        $dtr->update([
-            'supervisor_approved' => true,
-            'approved_at' => now(),
-            'approved_by' => Auth::user()->name
-        ]);
+
+        if ($dtr->supervisor_approved) {
+            $dtr->update([
+                'supervisor_approved' => false,
+                'approved_at' => null,
+                'approved_by' => null,
+            ]);
+            $message = 'Attendance approval revoked.';
+        } else {
+            $dtr->update([
+                'supervisor_approved' => true,
+                'approved_at' => now(),
+                'approved_by' => Auth::user()->name,
+            ]);
+            $message = 'Attendance verified successfully!';
+        }
 
         $returnUrl = request('return_url');
 
         if ($returnUrl && \Illuminate\Support\Str::startsWith($returnUrl, url('/'))) {
-            return redirect()->to($returnUrl)->with('success', 'Attendance verified successfully!');
+            return redirect()->to($returnUrl)->with('success', $message);
         }
 
-        return redirect()->route('hte.attendance')->with('success', 'Attendance verified successfully!');
+        return redirect()->route('hte.attendance')->with('success', $message);
     }
 
     /**

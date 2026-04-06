@@ -1978,24 +1978,36 @@ class SupervisorController extends Controller
 
         $dtr = DailyTimeRecord::findOrFail($dtrId);
 
-        // Verify this student is under this supervisor
-        $student = DB::table('ojt_infomation')
-            ->where('student_id', $dtr->student_id)
-            ->where('company_institution', $supervisorName)
-            ->first();
+        // Verify this student is under this supervisor (skip for super_admin)
+        if ($user->role->slug !== 'super_admin') {
+            $student = DB::table('ojt_infomation')
+                ->where('student_id', $dtr->student_id)
+                ->where('company_institution', $supervisorName)
+                ->first();
 
-        if (!$student) {
-            return redirect()->back()->with('error', 'You can only approve attendance for your assigned students.');
+            if (!$student) {
+                return redirect()->back()->with('error', 'You can only approve attendance for your assigned students.');
+            }
         }
 
-        // Update approval status
-        $dtr->update([
-            'supervisor_approved' => true,
-            'approved_at' => now(),
-            'approved_by' => $user->name
-        ]);
+        // Toggle approval status
+        if ($dtr->supervisor_approved) {
+            $dtr->update([
+                'supervisor_approved' => false,
+                'approved_at' => null,
+                'approved_by' => null,
+            ]);
+            $message = 'Attendance approval revoked.';
+        } else {
+            $dtr->update([
+                'supervisor_approved' => true,
+                'approved_at' => now(),
+                'approved_by' => $user->name,
+            ]);
+            $message = 'Attendance approved successfully.';
+        }
 
-        return redirect()->route('supervisor.attendance')->with('success', 'Attendance approved successfully.');
+        return redirect()->back()->with('success', $message);
     }
 
     /**
