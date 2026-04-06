@@ -44,7 +44,8 @@ const ROLE_KEYWORD_MAP = {
     ],
 };
 
-function resolveRoleKey(currentRoute) {
+function resolveRoleKey(currentRoute, explicitRole) {
+    if (explicitRole && ROLE_KEYWORD_MAP[explicitRole]) return explicitRole;
     if (currentRoute.startsWith('admin.')) return 'admin';
     if (currentRoute.startsWith('hte.')) return 'hte';
     if (currentRoute.startsWith('coordinator.')) return 'coordinator';
@@ -87,10 +88,11 @@ function initAdminDashboardSearchVoice() {
     if (!searchInput || !searchForm) return;
 
     const currentRoute = searchForm.dataset.currentRoute || '';
+    const explicitRole = searchForm.dataset.userRole || '';
     const dashboardRoutes = ['admin.dashboard', 'hte.dashboard', 'coordinator.dashboard', 'supervisor.dashboard', 'ojt.dashboard'];
     const isDashboard = dashboardRoutes.includes(currentRoute);
     const dashboardRoot = document.getElementById('adminDashboardPage');
-    const roleKey = resolveRoleKey(currentRoute);
+    const roleKey = resolveRoleKey(currentRoute, explicitRole);
 
     const speechRecognitionApi = window.SpeechRecognition || window.webkitSpeechRecognition;
     const speechSynthesisApi = window.speechSynthesis;
@@ -238,7 +240,9 @@ function initAdminDashboardSearchVoice() {
         announceSearchResults(term, visibleItems);
     }
 
-    function performPageSearch(searchTerm) {
+    function performPageSearch(searchTerm, options) {
+        var settings = options || {};
+        var shouldSubmit = settings.submit !== false;
         var term = searchTerm.trim();
 
         // If the page has its own search input (users, tasks, offices, attendance, etc.)
@@ -247,7 +251,7 @@ function initAdminDashboardSearchVoice() {
         if (pageSearchInput && pageSearchInput !== searchInput) {
             pageSearchInput.value = term;
             var pageForm = pageSearchInput.closest('form');
-            if (pageForm) {
+            if (pageForm && shouldSubmit) {
                 // Debounce: submit after a short pause so rapid typing doesn't spam requests
                 clearTimeout(pageSearchInput._submitTimer);
                 pageSearchInput._submitTimer = setTimeout(function() {
@@ -255,6 +259,7 @@ function initAdminDashboardSearchVoice() {
                 }, 400);
                 return;
             }
+            if (!shouldSubmit) return;
         }
 
         // Fallback: filter visible table rows client-side
@@ -285,11 +290,11 @@ function initAdminDashboardSearchVoice() {
         }
     }
 
-    function performSearch(searchTerm) {
+    function performSearch(searchTerm, options) {
         if (isDashboard) {
             performDashboardSearch(searchTerm);
         } else {
-            performPageSearch(searchTerm);
+            performPageSearch(searchTerm, options);
         }
     }
 
@@ -318,7 +323,7 @@ function initAdminDashboardSearchVoice() {
         }
 
         if (searchInput.value.trim()) {
-            performSearch(searchInput.value);
+            performSearch(searchInput.value, { submit: false });
         }
     }
 

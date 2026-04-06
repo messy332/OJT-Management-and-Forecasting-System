@@ -489,22 +489,20 @@
             $routeName = request()->route()?->getName() ?? '';
             $quickSearchPlaceholder = 'Quick Search';
 
-            if (str_starts_with($routeName, 'admin.')) {
+            if (Auth::user()->isSuperAdmin() || Auth::user()->isHteAdmin() || str_starts_with($routeName, 'admin.') || str_starts_with($routeName, 'hte.')) {
                 $quickSearchPlaceholder = 'Search users, students, attendance, tasks, or offices';
-            } elseif (str_starts_with($routeName, 'hte.')) {
-                $quickSearchPlaceholder = 'Search users, students, attendance, tasks, or offices';
-            } elseif (str_starts_with($routeName, 'coordinator.')) {
+            } elseif (Auth::user()->isCoordinator() || str_starts_with($routeName, 'coordinator.')) {
                 $quickSearchPlaceholder = 'Search students, attendance, tasks, offices, or reports';
-            } elseif (str_starts_with($routeName, 'supervisor.')) {
+            } elseif (Auth::user()->isSupervisor() || str_starts_with($routeName, 'supervisor.')) {
                 $quickSearchPlaceholder = 'Search students, attendance, tasks, office, or reports';
-            } elseif (str_starts_with($routeName, 'ojt.')) {
+            } elseif (Auth::user()->isOjtStudent() || str_starts_with($routeName, 'ojt.')) {
                 $quickSearchPlaceholder = 'Search attendance, tasks, requests, or profile';
             }
         ?>
 
         <?php if(
-            (Auth::user()->isSuperAdmin() && request()->routeIs('admin.*')) ||
-            (Auth::user()->isHteAdmin() && request()->routeIs('hte.*')) ||
+            (Auth::user()->isSuperAdmin() && (request()->routeIs('admin.*') || request()->routeIs('students.*'))) ||
+            (Auth::user()->isHteAdmin() && (request()->routeIs('hte.*') || request()->routeIs('students.*'))) ||
             (Auth::user()->isCoordinator() && request()->routeIs('coordinator.*')) ||
             (Auth::user()->isSupervisor() && request()->routeIs('supervisor.*')) ||
             (Auth::user()->isOjtStudent() && request()->routeIs('ojt.*'))
@@ -514,7 +512,8 @@
                 <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                     <div class="flex-1 max-w-3xl">
                                 <form id="dashboardSearchForm" class="w-full"
-                                    data-current-route="<?php echo e(request()->route()->getName()); ?>">
+                                    data-current-route="<?php echo e(request()->route()->getName()); ?>"
+                                    data-user-role="<?php echo e(Auth::user()->isHteAdmin() ? 'hte' : (Auth::user()->isSuperAdmin() ? 'admin' : (Auth::user()->isCoordinator() ? 'coordinator' : (Auth::user()->isSupervisor() ? 'supervisor' : (Auth::user()->isOjtStudent() ? 'ojt' : 'admin'))))); ?>">
                                     <div class="flex w-full items-center rounded-2xl border border-black bg-white/90 px-4 py-3">
                                         <div class="pointer-events-none mr-3 shrink-0 text-black">
                                             <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
