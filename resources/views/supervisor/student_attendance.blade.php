@@ -282,6 +282,27 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center justify-center gap-3">
+                                        @if(!$record->supervisor_approved)
+                                        <form method="POST" action="{{ route('supervisor.attendance.approve', $record->id) }}" id="approve-dtr-{{ $record->id }}">
+                                            @csrf
+                                            @method('PATCH')
+                                            <button type="button"
+                                                    onclick="confirmApproveDtr('approve-dtr-{{ $record->id }}', '{{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}')"
+                                                    class="inline-flex h-9 w-9 items-center justify-center text-green-600 transition hover:text-green-700"
+                                                    title="Approve attendance record"
+                                                    aria-label="Approve attendance record for {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}">
+                                                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                                </svg>
+                                            </button>
+                                        </form>
+                                        @else
+                                        <span class="inline-flex h-9 w-9 items-center justify-center text-green-500" title="Approved">
+                                            <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
+                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                            </svg>
+                                        </span>
+                                        @endif
                                         <a href="{{ route('supervisor.dtr.edit', ['dtr' => $record->id, 'return' => request()->fullUrl()]) }}"
                                            class="inline-flex h-9 w-9 items-center justify-center text-blue-600 transition hover:text-blue-700"
                                            title="Edit attendance record"
@@ -341,6 +362,14 @@ function confirmDeleteAttendance(formId, attendanceDate) {
             if (form) {
                 form.submit();
             }
+        });
+}
+
+function confirmApproveDtr(formId, attendanceDate) {
+    _popup.confirm(`Approve the attendance record for ${attendanceDate}?`, 'Approve Attendance')
+        .then(confirmed => {
+            if (!confirmed) return;
+            document.getElementById(formId).submit();
         });
 }
 </script>

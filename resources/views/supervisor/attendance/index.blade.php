@@ -5,14 +5,18 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Success/Error Messages -->
         @if(session('success'))
-            <div class="mb-6 bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline">{{ session('success') }}</span>
-            </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                _popup.alert('{{ session('success') }}', 'success');
+            });
+        </script>
         @endif
         @if(session('error'))
-            <div class="mb-6 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative" role="alert">
-                <span class="block sm:inline">{{ session('error') }}</span>
-            </div>
+        <script>
+            document.addEventListener('DOMContentLoaded', () => {
+                _popup.alert('{{ session('error') }}', 'error');
+            });
+        </script>
         @endif
 
         <div class="mb-6">
@@ -26,6 +30,7 @@
                     <div>
                         <h2 class="text-xl font-bold leading-tight text-gray-900 xl:text-2xl">OJT Student Attendance</h2>
                     </div>
+                    @if(isset($allStudents) && $allStudents->count() > 0)
                     <button type="button" onclick="openAddAttendanceModal()"
                             class="inline-flex items-center px-4 py-2.5 text-base font-medium bg-green-600 text-white rounded-xl hover:bg-green-700 transition-colors duration-200 whitespace-nowrap">
                         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -33,9 +38,16 @@
                         </svg>
                         Add Attendance
                     </button>
+                    @endif
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 2xl:min-w-[820px]">
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5 2xl:min-w-[900px]">
+                    <div>
+                        <label for="search" class="sr-only">Search</label>
+                        <input type="text" id="search" name="search" value="{{ request('search') }}"
+                               placeholder="Search student, ID, office..."
+                               class="w-full min-w-0 px-4 py-2.5 text-sm xl:text-base border border-gray-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    </div>
                     <div>
                         <label for="office" class="sr-only">Office</label>
                         <select id="office"
@@ -159,152 +171,207 @@
         </div>
 
         <!-- Attendance Records Table -->
-        <div class="bg-white overflow-hidden shadow-sm rounded-lg">
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-                    <thead class="bg-gray-50">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time In</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time Out</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody class="bg-white divide-y divide-gray-200">
-                        @forelse($attendanceRecords as $record)
-                            <tr class="hover:bg-gray-50 transition-colors">
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center">
-                                        <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                                            <span class="text-blue-600 font-semibold text-sm">{{ substr($record->fname, 0, 1) }}</span>
-                                        </div>
-                                        <div>
-                                            <div class="text-sm font-medium text-gray-900">{{ $record->fname }} {{ $record->lname }}</div>
-                                            <div class="text-sm text-gray-500">{{ $record->student_number }}</div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $record->assigned_office ?? 'N/A' }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <div class="text-xs">
-                                        @if($record->am_time_in)
-                                            <div><span class="font-medium">AM:</span> {{ \Carbon\Carbon::parse($record->am_time_in)->format('h:i A') }}</div>
-                                        @endif
-                                        @if($record->pm_time_in)
-                                            <div><span class="font-medium">PM:</span> {{ \Carbon\Carbon::parse($record->pm_time_in)->format('h:i A') }}</div>
-                                        @endif
-                                        @if(!$record->am_time_in && !$record->pm_time_in)
-                                            <div class="text-gray-400">-</div>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                                    <div class="text-xs">
-                                        @if($record->am_time_out)
-                                            <div><span class="font-medium">AM:</span> {{ \Carbon\Carbon::parse($record->am_time_out)->format('h:i A') }}</div>
-                                        @endif
-                                        @if($record->pm_time_out)
-                                            <div><span class="font-medium">PM:</span> {{ \Carbon\Carbon::parse($record->pm_time_out)->format('h:i A') }}</div>
-                                        @endif
-                                        @if(!$record->am_time_out && !$record->pm_time_out)
-                                            <div class="text-gray-400">-</div>
-                                        @endif
-                                    </div>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                    {{ $record->total_hours ?? '0' }}h
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <span class="px-2 py-1 text-xs font-semibold rounded-full
-                                        @if($record->daily_status == 'Present') bg-green-100 text-green-800
-                                        @elseif($record->daily_status == 'Late') bg-yellow-100 text-yellow-800
-                                        @elseif($record->daily_status == 'Absent') bg-red-100 text-red-800
-                                        @else bg-gray-100 text-gray-800 @endif">
-                                        {{ $record->daily_status }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-sm">
-                                    <div class="flex items-center gap-2">
-                                        <a href="{{ route('supervisor.attendance.student', $record->ojt_id) }}" 
-                                           class="text-gray-600 hover:text-gray-800" 
-                                           title="View Student Attendance">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path d="M10 12a2 2 0 100-4 2 2 0 000 4z"/>
-                                                <path fill-rule="evenodd" d="M.458 10C1.732 5.943 5.522 3 10 3s8.268 2.943 9.542 7c-1.274 4.057-5.064 7-9.542 7S1.732 14.057.458 10zM14 10a4 4 0 11-8 0 4 4 0 018 0z" clip-rule="evenodd"/>
-                                            </svg>
-                                        </a>
-                                        @if(!$record->supervisor_approved)
-                                        <form action="{{ route('supervisor.attendance.approve', $record->dtr_id) }}" 
-                                              method="POST" 
-                                              class="inline"
-                                              onsubmit="return confirm('Approve this attendance record?')">
-                                            @csrf
-                                            @method('PATCH')
-                                            <button type="submit" 
-                                                    class="text-green-600 hover:text-green-800" 
-                                                    title="Approve">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                                </svg>
-                                            </button>
-                                        </form>
-                                        @else
-                                        <span class="text-green-600" title="Approved">
-                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                                            </svg>
-                                        </span>
-                                        @endif
-                                        <form action="{{ route('supervisor.attendance.student.delete.all', $record->student_id) }}" 
-                                              method="POST" 
-                                              class="inline"
-                                              onsubmit="return confirm('Delete all attendance records for this student?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" 
-                                                    class="text-red-600 hover:text-red-800" 
-                                                    title="Delete All Attendance Records">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 100 2h12a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zm-3 6a1 1 0 011 1v7a1 1 0 102 0V9a1 1 0 112 0v7a1 1 0 102 0V9a1 1 0 112 0v7a3 3 0 01-3 3H9a3 3 0 01-3-3V9a1 1 0 011-1z" clip-rule="evenodd"/>
-                                                </svg>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="8" class="px-6 py-12 text-center text-gray-500">
-                                    <div class="flex flex-col items-center">
-                                        <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                        </svg>
-                                        <p class="text-lg font-medium">No student attendance found</p>
-                                        <p class="text-sm">Try adjusting your filters or add new attendance records.</p>
-                                    </div>
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-lg font-semibold text-gray-900">
+                Latest Student Attendance
+                <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} students)</span>
+            </h3>
+            <div class="flex items-center gap-3">
+                <span class="text-sm font-medium text-gray-600">Sort by:</span>
+                <select onchange="updateSort(this.value)"
+                        class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition appearance-none cursor-pointer hover:border-gray-400"
+                        style="background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%236B7280%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e'); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1.25rem; padding-right: 2.5rem;">
+                    <option value="date" {{ request('sort') == 'date' || !request('sort') ? 'selected' : '' }}>Date</option>
+                    <option value="name" {{ request('sort') == 'name' ? 'selected' : '' }}>Name</option>
+                    <option value="office" {{ request('sort') == 'office' ? 'selected' : '' }}>Office</option>
+                    <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>
+                    <option value="hours" {{ request('sort') == 'hours' ? 'selected' : '' }}>Hours</option>
+                </select>
             </div>
+        </div>
+
+        @if($attendanceRecords->count() > 0)
+        <div class="overflow-x-auto bg-white rounded-lg shadow-sm">
+            <div class="border-t-2 border-gray-300"></div>
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Morning</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status AM</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Afternoon</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status PM</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Status</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    @foreach($attendanceRecords as $record)
+                    <tr class="hover:bg-gray-50 transition-colors duration-200">
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="flex items-center">
+                                <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mr-3">
+                                    <span class="text-white font-semibold text-sm">
+                                        {{ substr($record->fname, 0, 1) }}{{ substr($record->lname, 0, 1) }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <div class="text-sm font-semibold text-gray-900">{{ $record->fname }} {{ $record->lname }}</div>
+                                    <div class="text-sm text-gray-500">{{ $record->student_number }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ \Carbon\Carbon::parse($record->date)->format('M d, Y') }}</div>
+                            <div class="text-sm text-gray-500">{{ \Carbon\Carbon::parse($record->date)->format('l') }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="p-2.5 min-w-[160px]">
+                                <div class="flex items-center mb-1.5">
+                                    <svg class="w-3.5 h-3.5 text-gray-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-xs font-semibold text-gray-800 uppercase">Morning</span>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs text-gray-600">In:</span>
+                                        <span class="text-sm font-semibold {{ $record->am_time_in ? 'text-gray-900' : 'text-red-600' }}">
+                                            {{ $record->am_time_in ? \Carbon\Carbon::parse($record->am_time_in)->format('h:i A') : '--:-- --' }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs text-gray-600">Out:</span>
+                                        <span class="text-sm font-semibold {{ $record->am_time_out ? 'text-gray-900' : 'text-red-600' }}">
+                                            {{ $record->am_time_out ? \Carbon\Carbon::parse($record->am_time_out)->format('h:i A') : '--:-- --' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                @if($record->am_status == 'Present') bg-green-100 text-green-800
+                                @elseif($record->am_status == 'Late') bg-yellow-100 text-yellow-800
+                                @elseif($record->am_status == 'Absent') bg-red-100 text-red-800
+                                @elseif($record->am_status == 'Excused') bg-blue-100 text-blue-800
+                                @else bg-gray-100 text-gray-800 @endif">
+                                {{ $record->am_status ?? 'N/A' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="p-2.5 min-w-[160px]">
+                                <div class="flex items-center mb-1.5">
+                                    <svg class="w-3.5 h-3.5 text-gray-600 mr-1.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span class="text-xs font-semibold text-gray-800 uppercase">Afternoon</span>
+                                </div>
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs text-gray-600">In:</span>
+                                        <span class="text-sm font-semibold {{ $record->pm_time_in ? 'text-gray-900' : 'text-red-600' }}">
+                                            {{ $record->pm_time_in ? \Carbon\Carbon::parse($record->pm_time_in)->format('h:i A') : '--:-- --' }}
+                                        </span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-xs text-gray-600">Out:</span>
+                                        <span class="text-sm font-semibold {{ $record->pm_time_out ? 'text-gray-900' : 'text-red-600' }}">
+                                            {{ $record->pm_time_out ? \Carbon\Carbon::parse($record->pm_time_out)->format('h:i A') : '--:-- --' }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-center">
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                @if($record->pm_status == 'Present') bg-green-100 text-green-800
+                                @elseif($record->pm_status == 'Late') bg-yellow-100 text-yellow-800
+                                @elseif($record->pm_status == 'Absent') bg-red-100 text-red-800
+                                @elseif($record->pm_status == 'Excused') bg-blue-100 text-blue-800
+                                @else bg-gray-100 text-gray-800 @endif">
+                                {{ $record->pm_status ?? 'N/A' }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium text-gray-900">{{ number_format($record->total_hours ?? 0, 1) }} hrs</div>
+                            @if($record->supervisor_approved)
+                                <div class="text-xs text-green-600">✓ Approved</div>
+                            @else
+                                <div class="text-xs text-yellow-600">⏳ Pending</div>
+                            @endif
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                @if($record->daily_status == 'Present') bg-green-100 text-green-800
+                                @elseif($record->daily_status == 'Late') bg-yellow-100 text-yellow-800
+                                @elseif($record->daily_status == 'Absent') bg-red-100 text-red-800
+                                @elseif($record->daily_status == 'Excused') bg-blue-100 text-blue-800
+                                @else bg-gray-100 text-gray-800 @endif">
+                                {{ $record->daily_status }}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm text-gray-900">{{ $record->assigned_office ?? 'N/A' }}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                            <div class="flex items-center space-x-2">
+                                <a href="{{ route('supervisor.attendance.student', $record->ojt_id) }}"
+                                   class="text-indigo-600 hover:text-indigo-800 transition-colors duration-200"
+                                   title="View Attendance History">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                    </svg>
+                                </a>
+                                @if(!$record->supervisor_approved)
+                                <form action="{{ route('supervisor.attendance.approve', $record->dtr_id) }}"
+                                      method="POST"
+                                      class="inline"
+                                      id="approve-form-{{ $record->dtr_id }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="button"
+                                            onclick="confirmApprove('approve-form-{{ $record->dtr_id }}')"
+                                            class="text-green-600 hover:text-green-800 transition-colors duration-200"
+                                            title="Approve Attendance">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                    </button>
+                                </form>
+                                @endif
+                                <button onclick="confirmDeleteAll('{{ $record->student_id }}', '{{ addslashes($record->fname . ' ' . $record->lname) }}')"
+                                        class="text-red-600 hover:text-red-800 transition-colors duration-200"
+                                        title="Delete All Attendance Records">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                    </svg>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
 
             <!-- Pagination -->
-            @if($attendanceRecords->hasPages())
-                <div class="px-6 py-4 border-t border-gray-200">
-                    {{ $attendanceRecords->links() }}
-                </div>
-            @endif
+            <div class="mt-6 px-6 pb-6">
+                {{ $attendanceRecords->links() }}
+            </div>
         </div>
+        @else
+        <div class="text-center py-12">
+            <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">No Attendance Records Found</h3>
+            <p class="text-gray-600">No attendance records match your current filters. Try adjusting your search criteria.</p>
+        </div>
+        @endif
     </div>
 </div>
 
@@ -422,6 +489,46 @@
 </div>
 
 <script>
+function updateSort(sortBy) {
+    const url = new URL(window.location);
+    url.searchParams.set('sort', sortBy);
+    window.location.href = url.toString();
+}
+
+function confirmApprove(formId) {
+    _popup.confirm('Approve this attendance record?', 'Approve Attendance')
+        .then(confirmed => {
+            if (!confirmed) return;
+            document.getElementById(formId).submit();
+        });
+}
+
+function confirmDeleteAll(studentId, studentName) {
+    _popup.confirm(`Are you sure you want to delete all attendance records for ${studentName}? This action cannot be undone.`, 'Delete All Attendance Records')
+        .then(confirmed => {
+            if (!confirmed) return;
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `{{ url('/supervisor/attendance/student') }}/${studentId}/delete-all`;
+
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = '_token';
+            csrfInput.value = '{{ csrf_token() }}';
+            form.appendChild(csrfInput);
+
+            const methodInput = document.createElement('input');
+            methodInput.type = 'hidden';
+            methodInput.name = '_method';
+            methodInput.value = 'DELETE';
+            form.appendChild(methodInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        });
+}
+
 function openAddAttendanceModal() {
     document.getElementById('addAttendanceModal').classList.remove('hidden');
 }
@@ -468,20 +575,18 @@ document.getElementById('addAttendanceForm')?.addEventListener('submit', functio
     .then(response => response.json())
     .then(data => {
         if (data.success) {
-            // Show success message
-            alert(data.message || 'Attendance added successfully!');
-            // Reload page to show new record
-            window.location.reload();
+            closeAddAttendanceModal();
+            _popup.alert(data.message || 'Attendance added successfully!', 'success')
+                .then(() => window.location.reload());
         } else {
-            // Show error message
-            alert(data.message || 'Failed to add attendance.');
+            _popup.alert(data.message || 'Failed to add attendance.', 'error');
             submitButton.disabled = false;
             submitButton.textContent = originalText;
         }
     })
     .catch(error => {
         console.error('Error:', error);
-        alert('An error occurred while adding attendance.');
+        _popup.alert('An error occurred while adding attendance.', 'error');
         submitButton.disabled = false;
         submitButton.textContent = originalText;
     });
