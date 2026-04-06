@@ -135,6 +135,11 @@ class StudentsController extends Controller
             $query->where('hte_admin_fname', $currentUser->name);
         }
 
+        // Supervisor can only see OJT records for their assigned students
+        if ($currentUser && $currentUser->isSupervisor()) {
+            $query->where('company_institution', $currentUser->name);
+        }
+
         $filterQuery = clone $query;
 
         $ojts = $query->orderByDesc('ojt_start_date')
@@ -148,6 +153,14 @@ class StudentsController extends Controller
         if ($currentUser && $currentUser->isHteAdmin()) {
             $assignedStudentIds = \DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
+                ->pluck('student_id');
+            $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
+        }
+
+        // Supervisor can only see their assigned students
+        if ($currentUser && $currentUser->isSupervisor()) {
+            $assignedStudentIds = \DB::table('ojt_infomation')
+                ->where('company_institution', $currentUser->name)
                 ->pluck('student_id');
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
         }
@@ -198,6 +211,15 @@ class StudentsController extends Controller
             $query->whereIn('student_id', $assignedStudentIds);
         }
 
+        // Supervisor can only see their assigned students
+        if ($currentUser && $currentUser->isSupervisor()) {
+            $assignedStudentIds = \DB::table('ojt_infomation')
+                ->where('company_institution', $currentUser->name)
+                ->pluck('student_id');
+
+            $query->whereIn('student_id', $assignedStudentIds);
+        }
+
         $filterQuery = clone $query;
 
         $people = $query->orderBy('lname')
@@ -209,6 +231,11 @@ class StudentsController extends Controller
 
         // HTE Admin can only see statistics for their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
+            $statsQuery->whereIn('student_id', $assignedStudentIds);
+        }
+
+        // Supervisor can only see statistics for their assigned students
+        if ($currentUser && $currentUser->isSupervisor()) {
             $statsQuery->whereIn('student_id', $assignedStudentIds);
         }
 
@@ -260,20 +287,23 @@ class StudentsController extends Controller
             'completedOJT' => $completedOJT
         ];
 
+        $isScopedUser = ($currentUser && ($currentUser->isHteAdmin() || $currentUser->isSupervisor()));
+
         $filterOptions = [
             'genders' => (clone $filterQuery)->select('gender')->distinct()->orderBy('gender')->pluck('gender')->filter()->values(),
             'year_levels' => SchoolInformation::query()
-                ->when($currentUser && $currentUser->isHteAdmin(), function ($schoolQuery) use ($assignedStudentIds) {
+                ->when($isScopedUser, function ($schoolQuery) use ($assignedStudentIds) {
                     $schoolQuery->whereIn('student_id', $assignedStudentIds);
                 })
                 ->select('year_level')->distinct()->orderBy('year_level')->pluck('year_level')->filter()->values(),
             'student_types' => SchoolInformation::query()
-                ->when($currentUser && $currentUser->isHteAdmin(), function ($schoolQuery) use ($assignedStudentIds) {
+                ->when($isScopedUser, function ($schoolQuery) use ($assignedStudentIds) {
                     $schoolQuery->whereIn('student_id', $assignedStudentIds);
                 })
                 ->select('student_type')->distinct()->orderBy('student_type')->pluck('student_type')->filter()->values(),
             'ojt_statuses' => OjtInfomation::query()
                 ->when($currentUser && $currentUser->isHteAdmin(), fn ($ojtQuery) => $ojtQuery->where('hte_admin_fname', $currentUser->name))
+                ->when($currentUser && $currentUser->isSupervisor(), fn ($ojtQuery) => $ojtQuery->whereIn('student_id', $assignedStudentIds))
                 ->select('ojt_status')->distinct()->orderBy('ojt_status')->pluck('ojt_status')->filter()->values(),
         ];
 
@@ -330,6 +360,17 @@ class StudentsController extends Controller
             });
         }
 
+        // Supervisor can only see school records for their assigned students
+        if ($currentUser && $currentUser->isSupervisor()) {
+            $assignedStudentIds = \DB::table('ojt_infomation')
+                ->where('company_institution', $currentUser->name)
+                ->pluck('student_id');
+
+            $query->whereHas('personalInformation', function($q) use ($assignedStudentIds) {
+                $q->whereIn('student_id', $assignedStudentIds);
+            });
+        }
+
         $filterQuery = clone $query;
 
         $schools = $query->orderBy('school_name')
@@ -341,6 +382,11 @@ class StudentsController extends Controller
 
         // HTE Admin can only see their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
+            $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
+        }
+
+        // Supervisor can only see their assigned students
+        if ($currentUser && $currentUser->isSupervisor()) {
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
         }
 

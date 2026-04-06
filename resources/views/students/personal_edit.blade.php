@@ -8,7 +8,7 @@
     <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-6">
-          <h2 class="text-xl font-semibold">{{ $personal->fname }} {{ $personal->lname }}</h2>
+          <h2 class="text-xl font-semibold">Edit Student Profile</h2>
           <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index') }}" class="px-3 py-2 bg-gray-200 text-gray-800 rounded">Back</a>
         </div>
 
@@ -435,11 +435,13 @@
               </div>
               <div>
                 <label class="block text-sm text-gray-700">Coordinator Name</label>
-                <input name="coordinator_fname" value="{{ old('coordinator_fname', optional($ojt)->coordinator_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
+                <input name="coordinator_fname" value="{{ old('coordinator_fname', optional($ojt)->coordinator_fname ?? '') }}" 
+                       class="w-full border rounded px-3 py-2 {{ auth()->user()->role->slug === 'supervisor' ? 'bg-gray-100' : '' }}" 
                        pattern="[A-Za-z\s]{2,50}" 
                        title="Name must be 2-50 letters only" 
                        maxlength="50" 
-                       placeholder="Enter coordinator name" />
+                       placeholder="Enter coordinator name" 
+                       @if(auth()->user()->role->slug === 'supervisor') readonly @endif />
                 @error('coordinator_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
