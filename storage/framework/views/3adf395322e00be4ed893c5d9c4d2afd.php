@@ -202,11 +202,9 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+                                            d="M6.75 7.5h10.5m-10.5 4.5h7.5m-7.5 4.5h10.5M5.25 4.5h13.5A2.25 2.25 0 0 1 21 6.75v10.5A2.25 2.25 0 0 1 18.75 19.5H5.25A2.25 2.25 0 0 1 3 17.25V6.75A2.25 2.25 0 0 1 5.25 4.5Z" />
                                     </svg>
-                                    <span>QR Scanner</span>
+                                    <span>Scanner</span>
                                 </a>
                             </li>
                             <li>
@@ -235,8 +233,7 @@
 
                         <!-- Coordinator Navigation -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Coordinator
-                                    Dashboard</div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Coordinator Dashboard</div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('coordinator.dashboard')); ?>"
@@ -244,18 +241,15 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" />
+                                            d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
                                     </svg>
                                     <span>Dashboard</span>
                                 </a>
                             </li>
 
-                            <!-- Student Management -->
+                            <!-- User & Student Management -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Student Management
-                                </div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">User &amp; Student Management</div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('coordinator.students')); ?>"
@@ -263,15 +257,37 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                                            d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
                                     </svg>
-                                    <span>My Students</span>
+                                    <span>Student Records</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('coordinator.offices')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('coordinator.offices*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M2.25 21h19.5m-18-18v18m2.25-18v18m13.5-18v18m2.25-18v18M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75" />
+                                    </svg>
+                                    <span>Manage Offices</span>
                                 </a>
                             </li>
 
-                            <!-- Attendance Monitoring -->
+                            <!-- Reports & Monitoring -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Monitoring</div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Reports &amp; Monitoring</div>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('coordinator.scanner') ?? '#'); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('coordinator.scanner*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M6.75 7.5h10.5m-10.5 4.5h7.5m-7.5 4.5h10.5M5.25 4.5h13.5A2.25 2.25 0 0 1 21 6.75v10.5A2.25 2.25 0 0 1 18.75 19.5H5.25A2.25 2.25 0 0 1 3 17.25V6.75A2.25 2.25 0 0 1 5.25 4.5Z" />
+                                    </svg>
+                                    <span>Scanner</span>
+                                </a>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('coordinator.tasks')); ?>"
@@ -295,15 +311,42 @@
                                     <span>Attendance Records</span>
                                 </a>
                             </li>
+                        <?php elseif(Auth::user()->isSupervisor()): ?>
 
-                            <!-- Office Management -->
+                        <!-- Supervisor Navigation -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Office Management
-                                </div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Supervisor Dashboard</div>
                             </li>
                             <li>
-                                <a href="<?php echo e(route('coordinator.offices')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('coordinator.offices*') ? 'bg-slate-200' : ''); ?>">
+                                <a href="<?php echo e(route('supervisor.dashboard')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('supervisor.dashboard') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
+                                    </svg>
+                                    <span>Dashboard</span>
+                                </a>
+                            </li>
+
+                            <!-- User & Student Management -->
+                            <li class="pt-2">
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">User &amp; Student Management</div>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('supervisor.students')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('supervisor.students*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
+                                    </svg>
+                                    <span>Student Records</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('supervisor.office')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('supervisor.office') ? 'bg-slate-200' : ''); ?>">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -312,41 +355,21 @@
                                     <span>Manage Offices</span>
                                 </a>
                             </li>
-                        <?php elseif(Auth::user()->isSupervisor()): ?>
 
-                        <!-- Supervisor Navigation -->
+                            <!-- Reports & Monitoring -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Supervisor</div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Reports &amp; Monitoring</div>
                             </li>
                             <li>
-                                <a href="<?php echo e(route('supervisor.dashboard')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
+                                <a href="<?php echo e(route('scanner.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('scanner.*') ? 'bg-slate-200' : ''); ?>">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" />
+                                            d="M6.75 7.5h10.5m-10.5 4.5h7.5m-7.5 4.5h10.5M5.25 4.5h13.5A2.25 2.25 0 0 1 21 6.75v10.5A2.25 2.25 0 0 1 18.75 19.5H5.25A2.25 2.25 0 0 1 3 17.25V6.75A2.25 2.25 0 0 1 5.25 4.5Z" />
                                     </svg>
-                                    <span>Dashboard</span>
+                                    <span>Scanner</span>
                                 </a>
-                            </li>
-                            <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Student Records</div>
-                            </li>
-                            <li>
-                                <a href="<?php echo e(route('supervisor.students')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
-                                    </svg>
-                                    <span>Student Records</span>
-                                </a>
-                            </li>
-                            <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Task Management</div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('supervisor.tasks')); ?>"
@@ -356,23 +379,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                                     </svg>
-                                    <span>Manage Tasks</span>
-                                </a>
-                            </li>
-                            <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Monitoring</div>
-                            </li>
-                            <li>
-                                <a href="<?php echo e(route('scanner.index')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('scanner.*') ? 'bg-slate-200' : ''); ?>">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
-                                    </svg>
-                                    <span>QR Scanner</span>
+                                    <span>Manage All Tasks</span>
                                 </a>
                             </li>
                             <li>
@@ -381,31 +388,16 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M9 12.75 11.25 15 15 9.75M21 12c0 1.268-.63 2.39-1.593 3.068a3.745 3.745 0 0 1-1.043 3.296 3.745 3.745 0 0 1-3.296 1.043A3.745 3.745 0 0 1 12 21c-1.268 0-2.39-.63-3.068-1.593a3.746 3.746 0 0 1-3.296-1.043 3.745 3.745 0 0 1-1.043-3.296A3.745 3.745 0 0 1 3 12c0-1.268.63-2.39 1.593-3.068a3.745 3.745 0 0 1 1.043-3.296 3.746 3.746 0 0 1 3.296-1.043A3.746 3.746 0 0 1 12 3c1.268 0 2.39.63 3.068 1.593a3.746 3.746 0 0 1 3.296 1.043 3.746 3.746 0 0 1 1.043 3.296A3.745 3.745 0 0 1 21 12Z" />
+                                            d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
                                     </svg>
                                     <span>Attendance Records</span>
-                                </a>
-                            </li>
-                            <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Manage Office</div>
-                            </li>
-                            <li>
-                                <a href="<?php echo e(route('supervisor.office')); ?>"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('supervisor.office') ? 'bg-slate-200' : ''); ?>">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                    <span>Manage Offices</span>
                                 </a>
                             </li>
                         <?php elseif(Auth::user()->isOjtStudent()): ?>
 
                         <!-- OJT Student Navigation -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">OJT Student
-                                    Dashboard</div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">OJT Student Dashboard</div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('ojt.dashboard')); ?>"
@@ -413,18 +405,15 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M10.5 6a7.5 7.5 0 1 0 7.5 7.5h-7.5V6Z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M13.5 10.5H21A7.5 7.5 0 0 0 13.5 3v7.5Z" />
+                                            d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6ZM3.75 15.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6ZM13.5 15.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" />
                                     </svg>
                                     <span>Dashboard</span>
                                 </a>
                             </li>
 
-                            <!-- Attendance Management -->
+                            <!-- Reports & Monitoring -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Attendance
-                                    Management</div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Reports &amp; Monitoring</div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('ojt.attendance')); ?>"
@@ -432,16 +421,10 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
+                                            d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                                     </svg>
-                                    <span>My Attendance</span>
+                                    <span>Manage All Tasks</span>
                                 </a>
-                            </li>
-
-                            <!-- Task Management -->
-                            <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Task Management
-                                </div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('ojt.tasks')); ?>"
@@ -449,15 +432,15 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M9 12h3.75M9 15h3.75M9 18h3.75m3-6h.75a2.25 2.25 0 0 1 2.25 2.25v4.5a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25v-4.5A2.25 2.25 0 0 1 6 12h.75m7.5-9v2.25m0 0h3.75m-3.75 0h-3.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                                            d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
                                     </svg>
-                                    <span>My Tasks</span>
+                                    <span>Attendance Records</span>
                                 </a>
                             </li>
 
-                            <!-- Profile Management -->
+                            <!-- Profile -->
                             <li class="pt-2">
-                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500">Profile</div>
+                                <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Profile</div>
                             </li>
                             <li>
                                 <a href="<?php echo e(route('ojt.profile.show')); ?>"
