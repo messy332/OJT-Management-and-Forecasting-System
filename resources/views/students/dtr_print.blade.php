@@ -256,7 +256,16 @@
                                             try {
                                                 $amIn = \Carbon\Carbon::parse($record->am_time_in);
                                                 $amOut = \Carbon\Carbon::parse($record->am_time_out);
-                                                $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
+                                                
+                                                // Cap AM departure to 12:00 NN to exclude lunch break
+                                                $noon = $amIn->copy()->setTime(12, 0, 0);
+                                                if ($amOut->greaterThan($noon)) {
+                                                    $amOut = $noon;
+                                                }
+                                                
+                                                if ($amOut->greaterThan($amIn)) {
+                                                    $actualMinutes += abs($amOut->diffInMinutes($amIn, false));
+                                                }
                                             } catch (\Exception $e) {
                                                 // Skip if there's a parsing error
                                             }
@@ -267,7 +276,16 @@
                                             try {
                                                 $pmIn = \Carbon\Carbon::parse($record->pm_time_in);
                                                 $pmOut = \Carbon\Carbon::parse($record->pm_time_out);
-                                                $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
+                                                
+                                                // Cap PM arrival to 1:00 PM to exclude lunch break
+                                                $onePM = $pmIn->copy()->setTime(13, 0, 0);
+                                                if ($pmIn->lessThan($onePM)) {
+                                                    $pmIn = $onePM;
+                                                }
+                                                
+                                                if ($pmOut->greaterThan($pmIn)) {
+                                                    $actualMinutes += abs($pmOut->diffInMinutes($pmIn, false));
+                                                }
                                             } catch (\Exception $e) {
                                                 // Skip if there's a parsing error
                                             }

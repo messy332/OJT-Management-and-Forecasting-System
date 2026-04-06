@@ -70,16 +70,32 @@ class DailyTimeRecord extends Model
         if ($this->am_time_in && $this->am_time_out) {
             $amIn = Carbon::parse($this->am_time_in);
             $amOut = Carbon::parse($this->am_time_out);
-            // Use absolute value to ensure positive result
-            $totalMinutes += abs($amIn->diffInMinutes($amOut));
+            
+            // Cap AM departure to 12:00 NN to exclude lunch break
+            $noon = $amIn->copy()->setTime(12, 0, 0);
+            if ($amOut->greaterThan($noon)) {
+                $amOut = $noon;
+            }
+            
+            if ($amOut->greaterThan($amIn)) {
+                $totalMinutes += abs($amIn->diffInMinutes($amOut));
+            }
         }
 
         // Calculate PM hours
         if ($this->pm_time_in && $this->pm_time_out) {
             $pmIn = Carbon::parse($this->pm_time_in);
             $pmOut = Carbon::parse($this->pm_time_out);
-            // Use absolute value to ensure positive result
-            $totalMinutes += abs($pmIn->diffInMinutes($pmOut));
+            
+            // Cap PM arrival to 1:00 PM to exclude lunch break
+            $onePM = $pmIn->copy()->setTime(13, 0, 0);
+            if ($pmIn->lessThan($onePM)) {
+                $pmIn = $onePM;
+            }
+            
+            if ($pmOut->greaterThan($pmIn)) {
+                $totalMinutes += abs($pmIn->diffInMinutes($pmOut));
+            }
         }
 
         return round($totalMinutes / 60, 2);
