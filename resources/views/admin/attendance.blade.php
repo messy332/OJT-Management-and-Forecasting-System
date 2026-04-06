@@ -78,7 +78,7 @@
             </form>
         </div>
 
-        {{-- <!-- Statistics Cards -->
+        <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
             <div class="bg-white p-4 rounded-lg shadow-sm">
                 <div class="flex items-center">
@@ -135,7 +135,7 @@
                     </div>
                 </div>
             </div>
-        </div> --}}
+        </div>
 
         <!-- Attendance Records Table -->
         <div class="flex items-center justify-between mb-6">
@@ -143,7 +143,7 @@
                 Latest Student Attendance
                 <span class="text-sm font-normal text-gray-500">({{ $attendanceRecords->total() }} students)</span>
             </h3>
-            {{-- <div class="flex items-center gap-3">
+            <div class="flex items-center gap-3">
                 <span class="text-sm font-medium text-gray-600">Sort by:</span>
                 <select onchange="updateSort(this.value)" 
                         class="px-4 py-2.5 bg-white border-2 border-gray-300 rounded-lg text-sm font-medium text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition appearance-none cursor-pointer hover:border-gray-400"
@@ -154,7 +154,7 @@
                     <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>
                     <option value="hours" {{ request('sort') == 'hours' ? 'selected' : '' }}>Hours</option>
                 </select>
-            </div> --}}
+            </div>
         </div>
 
         @if($attendanceRecords->count() > 0)
@@ -171,6 +171,9 @@
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status AM</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Afternoon</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status PM</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Daily Status</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Office</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                             </tr>
                         </thead>
@@ -249,6 +252,28 @@
                                         @else bg-gray-100 text-gray-800 @endif">
                                         {{ $record->pm_status }}
                                     </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm font-medium text-gray-900">{{ number_format($record->total_hours ?? 0, 1) }} hrs</div>
+                                    @if($record->supervisor_approved)
+                                        <div class="text-xs text-green-600">✓ Approved</div>
+                                    @else
+                                        <div class="text-xs text-yellow-600">⏳ Pending</div>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full
+                                        @if($record->daily_status == 'Present') bg-green-100 text-green-800
+                                        @elseif($record->daily_status == 'Late') bg-yellow-100 text-yellow-800
+                                        @elseif($record->daily_status == 'Absent') bg-red-100 text-red-800
+                                        @elseif($record->daily_status == 'Excused') bg-blue-100 text-blue-800
+                                        @else bg-gray-100 text-gray-800 @endif">
+                                        {{ $record->daily_status }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap">
+                                    <div class="text-sm text-gray-900">{{ $record->assigned_office ?? 'N/A' }}</div>
+                                    <div class="text-sm text-gray-500">{{ $record->supervisor_fname ?? 'N/A' }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     <div class="flex items-center space-x-2">

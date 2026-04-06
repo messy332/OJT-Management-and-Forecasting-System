@@ -5,24 +5,7 @@
     <div class="pt-4 pb-6 px-6">
       <!-- Search and Filter Bar -->
       <div class="mb-4">
-        <form method="GET" action="{{ route('admin.users') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <!-- Search Input -->
-            <div>
-                {{-- <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search Users</label> --}}
-                <div class="relative">
-                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                    <input type="text" 
-                           id="search" 
-                           name="search" 
-                           value="{{ request('search') }}" 
-                           placeholder="Search by name, email, or role..." 
-                           class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg bg-white placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-black focus:border-black hover:border-black">
-                </div>
-            </div>
+        <form method="GET" action="{{ route('admin.users') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
             <!-- Role Filter -->
             <div>
@@ -489,11 +472,9 @@
         }
         
         document.addEventListener('DOMContentLoaded', function() {
-            const searchInput = document.getElementById('search');
             const roleSelect = document.getElementById('role');
             const statusSelect = document.getElementById('status');
-            const form = searchInput.closest('form');
-            let searchTimeout;
+            const form = roleSelect.closest('form');
             
             // Auto-submit form when filters change
             roleSelect.addEventListener('change', function() {
@@ -503,35 +484,7 @@
             statusSelect.addEventListener('change', function() {
                 form.submit();
             });
-            
-            // Auto-search as user types (with delay)
-            searchInput.addEventListener('input', function() {
-                clearTimeout(searchTimeout);
-                searchTimeout = setTimeout(function() {
-                    form.submit();
-                }, 500); // Wait 500ms after user stops typing
-            });
-            
-            // Submit form immediately on Enter key
-            searchInput.addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    clearTimeout(searchTimeout);
-                    form.submit();
-                }
-            });
-            
-            // Clear search input with Escape key
-            searchInput.addEventListener('keydown', function(e) {
-                if (e.key === 'Escape' && !document.getElementById('addUserModal').classList.contains('hidden')) {
-                    return; // Let modal handle Escape
-                }
-                if (e.key === 'Escape') {
-                    this.value = '';
-                    clearTimeout(searchTimeout);
-                    form.submit();
-                }
-            });
         });
+
     </script>
 </x-app-layout>

@@ -35,15 +35,7 @@
 
     <!-- Search Bar and Filters -->
     <div class="mb-6">
-        <form method="GET" action="{{ route('admin.ojt.feedback') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div>
-                <input type="text" 
-                       name="search" 
-                       value="{{ request('search') }}" 
-                       placeholder="Search by student, office, or feedback..." 
-                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
-                       onchange="this.form.submit()">
-            </div>
+        <form method="GET" action="{{ route('admin.ojt.feedback') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
                 <select name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500" onchange="this.form.submit()">
                     <option value="">All Statuses</option>

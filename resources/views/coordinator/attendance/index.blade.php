@@ -22,17 +22,7 @@
         <!-- Filters -->
         <div class="mb-6">
             <form method="GET" action="{{ route('coordinator.attendance') }}">
-                <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-                    <!-- Search -->
-                    <div>
-                        <input type="text" 
-                               id="search" 
-                               name="search" 
-                               value="{{ request('search') }}"
-                               placeholder="Student name, ID, or office..."
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
-                    </div>
-
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <!-- Office Filter -->
                     <div>
                         <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">

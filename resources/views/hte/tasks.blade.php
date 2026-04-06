@@ -40,18 +40,7 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-2 xl:min-w-[420px]">
-                    <div>
-                        <label for="search" class="sr-only">Search</label>
-                        <input type="text"
-                               id="search"
-                               name="search"
-                               value="{{ request('search') }}"
-                               placeholder="Student name, ID, or email..."
-                               onkeypress="if(event.key === 'Enter') { document.getElementById('filterForm').submit(); }"
-                               class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                    </div>
-
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-1 xl:grid-cols-1 xl:min-w-[200px]">
                     <div>
                         <label for="office" class="sr-only">Office</label>
                         <select id="office"

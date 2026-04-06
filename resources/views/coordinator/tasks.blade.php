@@ -8,15 +8,7 @@
             <h1 class="text-2xl font-bold text-black mb-4">Task Management (View Only)</h1>
             
             <!-- Filters -->
-            <form method="GET" action="{{ route('coordinator.tasks') }}" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                    <input type="text" 
-                           id="search" 
-                           name="search" 
-                           value="{{ request('search') }}" 
-                           placeholder="Student name, ID, or email..."
-                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                </div>
+            <form method="GET" action="{{ route('coordinator.tasks') }}" class="grid grid-cols-1 md:grid-cols-1 gap-4">
                 <div>
                     <select id="office" 
                             name="office"
