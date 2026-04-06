@@ -1912,7 +1912,13 @@ class CoordinatorController extends Controller
             ->findOrFail($perId);
             
         $school = $personal->schoolInformation;
-        $ojt = $school && $school->ojtInfomation ? $school->ojtInfomation->sortByDesc('ojt_start_date')->first() : null;
+        $ojt = null;
+        if ($school) {
+            $ojt = OjtInfomation::where('school_id', $school->school_id)
+                ->where('coordinator_fname', $coordinatorName)
+                ->orderByDesc('ojt_start_date')
+                ->first();
+        }
         
         // Get HTE Admins for assignment
         $hteAdmins = User::whereHas('role', function($q) {
@@ -1959,13 +1965,15 @@ class CoordinatorController extends Controller
             'assigned_office' => 'nullable|string|max:40',
             'assigned_office_other' => 'nullable|string|max:40|required_if:assigned_office,Other',
             'required_ojt_hours' => 'nullable|integer|min:0',
-            'ojt_start_date' => 'nullable|date|after_or_equal:today',
+            'ojt_start_date' => 'nullable|date',
             'ojt_end_date' => 'nullable|date|after_or_equal:ojt_start_date',
             'ojt_status' => 'nullable|string|in:Pending,Ongoing,Completed',
             'supervisor_fname' => 'nullable|string|max:64',
             'coordinator_fname' => 'nullable|string|max:64',
             'coordinator_contact_number' => 'nullable|string|max:25',
             'skills_specialization' => 'nullable|string|max:40',
+            'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
+            'ojt_id' => 'nullable|integer',
         ]);
 
         // Update personal info
@@ -1997,13 +2005,18 @@ class CoordinatorController extends Controller
             ]);
 
             // Update OJT info
-            $ojt = OjtInfomation::where('school_id', $school->school_id)
+            $ojtQuery = OjtInfomation::where('school_id', $school->school_id)
                 ->where('coordinator_fname', $coordinatorName)
-                ->orderByDesc('ojt_start_date')
-                ->first();
+                ->orderByDesc('ojt_start_date');
+
+            if (!empty($validated['ojt_id'])) {
+                $ojtQuery->where('ojt_id', $validated['ojt_id']);
+            }
+
+            $ojt = $ojtQuery->first();
                 
             if ($ojt) {
-                $ojt->update([
+                $ojtUpdateData = [
                     'assigned_office' => ($validated['assigned_office'] === 'Other')
                         ? ($validated['assigned_office_other'] ?? $ojt->assigned_office)
                         : ($validated['assigned_office'] ?? $ojt->assigned_office),
@@ -2015,7 +2028,15 @@ class CoordinatorController extends Controller
                     'coordinator_contact_number' => $validated['coordinator_contact_number'] ?? $ojt->coordinator_contact_number,
                     'skills_specialization' => $validated['skills_specialization'] ?? $ojt->skills_specialization,
                     'ojt_status' => $validated['ojt_status'] ?? $ojt->ojt_status,
-                ]);
+                ];
+
+                if ($request->hasFile('memo_attachment')) {
+                    $memoAttachment = $this->storeMemoAttachment($request->file('memo_attachment'), $ojt->memo_attachment_path);
+                    $ojtUpdateData['memo_attachment_path'] = $memoAttachment['path'];
+                    $ojtUpdateData['memo_attachment_name'] = $memoAttachment['name'];
+                }
+
+                $ojt->update($ojtUpdateData);
             }
         }
 

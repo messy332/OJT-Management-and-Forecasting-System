@@ -11,6 +11,19 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
+        <style>
+            /* Hide browser-native password reveal controls so custom toggle buttons do not duplicate icons. */
+            input[type="password"]::-ms-reveal,
+            input[type="password"]::-ms-clear {
+                display: none;
+            }
+
+            input[type="password"]::-webkit-credentials-auto-fill-button {
+                visibility: hidden;
+                display: none !important;
+                pointer-events: none;
+            }
+        </style>
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center">
         <?php echo e($slot); ?>

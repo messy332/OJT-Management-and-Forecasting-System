@@ -40,9 +40,12 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 </style>
-        <form id="edit-student-form" method="POST" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.update', $personal->per_id) : route('students.update', $personal->per_id) }}" class="space-y-8" enctype="multipart/form-data">
+        <form id="edit-student-form" method="POST" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.personal.update', $personal->per_id) : route('students.update', $personal->per_id) }}" class="space-y-8" enctype="multipart/form-data">
           @csrf
           @method('PUT')
+          @if(request()->routeIs('coordinator.*') && optional($ojt)->ojt_id)
+            <input type="hidden" name="ojt_id" value="{{ $ojt->ojt_id }}">
+          @endif
 
           <div id="section-personal">
             <h3 class="text-lg font-semibold mb-3">Personal Information</h3>
@@ -562,7 +565,8 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 function validateEditForm() {
-    const form = document.querySelector('form[action*="students.update"]');
+    const form = document.getElementById('edit-student-form');
+    if (!form) return true;
     const requiredFields = form.querySelectorAll('input[required], select[required]');
     let isValid = true;
     
