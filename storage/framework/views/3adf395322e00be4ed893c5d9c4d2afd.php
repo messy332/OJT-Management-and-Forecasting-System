@@ -487,7 +487,7 @@
             (Auth::user()->isSuperAdmin() && (request()->routeIs('admin.*') || request()->routeIs('students.*'))) ||
             (Auth::user()->isHteAdmin() && (request()->routeIs('hte.*') || request()->routeIs('students.*'))) ||
             (Auth::user()->isCoordinator() && request()->routeIs('coordinator.*')) ||
-            (Auth::user()->isSupervisor() && request()->routeIs('supervisor.*')) ||
+            (Auth::user()->isSupervisor() && (request()->routeIs('supervisor.*') || request()->routeIs('students.*'))) ||
             (Auth::user()->isOjtStudent() && request()->routeIs('ojt.*'))
         ): ?>
             <div class="px-4 sm:px-6 lg:px-8 mb-4">

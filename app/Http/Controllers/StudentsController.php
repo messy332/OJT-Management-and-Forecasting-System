@@ -315,6 +315,10 @@ class StudentsController extends Controller
      */
     public function personalCreate()
     {
+        if (auth()->user()->isSupervisor()) {
+            abort(403, 'Supervisors are not allowed to add students.');
+        }
+
         return view('students.personal_create');
     }
 
@@ -556,6 +560,10 @@ class StudentsController extends Controller
 
     public function personalStore(Request $request)
     {
+        if (auth()->user()->isSupervisor()) {
+            abort(403, 'Supervisors are not allowed to add students.');
+        }
+
         \Log::info('Student Creation Attempt', [
             'user_id' => auth()->id(),
             'role' => auth()->user()->role->slug ?? 'unknown',
