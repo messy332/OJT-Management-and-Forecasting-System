@@ -2214,9 +2214,10 @@ class CoordinatorController extends Controller
     {
         $coordinatorName = Auth::user()->name;
 
-        // Get normalized office names where this coordinator has assigned students.
-        // Use trimmed/case-insensitive matching to avoid missing records due to data casing/spaces.
-        $assignedOfficeNames = OjtInfomation::whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))])
+        $coordinatorOjtQuery = OjtInfomation::whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
+
+        // 1) Direct office assignment on coordinator's students.
+        $assignedOfficeNames = (clone $coordinatorOjtQuery)
             ->whereNotNull('assigned_office')
             ->where('assigned_office', '!=', '')
             ->pluck('assigned_office')
@@ -2230,14 +2231,52 @@ class CoordinatorController extends Controller
             ->unique()
             ->values();
 
-        // Get only offices that have this coordinator's students
+        // 2) HTE Admins handling coordinator's students.
+        $hteAdminNames = (clone $coordinatorOjtQuery)
+            ->whereNotNull('hte_admin_fname')
+            ->where('hte_admin_fname', '!=', '')
+            ->pluck('hte_admin_fname')
+            ->map(fn ($name) => strtolower(trim((string) $name)))
+            ->filter()
+            ->unique()
+            ->values();
+
+        // 3) Supervisors handling coordinator's students (stored in company_institution/supervisor field).
+        $supervisorNames = (clone $coordinatorOjtQuery)
+            ->whereNotNull('company_institution')
+            ->where('company_institution', '!=', '')
+            ->where('company_institution', '!=', 'To be assigned by HTE')
+            ->pluck('company_institution')
+            ->map(fn ($name) => strtolower(trim((string) $name)))
+            ->filter()
+            ->unique()
+            ->values();
+
         $offices = Office::with('supervisor')
-            ->withCount('students')
-            ->when(
-                $assignedOfficeNames->isNotEmpty(),
-                fn ($query) => $query->whereIn(DB::raw('LOWER(TRIM(name))'), $assignedOfficeNames->all()),
-                fn ($query) => $query->whereRaw('1 = 0')
-            );
+            ->withCount('students');
+
+        // Scope coordinator office view to offices connected to their students:
+        // by assigned office name, by HTE admin owner, or by supervisor assignment.
+        if ($assignedOfficeNames->isNotEmpty() || $hteAdminNames->isNotEmpty() || $supervisorNames->isNotEmpty()) {
+            $offices->where(function ($query) use ($assignedOfficeNames, $hteAdminNames, $supervisorNames) {
+                if ($assignedOfficeNames->isNotEmpty()) {
+                    $query->orWhereIn(DB::raw('LOWER(TRIM(name))'), $assignedOfficeNames->all());
+                }
+
+                if ($hteAdminNames->isNotEmpty()) {
+                    $query->orWhereHas('createdByHteAdmin', function ($hteQuery) use ($hteAdminNames) {
+                        $hteQuery->whereIn(DB::raw('LOWER(TRIM(name))'), $hteAdminNames->all());
+                    });
+                }
+
+                if ($supervisorNames->isNotEmpty()) {
+                    $query->orWhereIn(DB::raw('LOWER(TRIM(supervisor_name))'), $supervisorNames->all())
+                        ->orWhereHas('supervisor', function ($supervisorQuery) use ($supervisorNames) {
+                            $supervisorQuery->whereIn(DB::raw('LOWER(TRIM(name))'), $supervisorNames->all());
+                        });
+                }
+            });
+        }
 
         if ($request->filled('status')) {
             $offices->where('status', $request->status);
