@@ -7,7 +7,6 @@
         <!-- Header -->
         <div class="flex items-center justify-between mb-6">
             <div>
-                <h1 class="text-2xl font-bold text-gray-900">Student Profile</h1>
                 <p class="text-sm text-gray-500 mt-1">Generated: {{ now()->format('Y-m-d H:i:s') }}</p>
             </div>
             <a href="{{ route('ojt.profile.edit') }}"
@@ -37,23 +36,20 @@
             </div>
         @endif
 
-        <!-- Student Identity Banner -->
-        <div class="bg-white border border-black px-6 py-5 mb-6 flex items-center gap-5">
-            <div class="w-14 h-14 bg-gray-100 border border-gray-200 rounded-full flex items-center justify-center text-gray-600 text-xl font-bold shrink-0">
-                {{ strtoupper(substr($student->fname ?? 'S', 0, 1)) }}
-            </div>
-            <div>
-                <p class="text-lg font-bold text-gray-900">{{ $student->fname ?? '' }} {{ $student->lname ?? '' }}</p>
-                <p class="text-gray-500 text-sm">{{ $student->student_id ?? 'N/A' }}</p>
-            </div>
-        </div>
-
         <!-- Unified Profile Table -->
         <div class="bg-white border border-black overflow-hidden">
             <table class="w-full text-sm border-collapse bg-white">
                 <tbody>
                     <tr>
                         <td colspan="2" class="px-5 py-3 font-semibold text-gray-800 border border-black bg-white">Personal Information</td>
+                    </tr>
+                    <tr>
+                        <td class="px-5 py-3 w-1/3 text-gray-500 font-medium border border-black bg-white">Student Name</td>
+                        <td class="px-5 py-3 text-gray-900 border border-black bg-white">{{ trim(($student->fname ?? '') . ' ' . ($student->lname ?? '')) ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="px-5 py-3 text-gray-500 font-medium border border-black bg-white">Student ID Number</td>
+                        <td class="px-5 py-3 text-gray-900 border border-black bg-white">{{ $student->student_id ?? 'N/A' }}</td>
                     </tr>
                     <tr>
                         <td class="px-5 py-3 w-1/3 text-gray-500 font-medium border border-black bg-white">Date of Birth</td>
