@@ -138,6 +138,28 @@
                                     <span>Attendance Records</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.student-supervisor.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.student-supervisor.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
+                                    </svg>
+                                    <span>Supervisor Feedback</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.supervisor-student.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.supervisor-student.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
+                                    </svg>
+                                    <span>Student Performance</span>
+                                </a>
+                            </li>
 
                         <?php elseif(Auth::user()->isHteAdmin()): ?>
                             <!-- HTE Admin Navigation -->
@@ -229,6 +251,28 @@
                                     <span>Attendance Records</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.student-supervisor.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.student-supervisor.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
+                                    </svg>
+                                    <span>Supervisor Feedback</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.supervisor-student.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.supervisor-student.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
+                                    </svg>
+                                    <span>Student Performance</span>
+                                </a>
+                            </li>
                         <?php elseif(Auth::user()->isCoordinator()): ?>
 
                         <!-- Coordinator Navigation -->
@@ -309,6 +353,28 @@
                                             d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
                                     </svg>
                                     <span>Attendance Records</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.student-supervisor.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.student-supervisor.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
+                                    </svg>
+                                    <span>Supervisor Feedback</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.supervisor-student.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.supervisor-student.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
+                                    </svg>
+                                    <span>Student Performance</span>
                                 </a>
                             </li>
                         <?php elseif(Auth::user()->isSupervisor()): ?>
@@ -393,6 +459,28 @@
                                     <span>Attendance Records</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.student-supervisor.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.student-supervisor.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
+                                    </svg>
+                                    <span>Supervisor Feedback</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.supervisor-student.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.supervisor-student.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
+                                    </svg>
+                                    <span>Student Performance</span>
+                                </a>
+                            </li>
                         <?php elseif(Auth::user()->isOjtStudent()): ?>
 
                         <!-- OJT Student Navigation -->
@@ -435,6 +523,28 @@
                                             d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
                                     </svg>
                                     <span>Attendance Records</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.student-supervisor.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.student-supervisor.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
+                                    </svg>
+                                    <span>Supervisor Feedback</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="<?php echo e(route('evaluations.supervisor-student.index')); ?>"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('evaluations.supervisor-student.*') ? 'bg-slate-200' : ''); ?>">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
+                                    </svg>
+                                    <span>Student Performance</span>
                                 </a>
                             </li>
 
@@ -484,11 +594,11 @@
         ?>
 
         <?php if(
-            (Auth::user()->isSuperAdmin() && (request()->routeIs('admin.*') || request()->routeIs('students.*'))) ||
-            (Auth::user()->isHteAdmin() && (request()->routeIs('hte.*') || request()->routeIs('students.*'))) ||
-            (Auth::user()->isCoordinator() && request()->routeIs('coordinator.*')) ||
-            (Auth::user()->isSupervisor() && (request()->routeIs('supervisor.*') || request()->routeIs('students.*'))) ||
-            (Auth::user()->isOjtStudent() && request()->routeIs('ojt.*'))
+            (Auth::user()->isSuperAdmin() && (request()->routeIs('admin.*') || request()->routeIs('students.*') || request()->routeIs('evaluations.*'))) ||
+            (Auth::user()->isHteAdmin() && (request()->routeIs('hte.*') || request()->routeIs('students.*') || request()->routeIs('evaluations.*'))) ||
+            (Auth::user()->isCoordinator() && (request()->routeIs('coordinator.*') || request()->routeIs('evaluations.*'))) ||
+            (Auth::user()->isSupervisor() && (request()->routeIs('supervisor.*') || request()->routeIs('students.*') || request()->routeIs('evaluations.*'))) ||
+            (Auth::user()->isOjtStudent() && (request()->routeIs('ojt.*') || request()->routeIs('evaluations.*')))
         ): ?>
             <div class="px-4 sm:px-6 lg:px-8 mb-4">
                 <div>

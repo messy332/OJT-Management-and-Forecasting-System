@@ -1,0 +1,81 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="py-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between mb-5">
+            <h2 class="text-2xl font-bold text-gray-900">Student Performance (View)</h2>
+            <a href="{{ route('evaluations.supervisor-student.index') }}" class="text-sm text-blue-600 hover:text-blue-800">Back to list</a>
+        </div>
+
+        <div class="bg-white border border-black overflow-hidden">
+            <table class="w-full border-collapse text-sm">
+                <tbody>
+                    <tr>
+                        <td colspan="4" class="border border-black px-4 py-3 font-semibold bg-white">A. Trainee Information</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium w-1/4">Student ID</td>
+                        <td class="border border-black px-4 py-2 w-1/4">{{ $form->student_id }}</td>
+                        <td class="border border-black px-4 py-2 font-medium w-1/4">Name</td>
+                        <td class="border border-black px-4 py-2 w-1/4">{{ $form->student_name }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Course/Year</td>
+                        <td class="border border-black px-4 py-2">{{ $form->course_year ?: 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Semester</td>
+                        <td class="border border-black px-4 py-2">{{ $form->semester ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Company</td>
+                        <td class="border border-black px-4 py-2">{{ $form->company_name ?: 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Address</td>
+                        <td class="border border-black px-4 py-2">{{ $form->company_address ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Hours</td>
+                        <td class="border border-black px-4 py-2">{{ $form->training_hours ?: 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Date</td>
+                        <td class="border border-black px-4 py-2">{{ $form->evaluation_date?->format('Y-m-d') ?: 'N/A' }}</td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="4" class="border border-black px-4 py-3 font-semibold bg-white">B. Performance Rating</td>
+                    </tr>
+                    @foreach($criteria as $key => $label)
+                        <tr>
+                            <td colspan="3" class="border border-black px-4 py-2">{{ $label }}</td>
+                            <td class="border border-black px-4 py-2 font-semibold">{{ $form->ratings[$key] ?? '-' }}</td>
+                        </tr>
+                    @endforeach
+                    <tr>
+                        <td colspan="3" class="border border-black px-4 py-2 font-semibold text-right">Total Points</td>
+                        <td class="border border-black px-4 py-2 font-bold">{{ $form->total_points ?? 0 }}</td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="4" class="border border-black px-4 py-3 font-semibold bg-white">C. Assessment</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Strengths</td>
+                        <td colspan="3" class="border border-black px-4 py-2">{{ $form->strengths ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Weaknesses</td>
+                        <td colspan="3" class="border border-black px-4 py-2">{{ $form->weaknesses ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Comments/Suggestions</td>
+                        <td colspan="3" class="border border-black px-4 py-2">{{ $form->comments_suggestions ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Rated By</td>
+                        <td colspan="3" class="border border-black px-4 py-2">{{ $form->rated_by_name ?: 'N/A' }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@endsection
+

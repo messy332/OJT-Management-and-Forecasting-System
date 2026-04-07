@@ -8,6 +8,7 @@ use App\Http\Controllers\SupervisorController;
 use App\Http\Controllers\CoordinatorController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\ScannerController;
+use App\Http\Controllers\EvaluationFormController;
 // use App\Http\Controllers\EvaluationController; // TEMPORARILY DISABLED - COMING SOON
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DashboardController;
@@ -83,6 +84,30 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     Route::get('/reports/profile/{perId}', [\App\Http\Controllers\ReportController::class, 'profile'])->name('reports.profile');
     Route::get('/reports/ojt/{perId}', [\App\Http\Controllers\ReportController::class, 'ojt'])->name('reports.ojt');
     Route::get('/reports/overview/{perId}', [\App\Http\Controllers\ReportController::class, 'overview'])->name('reports.overview');
+
+    // Evaluation Forms System
+    Route::prefix('evaluations')->name('evaluations.')->group(function () {
+        // Student -> Supervisor Evaluation Form
+        Route::get('/student-supervisor', [EvaluationFormController::class, 'studentSupervisorIndex'])->name('student-supervisor.index');
+        Route::get('/student-supervisor/create', [EvaluationFormController::class, 'studentSupervisorCreate'])->name('student-supervisor.create');
+        Route::post('/student-supervisor', [EvaluationFormController::class, 'studentSupervisorStore'])->name('student-supervisor.store');
+        Route::get('/student-supervisor/{evaluation}', [EvaluationFormController::class, 'studentSupervisorShow'])->name('student-supervisor.show');
+        Route::get('/student-supervisor/{evaluation}/edit', [EvaluationFormController::class, 'studentSupervisorEdit'])->name('student-supervisor.edit');
+        Route::put('/student-supervisor/{evaluation}', [EvaluationFormController::class, 'studentSupervisorUpdate'])->name('student-supervisor.update');
+        Route::delete('/student-supervisor/{evaluation}', [EvaluationFormController::class, 'studentSupervisorDestroy'])->name('student-supervisor.destroy');
+
+        // Compatibility alias used by existing controller redirect
+        Route::get('/create', [EvaluationFormController::class, 'studentSupervisorCreate'])->name('create');
+
+        // Supervisor -> Student Evaluation Form
+        Route::get('/supervisor-student', [EvaluationFormController::class, 'supervisorStudentIndex'])->name('supervisor-student.index');
+        Route::get('/supervisor-student/create', [EvaluationFormController::class, 'supervisorStudentCreate'])->name('supervisor-student.create');
+        Route::post('/supervisor-student', [EvaluationFormController::class, 'supervisorStudentStore'])->name('supervisor-student.store');
+        Route::get('/supervisor-student/{evaluation}', [EvaluationFormController::class, 'supervisorStudentShow'])->name('supervisor-student.show');
+        Route::get('/supervisor-student/{evaluation}/edit', [EvaluationFormController::class, 'supervisorStudentEdit'])->name('supervisor-student.edit');
+        Route::put('/supervisor-student/{evaluation}', [EvaluationFormController::class, 'supervisorStudentUpdate'])->name('supervisor-student.update');
+        Route::delete('/supervisor-student/{evaluation}', [EvaluationFormController::class, 'supervisorStudentDestroy'])->name('supervisor-student.destroy');
+    });
 });
 // Super Admin Routes
 Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-change'])->group(function () {
