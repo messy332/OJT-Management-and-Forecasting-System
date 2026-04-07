@@ -5,69 +5,73 @@
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
         <!-- Header -->
         <div class="mb-6">
-            <div class="flex items-center">
+            <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
                     <svg class="w-8 h-8 text-gray-800" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
                     </svg>
                     <h2 class="text-2xl font-bold text-gray-900">My Attendance Records</h2>
                 </div>
+                <a href="{{ route('ojt.attendance.print') }}"
+                   class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors duration-200">
+                    Print DR
+                </a>
             </div>
         </div>
 
         <!-- Statistics Cards -->
         <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-blue-500">
+            <div class="bg-transparent p-6 rounded-lg shadow-sm border border-gray-200">
                 <div class="flex items-start">
                     <svg class="w-10 h-10 text-blue-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-blue-600 font-medium">Total Days</p>
+                        <p class="text-sm text-gray-700 font-medium">Total Days</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['total_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-green-500">
+            <div class="bg-transparent p-6 rounded-lg shadow-sm border border-gray-200">
                 <div class="flex items-start">
                     <svg class="w-10 h-10 text-green-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-green-600 font-medium">Present</p>
+                        <p class="text-sm text-gray-700 font-medium">Present</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['present_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-yellow-500">
+            <div class="bg-transparent p-6 rounded-lg shadow-sm border border-gray-200">
                 <div class="flex items-start">
                     <svg class="w-10 h-10 text-yellow-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-yellow-600 font-medium">Late</p>
+                        <p class="text-sm text-gray-700 font-medium">Late</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['late_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-red-500">
+            <div class="bg-transparent p-6 rounded-lg shadow-sm border border-gray-200">
                 <div class="flex items-start">
                     <svg class="w-10 h-10 text-red-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-red-600 font-medium">Absent</p>
+                        <p class="text-sm text-gray-700 font-medium">Absent</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ $summary['absent_days'] }}</p>
                     </div>
                 </div>
             </div>
-            <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-500">
+            <div class="bg-transparent p-6 rounded-lg shadow-sm border border-gray-200">
                 <div class="flex items-start">
                     <svg class="w-10 h-10 text-purple-600 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
                     <div>
-                        <p class="text-sm text-purple-600 font-medium">Total Hours</p>
+                        <p class="text-sm text-gray-700 font-medium">Total Hours</p>
                         <p class="text-3xl font-bold text-gray-900 mt-1">{{ number_format($summary['total_hours'], 1) }}</p>
                     </div>
                 </div>
@@ -82,7 +86,7 @@
                 @if($weeklyData->count() > 0)
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
-                        <thead class="bg-gray-50">
+                        <thead class="bg-transparent">
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Week</th>
                                 <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Present</th>
@@ -94,7 +98,7 @@
                                 <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Total Hours</th>
                             </tr>
                         </thead>
-                        <tbody class="bg-white divide-y divide-gray-200">
+                        <tbody class="bg-transparent divide-y divide-gray-200">
                             @foreach($weeklyData as $week)
                             <tr class="hover:bg-gray-50">
                                 <td class="px-6 py-4 whitespace-nowrap">
@@ -102,32 +106,32 @@
                                     <div class="text-sm text-gray-500">{{ $week['week_start'] }} - {{ $week['week_end'] }}</div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold text-black">
                                         {{ $week['present'] }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold text-black">
                                         {{ $week['late'] }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold text-black">
                                         {{ $week['absent'] }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-orange-100 text-orange-800">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold text-black">
                                         {{ $week['undertime'] }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold text-black">
                                         {{ $week['missed_time_in'] }}
                                     </span>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-center">
-                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full bg-indigo-100 text-indigo-800">
+                                    <span class="px-2 py-1 inline-flex text-xs leading-5 font-semibold text-black">
                                         {{ $week['missed_time_out'] }}
                                     </span>
                                 </td>

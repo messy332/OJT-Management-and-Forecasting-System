@@ -27,6 +27,7 @@
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deadline</th>
                             <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
                         </tr>
                     </thead>
                     <tbody class="bg-white divide-y divide-gray-200">
@@ -48,6 +49,7 @@
                                     <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full
                                         @if($task->status == 'Completed') bg-green-100 text-green-800
                                         @elseif($task->status == 'In Progress') bg-blue-100 text-blue-800
+                                        @elseif($task->status == 'Submitted') bg-indigo-100 text-indigo-800
                                         @else bg-gray-100 text-gray-800 @endif">
                                         {{ $task->status }}
                                     </span>
@@ -61,15 +63,47 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
                                     @if($task->status == 'Completed')
-                                        <span class="text-green-600 font-semibold">✓ Completed</span>
+                                        <span class="text-green-600 font-semibold">Completed</span>
+                                    @elseif($task->status == 'Submitted')
+                                        <span class="text-blue-600 font-semibold">Submitted for Review</span>
                                     @else
                                         <span class="text-gray-500">In Progress</span>
+                                    @endif
+                                </td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                    @php
+                                        $deadlineOpen = !$task->deadline || now()->lessThanOrEqualTo(\Carbon\Carbon::parse($task->deadline));
+                                    @endphp
+
+                                    @if($task->status === 'Completed')
+                                        <span class="text-gray-400">-</span>
+                                    @elseif($task->status === 'Submitted' && $deadlineOpen)
+                                        <form method="POST" action="{{ route('ojt.tasks.update', $task->getKey()) }}" class="task-toggle-form" data-confirm-message="Mark this task as Un Done?" data-confirm-title="Reopen Task">
+                                            @csrf
+                                            <input type="hidden" name="status" value="In Progress">
+                                            <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-semibold rounded hover:bg-gray-700 transition-colors">
+                                                Un Done
+                                            </button>
+                                        </form>
+                                    @elseif($task->status === 'Submitted')
+                                        <span class="text-gray-400">Locked</span>
+                                    @elseif($deadlineOpen)
+                                        <form method="POST" action="{{ route('ojt.tasks.update', $task->getKey()) }}" class="task-toggle-form" data-confirm-message="Mark this task as Done and submit for review?" data-confirm-title="Submit Task">
+                                            @csrf
+                                            <input type="hidden" name="status" value="Submitted">
+                                            <input type="hidden" name="student_notes" value="Task completed by student.">
+                                            <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-green-600 text-white text-xs font-semibold rounded hover:bg-green-700 transition-colors">
+                                                Done
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="text-gray-400">Locked</span>
                                     @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-6 py-12 text-center text-gray-500">
+                                <td colspan="6" class="px-6 py-12 text-center text-gray-500">
                                     <div class="flex flex-col items-center">
                                         <svg class="h-12 w-12 text-gray-400 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -86,4 +120,22 @@
         </div>
     </div>
 </div>
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.task-toggle-form').forEach(function (form) {
+        form.addEventListener('submit', async function (event) {
+            event.preventDefault();
+            const message = form.dataset.confirmMessage || 'Confirm action?';
+            const title = form.dataset.confirmTitle || 'Confirm';
+            const confirmed = await _popup.confirm(message, title);
+            if (confirmed) {
+                form.submit();
+            }
+        });
+    });
+});
+</script>
+@endpush
 @endsection

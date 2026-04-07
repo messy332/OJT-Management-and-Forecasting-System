@@ -1400,6 +1400,11 @@ class StudentsController extends Controller
         // Find the task and ensure it belongs to this student
         $task = Task::forStudent($student->student_id)->findOrFail($taskId);
 
+        // Block status updates once deadline has passed
+        if ($task->deadline && now()->gt(\Carbon\Carbon::parse($task->deadline))) {
+            return redirect()->back()->with('error', 'Task can no longer be updated because the deadline has passed.');
+        }
+
         $updateData = ['status' => $validated['status']];
 
         if (!empty($validated['student_notes'])) {
@@ -2057,6 +2062,11 @@ class StudentsController extends Controller
 
         // Find the task and ensure it belongs to this student
         $task = Task::forStudent($student->student_id)->findOrFail($taskId);
+
+        // Block completion once deadline has passed
+        if ($task->deadline && now()->gt(\Carbon\Carbon::parse($task->deadline))) {
+            return redirect()->back()->with('error', 'Task can no longer be submitted because the deadline has passed.');
+        }
 
         $task->update([
             'status' => 'Submitted',

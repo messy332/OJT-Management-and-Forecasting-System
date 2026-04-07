@@ -650,8 +650,6 @@
         })();
     </script>
 
-    @stack('scripts')
-
 <!-- Global Popup System -->
 <div id="popupOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-[9999] hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform transition-all">
@@ -729,7 +727,39 @@ const _popup = {
 document.getElementById('popupOverlay').addEventListener('click', function(e) {
     if (e.target === this) _popup.close();
 });
+
+// Global flash messages via popup
+document.addEventListener('DOMContentLoaded', function () {
+    const flash = {
+        success: @json(session('success')),
+        error: @json(session('error')),
+        warning: @json(session('warning')),
+        info: @json(session('info')),
+        status: @json(session('status'))
+    };
+
+    if (flash.success) {
+        _popup.alert(flash.success, 'success');
+        return;
+    }
+    if (flash.error) {
+        _popup.alert(flash.error, 'error');
+        return;
+    }
+    if (flash.warning) {
+        _popup.alert(flash.warning, 'warning');
+        return;
+    }
+    if (flash.info) {
+        _popup.alert(flash.info, 'info');
+        return;
+    }
+    if (flash.status) {
+        _popup.alert(flash.status, 'info');
+    }
+});
 </script>
+    @stack('scripts')
 </body>
 
 </html>
