@@ -416,8 +416,8 @@
                                 <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Reports &amp; Monitoring</div>
                             </li>
                             <li>
-                                <a href="{{ route('ojt.attendance') }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('ojt.attendance*') ? 'bg-slate-200' : '' }}">
+                                <a href="{{ route('ojt.tasks') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('ojt.tasks*') ? 'bg-slate-200' : '' }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
@@ -427,8 +427,8 @@
                                 </a>
                             </li>
                             <li>
-                                <a href="{{ route('ojt.tasks') }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('ojt.tasks*') ? 'bg-slate-200' : '' }}">
+                                <a href="{{ route('ojt.attendance') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('ojt.attendance*') ? 'bg-slate-200' : '' }}">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
                                         <path stroke-linecap="round" stroke-linejoin="round"
