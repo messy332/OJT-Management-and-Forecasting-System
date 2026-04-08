@@ -148,6 +148,14 @@ class ScannerController extends Controller
             return view('admin.scanner', ['apiBase' => '/admin/scanner']);
         }
 
+        if ($user->isCoordinator()) {
+            return view('scanner', ['apiBase' => '/coordinator/scanner']);
+        }
+
+        if ($user->isHteAdmin()) {
+            return view('scanner', ['apiBase' => '/hte/scanner']);
+        }
+
         return view('scanner', ['apiBase' => '/scanner']);
     }
 
@@ -176,7 +184,7 @@ class ScannerController extends Controller
             $user = auth()->user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
-            if (!$user->isSuperAdmin() && $assignedOffice) {
+            if ($user->isSupervisor() && $assignedOffice) {
                 $supervisorOffice = $this->getSupervisorOffice($user);
                 if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
                     return response()->json([
@@ -237,7 +245,7 @@ class ScannerController extends Controller
             $user = auth()->user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
-            if (!$user->isSuperAdmin() && $assignedOffice) {
+            if ($user->isSupervisor() && $assignedOffice) {
                 $supervisorOffice = $this->getSupervisorOffice($user);
                 if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
                     return response()->json(['error' => "Student is assigned to {$assignedOffice}, not your office"], 403);
@@ -321,7 +329,7 @@ class ScannerController extends Controller
             $user = auth()->user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
-            if (!$user->isSuperAdmin() && $assignedOffice) {
+            if ($user->isSupervisor() && $assignedOffice) {
                 $supervisorOffice = $this->getSupervisorOffice($user);
                 if (strtolower($assignedOffice) !== strtolower($supervisorOffice)) {
                     return response()->json(['error' => "Student is assigned to {$assignedOffice}, not your office"], 403);

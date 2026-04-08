@@ -14,6 +14,7 @@ Each form uses a table layout and is divided into row sections:
 1. `A` row section: Trainee/Student information
 2. `B` row section: Rating criteria (`1` to `5`)
 3. `C` row section: Comments/assessment fields
+4. `Part II / Part III` coordinator section (Supervisor -> Student only, edit phase)
 
 ## 2. Row-by-Row Structure
 
@@ -52,6 +53,14 @@ Each form uses a table layout and is divided into row sections:
    - `weaknesses`
    - `comments_suggestions`
    - `rated_by_name`
+4. Part `II / III` (Coordinator/Director section):
+   - visible in form for `Coordinator` and `Super Admin`
+   - `coord_school_year`
+   - `coord_in_plant_percentage`
+   - `coord_requirements_percentage`
+   - `coord_total_percentage` (auto-computed)
+   - `coord_final_grade`
+   - `coord_rater_name`
 
 ## 3. Routes
 
@@ -91,8 +100,15 @@ Important responsibilities:
 1. Supervisor: `CRUD` (own records)
 2. Student: `View` (own records)
 3. HTE Admin: `View`
-4. Coordinator: `View`
+4. Coordinator: `View + Edit coordinator section only`
 5. Super Admin: `CRUD` (all records)
+
+Coordinator workflow:
+
+1. Supervisor submits evaluation first.
+2. Coordinator opens the same record via `Edit`.
+3. Supervisor fields are read-only in coordinator edit mode.
+4. Coordinator can update only Part II / Part III fields.
 
 ## 6. Models
 
@@ -114,6 +130,15 @@ Created to match form rows and fields:
 Reference SQL:
 
 - `database/sql/supabase_evaluation_tables.sql`
+
+Required coordinator columns in `supervisor_student_evaluations`:
+
+1. `coord_school_year`
+2. `coord_in_plant_percentage`
+3. `coord_requirements_percentage`
+4. `coord_total_percentage`
+5. `coord_final_grade`
+6. `coord_rater_name`
 
 ## 8. List and Show Pages
 

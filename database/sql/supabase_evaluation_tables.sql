@@ -46,6 +46,12 @@ create table if not exists public.supervisor_student_evaluations (
     rated_by_name varchar(255),
     evaluator_user_id bigint,
     status varchar(255) not null default 'submitted',
+    coord_school_year varchar(50),
+    coord_in_plant_percentage numeric(5,2),
+    coord_requirements_percentage numeric(5,2),
+    coord_total_percentage numeric(5,2),
+    coord_final_grade varchar(100),
+    coord_rater_name varchar(255),
     created_at timestamp(0) without time zone,
     updated_at timestamp(0) without time zone
 );
@@ -55,6 +61,15 @@ create index if not exists supervisor_student_evaluations_student_id_index
 
 create index if not exists supervisor_student_evaluations_evaluator_user_id_index
     on public.supervisor_student_evaluations (evaluator_user_id);
+
+-- For existing tables, add coordinator section columns safely
+alter table public.supervisor_student_evaluations
+    add column if not exists coord_school_year varchar(50),
+    add column if not exists coord_in_plant_percentage numeric(5,2),
+    add column if not exists coord_requirements_percentage numeric(5,2),
+    add column if not exists coord_total_percentage numeric(5,2),
+    add column if not exists coord_final_grade varchar(100),
+    add column if not exists coord_rater_name varchar(255);
 
 -- Optional relationships (foreign keys)
 -- Run this section after tables exist.

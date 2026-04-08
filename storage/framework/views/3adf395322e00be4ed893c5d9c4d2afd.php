@@ -323,7 +323,7 @@
                                 <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Reports &amp; Monitoring</div>
                             </li>
                             <li>
-                                <a href="<?php echo e(route('coordinator.scanner') ?? '#'); ?>"
+                                <a href="<?php echo e(\Illuminate\Support\Facades\Route::has('coordinator.scanner') ? route('coordinator.scanner') : '#'); ?>"
                                     class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 <?php echo e(request()->routeIs('coordinator.scanner*') ? 'bg-slate-200' : ''); ?>">
                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                                         stroke-width="1.5" stroke="currentColor" class="w-5 h-5">

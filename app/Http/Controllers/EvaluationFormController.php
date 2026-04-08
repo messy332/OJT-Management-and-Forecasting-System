@@ -3,7 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\OjtInfomation;
+use App\Models\Office;
 use App\Models\PersonalInformation;
+use App\Models\SchoolInformation;
 use App\Models\StudentSupervisorEvaluation;
 use App\Models\SupervisorStudentEvaluation;
 use Illuminate\Http\Request;
@@ -52,6 +54,12 @@ class EvaluationFormController extends Controller
         return $user->isSupervisor() || $user->isSuperAdmin();
     }
 
+    private function canEditSupervisorStudent(): bool
+    {
+        $user = $this->currentUser();
+        return $user->isSupervisor() || $user->isCoordinator() || $user->isSuperAdmin();
+    }
+
     private function ensureCanViewStudentSupervisor(): void
     {
         abort_unless($this->canViewStudentSupervisor(), 403);
@@ -70,6 +78,37 @@ class EvaluationFormController extends Controller
     private function ensureCanManageSupervisorStudent(): void
     {
         abort_unless($this->canManageSupervisorStudent(), 403);
+    }
+
+    private function ensureCanEditSupervisorStudent(): void
+    {
+        abort_unless($this->canEditSupervisorStudent(), 403);
+    }
+
+    private function canManageCoordinatorSection(): bool
+    {
+        $user = $this->currentUser();
+        return $user->isCoordinator() || $user->isSuperAdmin();
+    }
+
+    private function computeFinalGradeFromPercent(?float $totalPercent): ?string
+    {
+        if ($totalPercent === null) {
+            return null;
+        }
+
+        if ($totalPercent >= 98) return '1.00';
+        if ($totalPercent >= 94) return '1.25';
+        if ($totalPercent >= 90) return '1.50';
+        if ($totalPercent >= 88) return '1.75';
+        if ($totalPercent >= 85) return '2.00';
+        if ($totalPercent >= 83) return '2.25';
+        if ($totalPercent >= 80) return '2.50';
+        if ($totalPercent >= 78) return '2.75';
+        if ($totalPercent >= 75) return '3.00';
+        if ($totalPercent >= 70) return '4.00';
+
+        return '5.00';
     }
 
     private function studentFeedbackCriteria(): array
@@ -335,6 +374,49 @@ class EvaluationFormController extends Controller
             $students = PersonalInformation::whereIn('student_id', $studentIds)->orderBy('lname')->get();
         }
 
+        $studentIds = $students->pluck('student_id')->filter()->values();
+
+        $schoolByStudent = SchoolInformation::whereIn('student_id', $studentIds)
+            ->orderByDesc('updated_at')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn($group) => $group->first());
+
+        $ojtByStudent = OjtInfomation::whereIn('student_id', $studentIds)
+            ->orderByRaw("CASE WHEN ojt_status='Ongoing' THEN 1 WHEN ojt_status='Pending' THEN 2 ELSE 3 END")
+            ->orderByDesc('updated_at')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn($group) => $group->first());
+
+        $latestEvaluationByStudent = SupervisorStudentEvaluation::whereIn('student_id', $studentIds)
+            ->orderByDesc('created_at')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn($group) => $group->first());
+
+        $officeAddresses = Office::whereIn('name', $ojtByStudent->pluck('assigned_office')->filter()->unique()->values())
+            ->pluck('address', 'name');
+
+        $students = $students->map(function ($student) use ($schoolByStudent, $ojtByStudent, $latestEvaluationByStudent, $officeAddresses) {
+            $school = $schoolByStudent->get($student->student_id);
+            $ojt = $ojtByStudent->get($student->student_id);
+            $latestEvaluation = $latestEvaluationByStudent->get($student->student_id);
+
+            $course = trim((string) ($school->course ?? ''));
+            $year = trim((string) ($school->year_level ?? ''));
+            $courseYear = trim($course . ($course && $year ? ' / ' : '') . $year);
+
+            $student->prefill_name = trim(($student->fname ?? '') . ' ' . ($student->lname ?? ''));
+            $student->prefill_course_year = $courseYear !== '' ? $courseYear : ($latestEvaluation->course_year ?? '');
+            $student->prefill_semester = $school->semester ?? ($latestEvaluation->semester ?? '');
+            $student->prefill_company_name = $ojt->company_institution ?? ($latestEvaluation->company_name ?? '');
+            $student->prefill_company_address = $officeAddresses->get($ojt->assigned_office ?? '', $latestEvaluation->company_address ?? '');
+            $student->prefill_training_hours = isset($ojt->hours_rendered) ? (string) $ojt->hours_rendered : ($latestEvaluation->training_hours ?? '');
+
+            return $student;
+        });
+
         return view('evaluations.supervisor_student.form', [
             'mode' => 'create',
             'form' => new SupervisorStudentEvaluation(),
@@ -363,6 +445,10 @@ class EvaluationFormController extends Controller
             'weaknesses' => 'nullable|string|max:3000',
             'comments_suggestions' => 'nullable|string|max:5000',
             'rated_by_name' => 'nullable|string|max:255',
+            'coord_school_year' => 'nullable|string|max:50',
+            'coord_in_plant_percentage' => 'nullable|numeric|min:0|max:100',
+            'coord_requirements_percentage' => 'nullable|numeric|min:0|max:100',
+            'coord_rater_name' => 'nullable|string|max:255',
         ]);
 
         if ($user->isSupervisor()) {
@@ -374,14 +460,36 @@ class EvaluationFormController extends Controller
 
         $total = collect($validated['ratings'])->map(fn($v) => (int) $v)->sum();
 
-        SupervisorStudentEvaluation::create([
+        $payload = [
             ...$validated,
             'evaluation_date' => $validated['evaluation_date'] ?? now()->toDateString(),
             'total_points' => $total,
             'rated_by_name' => $validated['rated_by_name'] ?? $user->name,
             'evaluator_user_id' => $user->id,
             'status' => 'submitted',
-        ]);
+        ];
+
+        if ($this->canManageCoordinatorSection()) {
+            $inPlant = isset($validated['coord_in_plant_percentage']) ? (float) $validated['coord_in_plant_percentage'] : null;
+            $requirements = isset($validated['coord_requirements_percentage']) ? (float) $validated['coord_requirements_percentage'] : null;
+            $payload['coord_total_percentage'] = ($inPlant !== null || $requirements !== null) ? (float) (($inPlant ?? 0) + ($requirements ?? 0)) : null;
+            $payload['coord_school_year'] = $validated['coord_school_year'] ?? null;
+            $payload['coord_in_plant_percentage'] = $inPlant;
+            $payload['coord_requirements_percentage'] = $requirements;
+            $payload['coord_final_grade'] = $this->computeFinalGradeFromPercent($payload['coord_total_percentage']);
+            $payload['coord_rater_name'] = $validated['coord_rater_name'] ?? null;
+        } else {
+            unset(
+                $payload['coord_school_year'],
+                $payload['coord_in_plant_percentage'],
+                $payload['coord_requirements_percentage'],
+                $payload['coord_rater_name']
+            );
+            $payload['coord_total_percentage'] = null;
+            $payload['coord_final_grade'] = null;
+        }
+
+        SupervisorStudentEvaluation::create($payload);
 
         return redirect()->route('evaluations.supervisor-student.index')->with('success', 'Supervisor-to-student performance appraisal saved.');
     }
@@ -408,28 +516,50 @@ class EvaluationFormController extends Controller
 
     public function supervisorStudentEdit(SupervisorStudentEvaluation $evaluation)
     {
-        $this->ensureCanManageSupervisorStudent();
+        $this->ensureCanEditSupervisorStudent();
         $user = $this->currentUser();
 
-        if (!$user->isSuperAdmin()) {
+        if ($user->isSupervisor()) {
             abort_unless($evaluation->evaluator_user_id === $user->id, 403);
         }
+
+        $coordinatorOnlyEdit = $user->isCoordinator() && !$user->isSuperAdmin();
 
         return view('evaluations.supervisor_student.form', [
             'mode' => 'edit',
             'form' => $evaluation,
             'criteria' => $this->performanceCriteria(),
             'students' => collect(),
+            'coordinatorOnlyEdit' => $coordinatorOnlyEdit,
         ]);
     }
 
     public function supervisorStudentUpdate(Request $request, SupervisorStudentEvaluation $evaluation)
     {
-        $this->ensureCanManageSupervisorStudent();
+        $this->ensureCanEditSupervisorStudent();
         $user = $this->currentUser();
 
-        if (!$user->isSuperAdmin()) {
+        if ($user->isSupervisor()) {
             abort_unless($evaluation->evaluator_user_id === $user->id, 403);
+        }
+
+        // Coordinator can only update Part II / Part III fields.
+        if ($user->isCoordinator() && !$user->isSuperAdmin()) {
+            $validated = $request->validate([
+                'coord_school_year' => 'nullable|string|max:50',
+                'coord_in_plant_percentage' => 'nullable|numeric|min:0|max:100',
+                'coord_requirements_percentage' => 'nullable|numeric|min:0|max:100',
+                'coord_rater_name' => 'nullable|string|max:255',
+            ]);
+
+            $inPlant = isset($validated['coord_in_plant_percentage']) ? (float) $validated['coord_in_plant_percentage'] : null;
+            $requirements = isset($validated['coord_requirements_percentage']) ? (float) $validated['coord_requirements_percentage'] : null;
+            $validated['coord_total_percentage'] = ($inPlant !== null || $requirements !== null) ? (float) (($inPlant ?? 0) + ($requirements ?? 0)) : null;
+            $validated['coord_final_grade'] = $this->computeFinalGradeFromPercent($validated['coord_total_percentage']);
+
+            $evaluation->update($validated);
+
+            return redirect()->route('evaluations.supervisor-student.index')->with('success', 'Coordinator section updated.');
         }
 
         $validated = $request->validate([
@@ -447,9 +577,28 @@ class EvaluationFormController extends Controller
             'weaknesses' => 'nullable|string|max:3000',
             'comments_suggestions' => 'nullable|string|max:5000',
             'rated_by_name' => 'nullable|string|max:255',
+            'coord_school_year' => 'nullable|string|max:50',
+            'coord_in_plant_percentage' => 'nullable|numeric|min:0|max:100',
+            'coord_requirements_percentage' => 'nullable|numeric|min:0|max:100',
+            'coord_rater_name' => 'nullable|string|max:255',
         ]);
 
         $validated['total_points'] = collect($validated['ratings'])->map(fn($v) => (int) $v)->sum();
+
+        if ($this->canManageCoordinatorSection()) {
+            $inPlant = isset($validated['coord_in_plant_percentage']) ? (float) $validated['coord_in_plant_percentage'] : null;
+            $requirements = isset($validated['coord_requirements_percentage']) ? (float) $validated['coord_requirements_percentage'] : null;
+            $validated['coord_total_percentage'] = ($inPlant !== null || $requirements !== null) ? (float) (($inPlant ?? 0) + ($requirements ?? 0)) : null;
+            $validated['coord_final_grade'] = $this->computeFinalGradeFromPercent($validated['coord_total_percentage']);
+        } else {
+            unset(
+                $validated['coord_school_year'],
+                $validated['coord_in_plant_percentage'],
+                $validated['coord_requirements_percentage'],
+                $validated['coord_rater_name']
+            );
+        }
+
         $evaluation->update($validated);
 
         return redirect()->route('evaluations.supervisor-student.index')->with('success', 'Performance appraisal updated.');

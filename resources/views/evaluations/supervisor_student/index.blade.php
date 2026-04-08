@@ -48,7 +48,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.75A3.75 3.75 0 1 0 12 8.25a3.75 3.75 0 0 0 0 7.5Z" />
                                             </svg>
                                         </a>
-                                        @if(auth()->user()->isSuperAdmin() || $item->evaluator_user_id === auth()->id())
+                                        @if(auth()->user()->isCoordinator() || auth()->user()->isSuperAdmin() || $item->evaluator_user_id === auth()->id())
                                             <a href="{{ route('evaluations.supervisor-student.edit', $item->id) }}"
                                                class="inline-flex h-9 w-9 items-center justify-center text-amber-700 rounded hover:text-amber-800"
                                                title="Edit">
@@ -58,16 +58,18 @@
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 7.125 16.875 4.5" />
                                                 </svg>
                                             </a>
-                                            <form method="POST" action="{{ route('evaluations.supervisor-student.destroy', $item->id) }}" class="delete-evaluation-form" data-message="Delete this performance appraisal?">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="inline-flex h-9 w-9 items-center justify-center text-red-700 rounded hover:text-red-800" title="Delete">
-                                                    <span class="sr-only">Delete</span>
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4 h-4">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673A2.25 2.25 0 0 1 15.916 21.75H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0V4.875c0-1.036-.84-1.875-1.875-1.875h-3.75c-1.036 0-1.875.84-1.875 1.875v.518m7.5 0A48.667 48.667 0 0 0 12 5.25c-1.18 0-2.347.042-3.5.123" />
-                                                    </svg>
-                                                </button>
-                                            </form>
+                                            @if(auth()->user()->isSuperAdmin() || $item->evaluator_user_id === auth()->id())
+                                                <form method="POST" action="{{ route('evaluations.supervisor-student.destroy', $item->id) }}" class="delete-evaluation-form" data-message="Delete this performance appraisal?">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="inline-flex h-9 w-9 items-center justify-center text-red-700 rounded hover:text-red-800" title="Delete">
+                                                        <span class="sr-only">Delete</span>
+                                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4 h-4">
+                                                            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673A2.25 2.25 0 0 1 15.916 21.75H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0V4.875c0-1.036-.84-1.875-1.875-1.875h-3.75c-1.036 0-1.875.84-1.875 1.875v.518m7.5 0A48.667 48.667 0 0 0 12 5.25c-1.18 0-2.347.042-3.5.123" />
+                                                        </svg>
+                                                    </button>
+                                                </form>
+                                            @endif
                                         @endif
                                     </div>
                                 </td>

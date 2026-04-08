@@ -4,7 +4,7 @@
 <div class="py-6">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-5">
-            <h2 class="text-2xl font-bold text-gray-900">Student Performance (View)</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Student Performance</h2>
             <a href="{{ route('evaluations.supervisor-student.index') }}" class="text-sm text-blue-600 hover:text-blue-800">Back to list</a>
         </div>
 
@@ -72,10 +72,50 @@
                         <td class="border border-black px-4 py-2 font-medium">Rated By</td>
                         <td colspan="3" class="border border-black px-4 py-2">{{ $form->rated_by_name ?: 'N/A' }}</td>
                     </tr>
+
+                    <tr>
+                        <td colspan="4" class="border border-black px-4 py-3 font-semibold bg-white">Part II - OJT Coordinator/Director</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Name of Student-Trainee</td>
+                        <td class="border border-black px-4 py-2">{{ $form->student_name ?: 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Course/Year</td>
+                        <td class="border border-black px-4 py-2">{{ $form->course_year ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Name of Company</td>
+                        <td class="border border-black px-4 py-2">{{ $form->company_name ?: 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Semester / S.Y.</td>
+                        <td class="border border-black px-4 py-2">
+                            {{ $form->semester ?: 'N/A' }}
+                            @if(!empty($form->coord_school_year))
+                                / {{ $form->coord_school_year }}
+                            @endif
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td colspan="4" class="border border-black px-4 py-3 font-semibold bg-white">Part III - In-Plant Performance Appraisal</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">In-Plant Performance Appraisal (%)</td>
+                        <td class="border border-black px-4 py-2">{{ $form->coord_in_plant_percentage !== null ? rtrim(rtrim(number_format((float) $form->coord_in_plant_percentage, 2, '.', ''), '0'), '.') : 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Coordinator Appraisal / Requirements (%)</td>
+                        <td class="border border-black px-4 py-2">{{ $form->coord_requirements_percentage !== null ? rtrim(rtrim(number_format((float) $form->coord_requirements_percentage, 2, '.', ''), '0'), '.') : 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Total (%)</td>
+                        <td class="border border-black px-4 py-2">{{ $form->coord_total_percentage !== null ? rtrim(rtrim(number_format((float) $form->coord_total_percentage, 2, '.', ''), '0'), '.') : 'N/A' }}</td>
+                        <td class="border border-black px-4 py-2 font-medium">Final Grade</td>
+                        <td class="border border-black px-4 py-2 font-semibold">{{ $form->coord_final_grade ?: 'N/A' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="border border-black px-4 py-2 font-medium">Rater (OJT Coordinator/Head)</td>
+                        <td colspan="3" class="border border-black px-4 py-2">{{ $form->coord_rater_name ?: 'N/A' }}</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 @endsection
-

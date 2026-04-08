@@ -26,10 +26,19 @@ class SupervisorStudentEvaluation extends Model
         'rated_by_name',
         'evaluator_user_id',
         'status',
+        'coord_school_year',
+        'coord_in_plant_percentage',
+        'coord_requirements_percentage',
+        'coord_total_percentage',
+        'coord_final_grade',
+        'coord_rater_name',
     ];
 
     protected $casts = [
         'evaluation_date' => 'date',
         'ratings' => 'array',
+        'coord_in_plant_percentage' => 'float',
+        'coord_requirements_percentage' => 'float',
+        'coord_total_percentage' => 'float',
     ];
 }

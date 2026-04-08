@@ -329,6 +329,12 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::get('/coordinator/dashboard', [CoordinatorController::class, 'dashboard'])->name('coordinator.dashboard');
     Route::get('/coordinator/dashboard/data', [CoordinatorController::class, 'getDashboardData'])->name('coordinator.dashboard.data');
 
+    // QR Scanner
+    Route::get('/coordinator/scanner', [ScannerController::class, 'index'])->name('coordinator.scanner');
+    Route::post('/coordinator/scanner/validate', [ScannerController::class, 'validate'])->name('coordinator.scanner.validate');
+    Route::post('/coordinator/scanner/time-in', [ScannerController::class, 'timeIn'])->name('coordinator.scanner.time-in');
+    Route::post('/coordinator/scanner/time-out', [ScannerController::class, 'timeOut'])->name('coordinator.scanner.time-out');
+
     // 1. Student Management (CRUD) - Full Access like Admin
     Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
     Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
