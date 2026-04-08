@@ -196,6 +196,7 @@ class CoordinatorController extends Controller
                 'evaluated_students' => 0,
                 'company_helpfulness' => [],
                 'company_skill_signals' => [],
+                'company_deployment_forecast' => [],
             ];
         }
 
@@ -208,12 +209,14 @@ class CoordinatorController extends Controller
                 'evaluated_students' => 0,
                 'company_helpfulness' => [],
                 'company_skill_signals' => [],
+                'company_deployment_forecast' => [],
             ];
         }
 
         // Build company profiles from historical evaluation performance.
         $companyHelpfulness = [];
         $companySkillSignals = [];
+        $companyDeploymentForecast = [];
         $groupedByCompany = $allEvaluations
             ->filter(fn ($row) => !empty($row->company_name))
             ->groupBy(fn ($row) => trim((string) $row->company_name));
@@ -224,12 +227,14 @@ class CoordinatorController extends Controller
             $avgPerformance = round((float) $dims->avg('performance'), 2);
             $avgOverall = round((float) $dims->avg('overall'), 2);
 
-            $avgPercent = round((float) $rows->map(function ($r) {
+            $percentScores = $rows->map(function ($r) {
                 if ($r->coord_total_percentage !== null) {
                     return (float) $r->coord_total_percentage;
                 }
                 return $r->total_points !== null ? (((float) $r->total_points / 60) * 100) : null;
-            })->filter()->avg(), 1);
+            })->filter(fn ($score) => $score !== null)->values();
+
+            $avgPercent = round((float) $percentScores->avg(), 1);
 
             $successRate = $rows->filter(function ($r) {
                 $percent = $r->coord_total_percentage !== null
@@ -267,9 +272,47 @@ class CoordinatorController extends Controller
                 'top_skills' => array_slice(array_keys($tagCounts), 0, 4),
                 'evaluations' => $rows->count(),
             ];
+
+            // Forecast next deployment fit using historical quality + reliability + confidence + momentum.
+            $evaluationCount = $rows->count();
+            $confidence = round((1 - exp(-($evaluationCount / 3))) * 100, 1); // saturates near 100 as sample size grows
+
+            // Compare recent performance against earlier performance to infer direction (+/-).
+            $orderedScores = $rows
+                ->sortBy(fn ($r) => $r->evaluation_date ?? $r->created_at)
+                ->map(function ($r) {
+                    if ($r->coord_total_percentage !== null) {
+                        return (float) $r->coord_total_percentage;
+                    }
+                    return $r->total_points !== null ? (((float) $r->total_points / 60) * 100) : null;
+                })
+                ->filter(fn ($score) => $score !== null)
+                ->values();
+
+            $momentumDelta = 0.0;
+            if ($orderedScores->count() >= 4) {
+                $split = (int) floor($orderedScores->count() / 2);
+                $earlyAvg = (float) $orderedScores->slice(0, $split)->avg();
+                $recentAvg = (float) $orderedScores->slice($split)->avg();
+                $momentumDelta = round($recentAvg - $earlyAvg, 1);
+            }
+
+            $qualityScore = ($avgPercent * 0.60) + (($successRate * 100) * 0.25) + (($avgPerformance * 20) * 0.15);
+            $confidenceFactor = 0.65 + (0.35 * ($confidence / 100)); // reduce volatility for low-sample companies
+            $deploymentScore = round(min(100, max(0, ($qualityScore * $confidenceFactor) + ($momentumDelta * 0.40))), 1);
+
+            $companyDeploymentForecast[] = [
+                'company' => $company,
+                'deployment_score' => $deploymentScore,
+                'historical_avg' => $avgPercent,
+                'confidence' => $confidence,
+                'momentum_delta' => $momentumDelta,
+                'evaluations' => $evaluationCount,
+            ];
         }
 
         usort($companyHelpfulness, fn ($a, $b) => $b['score'] <=> $a['score']);
+        usort($companyDeploymentForecast, fn ($a, $b) => $b['deployment_score'] <=> $a['deployment_score']);
         usort($companySkillSignals, function ($a, $b) use ($companyHelpfulness) {
             $scoreA = collect($companyHelpfulness)->firstWhere('company', $a['company'])['score'] ?? 0;
             $scoreB = collect($companyHelpfulness)->firstWhere('company', $b['company'])['score'] ?? 0;
@@ -278,8 +321,9 @@ class CoordinatorController extends Controller
 
         // Keep output compact for dashboard card.
         $companyHelpfulness = array_slice($companyHelpfulness, 0, 10);
-        $companySkillSignals = array_values(array_filter($companySkillSignals, function ($item) use ($companyHelpfulness) {
-            $topCompanies = array_map(fn ($r) => $r['company'], $companyHelpfulness);
+        $companyDeploymentForecast = array_slice($companyDeploymentForecast, 0, 10);
+        $companySkillSignals = array_values(array_filter($companySkillSignals, function ($item) use ($companyDeploymentForecast) {
+            $topCompanies = array_map(fn ($r) => $r['company'], $companyDeploymentForecast);
             return in_array($item['company'], $topCompanies, true);
         }));
         $companySkillSignals = array_slice($companySkillSignals, 0, 10);
@@ -288,6 +332,7 @@ class CoordinatorController extends Controller
             'evaluated_students' => $allEvaluations->pluck('student_id')->filter()->unique()->count(),
             'company_helpfulness' => $companyHelpfulness,
             'company_skill_signals' => $companySkillSignals,
+            'company_deployment_forecast' => $companyDeploymentForecast,
         ];
     }
 

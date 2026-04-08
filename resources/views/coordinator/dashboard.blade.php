@@ -92,11 +92,12 @@
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="border border-gray-200 rounded-xl p-4">
-                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Forecast Line</h4>
-                            @if(!empty($evaluationForecast['company_helpfulness']))
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Deployment Forecast</h4>
+                            @if(!empty($evaluationForecast['company_deployment_forecast']))
                                 <div class="h-72">
                                     <canvas id="forecastCompanyLineChart"></canvas>
                                 </div>
+                                <p class="text-xs text-gray-500 mt-3">Forecast blends evaluation quality, consistency, and data confidence per company.</p>
                             @else
                                 <p class="text-sm text-gray-500">No company forecast data yet.</p>
                             @endif
@@ -376,16 +377,17 @@
     }
     setInterval(updateTime, 1000);
 
-    // Evaluation Forecast Line Chart (company-focused, no student names)
-    @if(!empty($evaluationForecast['company_helpfulness']) && count($evaluationForecast['company_helpfulness']) > 0)
+    // Evaluation Forecast Line Chart (deployment-focused by company)
+    @if(!empty($evaluationForecast['company_deployment_forecast']) && count($evaluationForecast['company_deployment_forecast']) > 0)
     document.addEventListener('DOMContentLoaded', function() {
         const forecastCtx = document.getElementById('forecastCompanyLineChart');
         if (!forecastCtx) return;
 
-        const rows = {!! json_encode($evaluationForecast['company_helpfulness']) !!};
+        const rows = {!! json_encode($evaluationForecast['company_deployment_forecast']) !!};
         const labels = rows.map(r => r.company);
-        const helpfulnessScores = rows.map(r => Number(r.score || 0));
-        const avgPercents = rows.map(r => Number(r.avg_percent || 0));
+        const deploymentScores = rows.map(r => Number(r.deployment_score || 0));
+        const historicalAverages = rows.map(r => Number(r.historical_avg || 0));
+        const confidenceScores = rows.map(r => Number(r.confidence || 0));
 
         new Chart(forecastCtx, {
             type: 'line',
@@ -393,8 +395,8 @@
                 labels: labels,
                 datasets: [
                     {
-                        label: 'Company Helpfulness Score',
-                        data: helpfulnessScores,
+                        label: 'Predicted Deployment Fit',
+                        data: deploymentScores,
                         borderColor: 'rgba(37, 99, 235, 1)',
                         backgroundColor: 'rgba(37, 99, 235, 0.12)',
                         tension: 0.35,
@@ -403,14 +405,25 @@
                         pointHoverRadius: 6,
                     },
                     {
-                        label: 'Average Evaluation %',
-                        data: avgPercents,
+                        label: 'Historical Average %',
+                        data: historicalAverages,
                         borderColor: 'rgba(5, 150, 105, 1)',
                         backgroundColor: 'rgba(5, 150, 105, 0.08)',
                         tension: 0.35,
                         fill: false,
                         pointRadius: 3,
                         pointHoverRadius: 5,
+                    },
+                    {
+                        label: 'Forecast Confidence %',
+                        data: confidenceScores,
+                        borderColor: 'rgba(217, 119, 6, 1)',
+                        backgroundColor: 'rgba(217, 119, 6, 0.06)',
+                        tension: 0.3,
+                        fill: false,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                        borderDash: [6, 4],
                     }
                 ]
             },
@@ -425,7 +438,7 @@
                     tooltip: {
                         callbacks: {
                             label: function(context) {
-                                return `${context.dataset.label}: ${context.parsed.y}`;
+                                return `${context.dataset.label}: ${context.parsed.y}%`;
                             }
                         }
                     }
