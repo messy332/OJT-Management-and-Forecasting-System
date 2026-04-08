@@ -4,37 +4,71 @@ namespace Database\Seeders;
 
 use App\Models\Role;
 use App\Models\User;
+use Faker\Factory as Faker;
+use Faker\Generator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Faker\Factory as Faker;
 use Illuminate\Support\Str;
 
 class StudentsDataSeeder extends Seeder
 {
+    private const TARGET_DEMO_STUDENTS = 100;
+
     public function run(): void
     {
         $faker = Faker::create();
         $studentRole = Role::where('slug', 'ojt_student')->first();
+        $forceReseed = filter_var(env('SEED_STUDENTS_FORCE', false), FILTER_VALIDATE_BOOL);
+        $totalStudentRows = DB::table('personal_information')->count();
 
-        // Generate 100 students across the 4 tables following FK chain:
-        // personal_information (per_id) -> school_information (school_id) -> ojt_infomation (ojt_id) -> attendance
+        // Safety guard:
+        // If there is already any student data, skip demo generation by default.
+        // This keeps repeated `php artisan db:seed` runs fast on shared/dev databases.
+        if (!$forceReseed && $totalStudentRows > 0) {
+            $this->command?->info('StudentsDataSeeder skipped: existing student records detected. Set SEED_STUDENTS_FORCE=true to run demo generation.');
+            return;
+        }
 
-        for ($i = 0; $i < 100; $i++) {
-            // Generate a single student_id to use across all related tables
-            do {
-                $studentId = (string) $faker->numerify('STU#####');
-            } while (DB::table('personal_information')->where('student_id', $studentId)->exists());
+        $existingDemoCount = DB::table('personal_information')
+            ->where('student_id', 'like', 'STU%')
+            ->count();
 
-            // personal_information
-            $perId = (int) (DB::table('personal_information')->max('per_id') ?? 0) + 1;
+        $toCreate = $forceReseed
+            ? self::TARGET_DEMO_STUDENTS
+            : max(0, self::TARGET_DEMO_STUDENTS - $existingDemoCount);
+
+        if ($toCreate === 0) {
+            $this->command?->info('StudentsDataSeeder skipped: demo student target already reached. Set SEED_STUDENTS_FORCE=true to reseed.');
+            return;
+        }
+
+        $this->command?->info("StudentsDataSeeder: creating {$toCreate} demo student(s).");
+
+        $nextPerId = (int) (DB::table('personal_information')->max('per_id') ?? 0) + 1;
+        $nextSchoolId = (int) (DB::table('school_information')->max('school_id') ?? 0) + 1;
+        $nextOjtId = (int) (DB::table('ojt_infomation')->max('ojt_id') ?? 0) + 1;
+
+        $existingStudentIds = DB::table('personal_information')
+            ->where('student_id', 'like', 'STU%')
+            ->pluck('student_id')
+            ->all();
+        $usedStudentIds = array_fill_keys($existingStudentIds, true);
+
+        for ($i = 0; $i < $toCreate; $i++) {
+            $studentId = $this->generateUniqueStudentId($faker, $usedStudentIds);
+
+            $perId = $nextPerId++;
+            $schoolId = $nextSchoolId++;
+            $ojtId = $nextOjtId++;
+
             $first = $faker->firstName();
             $last = $faker->lastName();
-            $email = Str::lower($first.'.'.$last.$faker->numberBetween(1,999)).'@example.com';
+            $email = Str::lower($first . '.' . $last . $faker->numberBetween(1, 999)) . '@example.com';
+            $timestamp = now();
 
-            // Realistic: age and DOB consistent (target ~19)
             $age = 19;
-            $dob = (now()->copy()->subYears($age)->subDays(rand(0, 365)))->format('Y-m-d');
+            $dob = now()->copy()->subYears($age)->subDays(rand(0, 365))->format('Y-m-d');
 
             DB::table('personal_information')->insert([
                 'per_id' => $perId,
@@ -43,47 +77,41 @@ class StudentsDataSeeder extends Seeder
                 'lname' => $last,
                 'age' => $age,
                 'date_of_birth' => $dob,
-                'gender' => $faker->randomElement(['Male','Female','Other']),
+                'gender' => $faker->randomElement(['Male', 'Female', 'Other']),
                 'address' => $faker->streetAddress(),
                 'contact_number' => $faker->numerify('+63##########'),
                 'email' => $email,
-                'username' => Str::slug($first.$last.$faker->numberBetween(1,999)),
-                // keep within 40 chars per schema (not a real auth password)
+                'username' => Str::slug($first . $last . $faker->numberBetween(1, 999)),
                 'password' => substr(Str::random(12), 0, 40),
                 'person_contact' => $faker->name(),
                 'person_contact_number' => $faker->numerify('+63##########'),
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
             ]);
 
-            // school_information referencing per_id
-            $schoolId = (int) (DB::table('school_information')->max('school_id') ?? 0) + 1;
             DB::table('school_information')->insert([
                 'school_id' => $schoolId,
                 'student_id' => $studentId,
-                'school_name' => $faker->randomElement(['State University','City College','Tech Institute']),
+                'school_name' => $faker->randomElement(['State University', 'City College', 'Tech Institute']),
                 'department' => 'IT',
                 'course' => 'BSIT',
                 'year_level' => '4th Year',
-                'semester' => $faker->randomElement(['1st','2nd']),
+                'semester' => $faker->randomElement(['1st', '2nd']),
                 'section' => $faker->bothify('S-##'),
                 'student_type' => 'Regular',
-                'academic_year' => $faker->randomElement(['2023-2024','2024-2025']),
+                'academic_year' => $faker->randomElement(['2023-2024', '2024-2025']),
                 'per_id' => $perId,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
             ]);
 
-            // ojt_infomation referencing school_id with realistic period in the recent past (≈3 months)
-            $ojtId = (int) (DB::table('ojt_infomation')->max('ojt_id') ?? 0) + 1;
-            $start = $faker->dateTimeBetween('-5 months', '-4 months'); // start ~4-5 months ago
-            $end = (clone $start)->modify('+'.rand(80, 100).' days');    // 80–100 day window
+            $start = $faker->dateTimeBetween('-5 months', '-4 months');
+            $end = (clone $start)->modify('+' . rand(80, 100) . ' days');
             $assignedOffice = $faker->randomElement([
-                'MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department'
+                'MIS Office', 'HR Office', 'Finance Office', 'Academic Office', 'Registrar Office', 'Library', 'IT Department',
             ]);
-            $requiredHours = 486; // Standard required hours for all students
+            $requiredHours = 486;
 
-            // Insert OJT first with placeholder hours; we'll update after generating attendance
             DB::table('ojt_infomation')->insert([
                 'ojt_id' => $ojtId,
                 'student_id' => $studentId,
@@ -95,87 +123,73 @@ class StudentsDataSeeder extends Seeder
                 'company_institution' => $faker->name(),
                 'coordinator_fname' => $faker->name(),
                 'coordinator_contact_number' => $faker->numerify('+63##########'),
-                'skills_specialization' => $faker->randomElement(['Network Support','Helpdesk','OA','Web Dev','QA']),
+                'skills_specialization' => $faker->randomElement(['Network Support', 'Helpdesk', 'OA', 'Web Dev', 'QA']),
                 'ojt_status' => 'Ongoing',
-                'register_at' => now(),
+                'register_at' => $timestamp,
                 'school_id' => $schoolId,
-                'created_at' => now(),
-                'updated_at' => now(),
+                'created_at' => $timestamp,
+                'updated_at' => $timestamp,
             ]);
 
-            // attendance referencing ojt_id (create 10–12 records strictly within OJT window)
             $attendDays = rand(10, 12);
             $dates = [];
-            $cursor = (clone $start);
-            // pick spaced working days within the window
+            $cursor = clone $start;
+
             while (count($dates) < $attendDays && $cursor <= $end) {
-                // skip weekends sometimes
-                if ((int)$cursor->format('N') <= 5) {
-                    $dates[] = (clone $cursor);
+                if ((int) $cursor->format('N') <= 5) {
+                    $dates[] = clone $cursor;
                 }
-                $cursor->modify('+'.rand(3,7).' days');
+                $cursor->modify('+' . rand(3, 7) . ' days');
             }
 
             $totalHours = 0;
+
             foreach ($dates as $dateObj) {
-                // Determine status: mostly Present, some Late, some Excused, rare Absent
                 $kind = $faker->randomElement(array_merge(
-                    array_fill(0, 6, 'Present'), 
-                    array_fill(0, 2, 'Late'), 
+                    array_fill(0, 6, 'Present'),
+                    array_fill(0, 2, 'Late'),
                     array_fill(0, 1, 'Excused'),
                     array_fill(0, 1, 'Absent')
                 ));
-                
-                $timeIn = null; $timeOut = null; $status = 'Absent'; $hours = 0;
-                
+
+                $timeIn = null;
+                $timeOut = null;
+                $status = 'Absent';
+                $hours = 0;
+
                 if ($kind === 'Present') {
-                    $hourIn = rand(8, 8); // 8 AM start
-                    $minIn = rand(0, 30); // up to 30 minutes variation
-                    $timeInDT = (clone $dateObj)->setTime($hourIn, $minIn);
-                    $workHours = rand(6, 9); // 6-9 hours of work
-                    $timeOutDT = (clone $timeInDT)->modify('+'.$workHours.' hours');
+                    $timeInDT = (clone $dateObj)->setTime(8, rand(0, 30));
+                    $workHours = rand(6, 9);
+                    $timeOutDT = (clone $timeInDT)->modify('+' . $workHours . ' hours');
                     $timeIn = $timeInDT->format('Y-m-d H:i:s');
                     $timeOut = $timeOutDT->format('Y-m-d H:i:s');
                     $status = 'Present';
                     $hours = $workHours;
                     $totalHours += $hours;
                 } elseif ($kind === 'Late') {
-                    $timeInDT = (clone $dateObj)->setTime(8, rand(31, 59)); // Late arrival
-                    $workHours = rand(6, 8); // Slightly fewer hours due to late start
-                    $timeOutDT = (clone $timeInDT)->modify('+'.$workHours.' hours');
+                    $timeInDT = (clone $dateObj)->setTime(8, rand(31, 59));
+                    $workHours = rand(6, 8);
+                    $timeOutDT = (clone $timeInDT)->modify('+' . $workHours . ' hours');
                     $timeIn = $timeInDT->format('Y-m-d H:i:s');
                     $timeOut = $timeOutDT->format('Y-m-d H:i:s');
                     $status = 'Late';
                     $hours = $workHours;
                     $totalHours += $hours;
                 } elseif ($kind === 'Excused') {
-                    // Excused can have partial hours or full hours
                     if (rand(1, 2) === 1) {
-                        // Partial day - came in but left early for valid reason
                         $timeInDT = (clone $dateObj)->setTime(8, rand(0, 30));
-                        $workHours = rand(4, 6); // Partial hours
-                        $timeOutDT = (clone $timeInDT)->modify('+'.$workHours.' hours');
+                        $workHours = rand(4, 6);
+                        $timeOutDT = (clone $timeInDT)->modify('+' . $workHours . ' hours');
                         $timeIn = $timeInDT->format('Y-m-d H:i:s');
                         $timeOut = $timeOutDT->format('Y-m-d H:i:s');
                         $hours = $workHours;
                         $totalHours += $hours;
                     } else {
-                        // Full day excused - no time in/out but still counts as valid day
-                        $timeIn = null;
-                        $timeOut = null;
-                        $hours = 8; // Give full credit for excused day
+                        $hours = 8;
                         $totalHours += $hours;
                     }
                     $status = 'Excused';
-                } else { // Absent
-                    $timeIn = null;
-                    $timeOut = null;
-                    $status = 'Absent';
-                    $hours = 0;
                 }
-
-                // All attendance records are for the assigned office (Caraga State University)
-                $attOffice = $assignedOffice;
 
                 DB::table('daily_time_records')->updateOrInsert(
                     [
@@ -188,27 +202,25 @@ class StudentsDataSeeder extends Seeder
                         'am_time_out' => $timeOut,
                         'daily_status' => $status,
                         'total_hours' => $hours,
-                        'updated_at' => now(),
-                        'created_at' => now(),
+                        'updated_at' => $timestamp,
+                        'created_at' => $timestamp,
                     ]
                 );
             }
 
-            // Update OJT hours_rendered and status based on totals
             $finalStatus = 'Pending';
-            if ($totalHours <= 0) {
-                $finalStatus = 'Pending';
-            } elseif ($totalHours < $requiredHours) {
+            if ($totalHours > 0 && $totalHours < $requiredHours) {
                 $finalStatus = 'Ongoing';
-            } else {
+            } elseif ($totalHours >= $requiredHours) {
                 $finalStatus = 'Completed';
             }
+
             DB::table('ojt_infomation')
                 ->where('ojt_id', $ojtId)
                 ->update([
                     'hours_rendered' => $totalHours,
                     'ojt_status' => $finalStatus,
-                    'updated_at' => now(),
+                    'updated_at' => $timestamp,
                 ]);
 
             if ($studentRole) {
@@ -226,5 +238,18 @@ class StudentsDataSeeder extends Seeder
                 );
             }
         }
+    }
+
+    private function generateUniqueStudentId(Generator $faker, array &$usedStudentIds): string
+    {
+        for ($attempt = 0; $attempt < 500; $attempt++) {
+            $candidate = (string) $faker->numerify('STU#####');
+            if (!isset($usedStudentIds[$candidate])) {
+                $usedStudentIds[$candidate] = true;
+                return $candidate;
+            }
+        }
+
+        throw new \RuntimeException('Unable to generate unique STU student_id after many attempts.');
     }
 }

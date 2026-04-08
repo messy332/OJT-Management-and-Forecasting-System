@@ -7,6 +7,10 @@
 @endphp
 
 @if ($flashMessage || $errors->any())
+    <script>
+        window.__skipGlobalFlashPopup = true;
+    </script>
+
     <div id="recordFeedbackModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
         <div class="flex min-h-screen items-center justify-center px-4 py-8">
             <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" data-close-feedback-modal></div>

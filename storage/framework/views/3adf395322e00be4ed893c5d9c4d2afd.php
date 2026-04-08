@@ -18,6 +18,7 @@
     <!-- Scripts -->
     <?php echo app('Illuminate\Foundation\Vite')(['resources/css/app.css', 'resources/js/app.js']); ?>
     <link rel="stylesheet" href="<?php echo e(asset('css/animations.css')); ?>">
+    <?php echo $__env->yieldPushContent('styles'); ?>
 </head>
 
 <body class="font-sans antialiased bg-slate-50 text-slate-900">
@@ -842,6 +843,10 @@ document.getElementById('popupOverlay').addEventListener('click', function(e) {
 
 // Global flash messages via popup
 document.addEventListener('DOMContentLoaded', function () {
+    if (window.__skipGlobalFlashPopup === true) {
+        return;
+    }
+
     const flash = {
         success: <?php echo json_encode(session('success'), 15, 512) ?>,
         error: <?php echo json_encode(session('error'), 15, 512) ?>,

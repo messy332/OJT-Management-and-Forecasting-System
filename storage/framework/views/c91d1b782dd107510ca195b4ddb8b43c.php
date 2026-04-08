@@ -46,6 +46,16 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 15.75A3.75 3.75 0 1 0 12 8.25a3.75 3.75 0 0 0 0 7.5Z" />
                                             </svg>
                                         </a>
+                                        <a href="<?php echo e(route('evaluations.supervisor-student.show', ['evaluation' => $item->id, 'print' => 1])); ?>"
+                                           target="_blank"
+                                           rel="noopener"
+                                           class="inline-flex h-9 w-9 items-center justify-center text-indigo-600 rounded hover:text-indigo-800"
+                                           title="Print">
+                                            <span class="sr-only">Print</span>
+                                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4 h-4">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 7.5V4.875c0-1.036.84-1.875 1.875-1.875h6.75c1.035 0 1.875.84 1.875 1.875V7.5m-10.5 0h10.5m-10.5 0A2.25 2.25 0 0 0 4.5 9.75v4.5A2.25 2.25 0 0 0 6.75 16.5h10.5a2.25 2.25 0 0 0 2.25-2.25v-4.5A2.25 2.25 0 0 0 17.25 7.5m-10.5 9v2.625c0 1.036.84 1.875 1.875 1.875h6.75c1.035 0 1.875-.84 1.875-1.875V16.5" />
+                                            </svg>
+                                        </a>
                                         <?php if(auth()->user()->isCoordinator() || auth()->user()->isSuperAdmin() || $item->evaluator_user_id === auth()->id()): ?>
                                             <a href="<?php echo e(route('evaluations.supervisor-student.edit', $item->id)); ?>"
                                                class="inline-flex h-9 w-9 items-center justify-center text-amber-700 rounded hover:text-amber-800"

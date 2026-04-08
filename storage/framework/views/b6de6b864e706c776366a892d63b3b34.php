@@ -19,7 +19,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['total_students']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Registered students</p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                 </svg>
@@ -35,7 +35,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['ongoing_students']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Currently active</p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                 </svg>
@@ -51,7 +51,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['partner_companies']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Active partners</p>
                             </div>
-                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
                                 </svg>
@@ -67,7 +67,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['pending_students']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Awaiting assignment</p>
                             </div>
-                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -78,14 +78,31 @@
 
                 <!-- Evaluation-Based Forecasting -->
                 <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Evaluation-based">
-                    <div class="flex items-center justify-between mb-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 14l3-3 3 2 5-6"></path>
                             </svg>
                             Evaluation-based
                         </h3>
-                        <span class="text-sm text-gray-500">Evaluated students: <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?></span>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <!-- Date filter -->
+                            <div class="flex items-center gap-2">
+                                <label for="forecastDateFilter" class="text-xs text-gray-500 whitespace-nowrap">Filter by date:</label>
+                                <input type="date" id="forecastDateFilter"
+                                    class="text-sm border border-gray-200 rounded-lg px-3 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                    value="<?php echo e(date('Y-m-d')); ?>">
+                            </div>
+                            <!-- Predicted completed count -->
+                            <div class="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-1.5">
+                                <svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="text-xs text-gray-500">Predicted completed:</span>
+                                <span id="predictedCompletedCount" class="text-sm font-bold text-green-700">—</span>
+                            </div>
+                            <span class="text-sm text-gray-500">Evaluated: <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?></span>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -116,11 +133,11 @@
                 </div>
 
                 <!-- Recent Student Distributions + Skills Distribution -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
 
                 <!-- Recent Student Distributions -->
-                <div class="bg-white rounded-2xl shadow-sm p-8" data-dashboard-search-item data-dashboard-search-label="Recent Student Distributions">
-                    <div class="flex items-center justify-between mb-6">
+                <div class="bg-white rounded-2xl shadow-sm overflow-hidden" data-dashboard-search-item data-dashboard-search-label="Recent Student Distributions">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -136,7 +153,7 @@
                     </div>
                     
                     <?php if(isset($recentStudents) && $recentStudents->count() > 0): ?>
-                        <div class="space-y-3">
+                        <div class="p-4 space-y-3 max-h-96 overflow-y-auto">
                             <?php $__currentLoopData = $recentStudents; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $student): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
                                 <?php $perId = $student->schoolInformation?->personalInformation?->per_id; ?>
                                 <a href="<?php echo e($perId ? route('reports.profile', $perId) : '#'); ?>" class="flex items-start p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors duration-200 border border-gray-200">
@@ -195,7 +212,7 @@
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         </div>
                     <?php else: ?>
-                        <div class="text-center py-12 text-gray-500">
+                        <div class="text-center py-12 text-gray-500 px-6">
                             <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
@@ -207,8 +224,8 @@
                     <?php endif; ?>
                 </div>
                 <!-- Skills Distribution Chart -->
-                <div class="bg-white rounded-2xl shadow-sm p-8" data-dashboard-search-item data-dashboard-search-label="Skills Distribution Among OJT Students">
-                    <div class="flex items-center justify-between mb-6">
+                <div class="bg-white rounded-2xl shadow-sm overflow-hidden lg:col-span-2" data-dashboard-search-item data-dashboard-search-label="Skills Distribution Among OJT Students">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
                         <h3 class="text-lg font-semibold text-gray-900 flex items-center">
                             <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
@@ -219,7 +236,7 @@
                     </div>
                     
                     <?php if(!empty($skillsData) && isset($skillsData['skills']) && count($skillsData['skills']) > 0): ?>
-                        <div>
+                        <div class="p-6">
                             <!-- Bar Chart -->
                             <div class="mb-6">
                                 <canvas id="skillsBarChart" style="max-height: 400px;"></canvas>
@@ -246,7 +263,7 @@
                             </div>
                         </div>
                     <?php else: ?>
-                        <div class="text-center py-12 text-gray-500">
+                        <div class="text-center py-12 text-gray-500 px-6">
                             <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path>
@@ -833,6 +850,93 @@
         });
     });
     <?php endif; ?>
+
+    // Predicted Completed Students — date filter with localStorage persistence
+    (function () {
+        const STORAGE_KEY = 'coord_forecast_predictions';
+        const evaluatedCount = <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?>;
+        const completedBase = <?php echo e(collect($statusData['counts'] ?? [])->sum() > 0 ? (collect($statusData['statuses'] ?? [])->search('Completed') !== false ? ($statusData['counts'][collect($statusData['statuses'] ?? [])->search('Completed')] ?? 0) : 0) : 0); ?>;
+        const totalStudents = <?php echo e($metrics['total_students'] ?? 0); ?>;
+
+        const dateInput = document.getElementById('forecastDateFilter');
+        const countEl   = document.getElementById('predictedCompletedCount');
+
+        function getStore() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
+        }
+        function setStore(data) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        function computePrediction(dateStr) {
+            // Simple linear projection: estimate completions by selected date
+            // based on ratio of days elapsed in the year vs total days in year
+            const d = new Date(dateStr);
+            const year = d.getFullYear();
+            const startOfYear = new Date(year, 0, 1);
+            const endOfYear   = new Date(year, 11, 31);
+            const totalDays   = (endOfYear - startOfYear) / 86400000;
+            const elapsed     = Math.max(0, (d - startOfYear) / 86400000);
+            const ratio       = Math.min(1, elapsed / totalDays);
+
+            // Blend: current completed + projected remaining from ongoing
+            const ongoing = totalStudents - completedBase;
+            const projected = Math.round(completedBase + ongoing * ratio * 0.85);
+            return Math.min(projected, totalStudents);
+        }
+
+        function render(dateStr) {
+            const store = getStore();
+            const year  = dateStr.slice(0, 4);
+
+            // If we have a stored value for this exact date, show it
+            if (store[dateStr] !== undefined) {
+                countEl.textContent = store[dateStr];
+                return;
+            }
+
+            // Check if any stored entry exists for the same year
+            const sameYearKey = Object.keys(store).find(k => k.startsWith(year));
+            if (sameYearKey) {
+                // Persist last stored value from same year
+                countEl.textContent = store[sameYearKey];
+                // Also store under current date so it persists on revisit
+                store[dateStr] = store[sameYearKey];
+                setStore(store);
+                return;
+            }
+
+            // No stored value for this year — compute fresh and store
+            const predicted = computePrediction(dateStr);
+            store[dateStr] = predicted;
+            setStore(store);
+            countEl.textContent = predicted;
+        }
+
+        function onDateChange() {
+            const newDate = dateInput.value;
+            if (!newDate) return;
+
+            const store   = getStore();
+            const newYear = newDate.slice(0, 4);
+
+            // Find if there's a stored entry from a DIFFERENT year
+            const otherYearKey = Object.keys(store).find(k => !k.startsWith(newYear));
+            if (otherYearKey) {
+                // Switching to a different year — clear all stored predictions and recalculate
+                setStore({});
+            }
+
+            render(newDate);
+        }
+
+        dateInput.addEventListener('change', onDateChange);
+
+        // Init on page load
+        document.addEventListener('DOMContentLoaded', function () {
+            render(dateInput.value);
+        });
+    })();
 </script>
 <?php $__env->stopSection(); ?>
 

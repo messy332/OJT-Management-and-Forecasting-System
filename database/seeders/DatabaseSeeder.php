@@ -10,13 +10,20 @@ class DatabaseSeeder extends Seeder
 {
     public function run()
     {
-        $this->call([
+        $seeders = [
             RolesTableSeeder::class,
             AdminUserSeeder::class,
             StudentsDataSeeder::class,
             BackfillStudentUsersSeeder::class,
+            BackfillStudentRecordsWithMoaAndEvaluationsSeeder::class,
             RoleVisibilityTestDataSeeder::class,
-        ]);
+        ];
+
+        foreach ($seeders as $seeder) {
+            $this->command?->info("Seeding: {$seeder}");
+            $this->call($seeder);
+            $this->command?->info("Done: {$seeder}");
+        }
     }
 
 }

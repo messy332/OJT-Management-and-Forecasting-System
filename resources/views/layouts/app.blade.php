@@ -18,6 +18,7 @@
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
+    @stack('styles')
 </head>
 
 <body class="font-sans antialiased bg-slate-50 text-slate-900">
@@ -840,6 +841,10 @@ document.getElementById('popupOverlay').addEventListener('click', function(e) {
 
 // Global flash messages via popup
 document.addEventListener('DOMContentLoaded', function () {
+    if (window.__skipGlobalFlashPopup === true) {
+        return;
+    }
+
     const flash = {
         success: @json(session('success')),
         error: @json(session('error')),
