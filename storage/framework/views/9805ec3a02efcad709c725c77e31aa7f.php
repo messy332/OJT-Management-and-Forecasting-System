@@ -2,7 +2,7 @@
 <div class="py-6">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between mb-5">
-            <h2 class="text-2xl font-bold text-gray-900">Student Performance (View)</h2>
+            <h2 class="text-2xl font-bold text-gray-900">Student Performance</h2>
             <a href="<?php echo e(route('evaluations.supervisor-student.index')); ?>" class="text-sm text-blue-600 hover:text-blue-800">Back to list</a>
         </div>
 

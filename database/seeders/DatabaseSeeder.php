@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             StudentsDataSeeder::class,
             BackfillStudentUsersSeeder::class,
+            RoleVisibilityTestDataSeeder::class,
         ]);
     }
 

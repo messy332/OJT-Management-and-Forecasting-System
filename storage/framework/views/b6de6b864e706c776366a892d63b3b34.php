@@ -76,6 +76,44 @@
                     </a>
                 </div>
 
+                <!-- Evaluation-Based Forecasting -->
+                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6" data-dashboard-search-item data-dashboard-search-label="Evaluation-based">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 14l3-3 3 2 5-6"></path>
+                            </svg>
+                            Evaluation-based
+                        </h3>
+                        <span class="text-sm text-gray-500">Evaluated students: <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?></span>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="border border-gray-200 rounded-xl p-4">
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Forecast Line</h4>
+                            <?php if(!empty($evaluationForecast['company_helpfulness'])): ?>
+                                <div class="h-72">
+                                    <canvas id="forecastCompanyLineChart"></canvas>
+                                </div>
+                            <?php else: ?>
+                                <p class="text-sm text-gray-500">No company forecast data yet.</p>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-xl p-4">
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Skill Signals</h4>
+                            <?php if(!empty($evaluationForecast['company_skill_signals'])): ?>
+                                <div class="h-72">
+                                    <canvas id="forecastSkillLineChart"></canvas>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-3">Signals are based on completed internship evaluations per company.</p>
+                            <?php else: ?>
+                                <p class="text-sm text-gray-500">No skill-signal data yet.</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Recent Student Distributions + Skills Distribution -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
@@ -339,6 +377,149 @@
         document.getElementById('currentTime').textContent = timeString;
     }
     setInterval(updateTime, 1000);
+
+    // Evaluation Forecast Line Chart (company-focused, no student names)
+    <?php if(!empty($evaluationForecast['company_helpfulness']) && count($evaluationForecast['company_helpfulness']) > 0): ?>
+    document.addEventListener('DOMContentLoaded', function() {
+        const forecastCtx = document.getElementById('forecastCompanyLineChart');
+        if (!forecastCtx) return;
+
+        const rows = <?php echo json_encode($evaluationForecast['company_helpfulness']); ?>;
+        const labels = rows.map(r => r.company);
+        const helpfulnessScores = rows.map(r => Number(r.score || 0));
+        const avgPercents = rows.map(r => Number(r.avg_percent || 0));
+
+        new Chart(forecastCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Company Helpfulness Score',
+                        data: helpfulnessScores,
+                        borderColor: 'rgba(37, 99, 235, 1)',
+                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    },
+                    {
+                        label: 'Average Evaluation %',
+                        data: avgPercents,
+                        borderColor: 'rgba(5, 150, 105, 1)',
+                        backgroundColor: 'rgba(5, 150, 105, 0.08)',
+                        tension: 0.35,
+                        fill: false,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return `${context.dataset.label}: ${context.parsed.y}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        title: {
+                            display: true,
+                            text: 'Score',
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 35,
+                            minRotation: 20,
+                        }
+                    }
+                }
+            }
+        });
+    });
+    <?php endif; ?>
+
+    // Company Skill Signals Line Chart
+    <?php if(!empty($evaluationForecast['company_skill_signals']) && count($evaluationForecast['company_skill_signals']) > 0): ?>
+    document.addEventListener('DOMContentLoaded', function() {
+        const skillCtx = document.getElementById('forecastSkillLineChart');
+        if (!skillCtx) return;
+
+        const rows = <?php echo json_encode($evaluationForecast['company_skill_signals']); ?>;
+        const labels = rows.map(r => r.company);
+        const evaluationCounts = rows.map(r => Number(r.evaluations || 0));
+        const skillDiversity = rows.map(r => Array.isArray(r.top_skills) ? r.top_skills.length : 0);
+
+        new Chart(skillCtx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Evaluation Count',
+                        data: evaluationCounts,
+                        borderColor: 'rgba(124, 58, 237, 1)',
+                        backgroundColor: 'rgba(124, 58, 237, 0.12)',
+                        tension: 0.35,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    },
+                    {
+                        label: 'Skill Diversity (Top Skills)',
+                        data: skillDiversity,
+                        borderColor: 'rgba(245, 158, 11, 1)',
+                        backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                        tension: 0.35,
+                        fill: false,
+                        pointRadius: 3,
+                        pointHoverRadius: 5,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1 },
+                        title: {
+                            display: true,
+                            text: 'Signal Value',
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            maxRotation: 35,
+                            minRotation: 20,
+                        }
+                    }
+                }
+            }
+        });
+    });
+    <?php endif; ?>
 
     // Skills Bar Chart
     <?php if(!empty($skillsData) && isset($skillsData['skills']) && count($skillsData['skills']) > 0): ?>
