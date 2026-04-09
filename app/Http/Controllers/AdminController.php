@@ -16,6 +16,7 @@ use App\Models\OjtInfomation;
 use Illuminate\Validation\Rule;
 use App\Models\SchoolInformation;
 use App\Models\DailyTimeRecord;
+use App\Models\SupervisorStudentEvaluation;
 
 
 
@@ -151,7 +152,167 @@ class AdminController extends Controller
                 ->get(),
         ];
 
-        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));
+        $evaluationForecast = $this->getEvaluationForecast();
+
+        return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats', 'evaluationForecast'));
+    }
+
+    /**
+     * System-wide evaluation-based forecasting (all students, no coordinator filter).
+     */
+    private function getEvaluationForecast(): array
+    {
+        $allEvaluations = SupervisorStudentEvaluation::whereNotNull('ratings')->get();
+
+        if ($allEvaluations->isEmpty()) {
+            return [
+                'evaluated_students' => 0,
+                'company_helpfulness' => [],
+                'company_skill_signals' => [],
+                'company_deployment_forecast' => [],
+            ];
+        }
+
+        $companyHelpfulness = [];
+        $companySkillSignals = [];
+        $companyDeploymentForecast = [];
+
+        $groupedByCompany = $allEvaluations
+            ->filter(fn ($row) => !empty($row->company_name))
+            ->groupBy(fn ($row) => trim((string) $row->company_name));
+
+        foreach ($groupedByCompany as $company => $rows) {
+            $dims = $rows->map(fn ($r) => $this->extractRatingDimensions((array) ($r->ratings ?? [])));
+            $avgAttendance  = round((float) $dims->avg('attendance'), 2);
+            $avgPerformance = round((float) $dims->avg('performance'), 2);
+            $avgOverall     = round((float) $dims->avg('overall'), 2);
+
+            $percentScores = $rows->map(function ($r) {
+                if ($r->coord_total_percentage !== null) return (float) $r->coord_total_percentage;
+                return $r->total_points !== null ? (((float) $r->total_points / 60) * 100) : null;
+            })->filter(fn ($s) => $s !== null)->values();
+
+            $avgPercent  = round((float) $percentScores->avg(), 1);
+            $successRate = $rows->filter(function ($r) {
+                $p = $r->coord_total_percentage !== null
+                    ? (float) $r->coord_total_percentage
+                    : ($r->total_points !== null ? (((float) $r->total_points / 60) * 100) : 0);
+                return $p >= 85;
+            })->count() / max(1, $rows->count());
+
+            $helpfulnessScore = round(($avgPercent * 0.7) + (($successRate * 100) * 0.3), 1);
+
+            $companyHelpfulness[] = [
+                'company'            => $company,
+                'score'              => $helpfulnessScore,
+                'avg_percent'        => $avgPercent,
+                'students_evaluated' => $rows->count(),
+                'attendance'         => $avgAttendance,
+                'performance'        => $avgPerformance,
+                'overall'            => $avgOverall,
+            ];
+
+            $tagCounts = [];
+            foreach ($rows as $row) {
+                $profile = $this->extractRatingDimensions((array) ($row->ratings ?? []));
+                foreach ($this->deriveStrengthTags($row, $profile) as $tag) {
+                    $tagCounts[$tag] = ($tagCounts[$tag] ?? 0) + 1;
+                }
+            }
+            arsort($tagCounts);
+            $companySkillSignals[] = [
+                'company'    => $company,
+                'top_skills' => array_slice(array_keys($tagCounts), 0, 4),
+                'evaluations' => $rows->count(),
+            ];
+
+            $evaluationCount = $rows->count();
+            $confidence = round((1 - exp(-($evaluationCount / 3))) * 100, 1);
+
+            $orderedScores = $rows
+                ->sortBy(fn ($r) => $r->evaluation_date ?? $r->created_at)
+                ->map(function ($r) {
+                    if ($r->coord_total_percentage !== null) return (float) $r->coord_total_percentage;
+                    return $r->total_points !== null ? (((float) $r->total_points / 60) * 100) : null;
+                })->filter(fn ($s) => $s !== null)->values();
+
+            $momentumDelta = 0.0;
+            if ($orderedScores->count() >= 4) {
+                $split    = (int) floor($orderedScores->count() / 2);
+                $earlyAvg = (float) $orderedScores->slice(0, $split)->avg();
+                $recentAvg = (float) $orderedScores->slice($split)->avg();
+                $momentumDelta = round($recentAvg - $earlyAvg, 1);
+            }
+
+            $qualityScore      = ($avgPercent * 0.60) + (($successRate * 100) * 0.25) + (($avgPerformance * 20) * 0.15);
+            $confidenceFactor  = 0.65 + (0.35 * ($confidence / 100));
+            $deploymentScore   = round(min(100, max(0, ($qualityScore * $confidenceFactor) + ($momentumDelta * 0.40))), 1);
+
+            $companyDeploymentForecast[] = [
+                'company'          => $company,
+                'deployment_score' => $deploymentScore,
+                'historical_avg'   => $avgPercent,
+                'confidence'       => $confidence,
+                'momentum_delta'   => $momentumDelta,
+                'evaluations'      => $evaluationCount,
+            ];
+        }
+
+        usort($companyHelpfulness, fn ($a, $b) => $b['score'] <=> $a['score']);
+        usort($companyDeploymentForecast, fn ($a, $b) => $b['deployment_score'] <=> $a['deployment_score']);
+        usort($companySkillSignals, function ($a, $b) use ($companyHelpfulness) {
+            $sA = collect($companyHelpfulness)->firstWhere('company', $a['company'])['score'] ?? 0;
+            $sB = collect($companyHelpfulness)->firstWhere('company', $b['company'])['score'] ?? 0;
+            return $sB <=> $sA;
+        });
+
+        $companyHelpfulness        = array_slice($companyHelpfulness, 0, 10);
+        $companyDeploymentForecast = array_slice($companyDeploymentForecast, 0, 10);
+        $topCompanies = array_map(fn ($r) => $r['company'], $companyDeploymentForecast);
+        $companySkillSignals = array_slice(
+            array_values(array_filter($companySkillSignals, fn ($i) => in_array($i['company'], $topCompanies, true))),
+            0, 10
+        );
+
+        return [
+            'evaluated_students'         => $allEvaluations->pluck('student_id')->filter()->unique()->count(),
+            'company_helpfulness'        => $companyHelpfulness,
+            'company_skill_signals'      => $companySkillSignals,
+            'company_deployment_forecast' => $companyDeploymentForecast,
+        ];
+    }
+
+    private function extractRatingDimensions(array $ratings): array
+    {
+        $attendance = $performance = $all = [];
+        foreach ($ratings as $key => $value) {
+            if (!is_numeric($value)) continue;
+            $num = (float) $value;
+            $all[] = $num;
+            if (str_starts_with((string) $key, 'attendance_'))  $attendance[]  = $num;
+            elseif (str_starts_with((string) $key, 'performance_')) $performance[] = $num;
+        }
+        return [
+            'attendance'  => count($attendance)  ? round(array_sum($attendance)  / count($attendance),  2) : 0,
+            'performance' => count($performance) ? round(array_sum($performance) / count($performance), 2) : 0,
+            'overall'     => count($all)         ? round(array_sum($all)         / count($all),         2) : 0,
+        ];
+    }
+
+    private function deriveStrengthTags(SupervisorStudentEvaluation $row, array $dims): array
+    {
+        $tags = [];
+        if (($dims['attendance']  ?? 0) >= 4.2) $tags[] = 'Punctuality & Reliability';
+        if (($dims['performance'] ?? 0) >= 4.2) $tags[] = 'Task Execution';
+        if (($dims['overall']     ?? 0) >= 4.0) $tags[] = 'Work Quality';
+        $text = strtolower(trim(($row->strengths ?? '') . ' ' . ($row->comments_suggestions ?? '')));
+        if (str_contains($text, 'team'))       $tags[] = 'Teamwork';
+        if (str_contains($text, 'communic'))   $tags[] = 'Communication';
+        if (str_contains($text, 'initiative')) $tags[] = 'Initiative';
+        if (str_contains($text, 'honest'))     $tags[] = 'Integrity';
+        if (str_contains($text, 'safety'))     $tags[] = 'Safety Awareness';
+        if (empty($tags)) $tags[] = 'General Adaptability';
+        return array_values(array_unique($tags));
     }
 
     /**

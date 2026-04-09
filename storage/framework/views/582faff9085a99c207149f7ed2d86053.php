@@ -1,3 +1,5 @@
+
+
 <?php $__env->startSection('content'); ?>
 <div id="adminDashboardPage" class="py-6 bg-gray-50 min-h-screen">
     <div class="w-full px-4 sm:px-6 lg:px-8">
@@ -11,7 +13,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['total_users']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">System users</p>
                             </div>
-                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
                                 </svg>
@@ -27,7 +29,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['total_students']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Registered students</p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"></path>
@@ -44,7 +46,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['active_ojts']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Currently ongoing</p>
                             </div>
-                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"></path>
                                 </svg>
@@ -60,7 +62,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['pending_requests']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Awaiting approval</p>
                             </div>
-                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -69,9 +71,59 @@
                     </a>
         </div>
 
-                </div>
+                <!-- Evaluation-Based Forecasting -->
+                <div class="bg-white rounded-2xl shadow-sm p-8 mb-6 border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 flex items-center">
+                            <svg class="w-5 h-5 text-gray-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18M7 14l3-3 3 2 5-6"></path>
+                            </svg>
+                            Evaluation-based Forecasting
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <div class="flex items-center gap-2">
+                                <label for="adminForecastDateFilter" class="text-xs text-gray-500 whitespace-nowrap">Filter by date:</label>
+                                <input type="date" id="adminForecastDateFilter"
+                                    class="text-sm border border-gray-200 rounded-lg px-3 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    value="<?php echo e(date('Y-m-d')); ?>">
+                            </div>
+                            <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
+                                <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span class="text-xs text-gray-500">Predicted completed:</span>
+                                <span id="adminPredictedCompletedCount" class="text-sm font-bold text-blue-700">&mdash;</span>
+                            </div>
+                            <span class="text-sm text-gray-500">Evaluated: <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?></span>
+                        </div>
+                    </div>
 
-    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="border border-gray-200 rounded-xl p-4">
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Deployment Forecast</h4>
+                            <?php if(!empty($evaluationForecast['company_deployment_forecast'])): ?>
+                                <div class="h-72">
+                                    <canvas id="adminForecastCompanyLineChart"></canvas>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-3">Forecast blends evaluation quality, consistency, and data confidence per company.</p>
+                            <?php else: ?>
+                                <p class="text-sm text-gray-500">No company forecast data yet.</p>
+                            <?php endif; ?>
+                        </div>
+
+                        <div class="border border-gray-200 rounded-xl p-4">
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Skill Signals</h4>
+                            <?php if(!empty($evaluationForecast['company_skill_signals'])): ?>
+                                <div class="h-72">
+                                    <canvas id="adminForecastSkillLineChart"></canvas>
+                                </div>
+                                <p class="text-xs text-gray-500 mt-3">Signals are based on completed internship evaluations per company.</p>
+                            <?php else: ?>
+                                <p class="text-sm text-gray-500">No skill signal data yet.</p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- Recent Activities & System Overview -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
@@ -318,7 +370,7 @@
                         </div>
                     </div>
                 </div>
-        </div>
+
         <!-- End Dashboard Content with Margins -->
     </div>
 </div>
@@ -344,13 +396,17 @@
 
     // Monthly Registrations Bar Chart
     const monthlyCtx = document.getElementById('monthlyRegistrationsChart').getContext('2d');
-    new Chart(monthlyCtx, {
+    (function () {
+        const raw = <?php echo json_encode($analytics['monthly_registrations']); ?>;
+        const monthMap = Array(12).fill(0);
+        raw.forEach(r => { const m = parseInt(r.month); if (m >= 1 && m <= 12) monthMap[m - 1] = parseInt(r.count); });
+        new Chart(monthlyCtx, {
         type: 'bar',
         data: {
             labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
             datasets: [{
                 label: 'Student Registrations',
-                data: [12, 19, 15, 25, 22, 30, 28, 35, 32, 40, 38, 45],
+                data: monthMap,
                 backgroundColor: [
                     'rgba(59, 130, 246, 0.8)',   // Jan - Blue
                     'rgba(16, 185, 129, 0.8)',   // Feb - Green
@@ -388,64 +444,57 @@
             scales: {
                 y: {
                     beginAtZero: true,
-                    grid: {
-                        color: 'rgba(0, 0, 0, 0.1)',
-                    }
+                    grid: { color: 'rgba(0, 0, 0, 0.1)' }
                 },
-                x: {
-                    grid: {
-                        display: false,
-                    }
-                }
+                x: { grid: { display: false } }
             }
         }
     });
+    })();
 
     // OJT Status Donut Chart
     const statusCtx = document.getElementById('ojtStatusChart').getContext('2d');
-    new Chart(statusCtx, {
+    (function () {
+        const raw = <?php echo json_encode($analytics['ojt_status_distribution']); ?>;
+        const statusLabels = raw.map(r => r.ojt_status);
+        const statusData   = raw.map(r => parseInt(r.count));
+        const palette = ['rgba(34,197,94,0.8)','rgba(59,130,246,0.8)','rgba(251,191,36,0.8)','rgba(239,68,68,0.8)','rgba(156,163,175,0.8)'];
+        new Chart(statusCtx, {
         type: 'doughnut',
         data: {
-            labels: ['Ongoing', 'Completed', 'Pending', 'Cancelled'],
+            labels: statusLabels,
             datasets: [{
-                data: [45, 30, 20, 5],
-                backgroundColor: [
-                    'rgba(34, 197, 94, 0.8)',
-                    'rgba(59, 130, 246, 0.8)',
-                    'rgba(251, 191, 36, 0.8)',
-                    'rgba(239, 68, 68, 0.8)'
-                ],
+                data: statusData,
+                backgroundColor: statusLabels.map((_, i) => palette[i % palette.length]),
                 borderWidth: 3,
                 borderColor: '#ffffff',
             }]
         },
-        options: {
-            ...chartOptions,
-            cutout: '60%',
-        }
+        options: { ...chartOptions, cutout: '60%' }
     });
+    })();
 
     // Department Distribution Pie Chart
     const deptCtx = document.getElementById('departmentChart').getContext('2d');
-    new Chart(deptCtx, {
+    (function () {
+        const raw = <?php echo json_encode($analytics['department_distribution']); ?>;
+        const deptLabels = raw.map(r => r.department || 'Unknown');
+        const deptData   = raw.map(r => parseInt(r.count));
+        const palette = ['rgba(147,51,234,0.8)','rgba(59,130,246,0.8)','rgba(34,197,94,0.8)','rgba(251,191,36,0.8)','rgba(156,163,175,0.8)','rgba(249,115,22,0.8)','rgba(236,72,153,0.8)'];
+        new Chart(deptCtx, {
         type: 'pie',
         data: {
-            labels: ['Computer Science', 'Information Technology', 'Engineering', 'Business', 'Others'],
+            labels: deptLabels,
             datasets: [{
-                data: [35, 25, 20, 15, 5],
-                backgroundColor: [
-                    'rgba(147, 51, 234, 0.8)',
-                    'rgba(59, 130, 246, 0.8)',
-                    'rgba(34, 197, 94, 0.8)',
-                    'rgba(251, 191, 36, 0.8)',
-                    'rgba(156, 163, 175, 0.8)'
-                ],
+                data: deptData,
+                backgroundColor: deptLabels.map((_, i) => palette[i % palette.length]),
                 borderWidth: 3,
                 borderColor: '#ffffff',
             }]
         },
         options: chartOptions
     });
+    })();
 
     // Attendance Trends Line Chart
     const attendanceCtx = document.getElementById('attendanceTrendsChart').getContext('2d');
@@ -624,6 +673,144 @@
     currentMonthIndex = today.getMonth();
     currentYear = today.getFullYear();
     createAttendanceHeatmap(currentMonthIndex);
+
+    // ── Predicted Completion Counter ─────────────────────────────────────────
+    (function () {
+        const STORAGE_KEY = 'admin_forecast_predictions';
+        const completedBase  = <?php echo e($metrics['active_ojts'] ?? 0); ?>;
+        const totalStudents  = <?php echo e($metrics['total_students'] ?? 0); ?>;
+
+        const dateInput = document.getElementById('adminForecastDateFilter');
+        const countEl   = document.getElementById('adminPredictedCompletedCount');
+        if (!dateInput || !countEl) return;
+
+        function getStore() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
+        function setStore(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+
+        function computePrediction(dateStr) {
+            const d = new Date(dateStr);
+            const year = d.getFullYear();
+            const startOfYear = new Date(year, 0, 1);
+            const endOfYear   = new Date(year, 11, 31);
+            const totalDays   = (endOfYear - startOfYear) / 86400000;
+            const elapsed     = Math.max(0, (d - startOfYear) / 86400000);
+            const ratio       = Math.min(1, elapsed / totalDays);
+            const ongoing     = totalStudents - completedBase;
+            return Math.min(Math.round(completedBase + ongoing * ratio * 0.85), totalStudents);
+        }
+
+        function render(dateStr) {
+            const store = getStore();
+            const year  = dateStr.slice(0, 4);
+            if (store[dateStr] !== undefined) { countEl.textContent = store[dateStr]; return; }
+            const sameYearKey = Object.keys(store).find(k => k.startsWith(year));
+            if (sameYearKey) { store[dateStr] = store[sameYearKey]; setStore(store); countEl.textContent = store[dateStr]; return; }
+            const predicted = computePrediction(dateStr);
+            store[dateStr] = predicted;
+            setStore(store);
+            countEl.textContent = predicted;
+        }
+
+        dateInput.addEventListener('change', function () {
+            const newDate = dateInput.value;
+            if (!newDate) return;
+            const store = getStore();
+            const newYear = newDate.slice(0, 4);
+            if (Object.keys(store).some(k => !k.startsWith(newYear))) setStore({});
+            render(newDate);
+        });
+
+        render(dateInput.value);
+    })();
+
+    // ── Evaluation-Based Forecasting Charts ──────────────────────────────────
+
+    <?php if(!empty($evaluationForecast['company_deployment_forecast']) && count($evaluationForecast['company_deployment_forecast']) > 0): ?>
+    (function () {
+        const forecastCtx = document.getElementById('adminForecastCompanyLineChart');
+        if (!forecastCtx) return;
+        const rows = <?php echo json_encode($evaluationForecast['company_deployment_forecast']); ?>;
+        new Chart(forecastCtx, {
+            type: 'line',
+            data: {
+                labels: rows.map(r => r.company),
+                datasets: [
+                    {
+                        label: 'Predicted Deployment Fit',
+                        data: rows.map(r => Number(r.deployment_score || 0)),
+                        borderColor: 'rgba(37,99,235,1)',
+                        backgroundColor: 'rgba(37,99,235,0.12)',
+                        tension: 0.35, fill: true, pointRadius: 4, pointHoverRadius: 6,
+                    },
+                    {
+                        label: 'Historical Average %',
+                        data: rows.map(r => Number(r.historical_avg || 0)),
+                        borderColor: 'rgba(5,150,105,1)',
+                        backgroundColor: 'rgba(5,150,105,0.08)',
+                        tension: 0.35, fill: false, pointRadius: 3, pointHoverRadius: 5,
+                    },
+                    {
+                        label: 'Forecast Confidence %',
+                        data: rows.map(r => Number(r.confidence || 0)),
+                        borderColor: 'rgba(217,119,6,1)',
+                        backgroundColor: 'rgba(217,119,6,0.06)',
+                        tension: 0.3, fill: false, pointRadius: 3, pointHoverRadius: 5,
+                        borderDash: [6, 4],
+                    }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
+                },
+                scales: {
+                    y: { beginAtZero: true, max: 100, title: { display: true, text: 'Score' } },
+                    x: { ticks: { maxRotation: 35, minRotation: 20 } }
+                }
+            }
+        });
+    })();
+    <?php endif; ?>
+
+    <?php if(!empty($evaluationForecast['company_skill_signals']) && count($evaluationForecast['company_skill_signals']) > 0): ?>
+    (function () {
+        const skillCtx = document.getElementById('adminForecastSkillLineChart');
+        if (!skillCtx) return;
+        const rows = <?php echo json_encode($evaluationForecast['company_skill_signals']); ?>;
+        new Chart(skillCtx, {
+            type: 'line',
+            data: {
+                labels: rows.map(r => r.company),
+                datasets: [
+                    {
+                        label: 'Evaluation Count',
+                        data: rows.map(r => Number(r.evaluations || 0)),
+                        borderColor: 'rgba(124,58,237,1)',
+                        backgroundColor: 'rgba(124,58,237,0.12)',
+                        tension: 0.35, fill: true, pointRadius: 4, pointHoverRadius: 6,
+                    },
+                    {
+                        label: 'Skill Diversity (Top Skills)',
+                        data: rows.map(r => Array.isArray(r.top_skills) ? r.top_skills.length : 0),
+                        borderColor: 'rgba(245,158,11,1)',
+                        backgroundColor: 'rgba(245,158,11,0.08)',
+                        tension: 0.35, fill: false, pointRadius: 3, pointHoverRadius: 5,
+                    }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { display: true, position: 'top' } },
+                scales: {
+                    y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Signal Value' } },
+                    x: { ticks: { maxRotation: 35, minRotation: 20 } }
+                }
+            }
+        });
+    })();
+    <?php endif; ?>
 
 </script>
 <?php $__env->stopSection(); ?>

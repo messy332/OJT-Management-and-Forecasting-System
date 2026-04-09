@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NGIPA</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
 </head>
 
@@ -432,7 +432,7 @@
                         </div>
                     </div>
                     <!-- Chart.js Script -->
-                    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                    @vite('resources/js/welcome-chart.js')
                     <script>
                         document.addEventListener('DOMContentLoaded', function() {
                             const ctx = document.getElementById('statsLineChart').getContext('2d');
