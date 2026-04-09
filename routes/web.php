@@ -19,6 +19,13 @@ Route::get('/', [WelcomeController::class, 'index'])->name('welcome');
 Route::get('/demo', [DemoController::class, 'index'])->name('demo.index');
 Route::get('/demo/{role}', [DemoController::class, 'roleDemo'])->name('demo.role');
 
+// Demo Video Management (Admin only)
+Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-change'])->group(function () {
+    Route::get('/admin/demo-videos', [DemoController::class, 'manageVideos'])->name('admin.demo.videos');
+    Route::post('/admin/demo-videos/upload', [DemoController::class, 'uploadVideo'])->name('admin.demo.videos.upload');
+    Route::delete('/admin/demo-videos/{role}', [DemoController::class, 'deleteVideo'])->name('admin.demo.videos.delete');
+});
+
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified', 'prevent-back-history'])
     ->name('dashboard');

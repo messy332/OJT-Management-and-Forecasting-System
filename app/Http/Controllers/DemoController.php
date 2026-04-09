@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class DemoController extends Controller
 {
@@ -107,6 +108,51 @@ class DemoController extends Controller
         }
 
         return view('demo.role', compact('demoData', 'role'));
+    }
+
+    public function manageVideos()
+    {
+        $roles = ['student', 'coordinator', 'supervisor', 'hte', 'admin'];
+        $videos = [];
+        foreach ($roles as $role) {
+            $path = public_path('videos/demo/' . $role . '.mp4');
+            $videos[$role] = file_exists($path) ? asset('videos/demo/' . $role . '.mp4') : null;
+        }
+        return view('demo.manage-videos', compact('videos', 'roles'));
+    }
+
+    public function uploadVideo(Request $request)
+    {
+        $request->validate([
+            'role' => 'required|in:student,coordinator,supervisor,hte,admin',
+            'video' => 'required|file|mimetypes:video/mp4,video/webm,video/ogg|max:204800', // 200MB max
+        ]);
+
+        $role = $request->input('role');
+        $dir = public_path('videos/demo');
+
+        if (!file_exists($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $request->file('video')->move($dir, $role . '.mp4');
+
+        return back()->with('success', ucfirst($role) . ' demo video uploaded successfully.');
+    }
+
+    public function deleteVideo($role)
+    {
+        $allowed = ['student', 'coordinator', 'supervisor', 'hte', 'admin'];
+        if (!in_array($role, $allowed)) {
+            abort(404);
+        }
+
+        $path = public_path('videos/demo/' . $role . '.mp4');
+        if (file_exists($path)) {
+            unlink($path);
+        }
+
+        return back()->with('success', ucfirst($role) . ' demo video deleted.');
     }
 
     private function getRoleDemoData($role)

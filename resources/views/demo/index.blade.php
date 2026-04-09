@@ -29,9 +29,6 @@
     <!-- Hero Section -->
     <div class="bg-gradient-to-br from-green-50 via-white to-slate-50 border-b-2 border-gray-200 py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <div class="inline-block mb-4 px-4 py-2 bg-green-100 text-green-700 rounded-full text-sm font-semibold animate-fade-in-up">
-                <i class="fas fa-rocket mr-2"></i>Interactive Demo
-            </div>
             <h1 class="text-5xl md:text-6xl font-extrabold text-slate-900 mb-6 leading-tight animate-fade-in-up delay-100">
                 Explore NGIPA by <span class="text-transparent bg-clip-text bg-gradient-to-r from-green-600 to-green-800">Role</span>
             </h1>
@@ -56,12 +53,12 @@
             <div class="overflow-hidden">
                 <div id="rolesContainer" class="flex gap-6 transition-transform duration-500 ease-in-out">
                 @foreach($roles as $role)
-                <div class="bg-white rounded-xl border-2 border-gray-200 overflow-hidden hover:border-green-400 hover:shadow-xl transition-all duration-300 flex flex-col w-80 flex-shrink-0 transform hover:-translate-y-1 hover-lift card-hover">
+                <div class="bg-white rounded-xl border-2 border-gray-200 overflow-hidden hover:border-slate-400 hover:shadow-xl transition-all duration-300 flex flex-col w-80 flex-shrink-0 transform hover:-translate-y-1 hover-lift card-hover">
                     <!-- Role Header -->
                     <div class="border-b-2 border-gray-200 p-6 bg-gradient-to-br from-slate-50 to-slate-100">
                         <div class="flex items-center space-x-4">
-                            <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg">
-                                <i class="fas fa-{{ $role['icon'] }} text-2xl text-white"></i>
+                            <div class="w-16 h-16 bg-slate-100 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm border border-slate-200">
+                                <i class="fas fa-{{ $role['icon'] }} text-2xl text-slate-600"></i>
                             </div>
                             <div class="flex-1 min-w-0">
                                 <h2 class="text-xl font-bold text-slate-900">{{ $role['name'] }}</h2>
@@ -75,7 +72,7 @@
                         <!-- Demo Steps Preview -->
                         <div class="bg-gradient-to-br from-slate-50 to-slate-100 rounded-lg p-5 mb-6 border border-slate-200 shadow-sm">
                             <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wider mb-4 flex items-center">
-                                <svg class="w-4 h-4 mr-2 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <svg class="w-4 h-4 mr-2 text-slate-500" fill="currentColor" viewBox="0 0 20 20">
                                     <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
                                     <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
                                 </svg>
@@ -84,7 +81,7 @@
                             <div class="space-y-3">
                                 @foreach($role['demo_steps'] as $index => $step)
                                 <div class="flex items-start text-sm group">
-                                    <span class="w-7 h-7 bg-gradient-to-br from-green-500 to-green-600 text-white rounded-lg flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0 shadow-sm group-hover:scale-110 transition-transform">
+                                    <span class="w-7 h-7 bg-slate-200 text-slate-700 rounded-lg flex items-center justify-center text-xs font-bold mr-3 flex-shrink-0 group-hover:scale-110 transition-transform">
                                         {{ $index + 1 }}
                                     </span>
                                     <span class="text-slate-800 leading-relaxed font-medium pt-1">{{ $step['title'] }}</span>
@@ -94,7 +91,7 @@
                         </div>
 
                         <!-- View Demo Button -->
-                        <a href="{{ route('demo.role', strtolower(str_replace(' ', '-', explode(' ', $role['name'])[count(explode(' ', $role['name'])) - 1]))) }}" 
+                        <a href="{{ route('demo.role', strtolower(str_replace(' ', '-', explode(' ', $role['name'])[count(explode(' ', $role['name'])) - 1]))) }}"
                            class="block w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white text-center py-3.5 rounded-lg font-semibold transition-all duration-200 text-sm shadow-md hover:shadow-lg transform hover:-translate-y-0.5 btn-animate">
                             <i class="fas fa-play-circle mr-2"></i>View Interactive Demo
                         </a>
@@ -130,7 +127,7 @@
         function updateCarousel() {
             const offset = -currentIndex * cardWidth;
             container.style.transform = `translateX(${offset}px)`;
-            
+
             // Update dots
             dots.forEach((dot, index) => {
                 if (index === currentIndex) {

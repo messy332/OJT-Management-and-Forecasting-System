@@ -68,13 +68,28 @@
                             <h3 class="text-xl font-semibold text-slate-900 mb-2">{{ $screenshot['title'] }}</h3>
                             <p class="text-slate-600 mb-4">{{ $screenshot['description'] }}</p>
                             
-                            <!-- Screenshot Placeholder -->
+                            <!-- Screenshot / Video -->
                             @php
+                                $videoPath = 'videos/demo/' . $role . '.mp4';
+                                $videoExists = file_exists(public_path($videoPath));
                                 $imagePath = 'images/demo/' . $role . '-' . ($index + 1) . '.png';
                                 $imageExists = file_exists(public_path($imagePath));
                             @endphp
-                            
-                            @if($imageExists)
+
+                            @if($videoExists && $index === 0)
+                            {{-- Show video only on first step --}}
+                            <div class="rounded-lg overflow-hidden border-2 {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }} hover-lift transition-smooth shadow-lg">
+                                <video controls class="w-full h-auto" preload="metadata">
+                                    <source src="{{ asset($videoPath) }}" type="video/mp4">
+                                    Your browser does not support the video tag.
+                                </video>
+                                <div class="bg-white p-4 border-t {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }}">
+                                    <p class="text-sm {{ in_array($role, ['coordinator', 'supervisor']) ? 'text-green-600' : 'text-slate-600' }}">
+                                        <i class="fas fa-video mr-2"></i>Demo walkthrough for {{ $demoData['name'] }}
+                                    </p>
+                                </div>
+                            </div>
+                            @elseif($imageExists)
                             <div class="rounded-lg overflow-hidden border-2 {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }} hover-lift transition-smooth shadow-lg">
                                 <img src="{{ asset($imagePath) }}" alt="{{ $screenshot['title'] }}" class="w-full h-auto">
                                 <div class="bg-white p-4 border-t {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-200' : 'border-slate-200' }}">
