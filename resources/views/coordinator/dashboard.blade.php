@@ -384,14 +384,18 @@
 <script>
     // Update current time every second
     function updateTime() {
+        const currentTimeEl = document.getElementById('currentTime');
+        if (!currentTimeEl) return;
+
         const now = new Date();
         const timeString = now.toLocaleTimeString('en-US', { 
             hour: 'numeric', 
             minute: '2-digit',
             hour12: true 
         });
-        document.getElementById('currentTime').textContent = timeString;
+        currentTimeEl.textContent = timeString;
     }
+    updateTime();
     setInterval(updateTime, 1000);
 
     // Evaluation Forecast Line Chart (deployment-focused by company)

@@ -386,14 +386,18 @@
 <script>
     // Update current time every second
     function updateTime() {
+        const currentTimeEl = document.getElementById('currentTime');
+        if (!currentTimeEl) return;
+
         const now = new Date();
         const timeString = now.toLocaleTimeString('en-US', { 
             hour: 'numeric', 
             minute: '2-digit',
             hour12: true 
         });
-        document.getElementById('currentTime').textContent = timeString;
+        currentTimeEl.textContent = timeString;
     }
+    updateTime();
     setInterval(updateTime, 1000);
 
     // Evaluation Forecast Line Chart (deployment-focused by company)
@@ -855,7 +859,7 @@
     (function () {
         const STORAGE_KEY = 'coord_forecast_predictions';
         const evaluatedCount = <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?>;
-        const completedBase = <?php echo e(collect($statusData['counts'] ?? [])->sum() > 0 ? (collect($statusData['statuses'] ?? [])->search('Completed') !== false ? ($statusData['counts'][collect($statusData['statuses'] ?? [])->search('Completed')] ?? 0) : 0) : 0); ?>;
+        const completedBase = <?php echo e($metrics['completed_students'] ?? 0); ?>;
         const totalStudents = <?php echo e($metrics['total_students'] ?? 0); ?>;
 
         const dateInput = document.getElementById('forecastDateFilter');
