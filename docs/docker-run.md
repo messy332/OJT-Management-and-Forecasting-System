@@ -110,3 +110,11 @@ docker compose restart app
 ```bash
 docker compose up -d --build app
 ```
+
+## 10) Render deployment references
+
+- https://render.com/docs/deploy-php-laravel-docker
+- https://render.com/docs/background-workers
+- https://render.com/docs/health-checks
+- https://render.com/docs/disks
+- https://render.com/docs/deploys/
