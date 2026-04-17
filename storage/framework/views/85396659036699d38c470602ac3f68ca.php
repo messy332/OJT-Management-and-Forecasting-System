@@ -135,7 +135,7 @@
                 </div>
 
                 <!-- Main Content Grid -->
-                <div class="grid grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
                     <!-- Assigned Students Section -->
                     <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students">
                         <div>
@@ -199,6 +199,7 @@
                                         </div>
                                     </a>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                </div>
                             <?php else: ?>
                                 <div class="text-center py-8 text-gray-500">
                                     <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
@@ -272,6 +273,7 @@
                                         </div>
                                     </div>
                                 <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                                </div>
                             <?php else: ?>
                                 <div class="text-center py-8 text-gray-500">
                                     <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">

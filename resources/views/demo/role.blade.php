@@ -31,7 +31,7 @@
         <!-- Interactive Tour -->
         <div class="bg-white rounded-lg border border-gray-200 p-8 mb-8 animate-fade-in-up delay-200 hover-lift">
             @php
-                $videoOnlyRoles = ['student', 'coordinator', 'supervisor', 'hte'];
+                $videoOnlyRoles = ['student', 'coordinator', 'supervisor', 'hte', 'admin'];
                 $isVideoOnlyRole = in_array($role, $videoOnlyRoles);
                 $screenshotsToRender = $isVideoOnlyRole
                     ? array_slice($demoData['screenshots'], 0, 1)
@@ -84,8 +84,30 @@
                             
                             <!-- Screenshot / Video -->
                             @php
-                                $videoPath = 'videos/demo/' . $role . '.mp4';
-                                $videoExists = file_exists(public_path($videoPath));
+                                $videoCandidates = [
+                                    'videos/demo/' . $role . '.mp4',
+                                    'videoes/demo/' . $role . '.mp4',
+                                ];
+
+                                // Allow coordinator/admin demo page to reuse uploaded HTE demo video as fallback.
+                                if ($role === 'coordinator') {
+                                    $videoCandidates[] = 'videos/demo/hte.mp4';
+                                    $videoCandidates[] = 'videoes/demo/hte.mp4';
+                                }
+                                if ($role === 'admin') {
+                                    $videoCandidates[] = 'videos/demo/hte.mp4';
+                                    $videoCandidates[] = 'videoes/demo/hte.mp4';
+                                }
+
+                                $videoPath = null;
+                                foreach ($videoCandidates as $candidate) {
+                                    if (file_exists(public_path($candidate))) {
+                                        $videoPath = $candidate;
+                                        break;
+                                    }
+                                }
+
+                                $videoExists = !is_null($videoPath);
                                 $imagePath = 'images/demo/' . $role . '-' . ($index + 1) . '.png';
                                 $imageExists = file_exists(public_path($imagePath));
                             @endphp
@@ -210,7 +232,7 @@
     </div> --}}
 
     <!-- Floating Action Button - Scroll to Top -->
-    <button id="scrollToTop" class="fixed bottom-8 right-8 w-14 h-14 {{ in_array($role, ['student', 'coordinator', 'supervisor', 'hte']) ? 'hidden' : '' }} @php
+    <button id="scrollToTop" class="fixed bottom-8 right-8 w-14 h-14 {{ in_array($role, ['student', 'coordinator', 'supervisor', 'hte', 'admin']) ? 'hidden' : '' }} @php
         echo match($role) {
             'student' => 'bg-blue-600 hover:bg-blue-700',
             'coordinator' => 'bg-green-600 hover:bg-green-700',
