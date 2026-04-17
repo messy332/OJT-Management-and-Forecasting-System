@@ -83,7 +83,7 @@
                             <a href="<?php echo e(route('demo.index')); ?>"
                                 class="px-8 py-4 bg-white border-2 border-slate-300 hover:bg-slate-50 rounded-xl text-lg font-semibold transition duration-200 inline-flex items-center justify-center cursor-pointer hover:border-blue-500">
                                 
-                                Browse Demo
+                               Watch Demo
                             </a>
                         <?php else: ?>
                             <a href="<?php echo e(route('dashboard')); ?>"

@@ -22,6 +22,30 @@ class StudentsDataSeeder extends Seeder
         $forceReseed = filter_var(env('SEED_STUDENTS_FORCE', false), FILTER_VALIDATE_BOOL);
         $totalStudentRows = DB::table('personal_information')->count();
 
+        // Normalize existing demo/student emails from @example.com to @gmail.com
+        // so running db:seed also fixes old records already in the database.
+        $normalizedPersonalEmails = DB::table('personal_information')
+            ->where('email', 'like', '%@example.com')
+            ->update([
+                'email' => DB::raw("REPLACE(email, '@example.com', '@gmail.com')"),
+                'updated_at' => now(),
+            ]);
+
+        $normalizedUserEmails = 0;
+        if ($studentRole) {
+            $normalizedUserEmails = DB::table('users')
+                ->where('role_id', $studentRole->id)
+                ->where('email', 'like', '%@example.com')
+                ->update([
+                    'email' => DB::raw("REPLACE(email, '@example.com', '@gmail.com')"),
+                    'updated_at' => now(),
+                ]);
+        }
+
+        if ($normalizedPersonalEmails > 0 || $normalizedUserEmails > 0) {
+            $this->command?->info("StudentsDataSeeder normalized emails: personal_information={$normalizedPersonalEmails}, users={$normalizedUserEmails}.");
+        }
+
         // Safety guard:
         // If there is already any student data, skip demo generation by default.
         // This keeps repeated `php artisan db:seed` runs fast on shared/dev databases.
@@ -64,7 +88,7 @@ class StudentsDataSeeder extends Seeder
 
             $first = $faker->firstName();
             $last = $faker->lastName();
-            $email = Str::lower($first . '.' . $last . $faker->numberBetween(1, 999)) . '@example.com';
+            $email = Str::lower($first . '.' . $last . $faker->numberBetween(1, 999)) . '@gmail.com';
             $timestamp = now();
 
             $age = 19;

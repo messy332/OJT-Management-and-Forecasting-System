@@ -88,7 +88,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg> --}}
-                                Browse Demo
+                               Watch Demo
                             </a>
                         @else
                             <a href="{{ route('dashboard') }}"
