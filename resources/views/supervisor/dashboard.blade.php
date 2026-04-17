@@ -137,11 +137,10 @@
                 </div>
 
                 <!-- Main Content Grid -->
-                <div class="grid grid-cols-1 gap-4">
-                    <!-- Combined Students and Attendance Card -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students and Recent Attendance">
-                        <!-- Assigned Students Section -->
-                        <div class="border-b border-gray-200">
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <!-- Assigned Students Section -->
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students">
+                        <div>
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -212,9 +211,10 @@
                             @endif
                         </div>
                         </div>
+                    </div>
 
-                        <!-- Recent Attendance Section -->
-                        <div>
+                    <!-- Recent Attendance Section -->
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Recent Attendance">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -280,7 +280,6 @@
                             @endif
                         </div>
                         </div>
-                    </div>
                 </div>
             </div>
 </div>

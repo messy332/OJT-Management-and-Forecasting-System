@@ -29,7 +29,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['total_assigned']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Assigned students</p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"></path>
                                 </svg>
@@ -45,7 +45,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['active_students']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Currently active</p>
                             </div>
-                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -61,7 +61,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['completed_students']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Finished OJT</p>
                             </div>
-                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"></path>
                                 </svg>
@@ -77,7 +77,7 @@
                                 <p class="text-3xl font-bold text-gray-900"><?php echo e($metrics['pending_approvals']); ?></p>
                                 <p class="text-xs text-gray-500 mt-1">Awaiting review</p>
                             </div>
-                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                            <div class="w-12 h-12 rounded-lg flex items-center justify-center">
                                 <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
@@ -135,11 +135,10 @@
                 </div>
 
                 <!-- Main Content Grid -->
-                <div class="grid grid-cols-1 gap-4">
-                    <!-- Combined Students and Attendance Card -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students and Recent Attendance">
-                        <!-- Assigned Students Section -->
-                        <div class="border-b border-gray-200">
+                <div class="grid grid-cols-2 gap-4 items-start">
+                    <!-- Assigned Students Section -->
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students">
+                        <div>
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -213,9 +212,10 @@
                             <?php endif; ?>
                         </div>
                         </div>
+                    </div>
 
-                        <!-- Recent Attendance Section -->
-                        <div>
+                    <!-- Recent Attendance Section -->
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Recent Attendance">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -285,7 +285,6 @@
                             <?php endif; ?>
                         </div>
                         </div>
-                    </div>
                 </div>
             </div>
 </div>

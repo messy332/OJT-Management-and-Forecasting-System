@@ -30,8 +30,17 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <!-- Interactive Tour -->
         <div class="bg-white rounded-lg border border-gray-200 p-8 mb-8 animate-fade-in-up delay-200 hover-lift">
+            @php
+                $videoOnlyRoles = ['student', 'coordinator', 'supervisor', 'hte'];
+                $isVideoOnlyRole = in_array($role, $videoOnlyRoles);
+                $screenshotsToRender = $isVideoOnlyRole
+                    ? array_slice($demoData['screenshots'], 0, 1)
+                    : $demoData['screenshots'];
+            @endphp
+
             <div class="flex items-center justify-between mb-6">
                 <h2 class="text-2xl font-semibold text-slate-900">Interactive Walkthrough</h2>
+                @if(!$isVideoOnlyRole)
                 <span class="px-4 py-2 @php
                     echo match($role) {
                         'student' => 'bg-blue-100 text-blue-700',
@@ -41,15 +50,17 @@
                         default => 'bg-slate-100 text-slate-700'
                     };
                 @endphp rounded-lg text-sm font-medium animate-pulse-slow">
-                    <i class="fas fa-route mr-2"></i>{{ count($demoData['screenshots']) }} Steps
+                    <i class="fas fa-route mr-2"></i>{{ count($screenshotsToRender) }} Steps
                 </span>
+                @endif
             </div>
 
             <!-- Steps -->
             <div class="space-y-8">
-                @foreach($demoData['screenshots'] as $index => $screenshot)
-                <div class="border-l-2 {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-300' : 'border-slate-300' }} pl-6 py-4 animate-fade-in-left stagger-item transition-smooth">
+                @foreach($screenshotsToRender as $index => $screenshot)
+                <div class="{{ $isVideoOnlyRole ? '' : 'border-l-2' }} {{ in_array($role, ['coordinator', 'supervisor']) ? 'border-green-300' : 'border-slate-300' }} {{ $isVideoOnlyRole ? '' : 'pl-6' }} py-4 animate-fade-in-left stagger-item transition-smooth">
                     <div class="flex items-start">
+                        @if(!$isVideoOnlyRole)
                         <div class="flex-shrink-0">
                             @php
                                 $stepColorClass = match($role) {
@@ -64,9 +75,12 @@
                                 {{ $index + 1 }}
                             </div>
                         </div>
-                        <div class="ml-6 flex-1">
+                        @endif
+                        <div class="{{ $isVideoOnlyRole ? '' : 'ml-6' }} flex-1">
+                            @if(!$isVideoOnlyRole)
                             <h3 class="text-xl font-semibold text-slate-900 mb-2">{{ $screenshot['title'] }}</h3>
                             <p class="text-slate-600 mb-4">{{ $screenshot['description'] }}</p>
+                            @endif
                             
                             <!-- Screenshot / Video -->
                             @php
@@ -196,7 +210,7 @@
     </div> --}}
 
     <!-- Floating Action Button - Scroll to Top -->
-    <button id="scrollToTop" class="fixed bottom-8 right-8 w-14 h-14 @php
+    <button id="scrollToTop" class="fixed bottom-8 right-8 w-14 h-14 {{ in_array($role, ['student', 'coordinator', 'supervisor', 'hte']) ? 'hidden' : '' }} @php
         echo match($role) {
             'student' => 'bg-blue-600 hover:bg-blue-700',
             'coordinator' => 'bg-green-600 hover:bg-green-700',
