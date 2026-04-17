@@ -137,9 +137,9 @@
                 </div>
 
                 <!-- Main Content Grid -->
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
                     <!-- Assigned Students Section -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Assigned Students">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 h-full flex flex-col" data-dashboard-search-item data-dashboard-search-label="Assigned Students">
                         <div>
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
@@ -158,7 +158,7 @@
                             </div>
                         </div>
                         
-                        <div class="p-5">
+                        <div class="p-5 flex-1">
                             @if($assignedStudents->count() > 0)
                                 <div class="space-y-3">
                                 @foreach($assignedStudents->take(5) as $student)
@@ -215,7 +215,7 @@
                     </div>
 
                     <!-- Recent Attendance Section -->
-                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200" data-dashboard-search-item data-dashboard-search-label="Recent Attendance">
+                    <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 h-full flex flex-col" data-dashboard-search-item data-dashboard-search-label="Recent Attendance">
                         <div class="px-5 py-4 bg-white border-b border-gray-200">
                             <div class="flex items-center justify-between">
                                 <h3 class="text-base font-semibold text-gray-900 flex items-center">
@@ -233,7 +233,7 @@
                             </div>
                         </div>
                         
-                        <div class="p-5">
+                        <div class="p-5 flex-1">
                             @if($recentAttendance->count() > 0)
                                 <div class="space-y-3">
                                 @foreach($recentAttendance->take(5) as $attendance)
