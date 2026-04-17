@@ -12,18 +12,6 @@
             </a>
         </div>
 
-        @if(session('success'))
-        <div class="mb-6 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
-            {{ session('success') }}
-        </div>
-        @endif
-
-        @if($errors->any())
-        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {{ $errors->first() }}
-        </div>
-        @endif
-
         <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
             <div class="flex items-center">
                 <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl font-bold mr-4">
@@ -353,6 +341,13 @@
 
 @push('scripts')
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+    const firstError = @json($errors->first());
+    if (firstError) {
+        _popup.alert(firstError, 'error');
+    }
+});
+
 function confirmDeleteAttendance(formId, attendanceDate) {
     _popup.confirm(`Are you sure you want to delete the attendance record for ${attendanceDate}? This action cannot be undone.`, 'Delete Attendance Record')
         .then(confirmed => {

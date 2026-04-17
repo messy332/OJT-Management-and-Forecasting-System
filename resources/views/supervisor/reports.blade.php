@@ -201,7 +201,7 @@
 
         function downloadReport() {
             // Implement PDF download functionality
-            alert('PDF download functionality will be implemented with a PDF generation library.');
+            _popup.alert('PDF download functionality will be implemented with a PDF generation library.', 'info');
         }
 
         function printReport() {

@@ -445,11 +445,11 @@ function printStudentDTR(perId) {
         if (printWindow) {
             printWindow.focus();
         } else {
-            alert('Pop-up blocked! Please allow pop-ups for this site to print DTR.');
+            _popup.alert('Pop-up blocked! Please allow pop-ups for this site to print DTR.', 'warning');
         }
     } catch (error) {
         console.error('Error printing DTR:', error);
-        alert('Error opening print window. Please try again.');
+        _popup.alert('Error opening print window. Please try again.', 'error');
     }
 }
 
@@ -469,7 +469,7 @@ function editStudent(perId) {
         window.location.href = editUrl;
     } catch (error) {
         console.error('Error navigating to edit page:', error);
-        alert('Error opening edit page. Please try again.');
+        _popup.alert('Error opening edit page. Please try again.', 'error');
         
         // Reset button state on error
         const button = event.target.closest('button');

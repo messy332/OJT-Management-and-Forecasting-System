@@ -3,22 +3,6 @@
 @section('content')
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Success/Error Messages -->
-        @if(session('success'))
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                _popup.alert('{{ session('success') }}', 'success');
-            });
-        </script>
-        @endif
-        @if(session('error'))
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                _popup.alert('{{ session('error') }}', 'error');
-            });
-        </script>
-        @endif
-
         <div class="mb-6">
             <form method="GET" action="{{ route('supervisor.attendance') }}" id="filterForm" class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
                 <div class="flex items-center gap-3 xl:gap-4">

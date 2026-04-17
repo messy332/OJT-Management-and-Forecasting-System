@@ -214,7 +214,9 @@
 
 <script>
 function markAsCompleted(taskId) {
-    if (confirm('Mark this task as completed?')) {
+    _popup.confirm('Mark this task as completed?', 'Update Task Status').then(confirmed => {
+        if (!confirmed) return;
+
         fetch(`/supervisor/tasks/${taskId}/status`, {
             method: 'POST',
             headers: {
@@ -230,14 +232,14 @@ function markAsCompleted(taskId) {
             if (response.ok) {
                 location.reload();
             } else {
-                alert('Error updating task status');
+                _popup.alert('Error updating task status', 'error');
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert('Error updating task status');
+            _popup.alert('Error updating task status', 'error');
         });
-    }
+    });
 }
 
 

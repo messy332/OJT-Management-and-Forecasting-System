@@ -1,7 +1,8 @@
 <?php $__env->startSection('content'); ?>
 <div id="adminDashboardPage" class="py-6 bg-gray-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
     <!-- Dashboard Header -->
-    <div class="px-6 py-6">
+    <div class="py-6">
                 <div class="flex items-center justify-between flex-wrap gap-4">
                     <div class="flex items-center">
                         <div class="w-14 h-14  flex items-center justify-center mr-4">
@@ -17,7 +18,7 @@
             </div>
 
     <!-- Dashboard Content -->
-    <div class="px-6">
+    <div>
 
                 <!-- Key Metrics Cards -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -163,9 +164,9 @@
                                     <p class="text-sm mt-2">Students will appear here once they are assigned to you.</p>
                                 </div>
                             <?php endif; ?>
-                        </div>
-                        </div>
-                    </div>
+    </div>
+</div>
+</div>
 
                     <!-- Recent Attendance Section -->
                     <div class="bg-gray-50 overflow-hidden rounded-xl border border-gray-200 h-full flex flex-col" data-dashboard-search-item data-dashboard-search-label="Recent Attendance">
@@ -289,6 +290,8 @@
                     </div>
                 </div>
             </div>
+</div>
+</div>
 </div>
 
 <!-- Chart.js Library -->
