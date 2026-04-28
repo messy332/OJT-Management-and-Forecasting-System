@@ -855,86 +855,47 @@
     });
     <?php endif; ?>
 
-    // Predicted Completed Students — date filter with localStorage persistence
+    // Predicted Completed Students — date-based projection from current OJT data
     (function () {
-        const STORAGE_KEY = 'coord_forecast_predictions';
-        const evaluatedCount = <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?>;
         const completedBase = <?php echo e($metrics['completed_students'] ?? 0); ?>;
+        const ongoingCount  = <?php echo e($metrics['ongoing_students'] ?? 0); ?>;
         const totalStudents = <?php echo e($metrics['total_students'] ?? 0); ?>;
 
         const dateInput = document.getElementById('forecastDateFilter');
         const countEl   = document.getElementById('predictedCompletedCount');
 
-        function getStore() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; }
-        }
-        function setStore(data) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        }
-
         function computePrediction(dateStr) {
-            // Simple linear projection: estimate completions by selected date
-            // based on ratio of days elapsed in the year vs total days in year
-            const d = new Date(dateStr);
-            const year = d.getFullYear();
-            const startOfYear = new Date(year, 0, 1);
-            const endOfYear   = new Date(year, 11, 31);
-            const totalDays   = (endOfYear - startOfYear) / 86400000;
-            const elapsed     = Math.max(0, (d - startOfYear) / 86400000);
-            const ratio       = Math.min(1, elapsed / totalDays);
+            const today    = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target   = new Date(dateStr);
+            target.setHours(0, 0, 0, 0);
 
-            // Blend: current completed + projected remaining from ongoing
-            const ongoing = totalStudents - completedBase;
-            const projected = Math.round(completedBase + ongoing * ratio * 0.85);
-            return Math.min(projected, totalStudents);
+            // If target is today or in the past, return current completed count
+            if (target <= today) {
+                return completedBase;
+            }
+
+            // Days from today to the target date
+            const daysAhead = (target - today) / 86400000;
+
+            // Assume a typical OJT semester is ~120 working days (~6 months).
+            // Project what fraction of ongoing students will finish by the target date.
+            const OJT_DURATION_DAYS = 120;
+            const completionRate = Math.min(1, daysAhead / OJT_DURATION_DAYS);
+
+            // Apply an 85% confidence factor (not all ongoing will complete on schedule)
+            const projectedFromOngoing = Math.round(ongoingCount * completionRate * 0.85);
+            return Math.min(completedBase + projectedFromOngoing, totalStudents);
         }
 
         function render(dateStr) {
-            const store = getStore();
-            const year  = dateStr.slice(0, 4);
-
-            // If we have a stored value for this exact date, show it
-            if (store[dateStr] !== undefined) {
-                countEl.textContent = store[dateStr];
-                return;
-            }
-
-            // Check if any stored entry exists for the same year
-            const sameYearKey = Object.keys(store).find(k => k.startsWith(year));
-            if (sameYearKey) {
-                // Persist last stored value from same year
-                countEl.textContent = store[sameYearKey];
-                // Also store under current date so it persists on revisit
-                store[dateStr] = store[sameYearKey];
-                setStore(store);
-                return;
-            }
-
-            // No stored value for this year — compute fresh and store
-            const predicted = computePrediction(dateStr);
-            store[dateStr] = predicted;
-            setStore(store);
-            countEl.textContent = predicted;
+            if (!dateStr) return;
+            countEl.textContent = computePrediction(dateStr);
         }
 
-        function onDateChange() {
-            const newDate = dateInput.value;
-            if (!newDate) return;
-
-            const store   = getStore();
-            const newYear = newDate.slice(0, 4);
-
-            // Find if there's a stored entry from a DIFFERENT year
-            const otherYearKey = Object.keys(store).find(k => !k.startsWith(newYear));
-            if (otherYearKey) {
-                // Switching to a different year — clear all stored predictions and recalculate
-                setStore({});
-            }
-
-            render(newDate);
-        }
-
-        dateInput.addEventListener('change', onDateChange);
+        dateInput.addEventListener('change', function () {
+            render(dateInput.value);
+        });
 
         // Init on page load
         document.addEventListener('DOMContentLoaded', function () {

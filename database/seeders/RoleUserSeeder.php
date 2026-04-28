@@ -71,6 +71,26 @@ class RoleUserSeeder extends Seeder
             );
         }
 
+        // Create a personal_information record for the test student so login works
+        $studentUser = User::where('email', 'student@gmail.com')->first();
+        if ($studentUser) {
+            \App\Models\PersonalInformation::firstOrCreate(
+                ['email' => 'student@gmail.com'],
+                [
+                    'per_id'       => 9999,
+                    'student_id'   => '2024-9999',
+                    'fname'        => 'OJT',
+                    'lname'        => 'Student',
+                    'age'          => 21,
+                    'date_of_birth'=> '2003-01-01',
+                    'gender'       => 'Male',
+                    'email'        => 'student@gmail.com',
+                    'username'     => 'ojtstudent',
+                    'password'     => '',
+                ]
+            );
+        }
+
         $this->command->info('Roles and users created successfully!');
         $this->command->info('Login credentials:');
         $this->command->info('Super Admin: admin@gmail.com / admin_1010');

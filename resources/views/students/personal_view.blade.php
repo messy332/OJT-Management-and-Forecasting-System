@@ -100,6 +100,59 @@
       </div>
     </div>
 
+    {{-- Login Credentials Card (visible to admins/managers only) --}}
+    @if($linkedUser)
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mt-6 border-l-4 border-blue-500">
+      <div class="px-6 py-4 bg-blue-50 border-b border-blue-200">
+        <h2 class="text-xl font-semibold text-blue-800">Login Credentials</h2>
+        <p class="text-sm text-blue-600 mt-1">Student uses these credentials to log in to the system.</p>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Login Email</label>
+            <p class="text-gray-900 bg-gray-50 px-4 py-2 rounded-lg font-mono">{{ $linkedUser->email }}</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Default Password</label>
+            <p class="text-gray-900 bg-gray-50 px-4 py-2 rounded-lg font-mono">12345678</p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Password Status</label>
+            <p class="bg-gray-50 px-4 py-2 rounded-lg">
+              @if($linkedUser->is_default_password || $linkedUser->must_change_password)
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">
+                  Using default password — must change on first login
+                </span>
+              @else
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">
+                  Password has been changed
+                </span>
+              @endif
+            </p>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Account Status</label>
+            <p class="bg-gray-50 px-4 py-2 rounded-lg">
+              @if($linkedUser->is_active)
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+              @else
+                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800">Inactive</span>
+              @endif
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    @else
+    <div class="bg-white rounded-lg shadow-md overflow-hidden mt-6 border-l-4 border-red-400">
+      <div class="px-6 py-4 bg-red-50">
+        <p class="text-red-700 font-medium">No login account found for this student.</p>
+        <p class="text-sm text-red-500 mt-1">The student email ({{ $person->email ?? 'not set' }}) does not match any user account. Please check the email or recreate the account.</p>
+      </div>
+    </div>
+    @endif
+
     @if($person->schoolInformation)
     <!-- School Information Card -->
     <div class="bg-white rounded-lg shadow-md overflow-hidden mt-6">

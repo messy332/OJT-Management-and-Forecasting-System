@@ -61,9 +61,9 @@ class RoleBasedAccess
                     'post_announcements' => true,
                 ]
             ],
-            'student' => [
+            'ojt_student' => [
                 'level' => 1,
-                'can_access' => ['student'],
+                'can_access' => ['ojt_student'],
                 'permissions' => [
                     'view_own_data' => true, // READ ONLY
                     'mark_attendance' => true, // Self-reporting

@@ -96,6 +96,7 @@ class AdminController extends Controller
             'total_users' => User::count(),
             'total_students' => PersonalInformation::count(),
             'active_ojts' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+            'completed_students' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
             'total_supervisors' => User::whereHas('role', function($q) {
                 $q->where('slug', 'supervisor');
             })->count(),
@@ -619,6 +620,18 @@ class AdminController extends Controller
             'created_at' => now(),
             'updated_at' => now()
         ]);
+
+        // Notify the affected user if identifiable
+        if ($request->filled('target_user_id')) {
+            $targetUser = \App\Models\User::find($request->target_user_id);
+            if ($targetUser) {
+                $targetUser->notify(new \App\Notifications\OjtNotification(
+                    'Admin Override',
+                    'A Super Admin has overridden your ' . $request->action . ' action on ' . $request->record_type . ($request->filled('reason') ? '. Reason: ' . $request->reason : ''),
+                    'warning'
+                ));
+            }
+        }
 
         return response()->json([
             'success' => true,

@@ -1051,6 +1051,18 @@ class StudentsController extends Controller
             ]);
 
             if ($request->expectsJson()) {
+                // Notify coordinator when status changes
+                if ($oldStatus !== $requestedStatus && !empty($ojt->coordinator_fname)) {
+                    $coordinator = User::where('name', $ojt->coordinator_fname)->first();
+                    if ($coordinator) {
+                        $coordinator->notify(new \App\Notifications\OjtNotification(
+                            'OJT Status Updated',
+                            "Student OJT status changed from {$oldStatus} to {$requestedStatus}.",
+                            'info'
+                        ));
+                    }
+                }
+
                 return response()->json([
                     'success' => true,
                     'message' => 'OJT status updated successfully!',
@@ -2491,7 +2503,10 @@ class StudentsController extends Controller
         }
         // Super admin has access to all students
 
-        return view('students.personal_view', compact('person'));
+        // Fetch the linked user account so the view can show login credentials
+        $linkedUser = \App\Models\User::where('email', $person->email)->first();
+
+        return view('students.personal_view', compact('person', 'linkedUser'));
     }
 
     /**

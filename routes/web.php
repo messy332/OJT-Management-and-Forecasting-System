@@ -56,27 +56,28 @@ Route::middleware(['auth', 'prevent-back-history'])->group(function () {
 // Routes that require password change check
 Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->group(function () {
     // OJT Student self-service routes
-    Route::get('/ojt/dashboard', [StudentsController::class, 'studentDashboard'])->name('ojt.dashboard');
+    Route::middleware(['student'])->group(function () {
+        Route::get('/ojt/dashboard', [StudentsController::class, 'studentDashboard'])->name('ojt.dashboard');
 
-    // OJT Student Attendance Management
-    Route::get('/ojt/attendance', [StudentsController::class, 'studentAttendanceDetail'])->name('ojt.attendance');
-    Route::get('/ojt/attendance/list', [StudentsController::class, 'studentAttendance'])->name('ojt.attendance.list');
-    Route::get('/ojt/attendance/checkin', [StudentsController::class, 'studentCheckin'])->name('ojt.attendance.checkin');
-    Route::post('/ojt/attendance/checkin', [StudentsController::class, 'storeCheckin'])->name('ojt.attendance.checkin.store');
-    Route::post('/ojt/attendance/checkout', [StudentsController::class, 'storeCheckout'])->name('ojt.attendance.checkout.store');
-    Route::post('/ojt/attendance/request', [StudentsController::class, 'submitAttendanceRequest'])->name('ojt.attendance.request');
-    Route::get('/ojt/attendance/print', [StudentsController::class, 'printAttendance'])->name('ojt.attendance.print');
+        // OJT Student Attendance Management
+        Route::get('/ojt/attendance', [StudentsController::class, 'studentAttendanceDetail'])->name('ojt.attendance');
+        Route::get('/ojt/attendance/list', [StudentsController::class, 'studentAttendance'])->name('ojt.attendance.list');
+        Route::get('/ojt/attendance/checkin', [StudentsController::class, 'studentCheckin'])->name('ojt.attendance.checkin');
+        Route::post('/ojt/attendance/checkin', [StudentsController::class, 'storeCheckin'])->name('ojt.attendance.checkin.store');
+        Route::post('/ojt/attendance/checkout', [StudentsController::class, 'storeCheckout'])->name('ojt.attendance.checkout.store');
+        Route::post('/ojt/attendance/request', [StudentsController::class, 'submitAttendanceRequest'])->name('ojt.attendance.request');
+        Route::get('/ojt/attendance/print', [StudentsController::class, 'printAttendance'])->name('ojt.attendance.print');
 
-    // OJT Student Task Management
-    Route::get('/ojt/tasks', [StudentsController::class, 'studentTasks'])->name('ojt.tasks');
-    Route::post('/ojt/tasks/{taskId}/update', [StudentsController::class, 'updateStudentTask'])->name('ojt.tasks.update');
-    Route::post('/ojt/tasks/{taskId}/complete', [StudentsController::class, 'completeTask'])->name('ojt.tasks.complete');
+        // OJT Student Task Management
+        Route::get('/ojt/tasks', [StudentsController::class, 'studentTasks'])->name('ojt.tasks');
+        Route::post('/ojt/tasks/{taskId}/update', [StudentsController::class, 'updateStudentTask'])->name('ojt.tasks.update');
+        Route::post('/ojt/tasks/{taskId}/complete', [StudentsController::class, 'completeTask'])->name('ojt.tasks.complete');
 
-
-    // OJT Student Communication & Requests
-    Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');
-    Route::post('/ojt/requests', [StudentsController::class, 'submitRequest'])->name('ojt.requests.submit');
-    Route::get('/ojt/requests/{requestId}', [StudentsController::class, 'showRequest'])->name('ojt.requests.show');
+        // OJT Student Communication & Requests
+        Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');
+        Route::post('/ojt/requests', [StudentsController::class, 'submitRequest'])->name('ojt.requests.submit');
+        Route::get('/ojt/requests/{requestId}', [StudentsController::class, 'showRequest'])->name('ojt.requests.show');
+    });
 
     // Legacy routes (keeping for backward compatibility)
     Route::get('/students/attendance/{perId}', [StudentsController::class, 'attendanceByStudent'])->name('students.attendance.student');
@@ -86,6 +87,11 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
     Route::get('/help', function () {
         return view('help');
     })->name('help');
+
+    // Notifications (all roles)
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markRead'])->name('notifications.read');
+    Route::post('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllRead'])->name('notifications.read-all');
 
     // Reports (Phase 1)
     Route::get('/reports/profile/{perId}', [\App\Http\Controllers\ReportController::class, 'profile'])->name('reports.profile');

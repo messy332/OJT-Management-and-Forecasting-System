@@ -49,14 +49,8 @@ class AuthenticatedSessionController extends Controller
             $studentRecord = \App\Models\PersonalInformation::where('email', $user->email)->first();
             
             if (!$studentRecord) {
-                // Log out the user immediately
-                Auth::guard('web')->logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-                
-                return redirect()->route('login')->withErrors([
-                    'email' => 'Your account is not properly configured. No student record found. Please contact your administrator.',
-                ]);
+                // Keep them logged in but send to a friendly error page
+                return redirect()->route('students.profile')->with('error', 'Your student profile has not been set up yet. Please contact your administrator to link your account.');
             }
         }
 

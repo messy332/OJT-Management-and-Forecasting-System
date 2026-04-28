@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'coordinator' => \App\Http\Middleware\CoordinatorMiddleware::class,
             'supervisor-or-admin' => \App\Http\Middleware\SupervisorOrAdminMiddleware::class,
             'coordinator-or-admin' => \App\Http\Middleware\CoordinatorOrAdminMiddleware::class,
+            'student' => \App\Http\Middleware\StudentMiddleware::class,
             'student-manager' => \App\Http\Middleware\StudentManagerMiddleware::class,
             'prevent-back-history' => \App\Http\Middleware\PreventBackHistory::class,
             'check-password-change' => \App\Http\Middleware\CheckPasswordChange::class,

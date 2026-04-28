@@ -673,48 +673,38 @@
 
     // ── Predicted Completion Counter ─────────────────────────────────────────
     (function () {
-        const STORAGE_KEY = 'admin_forecast_predictions';
-        const completedBase  = {{ $metrics['active_ojts'] ?? 0 }};
+        const completedBase  = {{ $metrics['completed_students'] ?? 0 }};
+        const ongoingCount   = {{ $metrics['active_ojts'] ?? 0 }};
         const totalStudents  = {{ $metrics['total_students'] ?? 0 }};
 
         const dateInput = document.getElementById('adminForecastDateFilter');
         const countEl   = document.getElementById('adminPredictedCompletedCount');
         if (!dateInput || !countEl) return;
 
-        function getStore() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
-        function setStore(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
-
         function computePrediction(dateStr) {
-            const d = new Date(dateStr);
-            const year = d.getFullYear();
-            const startOfYear = new Date(year, 0, 1);
-            const endOfYear   = new Date(year, 11, 31);
-            const totalDays   = (endOfYear - startOfYear) / 86400000;
-            const elapsed     = Math.max(0, (d - startOfYear) / 86400000);
-            const ratio       = Math.min(1, elapsed / totalDays);
-            const ongoing     = totalStudents - completedBase;
-            return Math.min(Math.round(completedBase + ongoing * ratio * 0.85), totalStudents);
+            const today  = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(dateStr);
+            target.setHours(0, 0, 0, 0);
+
+            if (target <= today) {
+                return completedBase;
+            }
+
+            const daysAhead = (target - today) / 86400000;
+            const OJT_DURATION_DAYS = 120;
+            const completionRate = Math.min(1, daysAhead / OJT_DURATION_DAYS);
+            const projectedFromOngoing = Math.round(ongoingCount * completionRate * 0.85);
+            return Math.min(completedBase + projectedFromOngoing, totalStudents);
         }
 
         function render(dateStr) {
-            const store = getStore();
-            const year  = dateStr.slice(0, 4);
-            if (store[dateStr] !== undefined) { countEl.textContent = store[dateStr]; return; }
-            const sameYearKey = Object.keys(store).find(k => k.startsWith(year));
-            if (sameYearKey) { store[dateStr] = store[sameYearKey]; setStore(store); countEl.textContent = store[dateStr]; return; }
-            const predicted = computePrediction(dateStr);
-            store[dateStr] = predicted;
-            setStore(store);
-            countEl.textContent = predicted;
+            if (!dateStr) return;
+            countEl.textContent = computePrediction(dateStr);
         }
 
         dateInput.addEventListener('change', function () {
-            const newDate = dateInput.value;
-            if (!newDate) return;
-            const store = getStore();
-            const newYear = newDate.slice(0, 4);
-            if (Object.keys(store).some(k => !k.startsWith(newYear))) setStore({});
-            render(newDate);
+            render(dateInput.value);
         });
 
         render(dateInput.value);

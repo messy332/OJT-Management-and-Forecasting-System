@@ -1469,7 +1469,22 @@ class SupervisorController extends Controller
             'status' => 'submitted',
             'submitted_at' => now(),
         ]);
-        
+
+        // Notify the coordinator assigned to this student
+        $coordinatorName = $student->coordinator_fname ?? null;
+        if ($coordinatorName) {
+            $coordinator = User::where('name', $coordinatorName)->first();
+            if ($coordinator) {
+                $studentName = $student->schoolInformation->personalInformation->fname
+                    . ' ' . $student->schoolInformation->personalInformation->lname;
+                $coordinator->notify(new \App\Notifications\OjtNotification(
+                    'Evaluation Submitted',
+                    "Supervisor {$user->name} submitted an evaluation for {$studentName}.",
+                    'info'
+                ));
+            }
+        }
+
         return redirect()->route('supervisor.evaluations')
             ->with('success', 'Evaluation submitted successfully for ' . $student->schoolInformation->personalInformation->fname . ' ' . $student->schoolInformation->personalInformation->lname);
     }

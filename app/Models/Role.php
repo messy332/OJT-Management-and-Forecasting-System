@@ -97,7 +97,7 @@ class Role extends Model
             'super_admin' => 4,
             'coordinator' => 3,
             'supervisor' => 2,
-            'student' => 1
+            'ojt_student' => 1
         ];
     }
 

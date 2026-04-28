@@ -633,15 +633,49 @@
                                 </form>
                                 <p id="searchStatus" class="sr-only" aria-live="polite"></p>
                         </div>
-                    <div x-data="{ settingsOpen: false, accountOpen: false }" class="relative flex items-center gap-3 self-end lg:self-auto">
-                            <button type="button"
-                                class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/90 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
-                                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0a3 3 0 11-6 0m6 0H9">
-                                    </path>
-                                </svg>
-                            </button>
+                    <div x-data="notificationBell()" x-init="init()" class="relative flex items-center gap-3 self-end lg:self-auto">
+                            
+                            <div class="relative">
+                                <button type="button" @click="toggle()"
+                                    class="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/90 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
+                                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0a3 3 0 11-6 0m6 0H9">
+                                        </path>
+                                    </svg>
+                                    <span x-show="unread > 0" x-text="unread > 9 ? '9+' : unread"
+                                        class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white"></span>
+                                </button>
+
+                                
+                                <div x-show="open" @click.outside="open = false" x-transition x-cloak
+                                    class="absolute right-0 top-14 z-50 w-80 rounded-2xl border border-slate-200 bg-white shadow-xl overflow-hidden">
+                                    <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                                        <span class="text-sm font-semibold text-slate-800">Notifications</span>
+                                        <button @click="markAllRead()" x-show="unread > 0"
+                                            class="text-xs text-blue-600 hover:underline">Mark all read</button>
+                                    </div>
+                                    <div class="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                                        <template x-if="notifications.length === 0">
+                                            <div class="px-4 py-6 text-center text-sm text-slate-400">No notifications yet</div>
+                                        </template>
+                                        <template x-for="n in notifications" :key="n.id">
+                                            <div @click="markRead(n)" class="flex gap-3 px-4 py-3 cursor-pointer hover:bg-slate-50 transition"
+                                                :class="n.read ? 'opacity-60' : ''">
+                                                <div class="mt-0.5 flex-shrink-0">
+                                                    <span class="flex h-2 w-2 rounded-full mt-1.5"
+                                                        :class="n.read ? 'bg-slate-300' : 'bg-blue-500'"></span>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="text-sm font-medium text-slate-800 truncate" x-text="n.title"></p>
+                                                    <p class="text-xs text-slate-500 mt-0.5 line-clamp-2" x-text="n.message"></p>
+                                                    <p class="text-xs text-slate-400 mt-1" x-text="n.time"></p>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
                             <button type="button" @click="settingsOpen = !settingsOpen"
                                 class="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/80 bg-white/90 text-slate-600 shadow-sm transition hover:-translate-y-0.5 hover:text-slate-900">
                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
@@ -722,6 +756,65 @@
         <?php echo $__env->make('layouts.footer', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?>
     </div>
     <script src="<?php echo e(asset('js/animations.js')); ?>"></script>
+    <script>
+        function notificationBell() {
+            return {
+                open: false,
+                settingsOpen: false,
+                accountOpen: false,
+                notifications: [],
+                unread: 0,
+                init() {
+                    this.fetchNotifications();
+                    // Poll every 60 seconds
+                    setInterval(() => this.fetchNotifications(), 60000);
+                },
+                fetchNotifications() {
+                    fetch('<?php echo e(route("notifications.index")); ?>', {
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    })
+                    .then(r => r.json())
+                    .then(data => {
+                        this.notifications = data.notifications;
+                        this.unread = data.unread;
+                    })
+                    .catch(() => {});
+                },
+                toggle() {
+                    this.open = !this.open;
+                    if (this.open) {
+                        this.settingsOpen = false;
+                        this.accountOpen = false;
+                    }
+                },
+                markRead(n) {
+                    if (n.read) return;
+                    fetch(`/notifications/${n.id}/read`, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    }).then(() => {
+                        n.read = true;
+                        this.unread = Math.max(0, this.unread - 1);
+                    });
+                },
+                markAllRead() {
+                    fetch('/notifications/read-all', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    }).then(() => {
+                        this.notifications.forEach(n => n.read = true);
+                        this.unread = 0;
+                    });
+                }
+            };
+        }
+    </script>
     <script>
         // BACK NAVIGATION PREVENTION - NO INFINITE RELOAD
         (function() {
