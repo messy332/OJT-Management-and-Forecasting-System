@@ -143,6 +143,24 @@ The Admin version in `app/Http/Controllers/AdminController.php` calls the same l
 
 ---
 
+## Predicted Completed Count
+
+The **Predicted completed** badge on both dashboards is derived entirely from filled evaluation forms — not from OJT status or date projections.
+
+For each company in `company_helpfulness`, the formula is:
+
+```
+predicted += round(students_evaluated × successRate × confidence)
+```
+
+- `students_evaluated` — students at that company with a completed evaluation
+- `successRate` — 1.0 if `avg_percent ≥ 85`, otherwise `avg_percent / 100`
+- `confidence` — from `company_deployment_forecast`, grows with more evaluation data (see confidence formula above)
+
+The total is capped at `evaluated_students`. This means the number only reflects students whose evaluation data actually supports a successful completion prediction.
+
+---
+
 ### Adding forecasting to a new role
 
 **Step 1 — Controller**

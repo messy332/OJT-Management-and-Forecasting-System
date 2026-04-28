@@ -81,12 +81,6 @@
                             Evaluation-based Forecasting
                         </h3>
                         <div class="flex flex-wrap items-center gap-3">
-                            <div class="flex items-center gap-2">
-                                <label for="adminForecastDateFilter" class="text-xs text-gray-500 whitespace-nowrap">Filter by date:</label>
-                                <input type="date" id="adminForecastDateFilter"
-                                    class="text-sm border border-gray-200 rounded-lg px-3 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                    value="{{ date('Y-m-d') }}">
-                            </div>
                             <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
                                 <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -673,41 +667,28 @@
 
     // ── Predicted Completion Counter ─────────────────────────────────────────
     (function () {
-        const completedBase  = {{ $metrics['completed_students'] ?? 0 }};
-        const ongoingCount   = {{ $metrics['active_ojts'] ?? 0 }};
-        const totalStudents  = {{ $metrics['total_students'] ?? 0 }};
+        const evaluatedStudents = {{ $evaluationForecast['evaluated_students'] ?? 0 }};
+        const forecastRows      = {!! json_encode($evaluationForecast['company_deployment_forecast'] ?? []) !!};
+        const helpfulnessRows   = {!! json_encode($evaluationForecast['company_helpfulness'] ?? []) !!};
+        const countEl           = document.getElementById('adminPredictedCompletedCount');
 
-        const dateInput = document.getElementById('adminForecastDateFilter');
-        const countEl   = document.getElementById('adminPredictedCompletedCount');
-        if (!dateInput || !countEl) return;
+        if (!countEl) return;
 
-        function computePrediction(dateStr) {
-            const today  = new Date();
-            today.setHours(0, 0, 0, 0);
-            const target = new Date(dateStr);
-            target.setHours(0, 0, 0, 0);
+        function computePrediction() {
+            if (!helpfulnessRows.length || evaluatedStudents === 0) return 0;
 
-            if (target <= today) {
-                return completedBase;
-            }
+            let predicted = 0;
+            helpfulnessRows.forEach(function (row) {
+                const forecast = forecastRows.find(r => r.company === row.company);
+                const confidence = forecast ? (forecast.confidence / 100) : 0.5;
+                const successRate = row.avg_percent >= 85 ? 1 : (row.avg_percent / 100);
+                predicted += Math.round(row.students_evaluated * successRate * confidence);
+            });
 
-            const daysAhead = (target - today) / 86400000;
-            const OJT_DURATION_DAYS = 120;
-            const completionRate = Math.min(1, daysAhead / OJT_DURATION_DAYS);
-            const projectedFromOngoing = Math.round(ongoingCount * completionRate * 0.85);
-            return Math.min(completedBase + projectedFromOngoing, totalStudents);
+            return Math.min(predicted, evaluatedStudents);
         }
 
-        function render(dateStr) {
-            if (!dateStr) return;
-            countEl.textContent = computePrediction(dateStr);
-        }
-
-        dateInput.addEventListener('change', function () {
-            render(dateInput.value);
-        });
-
-        render(dateInput.value);
+        countEl.textContent = computePrediction();
     })();
 
     // ── Evaluation-Based Forecasting Charts ──────────────────────────────────

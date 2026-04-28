@@ -88,13 +88,6 @@
                             Evaluation-based
                         </h3>
                         <div class="flex flex-wrap items-center gap-3">
-                            <!-- Date filter -->
-                            <div class="flex items-center gap-2">
-                                <label for="forecastDateFilter" class="text-xs text-gray-500 whitespace-nowrap">Filter by date:</label>
-                                <input type="date" id="forecastDateFilter"
-                                    class="text-sm border border-gray-200 rounded-lg px-3 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                                    value="{{ date('Y-m-d') }}">
-                            </div>
                             <!-- Predicted completed count -->
                             <div class="flex items-center gap-2 bg-green-50 border border-green-200 rounded-lg px-3 py-1.5">
                                 <svg class="w-4 h-4 text-green-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -853,52 +846,36 @@
     });
     @endif
 
-    // Predicted Completed Students — date-based projection from current OJT data
+    // Predicted Completed Students — evaluation-based prediction
     (function () {
-        const completedBase = {{ $metrics['completed_students'] ?? 0 }};
-        const ongoingCount  = {{ $metrics['ongoing_students'] ?? 0 }};
-        const totalStudents = {{ $metrics['total_students'] ?? 0 }};
+        const evaluatedStudents = {{ $evaluationForecast['evaluated_students'] ?? 0 }};
+        const forecastRows      = {!! json_encode($evaluationForecast['company_deployment_forecast'] ?? []) !!};
+        const helpfulnessRows   = {!! json_encode($evaluationForecast['company_helpfulness'] ?? []) !!};
+        const countEl           = document.getElementById('predictedCompletedCount');
 
-        const dateInput = document.getElementById('forecastDateFilter');
-        const countEl   = document.getElementById('predictedCompletedCount');
+        if (!countEl) return;
 
-        function computePrediction(dateStr) {
-            const today    = new Date();
-            today.setHours(0, 0, 0, 0);
-            const target   = new Date(dateStr);
-            target.setHours(0, 0, 0, 0);
+        // Derive predicted completions from evaluation data:
+        // For each company, use its success rate (students scoring >= 85%) applied to
+        // students_evaluated. Sum across all companies, deduplicate by capping at evaluatedStudents.
+        function computePrediction() {
+            if (!helpfulnessRows.length || evaluatedStudents === 0) return 0;
 
-            // If target is today or in the past, return current completed count
-            if (target <= today) {
-                return completedBase;
-            }
+            let predicted = 0;
+            helpfulnessRows.forEach(function (row) {
+                // successRate is encoded in the helpfulness score: score = avgPercent*0.7 + successRate*100*0.3
+                // We also have avg_percent directly. Use deployment_score confidence as weight.
+                const forecast = forecastRows.find(r => r.company === row.company);
+                const confidence = forecast ? (forecast.confidence / 100) : 0.5;
+                // Students from this company predicted to complete = evaluated * successRate * confidence
+                const successRate = row.avg_percent >= 85 ? 1 : (row.avg_percent / 100);
+                predicted += Math.round(row.students_evaluated * successRate * confidence);
+            });
 
-            // Days from today to the target date
-            const daysAhead = (target - today) / 86400000;
-
-            // Assume a typical OJT semester is ~120 working days (~6 months).
-            // Project what fraction of ongoing students will finish by the target date.
-            const OJT_DURATION_DAYS = 120;
-            const completionRate = Math.min(1, daysAhead / OJT_DURATION_DAYS);
-
-            // Apply an 85% confidence factor (not all ongoing will complete on schedule)
-            const projectedFromOngoing = Math.round(ongoingCount * completionRate * 0.85);
-            return Math.min(completedBase + projectedFromOngoing, totalStudents);
+            return Math.min(predicted, evaluatedStudents);
         }
 
-        function render(dateStr) {
-            if (!dateStr) return;
-            countEl.textContent = computePrediction(dateStr);
-        }
-
-        dateInput.addEventListener('change', function () {
-            render(dateInput.value);
-        });
-
-        // Init on page load
-        document.addEventListener('DOMContentLoaded', function () {
-            render(dateInput.value);
-        });
+        countEl.textContent = computePrediction();
     })();
 </script>
 @endsection
