@@ -314,9 +314,9 @@
                 @endif
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Memo Attachment</label>
+                <label class="block text-sm text-gray-700">Memo Attachment <span class="text-red-500">*</span></label>
                 <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full border rounded px-3 py-2" />
-                <p class="text-xs text-gray-500 mt-1">Optional. Upload a new file to replace the current memo. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                <p class="text-xs text-gray-500 mt-1">Upload a new file to replace the current memo. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
                 @if(optional($ojt)->memo_attachment_path)
                   <p class="mt-2 text-sm text-blue-600">
                     Current file:

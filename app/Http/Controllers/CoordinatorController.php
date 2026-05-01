@@ -75,18 +75,29 @@ class CoordinatorController extends Controller
         $user = Auth::user();
         $coordinatorName = $user->name;
 
-        // Get coordinator's students metrics
+        // Single query for all OJT status counts for this coordinator
+        $ojtCounts = DB::table('ojt_infomation')
+            ->where('coordinator_fname', $coordinatorName)
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ongoing,
+                SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending,
+                SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed,
+                COUNT(DISTINCT CASE
+                    WHEN company_institution IS NOT NULL
+                     AND company_institution != ''
+                     AND company_institution != 'To be assigned by HTE'
+                    THEN company_institution END) as active_supervisors
+            ")
+            ->first();
+
         $metrics = [
-            'total_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->count(),
-            'ongoing_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Ongoing')->count(),
-            'pending_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Pending')->count(),
-            'completed_students' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Completed')->count(),
-            'active_supervisors' => OjtInfomation::where('coordinator_fname', $coordinatorName)
-                ->whereNotNull('company_institution')
-                ->where('company_institution', '!=', '')
-                ->where('company_institution', '!=', 'To be assigned by HTE')
-                ->distinct('company_institution')->count('company_institution'),
-            'partner_companies' => Office::where('status', 'active')->count(),
+            'total_students'     => (int) ($ojtCounts->total ?? 0),
+            'ongoing_students'   => (int) ($ojtCounts->ongoing ?? 0),
+            'pending_students'   => (int) ($ojtCounts->pending ?? 0),
+            'completed_students' => (int) ($ojtCounts->completed ?? 0),
+            'active_supervisors' => (int) ($ojtCounts->active_supervisors ?? 0),
+            'partner_companies'  => Office::where('status', 'active')->count(),
         ];
 
         // Recent activities - Students recently assigned/distributed
@@ -154,16 +165,20 @@ class CoordinatorController extends Controller
             ];
         }
 
-        // Evaluation statistics for coordinator's students
+        // Reuse already-fetched OJT counts
         $evaluationStats = [
-            'pending' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Pending')->count(),
-            'ongoing' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Ongoing')->count(),
-            'completed' => OjtInfomation::where('coordinator_fname', $coordinatorName)->where('ojt_status', 'Completed')->count(),
+            'pending'        => (int) ($ojtCounts->pending ?? 0),
+            'ongoing'        => (int) ($ojtCounts->ongoing ?? 0),
+            'completed'      => (int) ($ojtCounts->completed ?? 0),
             'total_students' => $metrics['total_students'],
         ];
 
-        // Forecasting (evaluation-based placement fit)
-        $evaluationForecast = $this->getEvaluationForecast($coordinatorName);
+        // Cache the expensive forecast computation per coordinator for 30 minutes
+        $evaluationForecast = \Illuminate\Support\Facades\Cache::remember(
+            'coordinator_forecast_' . md5($coordinatorName),
+            now()->addMinutes(30),
+            fn () => $this->getEvaluationForecast($coordinatorName)
+        );
 
         return view('coordinator.dashboard', compact(
             'metrics', 
@@ -773,41 +788,6 @@ class CoordinatorController extends Controller
     }
 
     /**
-     * Show student details
-     */
-    public function showStudent($ojtId)
-    {
-        $coordinatorName = Auth::user()->name;
-        
-        $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
-            ->where('ojt_id', $ojtId)
-            ->where('coordinator_fname', $coordinatorName)
-            ->firstOrFail();
-        
-        // Fetch recent tasks
-        $tasks = \App\Models\Task::where('ojt_id', $ojtId)
-            ->latest()
-            ->take(5)
-            ->get();
-
-        // Calculate attendance stats
-        $totalRecords = $student->dailyTimeRecords->count();
-        $present = $student->dailyTimeRecords->where('daily_status', 'Present')->count();
-        $late = $student->dailyTimeRecords->where('daily_status', 'Late')->count();
-        $absent = $student->dailyTimeRecords->where('daily_status', 'Absent')->count();
-        
-        $attendanceStats = [
-            'total_records' => $totalRecords,
-            'present' => $present,
-            'late' => $late,
-            'absent' => $absent,
-            'attendance_rate' => $totalRecords > 0 ? round(($present + $late) / $totalRecords * 100, 1) : 0
-        ];
-        
-        return view('coordinator.students.show', compact('student', 'tasks', 'attendanceStats'));
-    }
-
-    /**
      * Edit student by OJT ID
      */
     public function editStudentByOjt($ojtId)
@@ -1243,7 +1223,7 @@ class CoordinatorController extends Controller
     public function viewStudentTasks($studentId)
     {
         $coordinatorName = Auth::user()->name;
-        
+
         // Verify student belongs to this coordinator
         $student = PersonalInformation::where('student_id', $studentId)
             ->whereHas('schoolInformation.ojtInfomation', function($q) use ($coordinatorName) {
@@ -1252,25 +1232,31 @@ class CoordinatorController extends Controller
             ->firstOrFail();
 
         // Get tasks for this student
-        $tasks = Task::with(['ojtInformation.schoolInformation.personalInformation'])
-            ->where('student_id', $studentId)
+        $tasks = Task::where('student_id', $studentId)
             ->orderBy('created_at', 'desc')
             ->get();
 
-        // Return JSON for AJAX request (VIEW ONLY)
-        return response()->json([
-            'tasks' => $tasks->map(function($task) {
-                return [
-                    'id' => $task->id,
-                    'title' => $task->title,
-                    'description' => $task->description,
-                    'deadline' => $task->deadline ? \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A') : 'No deadline',
-                    'priority' => $task->priority,
-                    'status' => $task->status,
-                    'created_at' => $task->created_at->format('Y-m-d'),
-                ];
-            })
-        ]);
+        // AJAX request (from modal) — return JSON
+        if (request()->ajax()) {
+            return response()->json([
+                'tasks' => $tasks->map(function ($task) {
+                    return [
+                        'id'         => $task->id,
+                        'title'      => $task->title,
+                        'description' => $task->description,
+                        'deadline'   => $task->deadline
+                            ? \Carbon\Carbon::parse($task->deadline)->timezone('Asia/Manila')->format('F j, Y g:i A')
+                            : 'No deadline',
+                        'priority'   => $task->priority,
+                        'status'     => $task->status,
+                        'created_at' => $task->created_at->format('Y-m-d'),
+                    ];
+                })
+            ]);
+        }
+
+        // Direct browser request — render the view
+        return view('admin.student_tasks_view', compact('student', 'tasks'));
     }
 
     // ==========================================

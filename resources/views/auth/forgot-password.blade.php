@@ -33,7 +33,7 @@
                     <x-auth-session-status class="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700" :status="session('status')" />
 
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email Address</label>
+                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email Address <span class="text-red-500">*</span></label>
                         <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
                             autocomplete="username"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"

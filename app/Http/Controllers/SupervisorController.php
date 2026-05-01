@@ -198,26 +198,33 @@ class SupervisorController extends Controller
                 ->get();
         }
 
-        // Chart Data: Line Graph - Weekly Attendance (last 7 days)
+        // Single query for weekly attendance — replaces 7 separate queries
+        $weekStart = Carbon::now()->subDays(6)->startOfDay();
         $weeklyAttendance = [];
         for ($i = 6; $i >= 0; $i--) {
-            $date = Carbon::now()->subDays($i)->format('Y-m-d');
-            
-            if ($user->role->slug === 'super_admin') {
-                $count = DailyTimeRecord::whereDate('date', $date)
-                    ->whereIn('daily_status', ['Present', 'Late'])
-                    ->count();
-            } else {
-                $supervisorName = $user->name;
-                $count = DailyTimeRecord::whereDate('date', $date)
-                    ->whereIn('daily_status', ['Present', 'Late'])
-                    ->whereHas('ojtInformation', function($query) use ($supervisorName) {
-                        $query->where('company_institution', $supervisorName);
-                    })
-                    ->count();
-            }
-            
-            $weeklyAttendance[$date] = $count;
+            $weeklyAttendance[Carbon::now()->subDays($i)->format('Y-m-d')] = 0;
+        }
+
+        if ($user->role->slug === 'super_admin') {
+            $weeklyRows = DailyTimeRecord::selectRaw("DATE(date) as day, COUNT(*) as cnt")
+                ->whereBetween('date', [$weekStart, Carbon::now()->endOfDay()])
+                ->whereIn('daily_status', ['Present', 'Late'])
+                ->groupByRaw('DATE(date)')
+                ->pluck('cnt', 'day');
+        } else {
+            $supervisorName = $user->name;
+            $weeklyRows = DailyTimeRecord::selectRaw("DATE(date) as day, COUNT(*) as cnt")
+                ->whereBetween('date', [$weekStart, Carbon::now()->endOfDay()])
+                ->whereIn('daily_status', ['Present', 'Late'])
+                ->whereHas('ojtInformation', function ($query) use ($supervisorName) {
+                    $query->where('company_institution', $supervisorName);
+                })
+                ->groupByRaw('DATE(date)')
+                ->pluck('cnt', 'day');
+        }
+
+        foreach ($weeklyRows as $day => $cnt) {
+            $weeklyAttendance[$day] = (int) $cnt;
         }
 
         return view('supervisor.dashboard', [

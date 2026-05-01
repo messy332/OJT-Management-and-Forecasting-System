@@ -351,10 +351,6 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     // 1. Student Management (CRUD) - Full Access like Admin
     Route::get('/coordinator/students', [CoordinatorController::class, 'students'])->name('coordinator.students');
     Route::post('/coordinator/students', [CoordinatorController::class, 'storeStudent'])->name('coordinator.students.store');
-    Route::get('/coordinator/students/{ojtId}', function ($ojtId) {
-        return redirect()->route('coordinator.students.show', $ojtId);
-    })->whereNumber('ojtId')->name('coordinator.students.show.legacy');
-    Route::get('/coordinator/students/{ojtId}/show', [CoordinatorController::class, 'showStudent'])->name('coordinator.students.show');
     Route::get('/coordinator/students/{ojtId}/edit', [CoordinatorController::class, 'editStudentByOjt'])->name('coordinator.students.edit');
     Route::put('/coordinator/students/{ojtId}', [CoordinatorController::class, 'updateStudentByOjt'])->name('coordinator.students.update');
     Route::delete('/coordinator/students/{ojtId}', [CoordinatorController::class, 'destroyStudentByOjt'])->name('coordinator.students.destroy');

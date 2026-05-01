@@ -15,7 +15,10 @@
       <div class="p-6 text-gray-900">
         <div class="flex items-center justify-between mb-6">
           <h2 class="text-xl font-semibold">Edit Student — {{ $student->schoolInformation->personalInformation->fname }} {{ $student->schoolInformation->personalInformation->lname }}</h2>
-          <a href="{{ route('coordinator.students.show', $student->ojt_id) }}" class="px-3 py-2 bg-gray-200 text-gray-800 rounded">Back</a>
+          <a href="{{ route('coordinator.students.ojt.index') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Back
+          </a>
         </div>
 
         @if ($errors->any())
@@ -46,7 +49,7 @@
     transition: background-color 5000s ease-in-out 0s;
   }
 </style>
-        <form id="edit-student-form" method="POST" action="{{ route('coordinator.students.update', $student->ojt_id) }}" class="space-y-8">
+        <form id="edit-student-form" method="POST" action="{{ route('coordinator.students.update', $student->ojt_id) }}" class="space-y-8" enctype="multipart/form-data">
           @csrf
           @method('PUT')
 
@@ -272,9 +275,11 @@
           <div id="section-ojt">
             <h3 class="text-lg font-semibold mb-3">OJT Information</h3>
             <div class="grid grid-cols-4 gap-4">
+
+              {{-- 1. Assigned Office --}}
               <div class="col-span-2">
-                <label class="block text-sm text-gray-700">Assigned Office <span class="text-red-500">*</span></label>
-                <input type="text" name="assigned_office_display" value="{{ $currentOffice }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly 
+                <label class="block text-sm text-gray-700">Assigned Office</label>
+                <input type="text" name="assigned_office_display" value="{{ $currentOffice }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly
                        title="Only Admin can assign offices to students" />
                 <input type="hidden" name="assigned_office" value="{{ $currentOffice }}" />
                 <p class="mt-1 text-xs text-gray-500">
@@ -284,6 +289,51 @@
                   Only Admin can assign/change student offices
                 </p>
               </div>
+
+              {{-- 2. HTE Admin --}}
+              <input type="hidden" name="hte_name" value="{{ old('hte_name', optional($student)->hte_name) }}" />
+              <div class="col-span-2">
+                <label class="block text-sm text-gray-700">Assign to HTE Admin <span class="text-red-500">*</span></label>
+                <select name="hte_admin_fname" class="w-full border rounded px-3 py-2" required>
+                  <option value="">Select HTE Admin</option>
+                  @foreach($hteAdmins as $hteAdmin)
+                    <option value="{{ $hteAdmin->name }}" {{ old('hte_admin_fname', $student->hte_admin_fname ?? '') === $hteAdmin->name ? 'selected' : '' }}>
+                      {{ $hteAdmin->name }}
+                    </option>
+                  @endforeach
+                </select>
+                <p class="mt-1 text-xs text-gray-500">HTE Admin will assign supervisor to this student</p>
+                @error('hte_admin_fname')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+
+              {{-- 3. OJT Status --}}
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
+                @php
+                  $autoStatus = $student->auto_ojt_status ?? 'Pending';
+                  $currentStatus = old('ojt_status', $student->ojt_status ?? $autoStatus);
+                @endphp
+                <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
+                  <option value="Pending" {{ $currentStatus == 'Pending' ? 'selected' : '' }}>Pending</option>
+                  <option value="Ongoing" {{ $currentStatus == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
+                  <option value="Completed" {{ $currentStatus == 'Completed' ? 'selected' : '' }}>Completed</option>
+                </select>
+                @if($autoStatus !== $student->ojt_status)
+                  <p class="mt-1 text-xs text-blue-600">
+                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Auto-detected: <strong>{{ $autoStatus }}</strong>
+                  </p>
+                @endif
+                @error('ojt_status')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+
+              {{-- 4. Required OJT Hours --}}
               <div>
                 <label class="block text-sm text-gray-700">Required OJT Hours <span class="text-red-500">*</span></label>
                 <input type="number" min="1" max="2000" name="required_ojt_hours" value="{{ old('required_ojt_hours', $student->required_ojt_hours ?? 486) }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
@@ -294,7 +344,7 @@
                 @enderror
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Hours Rendered</label>
+                <label class="block text-sm text-gray-700">Hours Rendered <span class="text-xs text-gray-400">(auto)</span></label>
                 <input value="{{ $student->hours_rendered ?? '' }}" class="w-full border rounded px-3 py-2 bg-gray-100" disabled />
               </div>
 
@@ -328,95 +378,74 @@
                 @enderror
               </div>
 
-              <!-- HTE Organization field hidden - not used in this system -->
-              <input type="hidden" name="hte_name" value="{{ old('hte_name', optional($student)->hte_name) }}" />
-              
-              <div>
-                <label class="block text-sm text-gray-700">
-                  Assign to HTE Admin <span class="text-red-500">*</span>
-                </label>
-                <select name="hte_admin_fname" class="w-full border rounded px-3 py-2" required>
-                  <option value="">Select HTE Admin</option>
-                  @foreach($hteAdmins as $hteAdmin)
-                    <option value="{{ $hteAdmin->name }}" {{ old('hte_admin_fname', $student->hte_admin_fname ?? '') === $hteAdmin->name ? 'selected' : '' }}>
-                      {{ $hteAdmin->name }}
-                    </option>
-                  @endforeach
-                </select>
-                @error('hte_admin_fname')
-                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
-                @enderror
-              </div>
+              {{-- 7. Supervisor (read-only) --}}
               <div>
                 <label class="block text-sm text-gray-700">Supervisor Name</label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname', $student->supervisor_fname ?? '') }}" class="w-full border rounded px-3 py-2 bg-gray-100" 
-                       readonly
-                       title="Only HTE Admin can assign supervisors" 
-                       placeholder="Supervisor" />
+                <input name="supervisor_fname" value="{{ old('supervisor_fname', $student->supervisor_fname ?? '') }}"
+                       class="w-full border rounded px-3 py-2 bg-gray-100" readonly
+                       title="Only HTE Admin can assign supervisors" placeholder="Supervisor" />
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
+
+              {{-- 8. Coordinator Name --}}
               <div>
-                <label class="block text-sm text-gray-700">Coordinator Name</label>
-                <input name="coordinator_fname" value="{{ old('coordinator_fname', $student->coordinator_fname ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
-                       maxlength="50" 
-                       placeholder="Enter coordinator name" />
+                <label class="block text-sm text-gray-700">Coordinator Name <span class="text-red-500">*</span></label>
+                <input name="coordinator_fname" value="{{ old('coordinator_fname', $student->coordinator_fname ?? '') }}"
+                       class="w-full border rounded px-3 py-2"
+                       pattern="[A-Za-z\s]{2,50}" maxlength="50" placeholder="Enter coordinator name" />
                 @error('coordinator_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
+
+              {{-- 9. Coordinator Contact --}}
               <div>
-                <label class="block text-sm text-gray-700">Coordinator Contact</label>
-                <input name="coordinator_contact_number" value="{{ old('coordinator_contact_number', $student->coordinator_contact_number ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       pattern="[0-9]{11}" 
-                       title="Contact number must be 11 digits" 
-                       maxlength="11" 
-                       placeholder="09XXXXXXXXX" />
+                <label class="block text-sm text-gray-700">Coordinator Contact <span class="text-red-500">*</span></label>
+                <input name="coordinator_contact_number" value="{{ old('coordinator_contact_number', $student->coordinator_contact_number ?? '') }}"
+                       class="w-full border rounded px-3 py-2"
+                       pattern="[0-9]{11}" maxlength="11" placeholder="09XXXXXXXXX" />
                 @error('coordinator_contact_number')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
-              <div>
-                <label class="block text-sm text-gray-700">Skills Specialization</label>
-                <input name="skills_specialization" value="{{ old('skills_specialization', $student->skills_specialization ?? '') }}" class="w-full border rounded px-3 py-2" 
-                       maxlength="100" 
-                       placeholder="Enter skills specialization" />
+
+              {{-- 10 & 11. Skills + Memo in one row --}}
+              <div class="col-span-2">
+                <label class="block text-sm text-gray-700">Skills/Specialization <span class="text-red-500">*</span></label>
+                <textarea name="skills_specialization" rows="2"
+                          class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                          placeholder="e.g., Web Development, Database Management">{{ old('skills_specialization', $student->skills_specialization ?? '') }}</textarea>
                 @error('skills_specialization')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
 
-              <div>
-                <label class="block text-sm font-medium text-gray-700 mb-1">OJT Status <span class="text-red-500">*</span></label>
-                @php
-                  $autoStatus = $student->auto_ojt_status ?? 'Pending';
-                  $currentStatus = old('ojt_status', $student->ojt_status ?? $autoStatus);
-                @endphp
-                <select name="ojt_status" class="w-full px-3 py-2 border border-gray-300 rounded-md" required>
-                  <option value="Pending" {{ $currentStatus == 'Pending' ? 'selected' : '' }}>Pending</option>
-                  <option value="Ongoing" {{ $currentStatus == 'Ongoing' ? 'selected' : '' }}>Ongoing</option>
-                  <option value="Completed" {{ $currentStatus == 'Completed' ? 'selected' : '' }}>Completed</option>
-                </select>
-                @if($autoStatus !== $student->ojt_status)
-                  <p class="mt-1 text-xs text-blue-600">
-                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    Auto-detected status: <strong>{{ $autoStatus }}</strong> (based on dates)
+              <div class="col-span-2">
+                <label class="block text-sm text-gray-700">Memo Attachment <span class="text-red-500">*</span></label>
+                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                       class="w-full border rounded px-3 py-2" />
+                <p class="text-xs text-gray-500 mt-1">Upload a new file to replace the current memo. Accepted: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                @if($student->memo_attachment_path)
+                  <p class="mt-2 text-sm text-blue-600">
+                    Current file:
+                    <a href="{{ asset('storage/' . $student->memo_attachment_path) }}" target="_blank"
+                       class="underline hover:text-blue-800">
+                      {{ $student->memo_attachment_name ?: basename($student->memo_attachment_path) }}
+                    </a>
                   </p>
                 @endif
-                @error('ojt_status')
+                @error('memo_attachment')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>
+
             </div>
           </div>
 
           <div class="flex items-center justify-end gap-2 mt-2">
-            <a href="{{ route('coordinator.students.show', $student->ojt_id) }}" class="px-4 py-2 bg-gray-200 rounded">Cancel</a>
+            <a href="{{ route('coordinator.students.ojt.index') }}" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-sm font-medium transition-colors">Cancel</a>
             <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded" onclick="return validateEditForm()">Save Changes</button>
           </div>
         </form>

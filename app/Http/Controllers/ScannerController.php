@@ -46,34 +46,31 @@ class ScannerController extends Controller
             ->format('Y-m-d');
 
         return [
-            'am_in_start' => Carbon::parse($base . ' 07:00:00', self::SCANNER_TIMEZONE),
-            'am_in_end' => Carbon::parse($base . ' 08:15:00', self::SCANNER_TIMEZONE),
+            // AM time-in: on-time window ends at 8:15 AM; anything after is Late
+            'am_in_ontime_cutoff' => Carbon::parse($base . ' 08:15:00', self::SCANNER_TIMEZONE),
+            // AM time-out window
             'am_out_start' => Carbon::parse($base . ' 12:00:00', self::SCANNER_TIMEZONE),
-            'am_out_end' => Carbon::parse($base . ' 13:00:00', self::SCANNER_TIMEZONE),
-            'pm_in_start' => Carbon::parse($base . ' 13:00:00', self::SCANNER_TIMEZONE),
-            'pm_in_end' => Carbon::parse($base . ' 13:30:00', self::SCANNER_TIMEZONE),
+            'am_out_end'   => Carbon::parse($base . ' 13:00:00', self::SCANNER_TIMEZONE),
+            // PM time-in: on-time window ends at 1:30 PM; anything after is Late
+            'pm_in_start'          => Carbon::parse($base . ' 12:00:00', self::SCANNER_TIMEZONE),
+            'pm_in_ontime_cutoff'  => Carbon::parse($base . ' 13:30:00', self::SCANNER_TIMEZONE),
+            // PM time-out window
             'pm_out_start' => Carbon::parse($base . ' 17:00:00', self::SCANNER_TIMEZONE),
-            'pm_out_end' => Carbon::parse($base . ' 20:00:00', self::SCANNER_TIMEZONE),
+            'pm_out_end'   => Carbon::parse($base . ' 20:00:00', self::SCANNER_TIMEZONE),
+            // Day boundaries for session detection
+            'am_start' => Carbon::parse($base . ' 00:00:00', self::SCANNER_TIMEZONE),
+            'am_end'   => Carbon::parse($base . ' 11:59:59', self::SCANNER_TIMEZONE),
         ];
     }
 
     /**
-     * Get current session: AM or PM while scanner windows are active.
+     * Determine which session a scan belongs to based on current time.
+     * AM = before noon, PM = noon onwards.
      */
     private function getCurrentSession(): ?string
     {
         $now = Carbon::now(self::SCANNER_TIMEZONE);
-        $schedule = $this->getScannerSchedule($now);
-
-        if ($now->betweenIncluded($schedule['am_in_start'], $schedule['am_out_end'])) {
-            return 'AM';
-        }
-
-        if ($now->betweenIncluded($schedule['pm_in_start'], $schedule['pm_out_end'])) {
-            return 'PM';
-        }
-
-        return null;
+        return $now->hour < 12 ? 'AM' : 'PM';
     }
 
     /**
@@ -108,33 +105,37 @@ class ScannerController extends Controller
 
     /**
      * Get the current button availability for the scanner UI.
+     * The scanner is always open; this just indicates what action is next.
      */
     private function getScannerAvailability(?DailyTimeRecord $dtr = null): array
     {
         $now = Carbon::now(self::SCANNER_TIMEZONE);
-        $schedule = $this->getScannerSchedule($now);
+        $isAm = $now->hour < 12;
 
-        $canAmTimeIn = !$dtr?->am_time_in && $now->betweenIncluded($schedule['am_in_start'], $schedule['am_in_end']);
-        $canAmTimeOut = (bool) $dtr?->am_time_in && !$dtr?->am_time_out && $now->betweenIncluded($schedule['am_out_start'], $schedule['am_out_end']);
-        $canPmTimeIn = !$dtr?->pm_time_in && $now->betweenIncluded($schedule['pm_in_start'], $schedule['pm_in_end']);
-        $canPmTimeOut = (bool) $dtr?->pm_time_in && !$dtr?->pm_time_out && $now->betweenIncluded($schedule['pm_out_start'], $schedule['pm_out_end']);
-
+        // Determine what the next action is
         $window = null;
-        if ($canAmTimeIn) {
-            $window = 'am_time_in';
-        } elseif ($canAmTimeOut) {
-            $window = 'am_time_out';
-        } elseif ($canPmTimeIn) {
-            $window = 'pm_time_in';
-        } elseif ($canPmTimeOut) {
-            $window = 'pm_time_out';
+        if ($isAm) {
+            if (!$dtr?->am_time_in) {
+                $window = 'am_time_in';
+            } elseif (!$dtr?->am_time_out) {
+                $window = 'am_time_out';
+            }
+        } else {
+            if (!$dtr?->pm_time_in) {
+                $window = 'pm_time_in';
+            } elseif (!$dtr?->pm_time_out) {
+                $window = 'pm_time_out';
+            }
         }
 
+        $canTimeIn  = in_array($window, ['am_time_in', 'pm_time_in']);
+        $canTimeOut = in_array($window, ['am_time_out', 'pm_time_out']);
+
         return [
-            'can_time_in' => $canAmTimeIn || $canPmTimeIn,
-            'can_time_out' => $canAmTimeOut || $canPmTimeOut,
-            'current_window' => $window,
-            'message' => 'Morning time-in: 7:00 AM-8:15 AM | Morning time-out: 12:00 PM-1:00 PM | Afternoon time-in: 1:00 PM-1:30 PM | Afternoon time-out: 5:00 PM-8:00 PM',
+            'can_time_in'     => $canTimeIn,
+            'can_time_out'    => $canTimeOut,
+            'current_window'  => $window,
+            'message'         => 'On-time: AM in by 8:15 AM | PM in by 1:30 PM. Scanner always open — late arrivals are recorded as Late.',
         ];
     }
 
@@ -223,6 +224,7 @@ class ScannerController extends Controller
 
     /**
      * Record time-in for the current session.
+     * Scanner is always open — Late status is applied when past the on-time cutoff.
      */
     public function timeIn(Request $request)
     {
@@ -252,53 +254,64 @@ class ScannerController extends Controller
                 }
             }
 
-            $today = Carbon::now(self::SCANNER_TIMEZONE)->toDateString();
-            $now = Carbon::now(self::SCANNER_TIMEZONE);
+            $today    = Carbon::now(self::SCANNER_TIMEZONE)->toDateString();
+            $now      = Carbon::now(self::SCANNER_TIMEZONE);
             $schedule = $this->getScannerSchedule($now);
+            $isAm     = $now->hour < 12;
 
             $dtr = DailyTimeRecord::firstOrNew(['student_id' => $studentId, 'date' => $today]);
             if (!$dtr->exists && $ojt) {
                 $dtr->ojt_id = $ojt->ojt_id;
             }
 
-            if ($now->betweenIncluded($schedule['am_in_start'], $schedule['am_in_end'])) {
+            if ($isAm) {
                 if ($dtr->am_time_in) {
-                    return response()->json(['error' => 'AM session time-in already recorded'], 409);
+                    return response()->json(['error' => 'AM time-in already recorded'], 409);
                 }
 
-                $dtr->am_time_in = $now;
+                // On-time if at or before 8:15 AM, otherwise Late
+                $status = $now->lte($schedule['am_in_ontime_cutoff']) ? 'Present' : 'Late';
+                $dtr->am_time_in  = $now;
+                $dtr->am_status   = $status;
+                $dtr->daily_status = $status;
                 $dtr->save();
 
                 return response()->json([
-                    'message' => 'AM Time In recorded',
-                    'dtr' => $this->formatDtr($dtr),
+                    'message'      => 'AM Time In recorded' . ($status === 'Late' ? ' (Late)' : ''),
+                    'status'       => $status,
+                    'dtr'          => $this->formatDtr($dtr),
                     'availability' => $this->getScannerAvailability($dtr),
                 ]);
             }
 
-            if ($now->betweenIncluded($schedule['pm_in_start'], $schedule['pm_in_end'])) {
-                if ($dtr->pm_time_in) {
-                    return response()->json(['error' => 'PM session time-in already recorded'], 409);
-                }
-
-                $dtr->pm_time_in = $now;
-                $dtr->save();
-
-                return response()->json([
-                    'message' => 'PM Time In recorded',
-                    'dtr' => $this->formatDtr($dtr),
-                    'availability' => $this->getScannerAvailability($dtr),
-                ]);
+            // PM session
+            if ($dtr->pm_time_in) {
+                return response()->json(['error' => 'PM time-in already recorded'], 409);
             }
+
+            // On-time if at or before 1:30 PM, otherwise Late
+            $status = $now->lte($schedule['pm_in_ontime_cutoff']) ? 'Present' : 'Late';
+            $dtr->pm_time_in  = $now;
+            $dtr->pm_status   = $status;
+            // Only downgrade daily_status to Late, never upgrade from an already-Late AM
+            if (!$dtr->daily_status || $dtr->daily_status === 'Absent') {
+                $dtr->daily_status = $status;
+            } elseif ($status === 'Late' && $dtr->daily_status === 'Present') {
+                $dtr->daily_status = 'Late';
+            }
+            $dtr->save();
 
             return response()->json([
-                'error' => 'Time In is only allowed from 7:00 AM-8:15 AM and 1:00 PM-1:30 PM',
-            ], 400);
+                'message'      => 'PM Time In recorded' . ($status === 'Late' ? ' (Late)' : ''),
+                'status'       => $status,
+                'dtr'          => $this->formatDtr($dtr),
+                'availability' => $this->getScannerAvailability($dtr),
+            ]);
         } catch (\Exception $e) {
             Log::error('Scanner time-in error', [
                 'student_id' => $studentId,
-                'user' => auth()->id(),
-                'error' => $e->getMessage(),
+                'user'       => auth()->id(),
+                'error'      => $e->getMessage(),
             ]);
 
             return response()->json(['error' => 'Database error'], 500);
@@ -307,6 +320,7 @@ class ScannerController extends Controller
 
     /**
      * Record time-out for the current session.
+     * Scanner is always open — records whenever the student scans out.
      */
     public function timeOut(Request $request)
     {
@@ -337,57 +351,52 @@ class ScannerController extends Controller
             }
 
             $today = Carbon::now(self::SCANNER_TIMEZONE)->toDateString();
-            $now = Carbon::now(self::SCANNER_TIMEZONE);
-            $schedule = $this->getScannerSchedule($now);
+            $now   = Carbon::now(self::SCANNER_TIMEZONE);
+            $isAm  = $now->hour < 12;
 
             $dtr = DailyTimeRecord::where('student_id', $studentId)
                 ->where('date', $today)
                 ->first();
 
-            if ($now->betweenIncluded($schedule['am_out_start'], $schedule['am_out_end'])) {
+            if ($isAm) {
                 if (!$dtr || !$dtr->am_time_in) {
                     return response()->json(['error' => 'No AM time-in recorded for this student'], 400);
                 }
                 if ($dtr->am_time_out) {
-                    return response()->json(['error' => 'AM session complete'], 409);
+                    return response()->json(['error' => 'AM time-out already recorded'], 409);
                 }
 
                 $dtr->am_time_out = $now;
                 $dtr->save();
 
                 return response()->json([
-                    'message' => 'AM Time Out recorded',
-                    'dtr' => $this->formatDtr($dtr),
+                    'message'      => 'AM Time Out recorded',
+                    'dtr'          => $this->formatDtr($dtr),
                     'availability' => $this->getScannerAvailability($dtr),
                 ]);
             }
 
-            if ($now->betweenIncluded($schedule['pm_out_start'], $schedule['pm_out_end'])) {
-                if (!$dtr || !$dtr->pm_time_in) {
-                    return response()->json(['error' => 'No PM time-in recorded for this student'], 400);
-                }
-                if ($dtr->pm_time_out) {
-                    return response()->json(['error' => 'PM session complete'], 409);
-                }
-
-                $dtr->pm_time_out = $now;
-                $dtr->save();
-
-                return response()->json([
-                    'message' => 'PM Time Out recorded',
-                    'dtr' => $this->formatDtr($dtr),
-                    'availability' => $this->getScannerAvailability($dtr),
-                ]);
+            // PM session
+            if (!$dtr || !$dtr->pm_time_in) {
+                return response()->json(['error' => 'No PM time-in recorded for this student'], 400);
             }
+            if ($dtr->pm_time_out) {
+                return response()->json(['error' => 'PM time-out already recorded'], 409);
+            }
+
+            $dtr->pm_time_out = $now;
+            $dtr->save();
 
             return response()->json([
-                'error' => 'Time Out is only allowed from 12:00 PM-1:00 PM and 5:00 PM-8:00 PM',
-            ], 400);
+                'message'      => 'PM Time Out recorded',
+                'dtr'          => $this->formatDtr($dtr),
+                'availability' => $this->getScannerAvailability($dtr),
+            ]);
         } catch (\Exception $e) {
             Log::error('Scanner time-out error', [
                 'student_id' => $studentId,
-                'user' => auth()->id(),
-                'error' => $e->getMessage(),
+                'user'       => auth()->id(),
+                'error'      => $e->getMessage(),
             ]);
 
             return response()->json(['error' => 'Database error'], 500);

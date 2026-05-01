@@ -46,7 +46,7 @@
                 <div class="w-full max-w-md space-y-6 pl-16">
                     <div>
                         <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email
-                            Address</label>
+                            Address <span class="text-red-500">*</span></label>
                         <input id="email" name="email" type="email" value="<?php echo e(old('email')); ?>" required
                             autofocus autocomplete="username"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30"
@@ -74,7 +74,7 @@
                     </div>
 
                     <div>
-                        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">Password</label>
+                        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">Password <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <input id="password" name="password" type="password" required autocomplete="current-password"
                                 class="w-full rounded-lg border border-slate-300 px-4 py-3 pr-12 focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-500/30"

@@ -105,14 +105,14 @@
                             <!-- Actions - VIEW ONLY -->
                             <td class="px-6 py-4 whitespace-nowrap text-center">
                                 <div class="flex items-center justify-center space-x-2">
-                                    <button onclick="viewStudentTasks('{{ $student->student_id }}', '{{ $student->fname }} {{ $student->lname }}')" 
-                                            class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
-                                            title="View Tasks">
+                                    <a href="{{ route('coordinator.tasks.student', $student->student_id) }}" 
+                                       class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" 
+                                       title="View Tasks">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
                                         </svg>
-                                    </button>
+                                    </a>
                                 </div>
                             </td>
                         </tr>
@@ -139,117 +139,4 @@
         </div>
 </div>
 
-<!-- View Tasks Modal -->
-<div id="viewTasksModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-lg shadow-xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
-        <div class="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
-            <h3 class="text-xl font-semibold text-gray-900">Tasks for <span id="viewTasksStudentName" class="text-blue-600"></span></h3>
-            <button type="button" onclick="closeModal('viewTasksModal')" class="text-gray-400 hover:text-gray-600">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-            </button>
-        </div>
-        
-        <div id="viewTasksContent" class="p-6">
-            <div class="text-center py-12">
-                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-                <p class="mt-4 text-gray-600">Loading tasks...</p>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-// Modal Functions
-function closeModal(modalId) {
-    document.getElementById(modalId).classList.add('hidden');
-    document.body.style.overflow = 'auto';
-}
-
-// View Tasks Modal
-function viewStudentTasks(studentId, studentName) {
-    document.getElementById('viewTasksStudentName').textContent = studentName;
-    document.getElementById('viewTasksModal').classList.remove('hidden');
-    document.body.style.overflow = 'hidden';
-    
-    // Show loading state
-    document.getElementById('viewTasksContent').innerHTML = `
-        <div class="text-center py-12">
-            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
-            <p class="mt-4 text-gray-600">Loading tasks...</p>
-        </div>
-    `;
-    
-    // Fetch tasks via AJAX
-    fetch('/coordinator/tasks/' + studentId + '/view')
-        .then(response => response.json())
-        .then(data => {
-            let html = '';
-            if (data.tasks && data.tasks.length > 0) {
-                html = '<div class="space-y-4">';
-                data.tasks.forEach(task => {
-                    const priorityColors = {
-                        'High': 'bg-red-100 text-red-700 border-red-200',
-                        'Medium': 'bg-yellow-100 text-yellow-700 border-yellow-200',
-                        'Low': 'bg-green-100 text-green-700 border-green-200'
-                    };
-                    const statusColors = {
-                        'Completed': 'bg-green-100 text-green-700',
-                        'In Progress': 'bg-blue-100 text-blue-700',
-                        'Assigned': 'bg-gray-100 text-gray-700'
-                    };
-                    
-                    html += `
-                        <div class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
-                            <div class="flex items-start justify-between mb-3">
-                                <div class="flex-1">
-                                    <h4 class="text-lg font-semibold text-gray-900 mb-1">${task.title}</h4>
-                                    <p class="text-sm text-gray-600">${task.description}</p>
-                                </div>
-                                <span class="ml-4 px-3 py-1 rounded-full text-xs font-semibold border ${priorityColors[task.priority] || 'bg-gray-100 text-gray-700 border-gray-200'}">
-                                    ${task.priority}
-                                </span>
-                            </div>
-                            <div class="flex items-center justify-between text-sm">
-                                <div class="flex items-center space-x-4">
-                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${statusColors[task.status] || 'bg-gray-100 text-gray-700'}">
-                                        ${task.status}
-                                    </span>
-                                    <span class="text-gray-600">
-                                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                                        </svg>
-                                        Due: ${task.deadline}
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                });
-                html += '</div>';
-            } else {
-                html = `
-                    <div class="text-center py-12">
-                        <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                        </svg>
-                        <p class="text-gray-500 font-medium">No tasks found for this student.</p>
-                    </div>
-                `;
-            }
-            document.getElementById('viewTasksContent').innerHTML = html;
-        })
-        .catch(error => {
-            document.getElementById('viewTasksContent').innerHTML = `
-                <div class="text-center py-12">
-                    <svg class="w-16 h-16 mx-auto mb-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-                    </svg>
-                    <p class="text-red-500 font-medium">Error loading tasks. Please try again.</p>
-                </div>
-            `;
-        });
-}
-</script>
 @endsection

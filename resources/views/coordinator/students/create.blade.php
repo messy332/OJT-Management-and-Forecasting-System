@@ -26,7 +26,7 @@
           </div>
         @enderror
 
-        <form method="POST" action="{{ route('coordinator.students.store') }}" class="space-y-8">
+        <form method="POST" action="{{ route('coordinator.students.store') }}" class="space-y-8" enctype="multipart/form-data">
           @csrf
           
           <!-- Hidden field for coordinator name -->
@@ -278,6 +278,16 @@
                           class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500"
                           placeholder="e.g., Web Development, Database Management">{{ old('skills_specialization') }}</textarea>
                 @error('skills_specialization')
+                  <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
+                @enderror
+              </div>
+
+              <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Memo Attachment <span class="text-red-500">*</span></label>
+                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required
+                       class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-green-500" />
+                <p class="mt-1 text-xs text-gray-500">Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                @error('memo_attachment')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror
               </div>

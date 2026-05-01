@@ -27,5 +27,22 @@
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center">
         {{ $slot }}
+        <script>
+            // Global: show "This field is required" on all required inputs when left blank
+            document.addEventListener('invalid', function (e) {
+                var el = e.target;
+                if (el.validity.valueMissing) {
+                    el.setCustomValidity('This field is required');
+                } else {
+                    el.setCustomValidity('');
+                }
+            }, true);
+            document.addEventListener('input', function (e) {
+                e.target.setCustomValidity('');
+            }, true);
+            document.addEventListener('change', function (e) {
+                e.target.setCustomValidity('');
+            }, true);
+        </script>
     </body>
 </html>

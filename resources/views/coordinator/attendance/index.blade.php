@@ -139,8 +139,8 @@
                     </h3>
                     <div class="flex items-center space-x-2 text-sm text-gray-600">
                         <span>Sort by:</span>
-                        <select onchange="updateSort(this.value)" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
-                            <option value="date" {{ request('sort') == 'date' ? 'selected' : '' }}>Date</option>
+                        <select onchange="updateSort(this.value)" class="border border-gray-300 rounded-lg px-3 pr-8 py-1.5 text-sm text-gray-700 bg-white focus:outline-none focus:ring-2 focus:ring-green-500 cursor-pointer appearance-auto min-w-[100px]">
+                            <option value="date" {{ request('sort', 'date') == 'date' ? 'selected' : '' }}>Date</option>
                             <option value="name" {{ request('sort') == 'name' ? 'selected' : '' }}>Name</option>
                             <option value="office" {{ request('sort') == 'office' ? 'selected' : '' }}>Office</option>
                             <option value="status" {{ request('sort') == 'status' ? 'selected' : '' }}>Status</option>

@@ -315,24 +315,13 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M2.25 21h19.5m-18-18v18m2.25-18v18m13.5-18v18m2.25-18v18M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75" />
                                     </svg>
-                                    <span>Manage Offices</span>
+                                    <span>View Offices</span>
                                 </a>
                             </li>
 
                             <!-- Reports & Monitoring -->
                             <li class="pt-2">
                                 <div class="px-3 text-xs uppercase tracking-wide text-slate-500 flex items-center gap-1">Reports &amp; Monitoring</div>
-                            </li>
-                            <li>
-                                <a href="{{ \Illuminate\Support\Facades\Route::has('coordinator.scanner') ? route('coordinator.scanner') : '#' }}"
-                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('coordinator.scanner*') ? 'bg-slate-200' : '' }}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M6.75 7.5h10.5m-10.5 4.5h7.5m-7.5 4.5h10.5M5.25 4.5h13.5A2.25 2.25 0 0 1 21 6.75v10.5A2.25 2.25 0 0 1 18.75 19.5H5.25A2.25 2.25 0 0 1 3 17.25V6.75A2.25 2.25 0 0 1 5.25 4.5Z" />
-                                    </svg>
-                                    <span>Scanner</span>
-                                </a>
                             </li>
                             <li>
                                 <a href="{{ route('coordinator.tasks') }}"
@@ -342,7 +331,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
                                     </svg>
-                                    <span>Manage All Tasks</span>
+                                    <span>View OJT Tasks</span>
                                 </a>
                             </li>
                             <li>
@@ -353,7 +342,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
                                     </svg>
-                                    <span>Attendance Records</span>
+                                    <span>View OJT Attendance</span>
                                 </a>
                             </li>
                             <li>
@@ -364,7 +353,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
                                     </svg>
-                                    <span>Supervisor Feedback</span>
+                                    <span>View Supervisor Evaluation</span>
                                 </a>
                             </li>
                             <li>
@@ -375,7 +364,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
                                     </svg>
-                                    <span>Student Performance</span>
+                                    <span>View Student Performance</span>
                                 </a>
                             </li>
                         @elseif(Auth::user()->isSupervisor())
@@ -642,9 +631,10 @@
                                             d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0a3 3 0 11-6 0m6 0H9">
                                         </path>
                                     </svg>
-                                    <span x-show="unread > 0" x-text="unread > 9 ? '9+' : unread"
-                                        class="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white"></span>
                                 </button>
+                                {{-- Badge outside the button so it never gets clipped --}}
+                                <span x-show="unread > 0" x-text="unread > 9 ? '9+' : unread"
+                                    class="pointer-events-none absolute -top-1.5 -right-1.5 z-10 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white ring-2 ring-white"></span>
 
                                 {{-- Dropdown --}}
                                 <div x-show="open" @click.outside="open = false" x-transition x-cloak
@@ -967,6 +957,23 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
+    <script>
+        // Global: show "This field is required" on all required inputs when left blank
+        document.addEventListener('invalid', function (e) {
+            var el = e.target;
+            if (el.validity.valueMissing) {
+                el.setCustomValidity('This field is required');
+            } else {
+                el.setCustomValidity('');
+            }
+        }, true);
+        document.addEventListener('input', function (e) {
+            e.target.setCustomValidity('');
+        }, true);
+        document.addEventListener('change', function (e) {
+            e.target.setCustomValidity('');
+        }, true);
+    </script>
     @stack('scripts')
 </body>
 

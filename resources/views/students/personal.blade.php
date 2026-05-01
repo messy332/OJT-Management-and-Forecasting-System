@@ -435,10 +435,10 @@
                   @endif
                 </div>
                 <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-1">Memo Attachment</label>
-                  <input name="memo_attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Memo Attachment <span class="text-red-500">*</span></label>
+                  <input name="memo_attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required
                          class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
-                  <p class="mt-1 text-xs text-gray-500">Optional. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                  <p class="mt-1 text-xs text-gray-500">Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
                   @error('memo_attachment')
                     <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                   @enderror

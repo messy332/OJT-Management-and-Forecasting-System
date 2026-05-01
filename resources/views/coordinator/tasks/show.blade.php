@@ -153,7 +153,7 @@
                 <h3 class="text-lg font-medium text-gray-900 mb-4">Actions</h3>
                 <div class="space-y-3">
                     @if($task->ojtInformation)
-                        <a href="{{ route('coordinator.students.show', $task->ojtInformation->ojt_id) }}" 
+                        <a href="{{ route('coordinator.students.edit', $task->ojtInformation->ojt_id) }}" 
                            class="w-full bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium text-center block">
                             View Student Profile
                         </a>

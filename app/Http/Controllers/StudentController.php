@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use App\Models\PersonalInformation;
 use App\Models\SchoolInformation;
 use App\Models\OjtInfomation;
@@ -50,16 +51,30 @@ class StudentController extends Controller
             ->limit(10)
             ->get();
 
-        // Calculate metrics
+        // Single aggregate query replaces 5 separate COUNT queries
+        $metricRow = DB::table('daily_time_records')
+            ->where('student_id', $personalInfo->student_id)
+            ->selectRaw("
+                COUNT(*) as total_attendance,
+                SUM(CASE WHEN daily_status = 'Present' THEN 1 ELSE 0 END) as present_days
+            ")
+            ->first();
+
+        $taskRow = DB::table('tasks')
+            ->where('student_id', $personalInfo->student_id)
+            ->selectRaw("
+                COUNT(*) as total_tasks,
+                SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed_tasks,
+                SUM(CASE WHEN status IN ('Assigned', 'In Progress') THEN 1 ELSE 0 END) as pending_tasks
+            ")
+            ->first();
+
         $metrics = [
-            'total_attendance' => DailyTimeRecord::where('student_id', $personalInfo->student_id)->count(),
-            'present_days' => DailyTimeRecord::where('student_id', $personalInfo->student_id)
-                ->where('daily_status', 'Present')->count(),
-            'total_tasks' => Task::where('student_id', $personalInfo->student_id)->count(),
-            'completed_tasks' => Task::where('student_id', $personalInfo->student_id)
-                ->where('status', 'Completed')->count(),
-            'pending_tasks' => Task::where('student_id', $personalInfo->student_id)
-                ->whereIn('status', ['Assigned', 'In Progress'])->count(),
+            'total_attendance'  => (int) ($metricRow->total_attendance ?? 0),
+            'present_days'      => (int) ($metricRow->present_days ?? 0),
+            'total_tasks'       => (int) ($taskRow->total_tasks ?? 0),
+            'completed_tasks'   => (int) ($taskRow->completed_tasks ?? 0),
+            'pending_tasks'     => (int) ($taskRow->pending_tasks ?? 0),
         ];
 
         // Calculate attendance rate

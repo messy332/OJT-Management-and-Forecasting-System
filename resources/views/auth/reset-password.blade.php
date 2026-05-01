@@ -33,7 +33,7 @@
             <div class="md:pl-12 lg:pl-16">
                 <div class="w-full max-w-md space-y-6">
                     <div>
-                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email Address</label>
+                        <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email Address <span class="text-red-500">*</span></label>
                         <input id="email" name="email" type="email" value="{{ old('email', $request->email) }}" required autofocus
                             autocomplete="username"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -42,7 +42,7 @@
                     </div>
 
                     <div>
-                        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">New Password</label>
+                        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">New Password <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <input id="password" name="password" type="password" required autocomplete="new-password"
                                 class="w-full rounded-lg border border-slate-300 px-4 py-3 pr-12 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -63,7 +63,7 @@
                     </div>
 
                     <div>
-                        <label for="password_confirmation" class="mb-2 block text-sm font-medium text-slate-700">Confirm Password</label>
+                        <label for="password_confirmation" class="mb-2 block text-sm font-medium text-slate-700">Confirm Password <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <input id="password_confirmation" name="password_confirmation" type="password" required
                                 autocomplete="new-password"

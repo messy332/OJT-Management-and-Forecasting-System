@@ -314,9 +314,9 @@
                 @enderror
               </div>
               <div class="col-span-2">
-                <label class="block text-sm text-gray-700">Memo Attachment</label>
-                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full border rounded px-3 py-2" />
-                <p class="mt-1 text-xs text-gray-500">Optional. Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
+                <label class="block text-sm text-gray-700">Memo Attachment <span class="text-red-500">*</span></label>
+                <input type="file" name="memo_attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" class="w-full border rounded px-3 py-2" required />
+                <p class="mt-1 text-xs text-gray-500">Accepted files: PDF, JPG, PNG, DOC, DOCX. Max 5MB.</p>
                 @error('memo_attachment')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                 @enderror

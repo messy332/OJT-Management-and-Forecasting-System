@@ -92,39 +92,61 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
+        // Single query for all OJT status counts
+        $ojtCounts = DB::table('ojt_infomation')
+            ->selectRaw("
+                COUNT(*) as total,
+                SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ongoing,
+                SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed,
+                SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending
+            ")
+            ->first();
+
+        // Single query for role-based user counts
+        $roleCounts = DB::table('users')
+            ->join('roles', 'users.role_id', '=', 'roles.id')
+            ->selectRaw("
+                COUNT(*) as total_users,
+                SUM(CASE WHEN roles.slug = 'supervisor'  THEN 1 ELSE 0 END) as supervisors,
+                SUM(CASE WHEN roles.slug = 'coordinator' THEN 1 ELSE 0 END) as coordinators,
+                SUM(CASE WHEN roles.slug = 'hte_admin'   THEN 1 ELSE 0 END) as hte_admins
+            ")
+            ->first();
+
         $metrics = [
-            'total_users' => User::count(),
-            'total_students' => PersonalInformation::count(),
-            'active_ojts' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
-            'completed_students' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
-            'total_supervisors' => User::whereHas('role', function($q) {
-                $q->where('slug', 'supervisor');
-            })->count(),
-            'total_coordinators' => User::whereHas('role', function($q) {
-                $q->where('slug', 'coordinator');
-            })->count(),
-            'total_hte_admins' => User::whereHas('role', function($q) {
-                $q->where('slug', 'hte_admin');
-            })->count(),
-            'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+            'total_users'        => (int) ($roleCounts->total_users ?? 0),
+            'total_students'     => PersonalInformation::count(),
+            'active_ojts'        => (int) ($ojtCounts->ongoing ?? 0),
+            'completed_students' => (int) ($ojtCounts->completed ?? 0),
+            'total_supervisors'  => (int) ($roleCounts->supervisors ?? 0),
+            'total_coordinators' => (int) ($roleCounts->coordinators ?? 0),
+            'total_hte_admins'   => (int) ($roleCounts->hte_admins ?? 0),
+            'pending_requests'   => (int) ($ojtCounts->pending ?? 0),
         ];
 
-        // Task statistics
+        // Single query for all task status counts
+        $taskCounts = DB::table('tasks')
+            ->selectRaw("
+                SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
+                SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
+                SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
+                SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+            ")
+            ->first();
+
         $taskStats = [
-            'pending' => Task::where('status', 'Assigned')->count(),
-            'in_progress' => Task::where('status', 'In Progress')->count(),
-            'completed' => Task::where('status', 'Completed')->count(),
-            'overdue' => Task::where('status', 'Assigned')
-                ->where('deadline', '<', now())
-                ->count(),
+            'pending'     => (int) ($taskCounts->pending ?? 0),
+            'in_progress' => (int) ($taskCounts->in_progress ?? 0),
+            'completed'   => (int) ($taskCounts->completed ?? 0),
+            'overdue'     => (int) ($taskCounts->overdue ?? 0),
         ];
 
-        // Evaluation statistics
+        // Reuse already-fetched OJT counts
         $evaluationStats = [
-            'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
-            'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
-            'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
-            'total_students' => PersonalInformation::count(),
+            'pending'        => (int) ($ojtCounts->pending ?? 0),
+            'ongoing'        => (int) ($ojtCounts->ongoing ?? 0),
+            'completed'      => (int) ($ojtCounts->completed ?? 0),
+            'total_students' => $metrics['total_students'],
         ];
 
         // Recent activities
@@ -153,7 +175,12 @@ class AdminController extends Controller
                 ->get(),
         ];
 
-        $evaluationForecast = $this->getEvaluationForecast();
+        // Cache the expensive forecast computation for 30 minutes
+        $evaluationForecast = \Illuminate\Support\Facades\Cache::remember(
+            'admin_evaluation_forecast',
+            now()->addMinutes(30),
+            fn () => $this->getEvaluationForecast()
+        );
 
         return view('admin.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats', 'evaluationForecast'));
     }
