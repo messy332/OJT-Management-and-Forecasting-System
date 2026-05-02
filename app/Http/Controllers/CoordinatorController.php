@@ -1066,8 +1066,44 @@ class CoordinatorController extends Controller
             'completedOJT' => $completedOJT
         ];
 
+        // Build filter options scoped to coordinator's students
+        $coordinatorStudentIds = $allStudents->pluck('student_id');
+
+        $filterOptions = [
+            'genders'       => collect(['Male', 'Female']),
+            'year_levels'   => \App\Models\SchoolInformation::whereIn('student_id', $coordinatorStudentIds)
+                                ->select('year_level')->distinct()->orderBy('year_level')
+                                ->pluck('year_level')->filter()->values(),
+            'student_types' => \App\Models\SchoolInformation::whereIn('student_id', $coordinatorStudentIds)
+                                ->select('student_type')->distinct()->orderBy('student_type')
+                                ->pluck('student_type')->filter()->values(),
+            'ojt_statuses'  => \App\Models\OjtInfomation::whereIn('student_id', $coordinatorStudentIds)
+                                ->select('ojt_status')->distinct()->orderBy('ojt_status')
+                                ->pluck('ojt_status')->filter()->values(),
+        ];
+
+        // Apply gender/student_type/ojt_status filters to the paginated query
+        $people = PersonalInformation::with(['schoolInformation.ojtInfomation'])
+            ->whereHas('schoolInformation.ojtInfomation', function($query) use ($coordinatorName) {
+                $query->whereRaw('LOWER(TRIM(coordinator_fname)) = ?', [strtolower(trim($coordinatorName))]);
+            })
+            ->when($q !== '', function ($query) use ($q) {
+                $query->where(function ($w) use ($q) {
+                    $w->where('student_id', 'like', "%$q%")
+                      ->orWhere('fname', 'like', "%$q%")
+                      ->orWhere('lname', 'like', "%$q%")
+                      ->orWhere('email', 'like', "%$q%");
+                });
+            })
+            ->when(request('gender'), fn($q, $v) => $q->where('gender', $v))
+            ->when(request('student_type'), fn($q, $v) => $q->whereHas('schoolInformation', fn($s) => $s->where('student_type', $v)))
+            ->when(request('ojt_status'), fn($q, $v) => $q->whereHas('schoolInformation.ojtInfomation', fn($o) => $o->where('ojt_status', $v)))
+            ->orderByDesc('created_at')
+            ->paginate(15)
+            ->appends(request()->query());
+
         // Use the same admin view but with coordinator data
-        return view('students.personal', compact('people', 'statistics'));
+        return view('students.personal', compact('people', 'statistics', 'filterOptions'));
     }
 
     /**

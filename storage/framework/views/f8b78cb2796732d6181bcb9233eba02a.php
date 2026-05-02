@@ -56,26 +56,51 @@
     <!-- Search and Filters -->
     <div class="mb-4">
       <form method="GET" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="flex flex-wrap items-center gap-3">
-        <select name="gender" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Gender</option>
-          <?php $__currentLoopData = ($filterOptions['genders'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $gender): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($gender); ?>" <?php echo e(request('gender') === $gender ? 'selected' : ''); ?>><?php echo e($gender); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="student_type" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Types</option>
-          <?php $__currentLoopData = ($filterOptions['student_types'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $studentType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($studentType); ?>" <?php echo e(request('student_type') === $studentType ? 'selected' : ''); ?>><?php echo e($studentType); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="ojt_status" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All OJT Status</option>
-          <?php $__currentLoopData = ($filterOptions['ojt_statuses'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ojtStatus): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($ojtStatus); ?>" <?php echo e(request('ojt_status') === $ojtStatus ? 'selected' : ''); ?>><?php echo e($ojtStatus); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
+        <div class="relative">
+          <select name="gender" onchange="this.form.submit()"
+                  style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;"
+                  class="min-w-[140px] pl-3 pr-8 py-2.5 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="">All Gender</option>
+            <?php $__currentLoopData = ($filterOptions['genders'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $gender): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($gender); ?>" <?php echo e(request('gender') === $gender ? 'selected' : ''); ?>><?php echo e($gender); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="student_type" onchange="this.form.submit()"
+                  style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;"
+                  class="min-w-[140px] pl-3 pr-8 py-2.5 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="">All Types</option>
+            <?php $__currentLoopData = ($filterOptions['student_types'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $studentType): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($studentType); ?>" <?php echo e(request('student_type') === $studentType ? 'selected' : ''); ?>><?php echo e($studentType); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="ojt_status" onchange="this.form.submit()"
+                  style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;"
+                  class="min-w-[140px] pl-3 pr-8 py-2.5 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 cursor-pointer">
+            <option value="">All OJT Status</option>
+            <?php $__currentLoopData = ($filterOptions['ojt_statuses'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $ojtStatus): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($ojtStatus); ?>" <?php echo e(request('ojt_status') === $ojtStatus ? 'selected' : ''); ?>><?php echo e($ojtStatus); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
         <?php if(request()->hasAny(['q', 'gender', 'year_level', 'student_type', 'ojt_status'])): ?>
-          <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
+          <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.personal.index') : route('students.personal.index')); ?>"
+             class="inline-flex items-center gap-1 px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            Clear
+          </a>
         <?php endif; ?>
       </form>
     </div>

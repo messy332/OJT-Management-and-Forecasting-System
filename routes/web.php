@@ -208,6 +208,11 @@ Route::middleware(['auth', 'admin', 'prevent-back-history', 'check-password-chan
     Route::post('/admin/override-action', [AdminController::class, 'overrideAction'])->name('admin.override');
     Route::get('/admin/override-history', [AdminController::class, 'overrideHistory'])->name('admin.override.history');
 
+    // Archive (soft-deleted records)
+    Route::get('/admin/archive', [\App\Http\Controllers\ArchiveController::class, 'index'])->name('admin.archive');
+    Route::patch('/admin/archive/{type}/{id}/restore', [\App\Http\Controllers\ArchiveController::class, 'restore'])->name('admin.archive.restore');
+    Route::delete('/admin/archive/{type}/{id}/force-delete', [\App\Http\Controllers\ArchiveController::class, 'forceDelete'])->name('admin.archive.force-delete');
+
     // Legacy routes
     Route::get('/admin/students/search', [AdminController::class, 'searchStudents'])->name('admin.students.search');
 });

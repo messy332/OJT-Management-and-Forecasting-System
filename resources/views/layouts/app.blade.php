@@ -161,6 +161,17 @@
                                     <span>Student Performance</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('admin.archive') }}"
+                                    class="flex items-center gap-3 py-2 px-3 rounded text-black hover:bg-slate-200 {{ request()->routeIs('admin.archive*') ? 'bg-slate-200' : '' }}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M10 12v4m4-4v4" />
+                                    </svg>
+                                    <span>Archive</span>
+                                </a>
+                            </li>
 
                         @elseif(Auth::user()->isHteAdmin())
                             <!-- HTE Admin Navigation -->
@@ -304,7 +315,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
                                     </svg>
-                                    <span>Student Records</span>
+                                    <span>Manage Student Records</span>
                                 </a>
                             </li>
                             <li>

@@ -1,5 +1,17 @@
 @extends('layouts.app')
 
+@push('styles')
+<style>
+/* Hide the yyyy-mm-dd placeholder text on empty date inputs */
+input[type="date"]:not(:valid)::-webkit-datetime-edit-fields-wrapper { color: transparent; }
+input[type="date"]:not(:valid)::-webkit-datetime-edit { color: transparent; }
+input[type="date"]:focus::-webkit-datetime-edit-fields-wrapper { color: #374151; }
+input[type="date"]:focus::-webkit-datetime-edit { color: #374151; }
+input[type="date"]:valid::-webkit-datetime-edit-fields-wrapper { color: #374151; }
+input[type="date"]:valid::-webkit-datetime-edit { color: #374151; }
+</style>
+@endpush
+
 @section('content')
 <div class="py-6">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
@@ -22,49 +34,70 @@
         <!-- Filters -->
         <div class="mb-6">
             <form method="GET" action="{{ route('coordinator.attendance') }}">
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
                     <!-- Office Filter -->
-                    <div>
-                        <select id="office" name="office" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <div class="relative">
+                        <select id="office" name="office" onchange="this.form.submit()"
+                                style="-webkit-appearance:none;-moz-appearance:none;appearance:none;"
+                                class="w-full px-3 py-2 pr-8 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 cursor-pointer">
                             <option value="">All Offices</option>
                             @foreach($offices as $office)
-                                <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>
-                                    {{ $office }}
-                                </option>
+                                <option value="{{ $office }}" {{ request('office') == $office ? 'selected' : '' }}>{{ $office }}</option>
                             @endforeach
                         </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
                     </div>
 
                     <!-- Status Filter -->
-                    <div>
-                        <select id="status" name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <div class="relative">
+                        <select id="status" name="status" onchange="this.form.submit()"
+                                style="-webkit-appearance:none;-moz-appearance:none;appearance:none;"
+                                class="w-full px-3 py-2 pr-8 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 cursor-pointer">
                             <option value="">All Status</option>
                             @foreach($statuses as $status)
-                                <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                                    {{ $status }}
-                                </option>
+                                <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ $status }}</option>
                             @endforeach
                         </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
                     </div>
 
                     <!-- Date From -->
                     <div>
-                        <input type="date" 
-                               id="date_from" 
-                               name="date_from" 
+                        <input type="date" id="date_from" name="date_from"
                                value="{{ request('date_from') }}"
-                               placeholder="dd/mm/yyyy"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                               onchange="this.form.submit()"
+                               placeholder=""
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
                     </div>
 
                     <!-- Date To -->
                     <div>
-                        <input type="date" 
-                               id="date_to" 
-                               name="date_to" 
+                        <input type="date" id="date_to" name="date_to"
                                value="{{ request('date_to') }}"
-                               placeholder="dd/mm/yyyy"
-                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                               onchange="this.form.submit()"
+                               placeholder=""
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    </div>
+
+                    <!-- Search + Clear -->
+                    <div class="flex gap-2">
+                        <input type="text" name="search" value="{{ request('search') }}"
+                               placeholder="Search student..."
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-white text-gray-700 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                        @if(request()->hasAny(['office', 'status', 'date_from', 'date_to', 'search']))
+                            <a href="{{ route('coordinator.attendance') }}"
+                               class="flex-shrink-0 inline-flex items-center px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-lg text-sm transition-colors" title="Clear filters">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            </a>
+                        @else
+                            <button type="submit" class="flex-shrink-0 inline-flex items-center px-3 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm transition-colors">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+                            </button>
+                        @endif
                     </div>
                 </div>
             </form>
