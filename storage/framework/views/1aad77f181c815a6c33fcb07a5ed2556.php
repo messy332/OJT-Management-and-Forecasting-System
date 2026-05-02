@@ -56,24 +56,39 @@
     <!-- Search and Filters -->
     <div class="mb-4">
       <form method="GET" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index')); ?>" class="flex flex-wrap items-center gap-3">
-        <select name="school_name" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Schools</option>
-          <?php $__currentLoopData = ($filterOptions['schools'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $schoolName): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($schoolName); ?>" <?php echo e(request('school_name') === $schoolName ? 'selected' : ''); ?>><?php echo e($schoolName); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="department" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Department</option>
-          <?php $__currentLoopData = ($filterOptions['departments'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $department): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($department); ?>" <?php echo e(request('department') === $department ? 'selected' : ''); ?>><?php echo e($department); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="semester" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Semester</option>
-          <?php $__currentLoopData = ($filterOptions['semesters'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $semester): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($semester); ?>" <?php echo e(request('semester') === $semester ? 'selected' : ''); ?>><?php echo e($semester); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
+        <div class="relative">
+          <select name="school_name" onchange="this.form.submit()" class="appearance-none min-w-[150px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Schools</option>
+            <?php $__currentLoopData = ($filterOptions['schools'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $schoolName): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($schoolName); ?>" <?php echo e(request('school_name') === $schoolName ? 'selected' : ''); ?>><?php echo e($schoolName); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="department" onchange="this.form.submit()" class="appearance-none min-w-[150px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Department</option>
+            <?php $__currentLoopData = ($filterOptions['departments'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $department): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($department); ?>" <?php echo e(request('department') === $department ? 'selected' : ''); ?>><?php echo e($department); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="semester" onchange="this.form.submit()" class="appearance-none min-w-[140px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Semester</option>
+            <?php $__currentLoopData = ($filterOptions['semesters'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $semester): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($semester); ?>" <?php echo e(request('semester') === $semester ? 'selected' : ''); ?>><?php echo e($semester); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
         <?php if(request()->hasAny(['school_name', 'department', 'year_level', 'semester'])): ?>
           <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index')); ?>" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
         <?php endif; ?>

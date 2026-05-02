@@ -56,30 +56,50 @@
     <!-- Search and Filters -->
     <div class="mb-4">
       <form method="GET" action="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index')); ?>" class="flex flex-wrap items-center gap-3">
-        <select name="office" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Offices</option>
-          <?php $__currentLoopData = ($filterOptions['offices'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $office): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($office); ?>" <?php echo e(request('office') === $office ? 'selected' : ''); ?>><?php echo e($office); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="status" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Status</option>
-          <?php $__currentLoopData = ($filterOptions['statuses'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $status): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($status); ?>" <?php echo e(request('status') === $status ? 'selected' : ''); ?>><?php echo e($status); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="supervisor" onchange="this.form.submit()" class="min-w-[160px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Supervisor</option>
-          <?php $__currentLoopData = ($filterOptions['supervisors'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $supervisor): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($supervisor); ?>" <?php echo e(request('supervisor') === $supervisor ? 'selected' : ''); ?>><?php echo e($supervisor); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
-        <select name="hte_admin" onchange="this.form.submit()" class="min-w-[160px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All HTE Admin</option>
-          <?php $__currentLoopData = ($filterOptions['hte_admins'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $hteAdmin): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-            <option value="<?php echo e($hteAdmin); ?>" <?php echo e(request('hte_admin') === $hteAdmin ? 'selected' : ''); ?>><?php echo e($hteAdmin); ?></option>
-          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-        </select>
+        <div class="relative">
+          <select name="office" onchange="this.form.submit()" class="appearance-none min-w-[150px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Offices</option>
+            <?php $__currentLoopData = ($filterOptions['offices'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $office): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($office); ?>" <?php echo e(request('office') === $office ? 'selected' : ''); ?>><?php echo e($office); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="status" onchange="this.form.submit()" class="appearance-none min-w-[140px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Status</option>
+            <?php $__currentLoopData = ($filterOptions['statuses'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $status): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($status); ?>" <?php echo e(request('status') === $status ? 'selected' : ''); ?>><?php echo e($status); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="supervisor" onchange="this.form.submit()" class="appearance-none min-w-[160px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Supervisor</option>
+            <?php $__currentLoopData = ($filterOptions['supervisors'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $supervisor): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($supervisor); ?>" <?php echo e(request('supervisor') === $supervisor ? 'selected' : ''); ?>><?php echo e($supervisor); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="hte_admin" onchange="this.form.submit()" class="appearance-none min-w-[160px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All HTE Admin</option>
+            <?php $__currentLoopData = ($filterOptions['hte_admins'] ?? []); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $hteAdmin): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+              <option value="<?php echo e($hteAdmin); ?>" <?php echo e(request('hte_admin') === $hteAdmin ? 'selected' : ''); ?>><?php echo e($hteAdmin); ?></option>
+            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
         <?php if(request()->hasAny(['office', 'status', 'supervisor', 'hte_admin'])): ?>
           <a href="<?php echo e(request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index')); ?>" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
         <?php endif; ?>
@@ -176,10 +196,8 @@
                               $taskRoute = route('coordinator.tasks.student', $pi->student_id);
                               $taskTitle = 'View Tasks';
                           } elseif (auth()->user()->isHteAdmin()) {
-                              $taskRoute = $hasTasks
-                                ? route('hte.tasks.view', $pi->student_id)
-                                : route('hte.tasks.add', $pi->student_id);
-                              $taskTitle = $hasTasks ? 'View Tasks' : 'Add Task';
+                              $taskRoute = route('hte.tasks.view', $pi->student_id);
+                              $taskTitle = 'View Tasks';
                           } else {
                               $taskRoute = $hasTasks
                                 ? route('admin.tasks.view', $pi->student_id)

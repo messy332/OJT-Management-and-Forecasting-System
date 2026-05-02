@@ -160,7 +160,7 @@ endif;
 unset($__errorArgs, $__bag); ?>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Email</label>
+                <label class="block text-sm text-gray-700">Email <span class="text-red-500">*</span></label>
                 <input type="email" name="email" value="<?php echo e(old('email', $personal->email)); ?>" class="w-full border rounded px-3 py-2" 
                        maxlength="100" 
                        placeholder="example@email.com" />
@@ -616,14 +616,25 @@ endif;
 unset($__errorArgs, $__bag); ?>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Coordinator Name</label>
+                <label class="block text-sm text-gray-700">Coordinator Name <span class="text-red-500">*</span></label>
+                <?php
+                  $coordinatorReadonly = in_array(auth()->user()->role->slug, ['supervisor', 'hte_admin']);
+                ?>
                 <input name="coordinator_fname" value="<?php echo e(old('coordinator_fname', optional($ojt)->coordinator_fname ?? '')); ?>" 
-                       class="w-full border rounded px-3 py-2 <?php echo e(auth()->user()->role->slug === 'supervisor' ? 'bg-gray-100' : ''); ?>" 
+                       class="w-full border rounded px-3 py-2 <?php echo e($coordinatorReadonly ? 'bg-gray-100' : ''); ?>" 
                        pattern="[A-Za-z\s]{2,50}" 
-                       title="Name must be 2-50 letters only" 
+                       title="<?php echo e($coordinatorReadonly ? 'Only Coordinator and Admin can edit the coordinator name' : 'Name must be 2-50 letters only'); ?>" 
                        maxlength="50" 
-                       placeholder="Enter coordinator name" 
-                       <?php if(auth()->user()->role->slug === 'supervisor'): ?> readonly <?php endif; ?> />
+                       placeholder="<?php echo e($coordinatorReadonly ? 'Assigned by Coordinator' : 'Enter coordinator name'); ?>"
+                       <?php if($coordinatorReadonly): ?> readonly <?php endif; ?> />
+                <?php if($coordinatorReadonly): ?>
+                  <p class="mt-1 text-xs text-gray-500">
+                    <svg class="w-3 h-3 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                    </svg>
+                    Only Coordinator and Admin can edit this field
+                  </p>
+                <?php endif; ?>
                 <?php $__errorArgs = ['coordinator_fname'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -636,12 +647,14 @@ endif;
 unset($__errorArgs, $__bag); ?>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Coordinator Contact</label>
-                <input name="coordinator_contact_number" value="<?php echo e(old('coordinator_contact_number', optional($ojt)->coordinator_contact_number ?? '')); ?>" class="w-full border rounded px-3 py-2" 
-                       pattern="[0-9]{11}" 
-                       title="Contact number must be 11 digits" 
+                <label class="block text-sm text-gray-700">Coordinator Contact <span class="text-red-500">*</span></label>
+                <input name="coordinator_contact_number" value="<?php echo e(old('coordinator_contact_number', optional($ojt)->coordinator_contact_number ?? '')); ?>" 
+                       class="w-full border rounded px-3 py-2 <?php echo e($coordinatorReadonly ? 'bg-gray-100' : ''); ?>" 
+                       pattern="09[0-9]{9}" 
+                       title="<?php echo e($coordinatorReadonly ? 'Only Coordinator and Admin can edit this field' : 'Must start with 09 and be 11 digits (e.g. 09XXXXXXXXX)'); ?>" 
                        maxlength="11" 
-                       placeholder="09XXXXXXXXX" />
+                       placeholder="<?php echo e($coordinatorReadonly ? 'Assigned by Coordinator' : '09XXXXXXXXX'); ?>"
+                       <?php if($coordinatorReadonly): ?> readonly <?php endif; ?> />
                 <?php $__errorArgs = ['coordinator_contact_number'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
 if ($__bag->has($__errorArgs[0])) :
@@ -654,7 +667,7 @@ endif;
 unset($__errorArgs, $__bag); ?>
               </div>
               <div>
-                <label class="block text-sm text-gray-700">Skills Specialization</label>
+                <label class="block text-sm text-gray-700">Skills Specialization <span class="text-red-500">*</span></label>
                 <input name="skills_specialization" value="<?php echo e(old('skills_specialization', optional($ojt)->skills_specialization ?? '')); ?>" class="w-full border rounded px-3 py-2" 
                        maxlength="100" 
                        placeholder="Enter skills specialization" />

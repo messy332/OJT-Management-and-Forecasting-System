@@ -58,30 +58,50 @@
     <!-- Search and Filters -->
     <div class="mb-4">
       <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index') }}" class="flex flex-wrap items-center gap-3">
-        <select name="office" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Offices</option>
-          @foreach(($filterOptions['offices'] ?? []) as $office)
-            <option value="{{ $office }}" {{ request('office') === $office ? 'selected' : '' }}>{{ $office }}</option>
-          @endforeach
-        </select>
-        <select name="status" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Status</option>
-          @foreach(($filterOptions['statuses'] ?? []) as $status)
-            <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>{{ $status }}</option>
-          @endforeach
-        </select>
-        <select name="supervisor" onchange="this.form.submit()" class="min-w-[160px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Supervisor</option>
-          @foreach(($filterOptions['supervisors'] ?? []) as $supervisor)
-            <option value="{{ $supervisor }}" {{ request('supervisor') === $supervisor ? 'selected' : '' }}>{{ $supervisor }}</option>
-          @endforeach
-        </select>
-        <select name="hte_admin" onchange="this.form.submit()" class="min-w-[160px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All HTE Admin</option>
-          @foreach(($filterOptions['hte_admins'] ?? []) as $hteAdmin)
-            <option value="{{ $hteAdmin }}" {{ request('hte_admin') === $hteAdmin ? 'selected' : '' }}>{{ $hteAdmin }}</option>
-          @endforeach
-        </select>
+        <div class="relative">
+          <select name="office" onchange="this.form.submit()" class="appearance-none min-w-[150px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Offices</option>
+            @foreach(($filterOptions['offices'] ?? []) as $office)
+              <option value="{{ $office }}" {{ request('office') === $office ? 'selected' : '' }}>{{ $office }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="status" onchange="this.form.submit()" class="appearance-none min-w-[140px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Status</option>
+            @foreach(($filterOptions['statuses'] ?? []) as $status)
+              <option value="{{ $status }}" {{ request('status') === $status ? 'selected' : '' }}>{{ $status }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="supervisor" onchange="this.form.submit()" class="appearance-none min-w-[160px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Supervisor</option>
+            @foreach(($filterOptions['supervisors'] ?? []) as $supervisor)
+              <option value="{{ $supervisor }}" {{ request('supervisor') === $supervisor ? 'selected' : '' }}>{{ $supervisor }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="hte_admin" onchange="this.form.submit()" class="appearance-none min-w-[160px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All HTE Admin</option>
+            @foreach(($filterOptions['hte_admins'] ?? []) as $hteAdmin)
+              <option value="{{ $hteAdmin }}" {{ request('hte_admin') === $hteAdmin ? 'selected' : '' }}>{{ $hteAdmin }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
         @if(request()->hasAny(['office', 'status', 'supervisor', 'hte_admin']))
           <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.ojt.index') : route('students.ojt.index') }}" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
         @endif
@@ -177,10 +197,8 @@
                               $taskRoute = route('coordinator.tasks.student', $pi->student_id);
                               $taskTitle = 'View Tasks';
                           } elseif (auth()->user()->isHteAdmin()) {
-                              $taskRoute = $hasTasks
-                                ? route('hte.tasks.view', $pi->student_id)
-                                : route('hte.tasks.add', $pi->student_id);
-                              $taskTitle = $hasTasks ? 'View Tasks' : 'Add Task';
+                              $taskRoute = route('hte.tasks.view', $pi->student_id);
+                              $taskTitle = 'View Tasks';
                           } else {
                               $taskRoute = $hasTasks
                                 ? route('admin.tasks.view', $pi->student_id)

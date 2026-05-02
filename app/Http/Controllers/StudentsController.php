@@ -534,7 +534,7 @@ class StudentsController extends Controller
             'ojt_end_date' => 'nullable|date|after_or_equal:ojt_start_date',
             'supervisor_fname' => 'nullable|string|max:64',
             'coordinator_fname' => 'nullable|string|max:64',
-            'coordinator_contact_number' => 'nullable|string|max:15',
+            'coordinator_contact_number' => ['nullable','string','regex:/^09\d{9}$/'],
             'skills_specialization' => 'nullable|string|max:40',
             'ojt_status' => 'required|string|max:40',
         ]);
@@ -605,7 +605,7 @@ class StudentsController extends Controller
             'hte_name' => 'required|string|max:100',
             'supervisor_fname' => ['required','string','max:64','regex:/^[A-Za-z0-9\s\.\-\,]+$/'],
             'coordinator_fname' => ['required','string','max:64','regex:/^[A-Za-z0-9\s\.\-\,]+$/'],
-            'coordinator_contact_number' => 'nullable|string|max:25',
+            'coordinator_contact_number' => ['nullable','string','regex:/^09\d{9}$/'],
             'ojt_status' => ['required','string', Rule::in(['Ongoing','Completed','Pending'])],
             'hte_admin_fname' => 'nullable|string|max:100',
             'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
@@ -840,7 +840,7 @@ class StudentsController extends Controller
             'hte_name' => 'nullable|string|max:100',
             'supervisor_fname' => ['nullable','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
             'coordinator_fname' => ['nullable','string','max:64','regex:/^[A-Za-z\s]{2,50}$/'],
-            'coordinator_contact_number' => 'nullable|string|max:25',
+            'coordinator_contact_number' => ['nullable','string','regex:/^09\d{9}$/'],
             'skills_specialization' => 'nullable|string|max:40',
             'memo_attachment' => 'nullable|file|mimes:pdf,jpg,jpeg,png,doc,docx|max:5120',
         ]);

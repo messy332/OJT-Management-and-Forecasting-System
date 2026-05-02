@@ -58,24 +58,39 @@
     <!-- Search and Filters -->
     <div class="mb-4">
       <form method="GET" action="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index') }}" class="flex flex-wrap items-center gap-3">
-        <select name="school_name" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Schools</option>
-          @foreach(($filterOptions['schools'] ?? []) as $schoolName)
-            <option value="{{ $schoolName }}" {{ request('school_name') === $schoolName ? 'selected' : '' }}>{{ $schoolName }}</option>
-          @endforeach
-        </select>
-        <select name="department" onchange="this.form.submit()" class="min-w-[150px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Department</option>
-          @foreach(($filterOptions['departments'] ?? []) as $department)
-            <option value="{{ $department }}" {{ request('department') === $department ? 'selected' : '' }}>{{ $department }}</option>
-          @endforeach
-        </select>
-        <select name="semester" onchange="this.form.submit()" class="min-w-[140px] px-3 py-2.5 border border-gray-300 rounded-lg bg-white text-sm">
-          <option value="">All Semester</option>
-          @foreach(($filterOptions['semesters'] ?? []) as $semester)
-            <option value="{{ $semester }}" {{ request('semester') === $semester ? 'selected' : '' }}>{{ $semester }}</option>
-          @endforeach
-        </select>
+        <div class="relative">
+          <select name="school_name" onchange="this.form.submit()" class="appearance-none min-w-[150px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Schools</option>
+            @foreach(($filterOptions['schools'] ?? []) as $schoolName)
+              <option value="{{ $schoolName }}" {{ request('school_name') === $schoolName ? 'selected' : '' }}>{{ $schoolName }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="department" onchange="this.form.submit()" class="appearance-none min-w-[150px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Department</option>
+            @foreach(($filterOptions['departments'] ?? []) as $department)
+              <option value="{{ $department }}" {{ request('department') === $department ? 'selected' : '' }}>{{ $department }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+        <div class="relative">
+          <select name="semester" onchange="this.form.submit()" class="appearance-none min-w-[140px] px-3 py-2.5 pr-8 border border-gray-300 rounded-lg bg-white text-sm">
+            <option value="">All Semester</option>
+            @foreach(($filterOptions['semesters'] ?? []) as $semester)
+              <option value="{{ $semester }}" {{ request('semester') === $semester ? 'selected' : '' }}>{{ $semester }}</option>
+            @endforeach
+          </select>
+          <div class="pointer-events-none absolute inset-y-0 right-2 flex items-center">
+            <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
         @if(request()->hasAny(['school_name', 'department', 'year_level', 'semester']))
           <a href="{{ request()->routeIs('coordinator.*') ? route('coordinator.students.school.index') : route('students.school.index') }}" class="px-3 py-2.5 border border-gray-300 rounded-lg text-sm text-gray-700 hover:bg-gray-50">Clear</a>
         @endif
