@@ -364,7 +364,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
                                     </svg>
-                                    <span>View Student Performance</span>
+                                    <span>Manage Student Performance</span>
                                 </a>
                             </li>
                         @elseif(Auth::user()->isSupervisor())
