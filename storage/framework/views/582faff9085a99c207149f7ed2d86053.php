@@ -450,14 +450,20 @@
         const raw = <?php echo json_encode($analytics['ojt_status_distribution']); ?>;
         const statusLabels = raw.map(r => r.ojt_status);
         const statusData   = raw.map(r => parseInt(r.count));
-        const palette = ['rgba(34,197,94,0.8)','rgba(59,130,246,0.8)','rgba(251,191,36,0.8)','rgba(239,68,68,0.8)','rgba(156,163,175,0.8)'];
+        const statusColorMap = {
+            'Pending':   'rgba(245,158,11,0.8)',
+            'Ongoing':   'rgba(59,130,246,0.8)',
+            'Completed': 'rgba(16,185,129,0.8)',
+        };
+        const fallbackPalette = ['rgba(239,68,68,0.8)','rgba(156,163,175,0.8)','rgba(249,115,22,0.8)'];
+        let fallbackIdx = 0;
         new Chart(statusCtx, {
         type: 'doughnut',
         data: {
             labels: statusLabels,
             datasets: [{
                 data: statusData,
-                backgroundColor: statusLabels.map((_, i) => palette[i % palette.length]),
+                backgroundColor: statusLabels.map(label => statusColorMap[label] ?? fallbackPalette[fallbackIdx++ % fallbackPalette.length]),
                 borderWidth: 3,
                 borderColor: '#ffffff',
             }]

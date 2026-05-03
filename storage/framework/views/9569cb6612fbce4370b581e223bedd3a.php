@@ -41,7 +41,7 @@
 
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                        <label for="name" class="mb-2 block text-sm font-medium text-slate-700">Full Name</label>
+                        <label for="name" class="mb-2 block text-sm font-medium text-slate-700">Full Name <span class="text-red-500">*</span></label>
                         <input id="name" name="name" type="text" value="<?php echo e(old('name')); ?>" required
                             autofocus autocomplete="name"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -70,7 +70,7 @@
 
                     <div>
                         <label for="email" class="mb-2 block text-sm font-medium text-slate-700">Email
-                            Address</label>
+                            Address <span class="text-red-500">*</span></label>
                         <input id="email" name="email" type="email" value="<?php echo e(old('email')); ?>" required
                             autocomplete="username"
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -98,7 +98,7 @@
                     </div>
 
                     <div>
-                        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">Password</label>
+                        <label for="password" class="mb-2 block text-sm font-medium text-slate-700">Password <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <input id="password" name="password" type="password" required autocomplete="new-password"
                                 class="w-full rounded-lg border border-slate-300 px-4 py-3 pr-12 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30"
@@ -139,7 +139,7 @@
 
                     <div>
                         <label for="password_confirmation" class="mb-2 block text-sm font-medium text-slate-700">Confirm
-                            Password</label>
+                            Password <span class="text-red-500">*</span></label>
                         <div class="relative">
                             <input id="password_confirmation" name="password_confirmation" type="password" required
                                 autocomplete="new-password"
@@ -180,7 +180,7 @@
                     </div>
 
                     <div class="md:col-span-2">
-                        <label for="role_id" class="mb-2 block text-sm font-medium text-slate-700">Role</label>
+                        <label for="role_id" class="mb-2 block text-sm font-medium text-slate-700">Role <span class="text-red-500">*</span></label>
                         <select id="role_id" name="role_id" required
                             class="w-full rounded-lg border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/30">
                             <option value="">Select a role</option>

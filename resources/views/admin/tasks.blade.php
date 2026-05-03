@@ -4,29 +4,6 @@
 <div class="min-h-screen bg-gray-50 py-8">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <!-- Success/Error Messages -->
-        @if(session('success'))
-            <div class="bg-green-50 border-l-4 border-green-400 p-4 mb-6 rounded-r-lg">
-                <div class="flex items-center">
-                    <svg class="w-5 h-5 text-green-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
-                    </svg>
-                    <p class="text-green-700 font-medium">{{ session('success') }}</p>
-                </div>
-            </div>
-        @endif
-
-        @if(session('error'))
-            <div class="bg-red-50 border-l-4 border-red-400 p-4 mb-6 rounded-r-lg">
-                <div class="flex items-center">
-                    <svg class="w-5 h-5 text-red-400 mr-3" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
-                    </svg>
-                    <p class="text-red-700 font-medium">{{ session('error') }}</p>
-                </div>
-            </div>
-        @endif
-
         <!-- Page Header and Filters -->
         <div class="mb-6">
             <form method="GET" action="{{ route('admin.tasks') }}" id="filterForm" class="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
@@ -42,12 +19,12 @@
                 </div>
 
                 <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4 xl:min-w-[860px]">
-                    <div>
+                    <div class="relative">
                         <label for="office" class="sr-only">Office</label>
                         <select id="office" 
                                 name="office"
                                 onchange="document.getElementById('filterForm').submit()"
-                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                class="w-full pl-4 pr-9 py-2.5 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Offices</option>
                             @if(isset($offices))
                                 @foreach($offices as $office)
@@ -55,14 +32,17 @@
                                 @endforeach
                             @endif
                         </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
                     </div>
 
-                    <div>
+                    <div class="relative">
                         <label for="supervisor" class="sr-only">Supervisor</label>
                         <select id="supervisor"
                                 name="supervisor"
                                 onchange="document.getElementById('filterForm').submit()"
-                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                class="w-full pl-4 pr-9 py-2.5 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Supervisors</option>
                             @if(isset($supervisors))
                                 @foreach($supervisors as $supervisor)
@@ -70,14 +50,17 @@
                                 @endforeach
                             @endif
                         </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
                     </div>
 
-                    <div>
+                    <div class="relative">
                         <label for="status" class="sr-only">OJT Status</label>
                         <select id="status"
                                 name="status"
                                 onchange="document.getElementById('filterForm').submit()"
-                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                class="w-full pl-4 pr-9 py-2.5 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Statuses</option>
                             @if(isset($statuses))
                                 @foreach($statuses as $status)
@@ -85,14 +68,17 @@
                                 @endforeach
                             @endif
                         </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
                     </div>
 
-                    <div>
+                    <div class="relative">
                         <label for="progress" class="sr-only">Hours Progress</label>
                         <select id="progress"
                                 name="progress"
                                 onchange="document.getElementById('filterForm').submit()"
-                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                class="w-full pl-4 pr-9 py-2.5 border border-gray-300 rounded-lg appearance-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                             <option value="">All Progress</option>
                             @if(isset($progressOptions))
                                 @foreach($progressOptions as $value => $label)
@@ -100,6 +86,9 @@
                                 @endforeach
                             @endif
                         </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                        </div>
                     </div>
                 </div>
             </form>

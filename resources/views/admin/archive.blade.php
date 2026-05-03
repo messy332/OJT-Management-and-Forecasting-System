@@ -18,12 +18,6 @@
             </div>
         </div>
 
-        @if(session('success'))
-            <div class="mb-4 px-4 py-3 bg-green-50 border border-green-200 text-green-700 rounded-lg text-sm">
-                {{ session('success') }}
-            </div>
-        @endif
-
         {{-- Type Tabs --}}
         <div class="flex gap-2 mb-6 flex-wrap">
             @foreach([
