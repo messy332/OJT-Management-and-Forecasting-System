@@ -512,7 +512,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                                     </svg>
-                                    <span>Manage All Tasks</span>
+                                    <span>View Tasks</span>
                                 </a>
                             </li>
                             <li>
@@ -523,7 +523,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M6.75 3v2.25M17.25 3v2.25M3 8.25h18M4.5 9.75v8.25A2.25 2.25 0 0 0 6.75 20.25h10.5A2.25 2.25 0 0 0 19.5 18V9.75M8.25 13.5h3.75" />
                                     </svg>
-                                    <span>Attendance Records</span>
+                                    <span>View My Attendance</span>
                                 </a>
                             </li>
                             <li>
@@ -534,7 +534,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M7.5 3.75h9A2.25 2.25 0 0 1 18.75 6v12A2.25 2.25 0 0 1 16.5 20.25h-9A2.25 2.25 0 0 1 5.25 18V6A2.25 2.25 0 0 1 7.5 3.75Zm1.5 4.5h6m-6 3h6m-6 3h3" />
                                     </svg>
-                                    <span>Supervisor Feedback</span>
+                                    <span>Manage Supervisor Feedback</span>
                                 </a>
                             </li>
                             <li>
@@ -545,7 +545,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952m-7.5.58v-.582c0-1.386-.416-2.671-1.13-3.742m0 0A5.996 5.996 0 0 0 12 12.75a5.996 5.996 0 0 0-1.116.104m2.232 0a5.996 5.996 0 0 1 1.116 0m-2.232 0A5.996 5.996 0 0 0 10.884 15m0 0A6 6 0 0 0 9.75 18.546v.582m1.134-4.128a5.985 5.985 0 0 0-1.134 3.546m2.25-9.796A3 3 0 1 1 12 3a3 3 0 0 1 0 6Z" />
                                     </svg>
-                                    <span>Student Performance</span>
+                                    <span>View Student Performance</span>
                                 </a>
                             </li>
 
@@ -561,7 +561,7 @@
                                         <path stroke-linecap="round" stroke-linejoin="round"
                                             d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.5 20.118a7.5 7.5 0 0115 0V21H4.5v-.882z" />
                                     </svg>
-                                    <span>My Information</span>
+                                    <span>Manage My Information</span>
                                 </a>
                             </li>
                         @endif

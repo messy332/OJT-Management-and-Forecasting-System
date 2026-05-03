@@ -12,7 +12,7 @@
                 </div>
                 <a href="<?php echo e(route('ojt.attendance.print')); ?>"
                    class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium text-gray-700 bg-white rounded-lg hover:bg-gray-50 transition-colors duration-200">
-                    Print DR
+                    Print DTR
                 </a>
             </div>
         </div>
