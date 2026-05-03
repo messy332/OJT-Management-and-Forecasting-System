@@ -49,19 +49,6 @@
             @endforeach
         </div>
 
-        {{-- Search --}}
-        <form method="GET" action="{{ route('admin.archive') }}" class="mb-4 flex gap-2">
-            <input type="hidden" name="type" value="{{ $type }}">
-            <input type="text" name="search" value="{{ request('search') }}"
-                   placeholder="Search archived records..."
-                   class="flex-1 px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
-            <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-lg text-sm hover:bg-gray-900 transition-colors">Search</button>
-            @if(request('search'))
-                <a href="{{ route('admin.archive', ['type' => $type]) }}"
-                   class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 transition-colors">Clear</a>
-            @endif
-        </form>
-
         {{-- Table --}}
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
             @if($data->count() === 0)

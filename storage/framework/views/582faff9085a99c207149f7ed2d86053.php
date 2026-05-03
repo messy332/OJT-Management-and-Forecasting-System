@@ -1,5 +1,3 @@
-
-
 <?php $__env->startSection('content'); ?>
 <div id="adminDashboardPage" class="py-6 bg-gray-50 min-h-screen">
     <div class="w-full px-4 sm:px-6 lg:px-8">
@@ -81,12 +79,6 @@
                             Evaluation-based Forecasting
                         </h3>
                         <div class="flex flex-wrap items-center gap-3">
-                            <div class="flex items-center gap-2">
-                                <label for="adminForecastDateFilter" class="text-xs text-gray-500 whitespace-nowrap">Filter by date:</label>
-                                <input type="date" id="adminForecastDateFilter"
-                                    class="text-sm border border-gray-200 rounded-lg px-3 py-1.5 text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                                    value="<?php echo e(date('Y-m-d')); ?>">
-                            </div>
                             <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-lg px-3 py-1.5">
                                 <svg class="w-4 h-4 text-blue-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -676,51 +668,28 @@
 
     // ── Predicted Completion Counter ─────────────────────────────────────────
     (function () {
-        const STORAGE_KEY = 'admin_forecast_predictions';
-        const completedBase  = <?php echo e($metrics['active_ojts'] ?? 0); ?>;
-        const totalStudents  = <?php echo e($metrics['total_students'] ?? 0); ?>;
+        const evaluatedStudents = <?php echo e($evaluationForecast['evaluated_students'] ?? 0); ?>;
+        const forecastRows      = <?php echo json_encode($evaluationForecast['company_deployment_forecast'] ?? []); ?>;
+        const helpfulnessRows   = <?php echo json_encode($evaluationForecast['company_helpfulness'] ?? []); ?>;
+        const countEl           = document.getElementById('adminPredictedCompletedCount');
 
-        const dateInput = document.getElementById('adminForecastDateFilter');
-        const countEl   = document.getElementById('adminPredictedCompletedCount');
-        if (!dateInput || !countEl) return;
+        if (!countEl) return;
 
-        function getStore() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch { return {}; } }
-        function setStore(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+        function computePrediction() {
+            if (!helpfulnessRows.length || evaluatedStudents === 0) return 0;
 
-        function computePrediction(dateStr) {
-            const d = new Date(dateStr);
-            const year = d.getFullYear();
-            const startOfYear = new Date(year, 0, 1);
-            const endOfYear   = new Date(year, 11, 31);
-            const totalDays   = (endOfYear - startOfYear) / 86400000;
-            const elapsed     = Math.max(0, (d - startOfYear) / 86400000);
-            const ratio       = Math.min(1, elapsed / totalDays);
-            const ongoing     = totalStudents - completedBase;
-            return Math.min(Math.round(completedBase + ongoing * ratio * 0.85), totalStudents);
+            let predicted = 0;
+            helpfulnessRows.forEach(function (row) {
+                const forecast = forecastRows.find(r => r.company === row.company);
+                const confidence = forecast ? (forecast.confidence / 100) : 0.5;
+                const successRate = row.avg_percent >= 85 ? 1 : (row.avg_percent / 100);
+                predicted += Math.round(row.students_evaluated * successRate * confidence);
+            });
+
+            return Math.min(predicted, evaluatedStudents);
         }
 
-        function render(dateStr) {
-            const store = getStore();
-            const year  = dateStr.slice(0, 4);
-            if (store[dateStr] !== undefined) { countEl.textContent = store[dateStr]; return; }
-            const sameYearKey = Object.keys(store).find(k => k.startsWith(year));
-            if (sameYearKey) { store[dateStr] = store[sameYearKey]; setStore(store); countEl.textContent = store[dateStr]; return; }
-            const predicted = computePrediction(dateStr);
-            store[dateStr] = predicted;
-            setStore(store);
-            countEl.textContent = predicted;
-        }
-
-        dateInput.addEventListener('change', function () {
-            const newDate = dateInput.value;
-            if (!newDate) return;
-            const store = getStore();
-            const newYear = newDate.slice(0, 4);
-            if (Object.keys(store).some(k => !k.startsWith(newYear))) setStore({});
-            render(newDate);
-        });
-
-        render(dateInput.value);
+        countEl.textContent = computePrediction();
     })();
 
     // ── Evaluation-Based Forecasting Charts ──────────────────────────────────
