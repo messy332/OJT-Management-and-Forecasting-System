@@ -94,26 +94,22 @@
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="border border-gray-200 rounded-xl p-4">
-                            <h4 class="text-sm font-semibold text-gray-800">Company Deployment Forecast</h4>
-                            <p class="text-xs text-gray-500 mb-3">Which company should you deploy a student to for the best OJT outcome?</p>
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Deployment Forecast</h4>
                             @if(!empty($evaluationForecast['company_deployment_forecast']))
                                 <div class="h-72">
                                     <canvas id="adminForecastCompanyLineChart"></canvas>
                                 </div>
-                                <p class="text-xs text-gray-400 mt-3">Blends evaluation quality, consistency, and data confidence per company.</p>
                             @else
                                 <p class="text-sm text-gray-500">No company forecast data yet.</p>
                             @endif
                         </div>
 
                         <div class="border border-gray-200 rounded-xl p-4">
-                            <h4 class="text-sm font-semibold text-gray-800">Company Skill Signals</h4>
-                            <p class="text-xs text-gray-500 mb-3">Which company best develops skills in OJT students?</p>
+                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Skill Signals</h4>
                             @if(!empty($evaluationForecast['company_skill_signals']))
                                 <div class="h-72">
                                     <canvas id="adminForecastSkillLineChart"></canvas>
                                 </div>
-                                <p class="text-xs text-gray-400 mt-3">Based on completed internship evaluations per company.</p>
                             @else
                                 <p class="text-sm text-gray-500">No skill signal data yet.</p>
                             @endif

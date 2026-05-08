@@ -97,7 +97,6 @@
                                 <div class="h-72">
                                     <canvas id="adminForecastCompanyLineChart"></canvas>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-3">Forecast blends evaluation quality, consistency, and data confidence per company.</p>
                             <?php else: ?>
                                 <p class="text-sm text-gray-500">No company forecast data yet.</p>
                             <?php endif; ?>
@@ -109,7 +108,6 @@
                                 <div class="h-72">
                                     <canvas id="adminForecastSkillLineChart"></canvas>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-3">Signals are based on completed internship evaluations per company.</p>
                             <?php else: ?>
                                 <p class="text-sm text-gray-500">No skill signal data yet.</p>
                             <?php endif; ?>
@@ -433,6 +431,10 @@
         },
         options: {
             ...chartOptions,
+            plugins: {
+                ...chartOptions.plugins,
+                legend: { display: false }
+            },
             scales: {
                 y: {
                     beginAtZero: true,
@@ -706,31 +708,33 @@
         if (!forecastCtx) return;
         const rows = <?php echo json_encode($evaluationForecast['company_deployment_forecast']); ?>;
         new Chart(forecastCtx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: rows.map(r => r.company),
                 datasets: [
                     {
                         label: 'Predicted Deployment Fit',
                         data: rows.map(r => Number(r.deployment_score || 0)),
+                        backgroundColor: 'rgba(37,99,235,0.75)',
                         borderColor: 'rgba(37,99,235,1)',
-                        backgroundColor: 'rgba(37,99,235,0.12)',
-                        tension: 0.35, fill: true, pointRadius: 4, pointHoverRadius: 6,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     },
                     {
                         label: 'Historical Average %',
                         data: rows.map(r => Number(r.historical_avg || 0)),
+                        backgroundColor: 'rgba(5,150,105,0.75)',
                         borderColor: 'rgba(5,150,105,1)',
-                        backgroundColor: 'rgba(5,150,105,0.08)',
-                        tension: 0.35, fill: false, pointRadius: 3, pointHoverRadius: 5,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     },
                     {
                         label: 'Forecast Confidence %',
                         data: rows.map(r => Number(r.confidence || 0)),
+                        backgroundColor: 'rgba(217,119,6,0.75)',
                         borderColor: 'rgba(217,119,6,1)',
-                        backgroundColor: 'rgba(217,119,6,0.06)',
-                        tension: 0.3, fill: false, pointRadius: 3, pointHoverRadius: 5,
-                        borderDash: [6, 4],
+                        borderWidth: 1,
+                        borderRadius: 4,
                     }
                 ]
             },
@@ -738,6 +742,13 @@
                 responsive: true, maintainAspectRatio: false,
                 plugins: {
                     legend: { display: true, position: 'top' },
+                    title: {
+                        display: true,
+                        text: 'Best companies to deploy students based on past evaluation outcomes',
+                        font: { size: 11 },
+                        color: '#6b7280',
+                        padding: { bottom: 8 },
+                    },
                     tooltip: { callbacks: { label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y}%` } }
                 },
                 scales: {
@@ -755,29 +766,40 @@
         if (!skillCtx) return;
         const rows = <?php echo json_encode($evaluationForecast['company_skill_signals']); ?>;
         new Chart(skillCtx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: rows.map(r => r.company),
                 datasets: [
                     {
                         label: 'Evaluation Count',
                         data: rows.map(r => Number(r.evaluations || 0)),
+                        backgroundColor: 'rgba(124,58,237,0.75)',
                         borderColor: 'rgba(124,58,237,1)',
-                        backgroundColor: 'rgba(124,58,237,0.12)',
-                        tension: 0.35, fill: true, pointRadius: 4, pointHoverRadius: 6,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     },
                     {
                         label: 'Skill Diversity (Top Skills)',
                         data: rows.map(r => Array.isArray(r.top_skills) ? r.top_skills.length : 0),
+                        backgroundColor: 'rgba(245,158,11,0.75)',
                         borderColor: 'rgba(245,158,11,1)',
-                        backgroundColor: 'rgba(245,158,11,0.08)',
-                        tension: 0.35, fill: false, pointRadius: 3, pointHoverRadius: 5,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     }
                 ]
             },
             options: {
                 responsive: true, maintainAspectRatio: false,
-                plugins: { legend: { display: true, position: 'top' } },
+                plugins: {
+                    legend: { display: true, position: 'top' },
+                    title: {
+                        display: true,
+                        text: 'Companies where students gain the most skills during internship',
+                        font: { size: 11 },
+                        color: '#6b7280',
+                        padding: { bottom: 8 },
+                    },
+                },
                 scales: {
                     y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Signal Value' } },
                     x: { ticks: { maxRotation: 35, minRotation: 20 } }
