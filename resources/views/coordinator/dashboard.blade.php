@@ -102,24 +102,26 @@
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="border border-gray-200 rounded-xl p-4">
-                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Deployment Forecast</h4>
+                            <h4 class="text-sm font-semibold text-gray-800">Company Deployment Forecast</h4>
+                            <p class="text-xs text-gray-500 mb-3">Which company should you deploy a student to for the best OJT outcome?</p>
                             @if(!empty($evaluationForecast['company_deployment_forecast']))
                                 <div class="h-72">
                                     <canvas id="forecastCompanyLineChart"></canvas>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-3">Forecast blends evaluation quality, consistency, and data confidence per company.</p>
+                                <p class="text-xs text-gray-400 mt-3">Blends evaluation quality, consistency, and data confidence per company.</p>
                             @else
                                 <p class="text-sm text-gray-500">No company forecast data yet.</p>
                             @endif
                         </div>
 
                         <div class="border border-gray-200 rounded-xl p-4">
-                            <h4 class="text-sm font-semibold text-gray-800 mb-3">Company Skill Signals</h4>
+                            <h4 class="text-sm font-semibold text-gray-800">Company Skill Signals</h4>
+                            <p class="text-xs text-gray-500 mb-3">Which company best develops skills in OJT students?</p>
                             @if(!empty($evaluationForecast['company_skill_signals']))
                                 <div class="h-72">
                                     <canvas id="forecastSkillLineChart"></canvas>
                                 </div>
-                                <p class="text-xs text-gray-500 mt-3">Signals are based on completed internship evaluations per company.</p>
+                                <p class="text-xs text-gray-400 mt-3">Based on completed internship evaluations per company.</p>
                             @else
                                 <p class="text-sm text-gray-500">No skill-signal data yet.</p>
                             @endif
@@ -404,40 +406,33 @@
         const confidenceScores = rows.map(r => Number(r.confidence || 0));
 
         new Chart(forecastCtx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: labels,
                 datasets: [
                     {
                         label: 'Predicted Deployment Fit',
                         data: deploymentScores,
+                        backgroundColor: 'rgba(37, 99, 235, 0.75)',
                         borderColor: 'rgba(37, 99, 235, 1)',
-                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
-                        tension: 0.35,
-                        fill: true,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     },
                     {
                         label: 'Historical Average %',
                         data: historicalAverages,
+                        backgroundColor: 'rgba(5, 150, 105, 0.75)',
                         borderColor: 'rgba(5, 150, 105, 1)',
-                        backgroundColor: 'rgba(5, 150, 105, 0.08)',
-                        tension: 0.35,
-                        fill: false,
-                        pointRadius: 3,
-                        pointHoverRadius: 5,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     },
                     {
                         label: 'Forecast Confidence %',
                         data: confidenceScores,
+                        backgroundColor: 'rgba(217, 119, 6, 0.75)',
                         borderColor: 'rgba(217, 119, 6, 1)',
-                        backgroundColor: 'rgba(217, 119, 6, 0.06)',
-                        tension: 0.3,
-                        fill: false,
-                        pointRadius: 3,
-                        pointHoverRadius: 5,
-                        borderDash: [6, 4],
+                        borderWidth: 1,
+                        borderRadius: 4,
                     }
                 ]
             },
@@ -445,9 +440,13 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: {
+                    legend: { display: true, position: 'top' },
+                    title: {
                         display: true,
-                        position: 'top',
+                        text: 'Best companies to deploy students based on past evaluation outcomes',
+                        font: { size: 11 },
+                        color: '#6b7280',
+                        padding: { bottom: 8 },
                     },
                     tooltip: {
                         callbacks: {
@@ -461,16 +460,10 @@
                     y: {
                         beginAtZero: true,
                         max: 100,
-                        title: {
-                            display: true,
-                            text: 'Score',
-                        }
+                        title: { display: true, text: 'Score' }
                     },
                     x: {
-                        ticks: {
-                            maxRotation: 35,
-                            minRotation: 20,
-                        }
+                        ticks: { maxRotation: 35, minRotation: 20 }
                     }
                 }
             }
@@ -490,29 +483,25 @@
         const skillDiversity = rows.map(r => Array.isArray(r.top_skills) ? r.top_skills.length : 0);
 
         new Chart(skillCtx, {
-            type: 'line',
+            type: 'bar',
             data: {
                 labels: labels,
                 datasets: [
                     {
                         label: 'Evaluation Count',
                         data: evaluationCounts,
+                        backgroundColor: 'rgba(124, 58, 237, 0.75)',
                         borderColor: 'rgba(124, 58, 237, 1)',
-                        backgroundColor: 'rgba(124, 58, 237, 0.12)',
-                        tension: 0.35,
-                        fill: true,
-                        pointRadius: 4,
-                        pointHoverRadius: 6,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     },
                     {
                         label: 'Skill Diversity (Top Skills)',
                         data: skillDiversity,
+                        backgroundColor: 'rgba(245, 158, 11, 0.75)',
                         borderColor: 'rgba(245, 158, 11, 1)',
-                        backgroundColor: 'rgba(245, 158, 11, 0.08)',
-                        tension: 0.35,
-                        fill: false,
-                        pointRadius: 3,
-                        pointHoverRadius: 5,
+                        borderWidth: 1,
+                        borderRadius: 4,
                     }
                 ]
             },
@@ -520,25 +509,23 @@
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: {
+                    legend: { display: true, position: 'top' },
+                    title: {
                         display: true,
-                        position: 'top',
-                    }
+                        text: 'Companies where students gain the most skills during internship',
+                        font: { size: 11 },
+                        color: '#6b7280',
+                        padding: { bottom: 8 },
+                    },
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
                         ticks: { stepSize: 1 },
-                        title: {
-                            display: true,
-                            text: 'Signal Value',
-                        }
+                        title: { display: true, text: 'Signal Value' }
                     },
                     x: {
-                        ticks: {
-                            maxRotation: 35,
-                            minRotation: 20,
-                        }
+                        ticks: { maxRotation: 35, minRotation: 20 }
                     }
                 }
             }
@@ -615,17 +602,7 @@
                 },
                 plugins: {
                     legend: {
-                        display: true,
-                        position: 'top',
-                        labels: {
-                            font: {
-                                size: 13,
-                                weight: '500'
-                            },
-                            padding: 15,
-                            usePointStyle: true,
-                            pointStyle: 'circle'
-                        }
+                        display: false,
                     },
                     tooltip: {
                         backgroundColor: 'rgba(0, 0, 0, 0.8)',

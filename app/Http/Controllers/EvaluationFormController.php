@@ -183,6 +183,13 @@ class EvaluationFormController extends Controller
             $profile = $this->currentStudentProfile();
             abort_unless($profile, 404, 'Student profile not found');
 
+            // Block if an evaluation already exists for this student
+            $existing = StudentSupervisorEvaluation::where('student_id', $profile->student_id)->exists();
+            if ($existing) {
+                return redirect()->route('evaluations.student-supervisor.index')
+                    ->with('warning', 'You already have a submitted evaluation. Delete the existing record before creating a new one.');
+            }
+
             $ojt = OjtInfomation::where('student_id', $profile->student_id)
                 ->orderByRaw("CASE WHEN ojt_status='Ongoing' THEN 1 WHEN ojt_status='Pending' THEN 2 ELSE 3 END")
                 ->orderByDesc('ojt_start_date')
@@ -232,6 +239,13 @@ class EvaluationFormController extends Controller
             abort_unless($profile, 404, 'Student profile not found');
             $studentId = $profile->student_id;
             $studentName = trim(($profile->fname ?? '') . ' ' . ($profile->lname ?? ''));
+
+            // Prevent duplicate — one evaluation per student at a time
+            $existing = StudentSupervisorEvaluation::where('student_id', $studentId)->exists();
+            if ($existing) {
+                return redirect()->route('evaluations.student-supervisor.index')
+                    ->with('warning', 'You already have a submitted evaluation. Delete the existing record before creating a new one.');
+            }
         }
 
         StudentSupervisorEvaluation::create([

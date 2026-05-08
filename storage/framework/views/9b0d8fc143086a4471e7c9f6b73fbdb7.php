@@ -49,21 +49,6 @@
         </div>
     </div>
 
-    <!-- Success/Error Messages -->
-    <?php if(session('success')): ?>
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            <?php echo e(session('success')); ?>
-
-        </div>
-    <?php endif; ?>
-
-    <?php if(session('error')): ?>
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            <?php echo e(session('error')); ?>
-
-        </div>
-    <?php endif; ?>
-
     <!-- Tasks Table -->
     <div class="bg-white rounded-lg shadow-sm">
         <div class="px-6 py-4 border-b border-gray-200">

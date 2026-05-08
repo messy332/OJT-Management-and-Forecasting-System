@@ -14,6 +14,25 @@
             <?php endif; ?>
         </div>
 
+        <?php if(session('warning')): ?>
+            <div class="mb-4 flex items-center gap-3 bg-yellow-50 border border-yellow-300 text-yellow-800 text-sm rounded-lg px-4 py-3">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                </svg>
+                <?php echo e(session('warning')); ?>
+
+            </div>
+        <?php endif; ?>
+        <?php if(session('success')): ?>
+            <div class="mb-4 flex items-center gap-3 bg-green-50 border border-green-300 text-green-800 text-sm rounded-lg px-4 py-3">
+                <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                </svg>
+                <?php echo e(session('success')); ?>
+
+            </div>
+        <?php endif; ?>
+
         <div class="bg-white border border-gray-200 rounded-lg overflow-hidden">
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-gray-200">

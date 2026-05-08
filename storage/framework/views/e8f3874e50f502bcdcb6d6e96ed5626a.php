@@ -6,11 +6,12 @@
             <h1 class="text-2xl font-bold text-black mb-4">Task Management (View Only)</h1>
             
             <!-- Filters -->
-            <form method="GET" action="<?php echo e(route('coordinator.tasks')); ?>" class="grid grid-cols-1 md:grid-cols-1 gap-4">
-                <div>
-                    <select id="office" 
-                            name="office"
-                            class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <form method="GET" action="<?php echo e(route('coordinator.tasks')); ?>" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Office Filter -->
+                <div class="relative">
+                    <select id="office" name="office" onchange="this.form.submit()"
+                            style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;"
+                            class="w-full pl-4 pr-8 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700 bg-white cursor-pointer">
                         <option value="">All Offices</option>
                         <?php if(isset($offices)): ?>
                             <?php $__currentLoopData = $offices; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $office): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
@@ -18,7 +19,46 @@
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
                         <?php endif; ?>
                     </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
                 </div>
+
+                <!-- Status Filter -->
+                <div class="relative">
+                    <select id="status" name="status" onchange="this.form.submit()"
+                            style="-webkit-appearance:none;-moz-appearance:none;appearance:none;background-image:none;"
+                            class="w-full pl-4 pr-8 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700 bg-white cursor-pointer">
+                        <option value="">All Status</option>
+                        <?php if(isset($statuses)): ?>
+                            <?php $__currentLoopData = $statuses; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $status): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($status); ?>" <?php echo e(request('status') == $status ? 'selected' : ''); ?>><?php echo e($status); ?></option>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                        <?php endif; ?>
+                    </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="flex gap-2">
+                    <input type="text" name="search" value="<?php echo e(request('search')); ?>"
+                           placeholder="Search student name or ID..."
+                           class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    <button type="submit" class="px-4 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors whitespace-nowrap">
+                        Search
+                    </button>
+                </div>
+
+                <?php if(request()->hasAny(['office', 'status', 'search'])): ?>
+                <div class="md:col-span-3 flex justify-end">
+                    <a href="<?php echo e(route('coordinator.tasks')); ?>" class="inline-flex items-center gap-1 px-3 py-1.5 text-sm text-gray-600 hover:text-gray-900 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        Clear filters
+                    </a>
+                </div>
+                <?php endif; ?>
             </form>
         </div>
 
