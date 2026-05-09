@@ -43,11 +43,11 @@
                         </form>
                     @else
                         <a href="{{ route('login') }}"
-                            class="text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-6 py-2.5 rounded-lg text-sm font-medium transition duration-300 border-2 border-slate-600">
+                            class="text-slate-600 hover:text-slate-900 hover:bg-slate-100 px-6 py-2.5 rounded-lg text-sm font-medium transition duration-300">
                             Login
                         </a>
                         <a href="{{ route('register') }}"
-                            class="bg-blue-600 hover:bg-blue-700 text-white hover:text-white px-6 py-2.5 rounded-lg text-sm font-medium transition duration-200 shadow">
+                            class="bg-blue-600 hover:bg-white text-white hover:text-gray-900 px-6 py-2.5 rounded-lg text-sm font-medium transition duration-200 shadow">
                             Register
                         </a>
                     @endauth
