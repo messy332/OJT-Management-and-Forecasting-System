@@ -142,7 +142,7 @@ class StudentsController extends Controller
 
         $filterQuery = clone $query;
 
-        $ojts = $query->orderByDesc('ojt_start_date')
+        $ojts = $query->orderByDesc('created_at')
             ->paginate(15)
             ->appends(request()->query());
 
@@ -222,7 +222,15 @@ class StudentsController extends Controller
 
         $filterQuery = clone $query;
 
-        $people = $query->orderBy('lname')
+        $sortBy = trim((string) request('sort_by', 'created_at'));
+        $sortDir = trim((string) request('sort_dir', 'desc'));
+        $allowedSorts = ['lname', 'fname', 'created_at', 'student_id'];
+        if (!in_array($sortBy, $allowedSorts)) {
+            $sortBy = 'created_at';
+        }
+        $sortDir = $sortDir === 'asc' ? 'asc' : 'desc';
+
+        $people = $query->orderBy($sortBy, $sortDir)
             ->paginate(15)
             ->appends(request()->query());
 

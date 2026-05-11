@@ -100,6 +100,8 @@ class HteController extends Controller
             // Count students assigned to this HTE admin by hte_admin_fname
             $studentQuery = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+                ->whereNull('oi.deleted_at')
+                ->whereNull('pi.deleted_at')
                 ->where('oi.hte_admin_fname', $currentUser->name);
             
             $totalStudents = $studentQuery->distinct('pi.student_id')->count('pi.student_id');
@@ -108,6 +110,7 @@ class HteController extends Controller
                 'total_users' => User::where('created_by_hte_admin_id', $currentUser->id)->count(),
                 'total_students' => $totalStudents,
                 'active_ojts' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->where('ojt_status', 'Ongoing')
                     ->where('hte_admin_fname', $currentUser->name)
                     ->count(),
@@ -117,6 +120,7 @@ class HteController extends Controller
                     })->count(),
                 'total_coordinators' => $coordinator ? 1 : 0,
                 'pending_requests' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->where('ojt_status', 'Pending')
                     ->where('hte_admin_fname', $currentUser->name)
                     ->count(),
@@ -126,14 +130,14 @@ class HteController extends Controller
             $metrics = [
                 'total_users' => User::count(),
                 'total_students' => PersonalInformation::count(),
-                'active_ojts' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
+                'active_ojts' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Ongoing')->count(),
                 'total_supervisors' => User::whereHas('role', function($q) {
                     $q->where('slug', 'supervisor');
                 })->count(),
                 'total_coordinators' => User::whereHas('role', function($q) {
                     $q->where('slug', 'coordinator');
                 })->count(),
-                'pending_requests' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
+                'pending_requests' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Pending')->count(),
             ];
         }
 
@@ -145,6 +149,7 @@ class HteController extends Controller
             
             // Get student IDs assigned to this HTE admin
             $studentIds = DB::table('ojt_infomation')
+                ->whereNull('deleted_at')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
             
@@ -178,14 +183,17 @@ class HteController extends Controller
             
             $evaluationStats = [
                 'pending' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->where('ojt_status', 'Pending')
                     ->where('hte_admin_fname', $currentUser->name)
                     ->count(),
                 'ongoing' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->where('ojt_status', 'Ongoing')
                     ->where('hte_admin_fname', $currentUser->name)
                     ->count(),
                 'completed' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->where('ojt_status', 'Completed')
                     ->where('hte_admin_fname', $currentUser->name)
                     ->count(),
@@ -193,9 +201,9 @@ class HteController extends Controller
             ];
         } else {
             $evaluationStats = [
-                'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
-                'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
-                'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
+                'pending' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Pending')->count(),
+                'ongoing' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Ongoing')->count(),
+                'completed' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Completed')->count(),
                 'total_students' => PersonalInformation::count(),
             ];
         }
@@ -211,6 +219,8 @@ class HteController extends Controller
             $recentOjts = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
                 ->where('oi.hte_admin_fname', $currentUser->name)
+                ->whereNull('oi.deleted_at')
+                ->whereNull('pi.deleted_at')
                 ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
                 ->latest('oi.created_at')
                 ->limit(5)
@@ -219,6 +229,8 @@ class HteController extends Controller
             $recentUsers = User::with('role')->latest()->limit(5)->get();
             $recentOjts = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
+                ->whereNull('oi.deleted_at')
+                ->whereNull('pi.deleted_at')
                 ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
                 ->latest('oi.created_at')
                 ->limit(5)
@@ -233,6 +245,7 @@ class HteController extends Controller
             
             // Get student IDs for this HTE admin
             $studentIds = DB::table('ojt_infomation')
+                ->whereNull('deleted_at')
                 ->where(function($q) use ($currentUser, $coordinatorName) {
                     $q->where('hte_admin_fname', $currentUser->name);
                     if ($coordinatorName) {
@@ -255,6 +268,7 @@ class HteController extends Controller
                     ->groupBy('si.department')
                     ->get(),
                 'ojt_status_distribution' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->selectRaw('ojt_status, COUNT(*) as count')
                     ->where('hte_admin_fname', $currentUser->name)
                     ->groupBy('ojt_status')
@@ -272,6 +286,7 @@ class HteController extends Controller
                     ->groupBy('department')
                     ->get(),
                 'ojt_status_distribution' => DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
                     ->selectRaw('ojt_status, COUNT(*) as count')
                     ->groupBy('ojt_status')
                     ->get(),
@@ -297,6 +312,7 @@ class HteController extends Controller
             $coordinatorName = $coordinator ? $coordinator->name : null;
             
             $totalStudents = DB::table('ojt_infomation')
+                ->whereNull('deleted_at')
                 ->where('ojt_status', 'Ongoing')
                 ->where(function($q) use ($currentUser, $coordinatorName) {
                     $q->where('hte_admin_fname', $currentUser->name);
@@ -307,6 +323,7 @@ class HteController extends Controller
                 ->count();
         } else {
             $totalStudents = DB::table('ojt_infomation')
+                ->whereNull('deleted_at')
                 ->where('ojt_status', 'Ongoing')
                 ->count();
         }
@@ -323,6 +340,7 @@ class HteController extends Controller
         if ($currentUser->isHteAdmin()) {
             // Get student IDs for this HTE admin
             $studentIds = DB::table('ojt_infomation')
+                ->whereNull('deleted_at')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
             
@@ -330,6 +348,7 @@ class HteController extends Controller
                 ->join('ojt_infomation as oi', 'dtr.ojt_id', '=', 'oi.ojt_id')
                 ->whereBetween('dtr.date', [$startDate, $endDate])
                 ->whereIn('dtr.daily_status', ['Present', 'Late'])
+                ->whereNull('oi.deleted_at')
                 ->whereIn('oi.student_id', $studentIds)
                 ->select(DB::raw('DATE(dtr.date) as attendance_date'), DB::raw('COUNT(DISTINCT dtr.ojt_id) as present_count'))
                 ->groupBy('attendance_date')
@@ -1103,7 +1122,8 @@ class HteController extends Controller
         
         // HTE Admin can only see students assigned to them
         if ($currentUser->isHteAdmin()) {
-            $query->where('oi.hte_admin_fname', $currentUser->name);
+            $query->where('oi.hte_admin_fname', $currentUser->name)
+                  ->whereNull('oi.deleted_at');
         }
 
         $query->whereRaw($latestRecordConstraint);
@@ -1198,6 +1218,7 @@ class HteController extends Controller
         $officesQuery = DB::table('ojt_infomation')
             ->select('assigned_office')
             ->distinct()
+            ->whereNull('deleted_at')
             ->whereNotNull('assigned_office');
         
         // HTE Admin can only see offices where they have students
@@ -1227,7 +1248,8 @@ class HteController extends Controller
         
         // HTE Admin can only see stats for their students
         if ($currentUser->isHteAdmin()) {
-            $statsQuery->where('oi.hte_admin_fname', $currentUser->name);
+            $statsQuery->where('oi.hte_admin_fname', $currentUser->name)
+                       ->whereNull('oi.deleted_at');
         }
 
         $statsQuery->whereRaw($latestRecordConstraint);
@@ -1316,7 +1338,8 @@ class HteController extends Controller
             ->whereNotNull('oi.ojt_id');
         
         if ($currentUser->isHteAdmin()) {
-            $studentsQuery->where('oi.hte_admin_fname', $currentUser->name);
+            $studentsQuery->where('oi.hte_admin_fname', $currentUser->name)
+                          ->whereNull('oi.deleted_at');
         }
         
         $allStudents = $studentsQuery->orderBy('pi.lname')
