@@ -5,9 +5,9 @@ The forecasting system helps coordinators and admins make informed decisions abo
 1. **Which company is the best fit for deploying a student?**
 2. **Which company best develops skills in OJT students?**
 
-All data is derived from completed `SupervisorStudentEvaluation` records. The system surfaces the top 10 companies per coordinator, or system-wide for admin.
-
----
+All data is derived from completed `SupervisorStudentEvaluation` records. The system surfaces the top 10 companies per coordinator, or system-wide for admin.s
+s
+---s
 
 ## Chart 1 — Company Deployment Forecast
 

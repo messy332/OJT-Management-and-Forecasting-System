@@ -1,22 +1,6 @@
 <?php $__env->startSection('content'); ?>
 <div class="py-8 bg-gray-50 min-h-screen">
     <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-        <!-- Success/Error Messages -->
-        <?php if(session('success')): ?>
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                _popup.alert('<?php echo e(session('success')); ?>', 'success');
-            });
-        </script>
-        <?php endif; ?>
-        <?php if(session('error')): ?>
-        <script>
-            document.addEventListener('DOMContentLoaded', () => {
-                _popup.alert('<?php echo e(session('error')); ?>', 'error');
-            });
-        </script>
-        <?php endif; ?>
-
         <div class="mb-6">
             <form method="GET" action="<?php echo e(route('supervisor.attendance')); ?>" id="filterForm" class="flex flex-col gap-4 2xl:flex-row 2xl:items-center 2xl:justify-between">
                 <div class="flex items-center gap-3 xl:gap-4">

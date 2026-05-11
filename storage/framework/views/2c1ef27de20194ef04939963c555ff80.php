@@ -23,21 +23,6 @@
         </div>
     </div>
 
-    <!-- Success/Error Messages -->
-    <?php if(session('success')): ?>
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
-            <?php echo e(session('success')); ?>
-
-        </div>
-    <?php endif; ?>
-
-    <?php if(session('error')): ?>
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
-            <?php echo e(session('error')); ?>
-
-        </div>
-    <?php endif; ?>
-
     <!-- Tasks Table -->
     <div class="bg-white rounded-lg shadow-sm">
         <div class="px-6 py-4 border-b border-gray-200">
@@ -104,11 +89,11 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                                         </svg>
                                     </a>
-                                    <form action="<?php echo e(route('supervisor.tasks.delete', $task->id)); ?>" method="POST" class="inline-block"
-                                        onsubmit="return confirm('Are you sure you want to delete this task?');">
+                                    <form action="<?php echo e(route('supervisor.tasks.delete', $task->id)); ?>" method="POST" class="inline-block" id="delete-task-<?php echo e($task->id); ?>">
                                         <?php echo csrf_field(); ?>
                                         <?php echo method_field('DELETE'); ?>
-                                        <button type="submit" 
+                                        <button type="button"
+                                            onclick="confirmDeleteTask('delete-task-<?php echo e($task->id); ?>')"
                                             class="text-red-600 hover:text-red-900" title="Delete Task">
                                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
@@ -137,5 +122,18 @@
     </div>
 </div>
 <?php $__env->stopSection(); ?>
+
+<?php $__env->startPush('scripts'); ?>
+<script>
+function confirmDeleteTask(formId) {
+    _popup.confirm('Are you sure you want to delete this task?', 'Delete Task')
+        .then(confirmed => {
+            if (!confirmed) return;
+            const form = document.getElementById(formId);
+            if (form) form.submit();
+        });
+}
+</script>
+<?php $__env->stopPush(); ?>
 
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\parpa\Documents\Project-System\01-CapstoneProject\resources\views/supervisor/student_tasks_view.blade.php ENDPATH**/ ?>
