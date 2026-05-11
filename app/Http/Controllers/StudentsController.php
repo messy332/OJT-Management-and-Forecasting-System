@@ -796,7 +796,14 @@ class StudentsController extends Controller
         ->orderBy('name')
         ->get();
 
-        return view('students.personal_edit', compact('personal', 'school', 'ojt', 'hteAdmins'));
+        // Get supervisors scoped to the current HTE admin (or all if super admin)
+        $supervisors = \App\Models\User::whereHas('role', fn($q) => $q->where('slug', 'supervisor'))
+            ->where('is_active', true)
+            ->when($currentUser->isHteAdmin(), fn($q) => $q->where('created_by_hte_admin_id', $currentUser->id))
+            ->orderBy('name')
+            ->get();
+
+        return view('students.personal_edit', compact('personal', 'school', 'ojt', 'hteAdmins', 'supervisors'));
     }
 
     public function update(Request $request, $perId)

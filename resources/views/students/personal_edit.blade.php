@@ -419,15 +419,26 @@
                         <span class="text-xs text-gray-500">(Assigned by HTE Admin)</span>
                     @endif
                 </label>
-                <input name="supervisor_fname" value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}" 
-                       class="w-full border rounded px-3 py-2 {{ (auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator') ? 'bg-gray-100' : '' }}" 
-                       pattern="[A-Za-z\s]{2,50}" 
-                       title="{{ (auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'Only HTE Admin and Admin can assign supervisors' : 'Name must be 2-50 letters only' }}" 
-                       maxlength="50" 
-                       placeholder="{{ (auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'To be assigned by HTE Admin' : 'Supervisor Full Name' }}"
-                       @if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator') readonly @endif />
-                @if(auth()->user()->role->slug === 'coordinator')
+                @if(in_array(auth()->user()->role->slug, ['hte_admin', 'super_admin']))
+                  <select name="supervisor_fname" class="w-full border rounded px-3 py-2">
+                    <option value="">-- Select Supervisor --</option>
+                    @foreach($supervisors ?? [] as $sup)
+                      <option value="{{ $sup->name }}"
+                        {{ old('supervisor_fname', optional($ojt)->supervisor_fname) === $sup->name ? 'selected' : '' }}>
+                        {{ $sup->name }}
+                      </option>
+                    @endforeach
+                  </select>
+                  <p class="text-xs text-gray-500 mt-1">Only supervisors under this HTE are shown.</p>
+                @else
+                  <input name="supervisor_fname"
+                         value="{{ old('supervisor_fname', optional($ojt)->supervisor_fname) }}"
+                         class="w-full border rounded px-3 py-2 bg-gray-100"
+                         maxlength="50" readonly
+                         placeholder="To be assigned by HTE Admin" />
+                  @if(auth()->user()->role->slug === 'coordinator')
                     <p class="text-xs text-gray-500 mt-1">Only HTE Admin and Admin can assign supervisors</p>
+                  @endif
                 @endif
                 @error('supervisor_fname')
                   <p class="mt-1 text-sm text-red-600">{{ $message }}</p>

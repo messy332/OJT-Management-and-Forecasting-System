@@ -310,7 +310,7 @@ class SupervisorController extends Controller
             });
         }
 
-        $people = $query->orderBy('pi.lname')->paginate(15)->appends(['q' => $search]);
+        $people = $query->orderByDesc('pi.created_at')->paginate(15)->appends(['q' => $search]);
 
         // Calculate statistics
         $statsQuery = DB::table('personal_information as pi')
@@ -402,7 +402,7 @@ class SupervisorController extends Controller
             });
         }
 
-        $schools = $query->orderBy('pi.lname')->paginate(15)->appends(['q' => $search]);
+        $schools = $query->orderByDesc('pi.created_at')->paginate(15)->appends(['q' => $search]);
 
         // Calculate statistics
         $statsQuery = DB::table('school_information as si')
