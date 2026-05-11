@@ -385,7 +385,7 @@ class StudentsController extends Controller
 
         $filterQuery = clone $query;
 
-        $schools = $query->orderBy('school_name')
+        $schools = $query->orderByDesc('created_at')
             ->paginate(15)
             ->appends(request()->query());
 
