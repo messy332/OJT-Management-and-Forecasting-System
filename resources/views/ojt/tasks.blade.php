@@ -78,11 +78,11 @@
                                     @if($task->status === 'Completed')
                                         <span class="text-gray-400">-</span>
                                     @elseif($task->status === 'Submitted' && $deadlineOpen)
-                                        <form method="POST" action="{{ route('ojt.tasks.update', $task->getKey()) }}" class="task-toggle-form" data-confirm-message="Mark this task as Un Done?" data-confirm-title="Reopen Task">
+                                        <form method="POST" action="{{ route('ojt.tasks.update', $task->getKey()) }}" class="task-toggle-form" data-confirm-message="Mark this task as Undone?" data-confirm-title="Reopen Task">
                                             @csrf
                                             <input type="hidden" name="status" value="In Progress">
                                             <button type="submit" class="inline-flex items-center px-3 py-1.5 bg-gray-600 text-white text-xs font-semibold rounded hover:bg-gray-700 transition-colors">
-                                                Un Done
+                                                Undone
                                             </button>
                                         </form>
                                     @elseif($task->status === 'Submitted')
