@@ -2009,8 +2009,12 @@ class AdminController extends Controller
         // Combine date and time for deadline
         $deadline = $request->deadline . ' ' . $request->deadline_time . ':00';
 
+        // Resolve ojt_id so the task is visible to supervisors/other roles
+        $ojt = OjtInfomation::where('student_id', $request->student_id)->latest('ojt_id')->first();
+
         Task::create([
             'student_id' => $request->student_id,
+            'ojt_id' => $ojt ? $ojt->ojt_id : null,
             'title' => $request->title,
             'description' => $request->description,
             'deadline' => $deadline,
@@ -2238,8 +2242,12 @@ class AdminController extends Controller
         // Combine date and time for deadline
         $deadline = $request->deadline . ' ' . $request->deadline_time . ':00';
 
+        // Resolve ojt_id so the task is visible to supervisors/other roles
+        $ojt = OjtInfomation::where('student_id', $studentId)->latest('ojt_id')->first();
+
         Task::create([
             'student_id' => $studentId,
+            'ojt_id' => $ojt ? $ojt->ojt_id : null,
             'title' => $request->title,
             'description' => $request->description,
             'deadline' => $deadline,

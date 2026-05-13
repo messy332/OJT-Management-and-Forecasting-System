@@ -493,9 +493,11 @@ class SupervisorController extends Controller
         $query = Task::with(['ojtInformation.schoolInformation.personalInformation']);
 
         if ($user->role->slug !== 'super_admin') {
-            // Regular supervisor sees only tasks they assigned
+            // Regular supervisor sees tasks for their assigned students (regardless of who assigned them)
             $supervisorName = $user->name;
-            $query->assignedBy($supervisorName);
+            $assignedStudentIds = OjtInfomation::where('company_institution', $supervisorName)
+                ->pluck('student_id');
+            $query->whereIn('student_id', $assignedStudentIds);
         }
 
         // Apply search filter

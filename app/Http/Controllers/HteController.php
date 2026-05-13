@@ -2185,8 +2185,11 @@ class HteController extends Controller
             'priority' => 'required|in:Low,Medium,High',
         ]);
 
+        $ojt = OjtInfomation::where('student_id', $request->student_id)->latest('ojt_id')->first();
+
         Task::create([
             'student_id' => $request->student_id,
+            'ojt_id' => $ojt ? $ojt->ojt_id : null,
             'title' => $request->title,
             'description' => $request->description,
             'deadline' => $request->deadline,
@@ -2196,7 +2199,7 @@ class HteController extends Controller
             'assigned_at' => now(),
         ]);
 
-        return redirect()->route('admin.tasks')->with('success', 'Task created successfully!');
+        return redirect()->route('hte.tasks')->with('success', 'Task created successfully!');
     }
 
     /**
@@ -2261,7 +2264,7 @@ class HteController extends Controller
             'status' => $request->status,
         ]);
 
-        return redirect()->route('admin.tasks')->with('success', 'Task updated successfully!');
+        return redirect()->route('hte.tasks')->with('success', 'Task updated successfully!');
     }
 
     /**
@@ -2352,8 +2355,11 @@ class HteController extends Controller
             'priority' => 'required|in:Low,Medium,High',
         ]);
 
+        $ojt = OjtInfomation::where('student_id', $studentId)->latest('ojt_id')->first();
+
         Task::create([
             'student_id' => $studentId,
+            'ojt_id' => $ojt ? $ojt->ojt_id : null,
             'title' => $request->title,
             'description' => $request->description,
             'deadline' => $request->deadline,
@@ -2363,7 +2369,7 @@ class HteController extends Controller
             'assigned_at' => now(),
         ]);
 
-        return redirect()->route('admin.tasks')->with('success', 'Task created successfully!');
+        return redirect()->route('hte.tasks')->with('success', 'Task created successfully!');
     }
 
     /**
