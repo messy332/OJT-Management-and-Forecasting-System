@@ -148,7 +148,7 @@ class StudentController extends Controller
 
         // Apply sorting
         $sortBy = $request->get('sort', 'date');
-        $sortOrder = $request->get('order', 'desc');
+        $sortOrder = in_array($request->get('order'), ['asc', 'desc']) ? $request->get('order') : 'desc';
 
         switch ($sortBy) {
             case 'status':

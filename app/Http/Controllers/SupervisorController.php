@@ -1605,7 +1605,7 @@ class SupervisorController extends Controller
 
         // Apply sorting (same as admin)
         $sortBy = $request->get('sort', 'date');
-        $sortOrder = $request->get('order', 'desc');
+        $sortOrder = in_array($request->get('order'), ['asc', 'desc']) ? $request->get('order') : 'desc';
 
         switch ($sortBy) {
             case 'name':
