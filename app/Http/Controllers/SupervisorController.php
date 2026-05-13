@@ -1142,7 +1142,32 @@ class SupervisorController extends Controller
         return view('supervisor.reports', compact('students'));
     }
 
+    public function generateReport($ojtId)
+    {
+        $user = Auth::user();
 
+        if ($user->role->slug === 'super_admin') {
+            $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
+                ->findOrFail($ojtId);
+        } else {
+            $supervisorName = $user->name;
+            $student = OjtInfomation::with(['schoolInformation.personalInformation', 'dailyTimeRecords'])
+                ->where('company_institution', $supervisorName)
+                ->findOrFail($ojtId);
+        }
+
+        $attendanceStats = $this->calculateAttendanceStats($student);
+
+        $tasks = \App\Models\Task::where('ojt_id', $ojtId)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $evaluation = \App\Models\SupervisorStudentEvaluation::where('ojt_id', $ojtId)
+            ->latest()
+            ->first();
+
+        return view('supervisor.report_detail', compact('student', 'attendanceStats', 'tasks', 'evaluation'));
+    }
 
     public function showStudent($ojtId)
     {

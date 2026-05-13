@@ -77,6 +77,14 @@ Route::middleware(['auth', 'prevent-back-history', 'check-password-change'])->gr
         Route::get('/ojt/requests', [StudentsController::class, 'studentRequests'])->name('ojt.requests');
         Route::post('/ojt/requests', [StudentsController::class, 'submitRequest'])->name('ojt.requests.submit');
         Route::get('/ojt/requests/{requestId}', [StudentsController::class, 'showRequest'])->name('ojt.requests.show');
+
+        // OJT Student Feedback
+        Route::get('/ojt/feedback', [StudentsController::class, 'ojtStudentFeedback'])->name('ojt.feedback');
+        Route::post('/ojt/feedback', [StudentsController::class, 'storeOjtFeedback'])->name('ojt.feedback.store');
+        Route::get('/ojt/feedback/create', [StudentsController::class, 'createOjtFeedbackForm'])->name('ojt.feedback.create');
+        Route::get('/ojt/feedback/{id}', [StudentsController::class, 'viewOjtFeedback'])->name('ojt.feedback.view');
+        Route::put('/ojt/feedback/{id}', [StudentsController::class, 'updateOjtFeedback'])->name('ojt.feedback.update');
+        Route::delete('/ojt/feedback/{id}', [StudentsController::class, 'deleteOjtFeedback'])->name('ojt.feedback.delete');
     });
 
     // Legacy routes (keeping for backward compatibility)
@@ -291,6 +299,19 @@ Route::middleware(['auth', 'hte-or-admin', 'prevent-back-history', 'check-passwo
 
     // Legacy routes
     Route::get('/hte/students/search', [\App\Http\Controllers\HteController::class, 'searchStudents'])->name('hte.students.search');
+
+    // Evaluations
+    Route::get('/hte/evaluations', [\App\Http\Controllers\HteController::class, 'allEvaluations'])->name('hte.evaluations');
+    Route::get('/hte/evaluations/{ojtId}', [\App\Http\Controllers\HteController::class, 'viewStudentEvaluation'])->name('hte.evaluations.view');
+    Route::get('/hte/evaluations/{ojtId}/create', [\App\Http\Controllers\HteController::class, 'createStudentEvaluation'])->name('hte.evaluations.create');
+    Route::post('/hte/evaluations/{ojtId}', [\App\Http\Controllers\HteController::class, 'storeStudentEvaluation'])->name('hte.evaluations.store');
+
+    // Feedback
+    Route::get('/hte/feedback', [\App\Http\Controllers\HteController::class, 'ojtFeedback'])->name('hte.feedback');
+    Route::post('/hte/feedback', [\App\Http\Controllers\HteController::class, 'storeFeedback'])->name('hte.feedback.store');
+    Route::get('/hte/feedback/{id}', [\App\Http\Controllers\HteController::class, 'viewFeedback'])->name('hte.feedback.view');
+    Route::put('/hte/feedback/{id}', [\App\Http\Controllers\HteController::class, 'updateFeedback'])->name('hte.feedback.update');
+    Route::delete('/hte/feedback/{id}', [\App\Http\Controllers\HteController::class, 'deleteFeedback'])->name('hte.feedback.delete');
 });
 
 // Supervisor Routes (Super Admin can also access)
@@ -332,6 +353,19 @@ Route::middleware(['auth', 'supervisor-or-admin', 'prevent-back-history', 'check
 
     Route::get('/supervisor/reports', [SupervisorController::class, 'reports'])->name('supervisor.reports');
     Route::get('/supervisor/reports/{ojtId}', [SupervisorController::class, 'generateReport'])->name('supervisor.reports.detail');
+
+    // Supervisor Evaluations (Student Performance)
+    Route::get('/supervisor/evaluations', [SupervisorController::class, 'evaluations'])->name('supervisor.evaluations');
+    Route::get('/supervisor/evaluations/{ojtId}/create', [SupervisorController::class, 'createEvaluation'])->name('supervisor.evaluations.create');
+    Route::post('/supervisor/evaluations/{ojtId}', [SupervisorController::class, 'storeEvaluation'])->name('supervisor.evaluations.store');
+    Route::get('/supervisor/evaluations/{ojtId}', [SupervisorController::class, 'showEvaluation'])->name('supervisor.evaluations.show');
+    Route::get('/supervisor/evaluations/{ojtId}/{evaluationId}/edit', [SupervisorController::class, 'editEvaluation'])->name('supervisor.evaluations.edit');
+    Route::put('/supervisor/evaluations/{ojtId}/{evaluationId}', [SupervisorController::class, 'updateEvaluation'])->name('supervisor.evaluations.update');
+    Route::delete('/supervisor/evaluations/{ojtId}/{evaluationId}', [SupervisorController::class, 'deleteEvaluation'])->name('supervisor.evaluations.delete');
+
+    // Supervisor Feedback (View Only)
+    Route::get('/supervisor/feedback', [SupervisorController::class, 'ojtFeedback'])->name('supervisor.feedback');
+    Route::get('/supervisor/feedback/{id}', [SupervisorController::class, 'viewFeedback'])->name('supervisor.feedback.view');
 
     // QR Scanner
     Route::get('/scanner', [ScannerController::class, 'index'])->name('scanner.index');
@@ -409,14 +443,17 @@ Route::middleware(['auth', 'coordinator-or-admin', 'prevent-back-history', 'chec
     Route::post('/coordinator/assignments', [CoordinatorController::class, 'assignStudent'])->name('coordinator.assignments.store');
     Route::post('/coordinator/assignments/bulk', [CoordinatorController::class, 'bulkAssign'])->name('coordinator.assignments.bulk');
 
-    // 9. Company Management (Full CRUD for Coordinators)
+    // 9. Company Management (View Only for Coordinators)
     Route::get('/coordinator/companies', [CoordinatorController::class, 'companies'])->name('coordinator.companies.index');
-    Route::get('/coordinator/companies/create', [CoordinatorController::class, 'createCompany'])->name('coordinator.companies.create');
-    Route::post('/coordinator/companies', [CoordinatorController::class, 'storeCompany'])->name('coordinator.companies.store');
-    Route::get('/coordinator/companies/{id}', [CoordinatorController::class, 'showCompany'])->name('coordinator.companies.show');
-    Route::get('/coordinator/companies/{id}/edit', [CoordinatorController::class, 'editCompany'])->name('coordinator.companies.edit');
-    Route::put('/coordinator/companies/{id}', [CoordinatorController::class, 'updateCompany'])->name('coordinator.companies.update');
-    Route::delete('/coordinator/companies/{id}', [CoordinatorController::class, 'deleteCompany'])->name('coordinator.companies.delete');
+
+    // 10. Evaluations (View Only)
+    Route::get('/coordinator/evaluations', [CoordinatorController::class, 'evaluations'])->name('coordinator.evaluations');
+    Route::get('/coordinator/evaluations/{evaluationId}', [CoordinatorController::class, 'viewStudentEvaluation'])->name('coordinator.evaluations.view');
+    Route::get('/coordinator/evaluations/student/{studentId}', [CoordinatorController::class, 'getStudentEvaluations'])->name('coordinator.evaluations.student');
+
+    // 11. Feedback (View Only)
+    Route::get('/coordinator/feedback', [CoordinatorController::class, 'ojtFeedback'])->name('coordinator.feedback');
+    Route::get('/coordinator/feedback/{id}', [CoordinatorController::class, 'viewFeedback'])->name('coordinator.feedback.view');
 });
 
 // Student Management Routes (Super Admin & Supervisor only)
