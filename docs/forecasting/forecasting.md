@@ -1,22 +1,20 @@
-# Forecasting Documentation — Coordinator & Admin Dashboard
+# Forecasting — Coordinator & Admin Dashboard
 
 ## Overview
 
-The forecasting system is split into two parts:
+The forecasting system helps coordinators and admins answer two questions:
+1. **Which company is the best fit for deploying a student?**
+2. **Which company best develops skills in OJT students?**
 
-1. **Server-side** — `getEvaluationForecast()` builds company-level deployment and skill signal data from historical supervisor evaluations.
-2. **Client-side** — JavaScript renders the charts and computes the **Predicted Completed** count directly from the same evaluation data.
+All data comes from completed `SupervisorStudentEvaluation` records. The system surfaces the top 10 companies per coordinator, or system-wide for admin.
 
-Both the coordinator dashboard and admin dashboard use identical logic. The only difference is scope:
-- Coordinator → scoped to students under that coordinator (`coordinator_fname`)
-- Admin → system-wide, all students
+Both dashboards use identical logic. The only difference is scope:
+- Coordinator → students under that coordinator (`coordinator_fname`)
+- Admin → all students system-wide
 
----
 
 ## Part 1: Server-Side — Evaluation Forecast
-
 ### Entry Points
-
 ```
 CoordinatorController::getEvaluationForecast(string $coordinatorName): array
 AdminController::getEvaluationForecast(): array
@@ -24,35 +22,26 @@ AdminController::getEvaluationForecast(): array
 
 Both are called inside their respective `dashboard()` methods and passed to the view as `$evaluationForecast`.
 
----
 
 ### Step-by-Step Procedure
 
 #### Step 1 — Scope to students
-
-**Coordinator:** fetches `student_id` values from `ojt_infomation` where `coordinator_fname` matches the logged-in user.
-**Admin:** uses all students system-wide.
+Coordinator fetches `student_id` values from `ojt_infomation` where `coordinator_fname` matches the logged-in user. Admin uses all students.
 
 #### Step 2 — Load evaluations
-
 Loads all `SupervisorStudentEvaluation` records for those students with a non-null `ratings` field. Returns empty arrays early if none exist.
 
 #### Step 3 — Group by company
-
 Evaluations are grouped by `company_name`. Each group represents one company's full history of internship evaluations.
 
 #### Step 4 — Extract rating dimensions
-
 `extractRatingDimensions(array $ratings)` parses the JSON `ratings` field:
-
 - Keys prefixed with `attendance_` → averaged into an **attendance score**
 - Keys prefixed with `performance_` → averaged into a **performance score**
 - All numeric values → averaged into an **overall score**
 
 Scores are on a 1–5 scale.
-
 #### Step 5 — Compute company helpfulness score
-
 | Input | Weight |
 |---|---|
 | Average percentage score across all evaluations | 70% |
@@ -65,9 +54,7 @@ helpfulnessScore = (avgPercent × 0.70) + (successRate × 100 × 0.30)
 The percentage score is taken from `coord_total_percentage` if available, otherwise derived as `(total_points / 60) × 100`.
 
 #### Step 6 — Derive skill/strength tags
-
 `deriveStrengthTags()` assigns human-readable tags per evaluation:
-
 - `attendance score ≥ 4.2` → "Punctuality & Reliability"
 - `performance score ≥ 4.2` → "Task Execution"
 - `overall score ≥ 4.0` → "Work Quality"
@@ -78,41 +65,33 @@ The percentage score is taken from `coord_total_percentage` if available, otherw
   - "honest" → "Integrity"
   - "safety" → "Safety Awareness"
 - No tags matched → "General Adaptability"
-
 Top 4 most frequent tags per company become its **skill signals**.
 
 #### Step 7 — Compute deployment forecast score
 
 **Confidence** — reliability based on sample size:
-
 ```
 confidence = (1 - e^(-evaluationCount / 3)) × 100
 ```
-
-~28% at 1 evaluation, ~81% at 5 evaluations.
+~28% at 1 evaluation, ~81% at 5 evaluations. Prevents a single outlier from skewing results.
 
 **Momentum delta** — trend direction (requires ≥ 4 evaluations):
-
 ```
 momentumDelta = recentHalfAvg - earlyHalfAvg
 ```
-
-Positive = improving, negative = declining.
+Positive = improving trend, negative = declining trend.
 
 **Quality score:**
-
 ```
 qualityScore = (avgPercent × 0.60) + (successRate × 100 × 0.25) + (avgPerformance × 20 × 0.15)
 ```
 
 **Confidence factor** (ranges 0.65 → 1.0):
-
 ```
 confidenceFactor = 0.65 + (0.35 × confidence / 100)
 ```
 
 **Final deployment score** (clamped 0–100):
-
 ```
 deploymentScore = (qualityScore × confidenceFactor) + (momentumDelta × 0.40)
 ```
@@ -139,13 +118,9 @@ deploymentScore = (qualityScore × confidenceFactor) + (momentumDelta × 0.40)
 ---
 
 ## Part 2: Client-Side — Predicted Completed Students
-
-### What it shows
-
 A count of students predicted to successfully complete their OJT, derived entirely from filled evaluation forms — not from OJT status or date projections.
 
 ### How it is calculated
-
 ```js
 helpfulnessRows.forEach(function (row) {
     const forecast    = forecastRows.find(r => r.company === row.company);
@@ -153,20 +128,15 @@ helpfulnessRows.forEach(function (row) {
     const successRate = row.avg_percent >= 85 ? 1 : (row.avg_percent / 100);
     predicted += Math.round(row.students_evaluated * successRate * confidence);
 });
-
 return Math.min(predicted, evaluatedStudents);
 ```
 
 **Per company:**
-- `students_evaluated` — how many students at that company have a completed evaluation
-- `successRate` — 1.0 if the company's average score is ≥ 85%, otherwise `avg_percent / 100`
-- `confidence` — from the deployment forecast (grows with more evaluation data)
+- `students_evaluated` — students at that company with a completed evaluation
+- `successRate` — 1.0 if average score ≥ 85%, otherwise `avg_percent / 100`
+- `confidence` — grows with more evaluation data (see confidence formula above)
 
-The result is capped at `evaluated_students` (total unique students with evaluations).
-
-### Why this approach
-
-The prediction is grounded in actual evaluation outcomes, not assumptions about time or OJT status. A student is only counted as "predicted to complete" if the evaluation data from their company supports it — high scores, high confidence, and a strong success rate all contribute.
+Result is capped at `evaluated_students`.
 
 ### Data sources (passed from Blade)
 
@@ -179,11 +149,53 @@ The prediction is grounded in actual evaluation outcomes, not assumptions about 
 ---
 
 ## Charts
+Both charts are **bar charts**.
 
-| Chart | Canvas ID (coordinator) | Canvas ID (admin) | Data source |
-|---|---|---|---|
-| Company Deployment Forecast | `forecastCompanyLineChart` | `adminForecastCompanyLineChart` | `company_deployment_forecast` |
-| Company Skill Signals | `forecastSkillLineChart` | `adminForecastSkillLineChart` | `company_skill_signals` |
+### Chart 1 — Company Deployment Forecast
+
+Answers: *"Which company should I deploy a student to for the best OJT outcome?"*
+
+Three datasets across the top companies:
+
+| Dataset | Description |
+|---|---|
+| Predicted Deployment Fit | Overall score predicting how well a company supports student success |
+| Historical Average % | Raw average evaluation percentage from past students at that company |
+| Forecast Confidence % | How reliable the prediction is — grows as more evaluations are available |
+
+**How to read it:**
+- High Deployment Fit + High Confidence → strong, trustworthy recommendation
+- High Deployment Fit + Low Confidence → promising but needs more data
+- Low Confidence → not enough past students to trust the score yet
+
+### Chart 2 — Company Skill Signals
+
+Answers: *"Which company best helps students gain and develop skills?"*
+
+Two datasets per company:
+
+| Dataset | Description |
+|---|---|
+| Evaluation Count | Total completed evaluations for that company |
+| Skill Diversity | Number of distinct skill areas students gained (max 4) |
+
+Higher Skill Diversity = students consistently came out with a broader skill set.
+
+**How to read both charts together:**
+
+| Deployment Fit | Skill Diversity | Meaning |
+|---|---|---|
+| High | High | Best overall — deploy here first |
+| High | Low | Good scores but limited skill growth |
+| Low | High | Good skill development but inconsistent scores |
+| Any | Low Confidence | Gather more evaluation data before relying on this company |
+
+### Canvas IDs
+
+| Chart | Coordinator | Admin |
+|---|---|---|
+| Deployment Forecast | `forecastCompanyLineChart` | `adminForecastCompanyLineChart` |
+| Skill Signals | `forecastSkillLineChart` | `adminForecastSkillLineChart` |
 
 ---
 
@@ -197,3 +209,23 @@ The prediction is grounded in actual evaluation outcomes, not assumptions about 
 | `resources/views/admin/dashboard.blade.php` | Admin forecast UI, charts, predicted count JS |
 | `app/Models/SupervisorStudentEvaluation.php` | Source evaluation data |
 | `app/Models/OjtInfomation.php` | OJT status and coordinator assignment |
+
+---
+
+## Tuning
+
+| Parameter | Default | Effect |
+|---|---|---|
+| Success rate threshold | 85% | Minimum score to count as a successful evaluation |
+| Confidence saturation rate | `exp(-n/3)` | Lower the `3` to make confidence grow faster |
+| Momentum weight | 0.40 | How much recent trend influences the deployment score |
+| Min evaluations for momentum | 4 | Evaluations needed before momentum delta is applied |
+| Top companies shown | 10 | Change `array_slice(..., 0, 10)` in the controller |
+
+---
+
+## Adding Forecasting to a New Role
+
+1. **Controller** — call `getEvaluationForecast()` scoped to the role's students, pass `$evaluationForecast` to the view.
+2. **View HTML** — copy the evaluation forecast section from `coordinator/dashboard.blade.php`. Use unique canvas IDs.
+3. **View JS** — copy the two `DOMContentLoaded` chart blocks for `forecastCompanyLineChart` and `forecastSkillLineChart`. Update canvas IDs to match step 2.
