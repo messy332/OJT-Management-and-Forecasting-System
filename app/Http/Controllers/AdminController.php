@@ -744,12 +744,13 @@ class AdminController extends Controller
         }
 
         if ($request->filled('capacity_filter')) {
+            $subquery = '(select count(*) from "ojt_infomation" where "offices"."name" = "ojt_infomation"."assigned_office" and "ojt_infomation"."deleted_at" is null)';
             if ($request->capacity_filter === 'available') {
-                $query->havingRaw('students_count < capacity');
+                $query->whereRaw($subquery . ' < capacity');
             }
 
             if ($request->capacity_filter === 'full') {
-                $query->havingRaw('students_count >= capacity');
+                $query->whereRaw($subquery . ' >= capacity');
             }
         }
 
