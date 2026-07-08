@@ -594,15 +594,27 @@ unset($__errorArgs, $__bag); ?>
                         <span class="text-xs text-gray-500">(Assigned by HTE Admin)</span>
                     <?php endif; ?>
                 </label>
-                <input name="supervisor_fname" value="<?php echo e(old('supervisor_fname', optional($ojt)->supervisor_fname)); ?>" 
-                       class="w-full border rounded px-3 py-2 <?php echo e((auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator') ? 'bg-gray-100' : ''); ?>" 
-                       pattern="[A-Za-z\s]{2,50}" 
-                       title="<?php echo e((auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'Only HTE Admin and Admin can assign supervisors' : 'Name must be 2-50 letters only'); ?>" 
-                       maxlength="50" 
-                       placeholder="<?php echo e((auth()->user()->role->slug === 'coordinator' || auth()->user()->role->slug === 'supervisor') ? 'To be assigned by HTE Admin' : 'Supervisor Full Name'); ?>"
-                       <?php if(auth()->user()->role->slug === 'supervisor' || auth()->user()->role->slug === 'coordinator'): ?> readonly <?php endif; ?> />
-                <?php if(auth()->user()->role->slug === 'coordinator'): ?>
+                <?php if(in_array(auth()->user()->role->slug, ['hte_admin', 'super_admin'])): ?>
+                  <select name="supervisor_fname" class="w-full border rounded px-3 py-2">
+                    <option value="">-- Select Supervisor --</option>
+                    <?php $__currentLoopData = $supervisors ?? []; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $sup): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                      <option value="<?php echo e($sup->name); ?>"
+                        <?php echo e(old('supervisor_fname', optional($ojt)->supervisor_fname) === $sup->name ? 'selected' : ''); ?>>
+                        <?php echo e($sup->name); ?>
+
+                      </option>
+                    <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+                  </select>
+                  <p class="text-xs text-gray-500 mt-1">Only supervisors under this HTE are shown.</p>
+                <?php else: ?>
+                  <input name="supervisor_fname"
+                         value="<?php echo e(old('supervisor_fname', optional($ojt)->supervisor_fname)); ?>"
+                         class="w-full border rounded px-3 py-2 bg-gray-100"
+                         maxlength="50" readonly
+                         placeholder="To be assigned by HTE Admin" />
+                  <?php if(auth()->user()->role->slug === 'coordinator'): ?>
                     <p class="text-xs text-gray-500 mt-1">Only HTE Admin and Admin can assign supervisors</p>
+                  <?php endif; ?>
                 <?php endif; ?>
                 <?php $__errorArgs = ['supervisor_fname'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');
