@@ -28,67 +28,55 @@ class StudentController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
-        
-        // Get student's personal information
-        $personalInfo = PersonalInformation::where('email', $user->email)->first();
-        
+
+        // Lookup personal info — cached per user
+        $personalInfo = \Illuminate\Support\Facades\Cache::remember(
+            'student_personal_' . $user->id, 300,
+            fn () => PersonalInformation::where('email', $user->email)->first()
+        );
+
         if (!$personalInfo) {
             return redirect()->route('profile.edit')->with('error', 'Please complete your profile first.');
         }
 
-        // Get student's OJT information
-        $ojtInfo = OjtInfomation::where('student_id', $personalInfo->student_id)->first();
-        
-        // Get recent attendance
-        $recentAttendance = DailyTimeRecord::where('student_id', $personalInfo->student_id)
-            ->orderBy('date', 'desc')
-            ->limit(10)
-            ->get();
+        $sid = $personalInfo->student_id;
 
-        // Get assigned tasks
-        $tasks = Task::where('student_id', $personalInfo->student_id)
-            ->orderBy('created_at', 'desc')
-            ->limit(10)
-            ->get();
+        // Metrics cached per student
+        $metrics = \Illuminate\Support\Facades\Cache::remember('student_metrics_' . $user->id, 300, function () use ($sid) {
+            $metricRow = DB::table('daily_time_records')->where('student_id', $sid)
+                ->selectRaw("
+                    COUNT(*) as total_attendance,
+                    SUM(CASE WHEN daily_status = 'Present' THEN 1 ELSE 0 END) as present_days
+                ")->first();
 
-        // Single aggregate query replaces 5 separate COUNT queries
-        $metricRow = DB::table('daily_time_records')
-            ->where('student_id', $personalInfo->student_id)
-            ->selectRaw("
-                COUNT(*) as total_attendance,
-                SUM(CASE WHEN daily_status = 'Present' THEN 1 ELSE 0 END) as present_days
-            ")
-            ->first();
+            $taskRow = DB::table('tasks')->where('student_id', $sid)
+                ->selectRaw("
+                    COUNT(*) as total_tasks,
+                    SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed_tasks,
+                    SUM(CASE WHEN status IN ('Assigned', 'In Progress') THEN 1 ELSE 0 END) as pending_tasks
+                ")->first();
 
-        $taskRow = DB::table('tasks')
-            ->where('student_id', $personalInfo->student_id)
-            ->selectRaw("
-                COUNT(*) as total_tasks,
-                SUM(CASE WHEN status = 'Completed' THEN 1 ELSE 0 END) as completed_tasks,
-                SUM(CASE WHEN status IN ('Assigned', 'In Progress') THEN 1 ELSE 0 END) as pending_tasks
-            ")
-            ->first();
+            $m = [
+                'total_attendance' => (int) ($metricRow->total_attendance ?? 0),
+                'present_days'     => (int) ($metricRow->present_days ?? 0),
+                'total_tasks'      => (int) ($taskRow->total_tasks ?? 0),
+                'completed_tasks'  => (int) ($taskRow->completed_tasks ?? 0),
+                'pending_tasks'    => (int) ($taskRow->pending_tasks ?? 0),
+            ];
+            $m['attendance_rate'] = $m['total_attendance'] > 0
+                ? round(($m['present_days'] / $m['total_attendance']) * 100, 1) : 0;
+            return $m;
+        });
 
-        $metrics = [
-            'total_attendance'  => (int) ($metricRow->total_attendance ?? 0),
-            'present_days'      => (int) ($metricRow->present_days ?? 0),
-            'total_tasks'       => (int) ($taskRow->total_tasks ?? 0),
-            'completed_tasks'   => (int) ($taskRow->completed_tasks ?? 0),
-            'pending_tasks'     => (int) ($taskRow->pending_tasks ?? 0),
-        ];
+        $ojtInfo = OjtInfomation::where('student_id', $sid)->first();
 
-        // Calculate attendance rate
-        $metrics['attendance_rate'] = $metrics['total_attendance'] > 0 
-            ? round(($metrics['present_days'] / $metrics['total_attendance']) * 100, 1) 
-            : 0;
+        $recentAttendance = DailyTimeRecord::where('student_id', $sid)
+            ->orderBy('date', 'desc')->limit(10)->get();
 
-        return view('student.dashboard', compact(
-            'personalInfo', 
-            'ojtInfo', 
-            'recentAttendance', 
-            'tasks', 
-            'metrics'
-        ));
+        $tasks = Task::where('student_id', $sid)
+            ->orderBy('created_at', 'desc')->limit(10)->get();
+
+        return view('student.dashboard', compact('personalInfo', 'ojtInfo', 'recentAttendance', 'tasks', 'metrics'));
     }
 
     /**

@@ -11,6 +11,20 @@
         <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.css">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.js"></script>
+        <script>
+            NProgress.configure({ showSpinner: false, speed: 300, minimum: 0.1 });
+            document.addEventListener('DOMContentLoaded', function () {
+                document.addEventListener('click', function (e) {
+                    const a = e.target.closest('a[href]');
+                    if (a && !a.target && !a.href.startsWith('#') && !a.href.startsWith('javascript') && !e.ctrlKey && !e.metaKey) NProgress.start();
+                });
+                document.addEventListener('submit', function () { NProgress.start(); });
+                window.addEventListener('pageshow', function () { NProgress.done(); });
+            });
+            window.addEventListener('load', function () { NProgress.done(); });
+        </script>
     </head>
     <body class="font-sans antialiased">
         {{ $slot }}

@@ -92,88 +92,79 @@ class AdminController extends Controller
      */
     public function dashboard()
     {
-        // Single query for all OJT status counts
-        $ojtCounts = DB::table('ojt_infomation')
-            ->selectRaw("
-                COUNT(*) as total,
-                SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ongoing,
-                SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed,
-                SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending
-            ")
-            ->first();
+        [$metrics, $taskStats, $evaluationStats, $analytics] = \Illuminate\Support\Facades\Cache::remember(
+            'admin_dashboard_metrics', 300,
+            function () {
+                // Single query for all OJT status counts
+                $ojtCounts = DB::table('ojt_infomation')->selectRaw("
+                    COUNT(*) as total,
+                    SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ongoing,
+                    SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed,
+                    SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending
+                ")->first();
 
-        // Single query for role-based user counts
-        $roleCounts = DB::table('users')
-            ->join('roles', 'users.role_id', '=', 'roles.id')
-            ->selectRaw("
-                COUNT(*) as total_users,
-                SUM(CASE WHEN roles.slug = 'supervisor'  THEN 1 ELSE 0 END) as supervisors,
-                SUM(CASE WHEN roles.slug = 'coordinator' THEN 1 ELSE 0 END) as coordinators,
-                SUM(CASE WHEN roles.slug = 'hte_admin'   THEN 1 ELSE 0 END) as hte_admins
-            ")
-            ->first();
+                // Single query for role-based user counts
+                $roleCounts = DB::table('users')->join('roles', 'users.role_id', '=', 'roles.id')
+                    ->selectRaw("
+                        COUNT(*) as total_users,
+                        SUM(CASE WHEN roles.slug = 'supervisor'  THEN 1 ELSE 0 END) as supervisors,
+                        SUM(CASE WHEN roles.slug = 'coordinator' THEN 1 ELSE 0 END) as coordinators,
+                        SUM(CASE WHEN roles.slug = 'hte_admin'   THEN 1 ELSE 0 END) as hte_admins
+                    ")->first();
 
-        $metrics = [
-            'total_users'        => (int) ($roleCounts->total_users ?? 0),
-            'total_students'     => PersonalInformation::count(),
-            'active_ojts'        => (int) ($ojtCounts->ongoing ?? 0),
-            'completed_students' => (int) ($ojtCounts->completed ?? 0),
-            'total_supervisors'  => (int) ($roleCounts->supervisors ?? 0),
-            'total_coordinators' => (int) ($roleCounts->coordinators ?? 0),
-            'total_hte_admins'   => (int) ($roleCounts->hte_admins ?? 0),
-            'pending_requests'   => (int) ($ojtCounts->pending ?? 0),
-        ];
+                $metrics = [
+                    'total_users'        => (int) ($roleCounts->total_users ?? 0),
+                    'total_students'     => PersonalInformation::count(),
+                    'active_ojts'        => (int) ($ojtCounts->ongoing ?? 0),
+                    'completed_students' => (int) ($ojtCounts->completed ?? 0),
+                    'total_supervisors'  => (int) ($roleCounts->supervisors ?? 0),
+                    'total_coordinators' => (int) ($roleCounts->coordinators ?? 0),
+                    'total_hte_admins'   => (int) ($roleCounts->hte_admins ?? 0),
+                    'pending_requests'   => (int) ($ojtCounts->pending ?? 0),
+                ];
 
-        // Single query for all task status counts
-        $taskCounts = DB::table('tasks')
-            ->selectRaw("
-                SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
-                SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
-                SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
-                SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
-            ")
-            ->first();
+                $taskCounts = DB::table('tasks')->selectRaw("
+                    SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
+                    SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
+                    SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                ")->first();
 
-        $taskStats = [
-            'pending'     => (int) ($taskCounts->pending ?? 0),
-            'in_progress' => (int) ($taskCounts->in_progress ?? 0),
-            'completed'   => (int) ($taskCounts->completed ?? 0),
-            'overdue'     => (int) ($taskCounts->overdue ?? 0),
-        ];
+                $taskStats = [
+                    'pending'     => (int) ($taskCounts->pending ?? 0),
+                    'in_progress' => (int) ($taskCounts->in_progress ?? 0),
+                    'completed'   => (int) ($taskCounts->completed ?? 0),
+                    'overdue'     => (int) ($taskCounts->overdue ?? 0),
+                ];
 
-        // Reuse already-fetched OJT counts
-        $evaluationStats = [
-            'pending'        => (int) ($ojtCounts->pending ?? 0),
-            'ongoing'        => (int) ($ojtCounts->ongoing ?? 0),
-            'completed'      => (int) ($ojtCounts->completed ?? 0),
-            'total_students' => $metrics['total_students'],
-        ];
+                $evaluationStats = [
+                    'pending'        => (int) ($ojtCounts->pending ?? 0),
+                    'ongoing'        => (int) ($ojtCounts->ongoing ?? 0),
+                    'completed'      => (int) ($ojtCounts->completed ?? 0),
+                    'total_students' => $metrics['total_students'],
+                ];
 
-        // Recent activities
+                $analytics = [
+                    'monthly_registrations' => DB::table('personal_information')
+                        ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
+                        ->whereYear('created_at', date('Y'))
+                        ->groupByRaw('EXTRACT(MONTH FROM created_at)')->get(),
+                    'department_distribution' => DB::table('school_information')
+                        ->selectRaw('department, COUNT(*) as count')->groupBy('department')->get(),
+                    'ojt_status_distribution' => DB::table('ojt_infomation')
+                        ->selectRaw('ojt_status, COUNT(*) as count')->groupBy('ojt_status')->get(),
+                ];
+
+                return [$metrics, $taskStats, $evaluationStats, $analytics];
+            }
+        );
+
+        // Recent activities always fresh
         $recentUsers = User::with('role')->latest()->limit(5)->get();
         $recentOjts = DB::table('ojt_infomation as oi')
             ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
             ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
-            ->latest('oi.created_at')
-            ->limit(5)
-            ->get();
-
-        // Analytics data for charts
-        $analytics = [
-            'monthly_registrations' => DB::table('personal_information')
-                ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
-                ->whereYear('created_at', date('Y'))
-                ->groupByRaw('EXTRACT(MONTH FROM created_at)')
-                ->get(),
-            'department_distribution' => DB::table('school_information')
-                ->selectRaw('department, COUNT(*) as count')
-                ->groupBy('department')
-                ->get(),
-            'ojt_status_distribution' => DB::table('ojt_infomation')
-                ->selectRaw('ojt_status, COUNT(*) as count')
-                ->groupBy('ojt_status')
-                ->get(),
-        ];
+            ->latest('oi.created_at')->limit(5)->get();
 
         // Cache the expensive forecast computation for 30 minutes
         $evaluationForecast = \Illuminate\Support\Facades\Cache::remember(

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
@@ -25,259 +26,127 @@ class DashboardController extends Controller
             return redirect()->route('ojt.dashboard');
         }
 
-        // Fallback for other roles - show generic dashboard
-        if ($user->role && $user->role->slug === 'super_admin') {
-            // Super Admin sees all data
-            $totalStudents = (int) DB::table('personal_information')->count('per_id');
-            $ojtCompleted = (int) DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count();
-            $ojtOngoing = (int) DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count();
-            $ojtPending = (int) DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count();
+        $roleSlug = $user->role?->slug ?? 'guest';
+        $cacheKey = "dashboard_metrics_{$roleSlug}_{$user->id}";
 
-            $totalSupervisors = (int) DB::table('ojt_infomation')->whereNotNull('supervisor_fname')->where('supervisor_fname', '!=', '')->distinct('supervisor_fname')->count('supervisor_fname');
-            $totalCoordinators = (int) DB::table('ojt_infomation')->whereNotNull('coordinator_fname')->where('coordinator_fname', '!=', '')->distinct('coordinator_fname')->count('coordinator_fname');
-            $totalPartnerOffices = (int) DB::table('ojt_infomation')->whereNotNull('assigned_office')->where('assigned_office', '!=', '')->distinct('assigned_office')->count('assigned_office');
+        $metrics = Cache::remember($cacheKey, 300, function () use ($user, $roleSlug) {
+            return $this->buildMetrics($user, $roleSlug);
+        });
 
-            $hoursAgg = DB::table('ojt_infomation')
-                ->selectRaw('COALESCE(SUM(required_ojt_hours),0) as total_required, COALESCE(SUM(hours_rendered),0) as total_rendered')
-                ->first();
-            $totalRequiredHours = (int) ($hoursAgg->total_required ?? 0);
-            $totalHoursRendered = (int) ($hoursAgg->total_rendered ?? 0);
-            $incompleteOjts = (int) DB::table('ojt_infomation')->whereColumn('hours_rendered', '<', 'required_ojt_hours')->count();
+        // Chart datasets (cached per role, not per user for shared data)
+        $charts = Cache::remember("dashboard_charts_{$roleSlug}", 300, function () use ($user, $roleSlug) {
+            return $this->buildCharts($user, $roleSlug);
+        });
 
-            $avgCompletion = DB::table('ojt_infomation')
-                ->selectRaw('AVG(CASE WHEN required_ojt_hours > 0 THEN LEAST(1, hours_rendered / required_ojt_hours) END) as avg_rate')
-                ->value('avg_rate');
-            $avgCompletionPct = $avgCompletion !== null ? round($avgCompletion * 100, 1) : 0.0;
+        return view('dashboard', compact('metrics', 'charts'));
+    }
 
-        } elseif ($user->role && $user->role->slug === 'supervisor') {
-            // Supervisor sees only their assigned students
-            $supervisorName = $user->name;
-
-            $assignedStudents = DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->pluck('student_id');
-
-            $totalStudents = $assignedStudents->count();
-
-            $ojtCompleted = (int) DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->where('ojt_status', 'Completed')
-                ->count();
-
-            $ojtOngoing = (int) DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->where('ojt_status', 'Ongoing')
-                ->count();
-
-            $ojtPending = (int) DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->where('ojt_status', 'Pending')
-                ->count();
-
-            // Supervisor-specific metrics
-            $totalSupervisors = 1; // Just themselves
-            $totalCoordinators = 0; // Not applicable
-            $totalPartnerOffices = (int) DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->whereNotNull('assigned_office')
-                ->distinct('assigned_office')
-                ->count('assigned_office');
-
-            $hoursAgg = DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->selectRaw('COALESCE(SUM(required_ojt_hours),0) as total_required, COALESCE(SUM(hours_rendered),0) as total_rendered')
-                ->first();
-            $totalRequiredHours = (int) ($hoursAgg->total_required ?? 0);
-            $totalHoursRendered = (int) ($hoursAgg->total_rendered ?? 0);
-
-            $incompleteOjts = (int) DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->whereColumn('hours_rendered', '<', 'required_ojt_hours')
-                ->count();
-
-            $avgCompletion = DB::table('ojt_infomation')
-                ->where('supervisor_fname', $supervisorName)
-                ->selectRaw('AVG(CASE WHEN required_ojt_hours > 0 THEN LEAST(1, hours_rendered / required_ojt_hours) END) as avg_rate')
-                ->value('avg_rate');
-            $avgCompletionPct = $avgCompletion !== null ? round($avgCompletion * 100, 1) : 0.0;
-
-        } elseif ($user->role && $user->role->slug === 'coordinator') {
-            // Coordinator sees their assigned students
-            $coordinatorName = $user->name;
-
-            $assignedStudents = DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->pluck('student_id');
-
-            $totalStudents = $assignedStudents->count();
-
-            $ojtCompleted = (int) DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->where('ojt_status', 'Completed')
-                ->count();
-
-            $ojtOngoing = (int) DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->where('ojt_status', 'Ongoing')
-                ->count();
-
-            $ojtPending = (int) DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->where('ojt_status', 'Pending')
-                ->count();
-
-            // Coordinator-specific metrics
-            $totalSupervisors = (int) DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->whereNotNull('supervisor_fname')
-                ->distinct('supervisor_fname')
-                ->count('supervisor_fname');
-
-            $totalCoordinators = 1; // Just themselves
-            $totalPartnerOffices = (int) DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->whereNotNull('assigned_office')
-                ->distinct('assigned_office')
-                ->count('assigned_office');
-
-            $hoursAgg = DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->selectRaw('COALESCE(SUM(required_ojt_hours),0) as total_required, COALESCE(SUM(hours_rendered),0) as total_rendered')
-                ->first();
-            $totalRequiredHours = (int) ($hoursAgg->total_required ?? 0);
-            $totalHoursRendered = (int) ($hoursAgg->total_rendered ?? 0);
-
-            $incompleteOjts = (int) DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->whereColumn('hours_rendered', '<', 'required_ojt_hours')
-                ->count();
-
-            $avgCompletion = DB::table('ojt_infomation')
-                ->where('coordinator_fname', $coordinatorName)
-                ->selectRaw('AVG(CASE WHEN required_ojt_hours > 0 THEN LEAST(1, hours_rendered / required_ojt_hours) END) as avg_rate')
-                ->value('avg_rate');
-            $avgCompletionPct = $avgCompletion !== null ? round($avgCompletion * 100, 1) : 0.0;
-
-        } else {
-            // OJT Student sees only their own data
-            // Find student record by matching user email with personal_information
-            $studentRecord = DB::table('personal_information')
-                ->where('email', $user->email)
-                ->first();
-            
-            if ($studentRecord) {
-                $studentId = $studentRecord->student_id;
-                
-                $totalStudents = 1; // Just themselves
-                $ojtCompleted = (int) DB::table('ojt_infomation')
-                    ->where('student_id', $studentId)
-                    ->where('ojt_status', 'Completed')
-                    ->count();
-
-                $ojtOngoing = (int) DB::table('ojt_infomation')
-                    ->where('student_id', $studentId)
-                    ->where('ojt_status', 'Ongoing')
-                    ->count();
-
-                $ojtPending = (int) DB::table('ojt_infomation')
-                    ->where('student_id', $studentId)
-                    ->where('ojt_status', 'Pending')
-                    ->count();
-
-                // Student-specific metrics
-                $totalSupervisors = 0;
-                $totalCoordinators = 0;
-                $totalPartnerOffices = 0;
-
-                $hoursAgg = DB::table('ojt_infomation')
-                    ->where('student_id', $studentId)
-                    ->selectRaw('COALESCE(SUM(required_ojt_hours),0) as total_required, COALESCE(SUM(hours_rendered),0) as total_rendered')
-                    ->first();
-                $totalRequiredHours = (int) ($hoursAgg->total_required ?? 0);
-                $totalHoursRendered = (int) ($hoursAgg->total_rendered ?? 0);
-
-                $incompleteOjts = (int) DB::table('ojt_infomation')
-                    ->where('student_id', $studentId)
-                    ->whereColumn('hours_rendered', '<', 'required_ojt_hours')
-                    ->count();
-
-                $avgCompletion = DB::table('ojt_infomation')
-                    ->where('student_id', $studentId)
-                    ->selectRaw('AVG(CASE WHEN required_ojt_hours > 0 THEN LEAST(1, hours_rendered / required_ojt_hours) END) as avg_rate')
-                    ->value('avg_rate');
-                $avgCompletionPct = $avgCompletion !== null ? round($avgCompletion * 100, 1) : 0.0;
-            } else {
-                // No student record found
-                $totalStudents = 0;
-                $ojtCompleted = 0;
-                $ojtOngoing = 0;
-                $ojtPending = 0;
-                $totalSupervisors = 0;
-                $totalCoordinators = 0;
-                $totalPartnerOffices = 0;
-                $totalRequiredHours = 0;
-                $totalHoursRendered = 0;
-                $incompleteOjts = 0;
-                $avgCompletionPct = 0.0;
-            }
-        }
-
-        // Chart datasets
-        // Status distribution
-        $statusDist = [
-            'Completed' => $ojtCompleted,
-            'Ongoing' => $ojtOngoing,
-            'Pending' => $ojtPending,
+    private function buildMetrics($user, string $roleSlug): array
+    {
+        $defaults = [
+            'total_students' => 0, 'ojt_completed' => 0, 'ojt_ongoing' => 0,
+            'ojt_pending' => 0, 'total_supervisors' => 0, 'total_coordinators' => 0,
+            'total_partner_offices' => 0, 'total_required_hours' => 0,
+            'total_hours_rendered' => 0, 'incomplete_ojts' => 0, 'avg_completion_pct' => 0.0,
         ];
 
-        // Students per Department (top 10)
+        if ($roleSlug === 'super_admin') {
+            // Batch: all status counts + hours in 2 queries
+            $agg = DB::table('ojt_infomation')->selectRaw("
+                COUNT(*) as total_students,
+                SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as ojt_completed,
+                SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ojt_ongoing,
+                SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as ojt_pending,
+                COUNT(DISTINCT CASE WHEN supervisor_fname != '' THEN supervisor_fname END) as total_supervisors,
+                COUNT(DISTINCT CASE WHEN coordinator_fname != '' THEN coordinator_fname END) as total_coordinators,
+                COUNT(DISTINCT CASE WHEN assigned_office != '' THEN assigned_office END) as total_partner_offices,
+                COALESCE(SUM(required_ojt_hours), 0) as total_required_hours,
+                COALESCE(SUM(hours_rendered), 0) as total_hours_rendered,
+                SUM(CASE WHEN hours_rendered < required_ojt_hours THEN 1 ELSE 0 END) as incomplete_ojts,
+                AVG(CASE WHEN required_ojt_hours > 0 THEN LEAST(1.0, hours_rendered::float / required_ojt_hours) END) as avg_rate
+            ")->first();
+
+            $totalStudents = (int) DB::table('personal_information')->count('per_id');
+
+        } elseif ($roleSlug === 'supervisor') {
+            $filter = ['supervisor_fname' => $user->name];
+            $agg = $this->aggregateOjt($filter);
+            $agg->total_supervisors = 1;
+            $agg->total_coordinators = 0;
+            $totalStudents = (int) $agg->total_students;
+
+        } elseif ($roleSlug === 'coordinator') {
+            $filter = ['coordinator_fname' => $user->name];
+            $agg = $this->aggregateOjt($filter);
+            $agg->total_coordinators = 1;
+            $totalStudents = (int) $agg->total_students;
+
+        } else {
+            // OJT student
+            $studentRecord = DB::table('personal_information')->where('email', $user->email)->value('student_id');
+            if (!$studentRecord) return $defaults;
+
+            $filter = ['student_id' => $studentRecord];
+            $agg = $this->aggregateOjt($filter);
+            $agg->total_supervisors = 0;
+            $agg->total_coordinators = 0;
+            $totalStudents = 1;
+        }
+
+        return [
+            'total_students'       => $totalStudents ?? (int) ($agg->total_students ?? 0),
+            'ojt_completed'        => (int) ($agg->ojt_completed ?? 0),
+            'ojt_ongoing'          => (int) ($agg->ojt_ongoing ?? 0),
+            'ojt_pending'          => (int) ($agg->ojt_pending ?? 0),
+            'total_supervisors'    => (int) ($agg->total_supervisors ?? 0),
+            'total_coordinators'   => (int) ($agg->total_coordinators ?? 0),
+            'total_partner_offices'=> (int) ($agg->total_partner_offices ?? 0),
+            'total_required_hours' => (int) ($agg->total_required_hours ?? 0),
+            'total_hours_rendered' => (int) ($agg->total_hours_rendered ?? 0),
+            'incomplete_ojts'      => (int) ($agg->incomplete_ojts ?? 0),
+            'avg_completion_pct'   => round((float) ($agg->avg_rate ?? 0) * 100, 1),
+        ];
+    }
+
+    /** Single aggregate query for a filtered set of ojt_infomation rows. */
+    private function aggregateOjt(array $where): object
+    {
+        return DB::table('ojt_infomation')->where($where)->selectRaw("
+            COUNT(*) as total_students,
+            SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as ojt_completed,
+            SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ojt_ongoing,
+            SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as ojt_pending,
+            COUNT(DISTINCT CASE WHEN supervisor_fname IS NOT NULL AND supervisor_fname != '' THEN supervisor_fname END) as total_supervisors,
+            COUNT(DISTINCT CASE WHEN assigned_office IS NOT NULL AND assigned_office != '' THEN assigned_office END) as total_partner_offices,
+            COALESCE(SUM(required_ojt_hours), 0) as total_required_hours,
+            COALESCE(SUM(hours_rendered), 0) as total_hours_rendered,
+            SUM(CASE WHEN hours_rendered < required_ojt_hours THEN 1 ELSE 0 END) as incomplete_ojts,
+            AVG(CASE WHEN required_ojt_hours > 0 THEN LEAST(1.0, hours_rendered::float / required_ojt_hours) END) as avg_rate
+        ")->first() ?? (object) [];
+    }
+
+    private function buildCharts($user, string $roleSlug): array
+    {
         $deptCounts = DB::table('school_information as si')
             ->select('si.department', DB::raw('COUNT(si.per_id) as cnt'))
-            ->whereNotNull('si.department')
-            ->where('si.department', '!=', '')
-            ->groupBy('si.department')
-            ->orderByDesc('cnt')
-            ->limit(10)
-            ->get();
-        $departments = $deptCounts->pluck('department');
-        $deptValues = $deptCounts->pluck('cnt');
+            ->whereNotNull('si.department')->where('si.department', '!=', '')
+            ->groupBy('si.department')->orderByDesc('cnt')->limit(10)->get();
 
-        // Monthly completions (based on ojt_end_date month)
         $monthly = DB::table('ojt_infomation')
             ->selectRaw("TO_CHAR(ojt_end_date, 'YYYY-MM') as ym, COUNT(*) as c")
             ->whereNotNull('ojt_end_date')
-            ->groupBy('ym')
-            ->orderBy('ym')
-            ->limit(12)
-            ->get();
-        $monthlyLabels = $monthly->pluck('ym');
-        $monthlyValues = $monthly->pluck('c');
+            ->groupBy('ym')->orderBy('ym')->limit(12)->get();
 
-        return view('dashboard', [
-            'metrics' => [
-                'total_students' => $totalStudents,
-                'ojt_completed' => $ojtCompleted,
-                'ojt_ongoing' => $ojtOngoing,
-                'ojt_pending' => $ojtPending,
-                'total_supervisors' => $totalSupervisors,
-                'total_coordinators' => $totalCoordinators,
-                'total_partner_offices' => $totalPartnerOffices,
-                'total_required_hours' => $totalRequiredHours,
-                'total_hours_rendered' => $totalHoursRendered,
-                'incomplete_ojts' => $incompleteOjts,
-                'avg_completion_pct' => $avgCompletionPct,
+        return [
+            'status' => [], // Populated from metrics in the view
+            'departments' => [
+                'labels' => $deptCounts->pluck('department'),
+                'values' => $deptCounts->pluck('cnt'),
             ],
-            'charts' => [
-                'status' => $statusDist,
-                'departments' => [
-                    'labels' => $departments,
-                    'values' => $deptValues,
-                ],
-                'monthly' => [
-                    'labels' => $monthlyLabels,
-                    'values' => $monthlyValues,
-                ],
+            'monthly' => [
+                'labels' => $monthly->pluck('ym'),
+                'values' => $monthly->pluck('c'),
             ],
-        ]);
+        ];
     }
 }

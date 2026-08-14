@@ -68,180 +68,129 @@ class SupervisorController extends Controller
     public function dashboard()
     {
         $user = Auth::user();
+        $isSuperAdmin = $user->role->slug === 'super_admin';
+        $supervisorName = $user->name;
 
-        // If Super Admin, show all students; if Supervisor, show only assigned students
-        if ($user->role->slug === 'super_admin') {
-            // Super Admin sees all students
-            $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])->get();
-        } else {
-            // Regular supervisor sees only their assigned students
-            $supervisorName = $user->name;
-            $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])
+        $cacheKey = 'supervisor_dashboard_' . $user->id;
+
+        $dashData = \Illuminate\Support\Facades\Cache::remember($cacheKey, 300, function () use ($user, $isSuperAdmin, $supervisorName) {
+
+            // --- Assigned students (counts only, no full collection load) ---
+            $ojtAgg = DB::table('ojt_infomation')
+                ->when(!$isSuperAdmin, fn($q) => $q->where('company_institution', $supervisorName))
+                ->selectRaw("
+                    COUNT(*) as total_assigned,
+                    SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as active_students,
+                    SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed_students,
+                    SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending_students
+                ")->first();
+
+            // --- Task stats: 1 aggregate query ---
+            $taskAgg = DB::table('tasks')
+                ->when(!$isSuperAdmin, fn($q) => $q->where('assigned_by', $supervisorName))
+                ->selectRaw("
+                    SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
+                    SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
+                    SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                ")->first();
+
+            // --- Evaluation stats: reuse ojtAgg ---
+            $totalForEval = $isSuperAdmin ? (int) DB::table('personal_information')->count() : (int) ($ojtAgg->total_assigned ?? 0);
+            $evaluationStats = [
+                'pending'        => (int) ($ojtAgg->pending_students ?? 0),
+                'ongoing'        => (int) ($ojtAgg->active_students ?? 0),
+                'completed'      => (int) ($ojtAgg->completed_students ?? 0),
+                'total_students' => $totalForEval,
+            ];
+
+            // --- Students by status for chart ---
+            $studentsByStatus = DB::table('ojt_infomation')
+                ->when(!$isSuperAdmin, fn($q) => $q->where('company_institution', $supervisorName))
+                ->selectRaw("ojt_status, COUNT(*) as count")
+                ->groupBy('ojt_status')
+                ->pluck('count', 'ojt_status')
+                ->toArray();
+
+            // --- Top skills for chart ---
+            $topSkills = DB::table('ojt_infomation')
+                ->when(!$isSuperAdmin, fn($q) => $q->where('company_institution', $supervisorName))
+                ->selectRaw("skills_specialization, COUNT(*) as skill_count")
+                ->whereNotNull('skills_specialization')
+                ->where('skills_specialization', '!=', '')
+                ->groupBy('skills_specialization')
+                ->orderByDesc('skill_count')
+                ->limit(5)
+                ->get();
+
+            // --- Weekly attendance: 1 query ---
+            $weekStart = Carbon::now()->subDays(6)->startOfDay();
+            $weeklyBase = [];
+            for ($i = 6; $i >= 0; $i--) {
+                $weeklyBase[Carbon::now()->subDays($i)->format('Y-m-d')] = 0;
+            }
+
+            $studentIds = $isSuperAdmin ? [] : DB::table('ojt_infomation')
                 ->where('company_institution', $supervisorName)
-                ->get();
-        }
-
-        // Calculate metrics for assigned students
-        $totalAssigned = $assignedStudents->count();
-        $activeStudents = $assignedStudents->where('ojt_status', 'Ongoing')->count();
-        $completedStudents = $assignedStudents->where('ojt_status', 'Completed')->count();
-
-        // Get recent attendance records for assigned students
-        if ($user->role->slug === 'super_admin') {
-            // Super Admin sees all attendance records
-            $recentAttendance = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-                ->orderBy('date', 'desc')
-                ->limit(10)
-                ->get();
-
-            $pendingApprovals = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-                ->where('date', '>=', now()->subDays(7))
-                ->where('supervisor_approved', false)
-                ->orderBy('date', 'desc')
-                ->get();
-        } else {
-            // Regular supervisor sees only their students' attendance
-            $supervisorName = $user->name;
-            $recentAttendance = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-                ->whereHas('ojtInformation', function($query) use ($supervisorName) {
-                    $query->where('company_institution', $supervisorName);
-                })
-                ->orderBy('date', 'desc')
-                ->limit(10)
-                ->get();
-
-            $pendingApprovals = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
-                ->whereHas('ojtInformation', function($query) use ($supervisorName) {
-                    $query->where('company_institution', $supervisorName);
-                })
-                ->where('date', '>=', now()->subDays(7))
-                ->where('supervisor_approved', false)
-                ->orderBy('date', 'desc')
-                ->get();
-        }
-
-        // Task statistics (same as admin)
-        if ($user->role->slug === 'super_admin') {
-            $taskStats = [
-                'pending' => Task::where('status', 'Assigned')->count(),
-                'in_progress' => Task::where('status', 'In Progress')->count(),
-                'completed' => Task::where('status', 'Completed')->count(),
-                'overdue' => Task::where('status', 'Assigned')
-                    ->where('deadline', '<', now())
-                    ->count(),
-            ];
-        } else {
-            $supervisorName = $user->name;
-            $taskStats = [
-                'pending' => Task::assignedBy($supervisorName)->where('status', 'Assigned')->count(),
-                'in_progress' => Task::assignedBy($supervisorName)->where('status', 'In Progress')->count(),
-                'completed' => Task::assignedBy($supervisorName)->where('status', 'Completed')->count(),
-                'overdue' => Task::assignedBy($supervisorName)
-                    ->where('status', 'Assigned')
-                    ->where('deadline', '<', now())
-                    ->count(),
-            ];
-        }
-
-        // Evaluation statistics (same as admin)
-        if ($user->role->slug === 'super_admin') {
-            $evaluationStats = [
-                'pending' => DB::table('ojt_infomation')->where('ojt_status', 'Pending')->count(),
-                'ongoing' => DB::table('ojt_infomation')->where('ojt_status', 'Ongoing')->count(),
-                'completed' => DB::table('ojt_infomation')->where('ojt_status', 'Completed')->count(),
-                'total_students' => PersonalInformation::count(),
-            ];
-        } else {
-            $supervisorName = $user->name;
-            $evaluationStats = [
-                'pending' => DB::table('ojt_infomation')->where('company_institution', $supervisorName)->where('ojt_status', 'Pending')->count(),
-                'ongoing' => DB::table('ojt_infomation')->where('company_institution', $supervisorName)->where('ojt_status', 'Ongoing')->count(),
-                'completed' => DB::table('ojt_infomation')->where('company_institution', $supervisorName)->where('ojt_status', 'Completed')->count(),
-                'total_students' => $assignedStudents->count(),
-            ];
-        }
-
-        // Chart Data: Bar Graph - Students by Status
-        $studentsByStatus = [];
-        if ($user->role->slug === 'super_admin') {
-            $studentsByStatus = OjtInfomation::select('ojt_status', DB::raw('count(*) as count'))
-                ->groupBy('ojt_status')
-                ->pluck('count', 'ojt_status')
+                ->pluck('student_id')
                 ->toArray();
-        } else {
-            $supervisorName = $user->name;
-            $studentsByStatus = OjtInfomation::where('company_institution', $supervisorName)
-                ->select('ojt_status', DB::raw('count(*) as count'))
-                ->groupBy('ojt_status')
-                ->pluck('count', 'ojt_status')
-                ->toArray();
-        }
 
-        // Chart Data: Pie Chart - Most Acquired Skills
-        if ($user->role->slug === 'super_admin') {
-            $topSkills = OjtInfomation::select('skills_specialization', DB::raw('count(*) as skill_count'))
-                ->whereNotNull('skills_specialization')
-                ->where('skills_specialization', '!=', '')
-                ->groupBy('skills_specialization')
-                ->orderBy('skill_count', 'desc')
-                ->limit(5)
-                ->get();
-        } else {
-            $supervisorName = $user->name;
-            $topSkills = OjtInfomation::where('company_institution', $supervisorName)
-                ->select('skills_specialization', DB::raw('count(*) as skill_count'))
-                ->whereNotNull('skills_specialization')
-                ->where('skills_specialization', '!=', '')
-                ->groupBy('skills_specialization')
-                ->orderBy('skill_count', 'desc')
-                ->limit(5)
-                ->get();
-        }
-
-        // Single query for weekly attendance — replaces 7 separate queries
-        $weekStart = Carbon::now()->subDays(6)->startOfDay();
-        $weeklyAttendance = [];
-        for ($i = 6; $i >= 0; $i--) {
-            $weeklyAttendance[Carbon::now()->subDays($i)->format('Y-m-d')] = 0;
-        }
-
-        if ($user->role->slug === 'super_admin') {
-            $weeklyRows = DailyTimeRecord::selectRaw("DATE(date) as day, COUNT(*) as cnt")
+            $weeklyRows = DB::table('daily_time_records')
+                ->when(!$isSuperAdmin, fn($q) => $q->whereIn('student_id', $studentIds))
+                ->selectRaw("DATE(date) as day, COUNT(*) as cnt")
                 ->whereBetween('date', [$weekStart, Carbon::now()->endOfDay()])
                 ->whereIn('daily_status', ['Present', 'Late'])
                 ->groupByRaw('DATE(date)')
                 ->pluck('cnt', 'day');
-        } else {
-            $supervisorName = $user->name;
-            $weeklyRows = DailyTimeRecord::selectRaw("DATE(date) as day, COUNT(*) as cnt")
-                ->whereBetween('date', [$weekStart, Carbon::now()->endOfDay()])
-                ->whereIn('daily_status', ['Present', 'Late'])
-                ->whereHas('ojtInformation', function ($query) use ($supervisorName) {
-                    $query->where('company_institution', $supervisorName);
-                })
-                ->groupByRaw('DATE(date)')
-                ->pluck('cnt', 'day');
-        }
 
-        foreach ($weeklyRows as $day => $cnt) {
-            $weeklyAttendance[$day] = (int) $cnt;
-        }
+            foreach ($weeklyRows as $day => $cnt) {
+                $weeklyBase[$day] = (int) $cnt;
+            }
+
+            return compact('ojtAgg', 'taskAgg', 'evaluationStats', 'studentsByStatus', 'topSkills', 'weeklyBase', 'studentIds');
+        });
+
+        // Recent attendance + pending approvals always fresh (real-time data)
+        $recentAttendance = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->when(!$isSuperAdmin, fn($q) => $q->whereIn('student_id', $dashData['studentIds']))
+            ->orderBy('date', 'desc')
+            ->limit(10)
+            ->get();
+
+        $pendingApprovals = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->when(!$isSuperAdmin, fn($q) => $q->whereIn('student_id', $dashData['studentIds']))
+            ->where('date', '>=', now()->subDays(7))
+            ->where('supervisor_approved', false)
+            ->orderBy('date', 'desc')
+            ->get();
+
+        // Assigned students list for sidebar/table (lightweight: only needed columns)
+        $assignedStudents = OjtInfomation::with(['schoolInformation.personalInformation'])
+            ->when(!$isSuperAdmin, fn($q) => $q->where('company_institution', $supervisorName))
+            ->get();
+
+        $ojtAgg = $dashData['ojtAgg'];
 
         return view('supervisor.dashboard', [
             'metrics' => [
-                'total_assigned' => $totalAssigned,
-                'active_students' => $activeStudents,
-                'completed_students' => $completedStudents,
+                'total_assigned'    => (int) ($ojtAgg->total_assigned ?? 0),
+                'active_students'   => (int) ($ojtAgg->active_students ?? 0),
+                'completed_students'=> (int) ($ojtAgg->completed_students ?? 0),
                 'pending_approvals' => $pendingApprovals->count(),
             ],
-            'assignedStudents' => $assignedStudents,
-            'recentAttendance' => $recentAttendance,
-            'pendingApprovals' => $pendingApprovals,
-            'taskStats' => $taskStats,
-            'evaluationStats' => $evaluationStats,
-            'studentsByStatus' => $studentsByStatus,
-            'topSkills' => $topSkills,
-            'weeklyAttendance' => $weeklyAttendance,
+            'assignedStudents'  => $assignedStudents,
+            'recentAttendance'  => $recentAttendance,
+            'pendingApprovals'  => $pendingApprovals,
+            'taskStats'         => [
+                'pending'     => (int) ($dashData['taskAgg']->pending ?? 0),
+                'in_progress' => (int) ($dashData['taskAgg']->in_progress ?? 0),
+                'completed'   => (int) ($dashData['taskAgg']->completed ?? 0),
+                'overdue'     => (int) ($dashData['taskAgg']->overdue ?? 0),
+            ],
+            'evaluationStats'  => $dashData['evaluationStats'],
+            'studentsByStatus' => $dashData['studentsByStatus'],
+            'topSkills'        => $dashData['topSkills'],
+            'weeklyAttendance' => $dashData['weeklyBase'],
         ]);
     }
 

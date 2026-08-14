@@ -18,6 +18,28 @@
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('css/animations.css') }}">
+
+    <!-- NProgress — page load progress bar -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nprogress/0.2.0/nprogress.min.js"></script>
+    <script>
+        NProgress.configure({ showSpinner: false, speed: 300, minimum: 0.1 });
+        // Start bar immediately when any link/form navigates away
+        document.addEventListener('DOMContentLoaded', function () {
+            document.addEventListener('click', function (e) {
+                const a = e.target.closest('a[href]');
+                if (a && !a.target && !a.href.startsWith('#') && !a.href.startsWith('javascript')
+                    && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+                    NProgress.start();
+                }
+            });
+            document.addEventListener('submit', function () { NProgress.start(); });
+            // Stop on full page load (back/forward cache)
+            window.addEventListener('pageshow', function () { NProgress.done(); });
+        });
+        // Stop when page is done
+        window.addEventListener('load', function () { NProgress.done(); });
+    </script>
     @stack('styles')
 </head>
 

@@ -31,20 +31,18 @@ class WelcomeController extends Controller
         // Count students from personal information
         $totalStudents = PersonalInformation::count();
         
-        // Count active OJT internships
-        $activeInternships = OjtInfomation::where('ojt_status', 'Ongoing')->count();
-        
-        // Count completed OJT internships
-        $completedInternships = OjtInfomation::where('ojt_status', 'Completed')->count();
-        
-        // Count total OJT internships
-        $totalInternships = OjtInfomation::count();
-        
-        // Calculate completion rate
+        // Count OJT internships by status in one query
+        $ojtCounts = OjtInfomation::selectRaw("
+            COUNT(*) as total,
+            SUM(CASE WHEN ojt_status = 'Ongoing' THEN 1 ELSE 0 END) as ongoing,
+            SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed
+        ")->first();
+
+        $activeInternships = (int) $ojtCounts->ongoing;
+        $completedInternships = (int) $ojtCounts->completed;
+        $totalInternships = (int) $ojtCounts->total;
         $completionRate = $totalInternships > 0 ? round(($completedInternships / $totalInternships) * 100, 1) : 0;
-        
-        // Count active interns (students with ongoing OJT)
-        $activeInterns = OjtInfomation::where('ojt_status', 'Ongoing')->count();
+        $activeInterns = $activeInternships;
         
         // Get average internship duration (in weeks)
         $avgDuration = $this->getAverageInternshipDuration();
@@ -98,35 +96,15 @@ class WelcomeController extends Controller
 
     private function getAverageInternshipDuration()
     {
-        $ojtRecords = OjtInfomation::whereNotNull('ojt_start_date')
+        $result = OjtInfomation::whereNotNull('ojt_start_date')
             ->whereNotNull('ojt_end_date')
-            ->get();
-        
-        if ($ojtRecords->isEmpty()) {
+            ->selectRaw('AVG(ojt_end_date::date - ojt_start_date::date) as avg_days')
+            ->value('avg_days');
+
+        if ($result === null) {
             return 12; // Default 12 weeks
         }
-        
-        $totalDays = 0;
-        $count = 0;
-        
-        foreach ($ojtRecords as $ojt) {
-            try {
-                $start = new \DateTime($ojt->ojt_start_date);
-                $end = new \DateTime($ojt->ojt_end_date);
-                $diff = $start->diff($end);
-                $totalDays += $diff->days;
-                $count++;
-            } catch (\Exception $e) {
-                // Skip invalid dates
-                continue;
-            }
-        }
-        
-        if ($count > 0) {
-            $avgDays = $totalDays / $count;
-            return round($avgDays / 7, 1); // Convert to weeks
-        }
-        
-        return 12; // Default 12 weeks
+
+        return round($result / 7, 1); // Convert days to weeks
     }
 }

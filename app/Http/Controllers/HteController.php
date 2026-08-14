@@ -90,207 +90,161 @@ class HteController extends Controller
     public function dashboard()
     {
         $currentUser = auth()->user();
-        
-        // Base metrics - HTE Admin sees only their assigned students
-        if ($currentUser->isHteAdmin()) {
-            // Get coordinator assigned to this HTE admin
-            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
-            $coordinatorName = $coordinator ? $coordinator->name : null;
-            
-            // Count students assigned to this HTE admin by hte_admin_fname
-            $studentQuery = DB::table('ojt_infomation as oi')
-                ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-                ->whereNull('oi.deleted_at')
-                ->whereNull('pi.deleted_at')
-                ->where('oi.hte_admin_fname', $currentUser->name);
-            
-            $totalStudents = $studentQuery->distinct('pi.student_id')->count('pi.student_id');
-            
-            $metrics = [
-                'total_users' => User::where('created_by_hte_admin_id', $currentUser->id)->count(),
-                'total_students' => $totalStudents,
-                'active_ojts' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->where('ojt_status', 'Ongoing')
-                    ->where('hte_admin_fname', $currentUser->name)
-                    ->count(),
-                'total_supervisors' => User::where('created_by_hte_admin_id', $currentUser->id)
-                    ->whereHas('role', function($q) {
-                        $q->where('slug', 'supervisor');
-                    })->count(),
-                'total_coordinators' => $coordinator ? 1 : 0,
-                'pending_requests' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->where('ojt_status', 'Pending')
-                    ->where('hte_admin_fname', $currentUser->name)
-                    ->count(),
-            ];
-        } else {
-            // Super Admin sees everything
-            $metrics = [
-                'total_users' => User::count(),
-                'total_students' => PersonalInformation::count(),
-                'active_ojts' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Ongoing')->count(),
-                'total_supervisors' => User::whereHas('role', function($q) {
-                    $q->where('slug', 'supervisor');
-                })->count(),
-                'total_coordinators' => User::whereHas('role', function($q) {
-                    $q->where('slug', 'coordinator');
-                })->count(),
-                'pending_requests' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Pending')->count(),
-            ];
-        }
+        $isHte = $currentUser->isHteAdmin();
+        $hteName = $currentUser->name;
 
-        // Task statistics - HTE Admin sees only tasks for their students
-        if ($currentUser->isHteAdmin()) {
-            // Get coordinator assigned to this HTE admin
-            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
-            $coordinatorName = $coordinator ? $coordinator->name : null;
-            
-            // Get student IDs assigned to this HTE admin
-            $studentIds = DB::table('ojt_infomation')
-                ->whereNull('deleted_at')
-                ->where('hte_admin_fname', $currentUser->name)
-                ->pluck('student_id');
-            
+        $cacheKey = 'hte_dashboard_' . $currentUser->id;
+
+        [$metrics, $taskStats, $evaluationStats, $analytics] = \Illuminate\Support\Facades\Cache::remember($cacheKey, 300, function () use ($currentUser, $isHte, $hteName) {
+
+            if ($isHte) {
+                // Single aggregate for OJT metrics
+                $ojtAgg = DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')
+                    ->where('hte_admin_fname', $hteName)
+                    ->selectRaw("
+                        COUNT(DISTINCT student_id) as total_students,
+                        SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as active_ojts,
+                        SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending_requests,
+                        SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed
+                    ")->first();
+
+                // Users created by this HTE admin — single batched query
+                $userAgg = DB::table('users')
+                    ->join('roles', 'users.role_id', '=', 'roles.id')
+                    ->where('users.created_by_hte_admin_id', $currentUser->id)
+                    ->selectRaw("
+                        COUNT(*) as total_users,
+                        SUM(CASE WHEN roles.slug = 'supervisor' THEN 1 ELSE 0 END) as total_supervisors
+                    ")->first();
+
+                $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
+
+                $metrics = [
+                    'total_users'        => (int) ($userAgg->total_users ?? 0),
+                    'total_students'     => (int) ($ojtAgg->total_students ?? 0),
+                    'active_ojts'        => (int) ($ojtAgg->active_ojts ?? 0),
+                    'total_supervisors'  => (int) ($userAgg->total_supervisors ?? 0),
+                    'total_coordinators' => $coordinator ? 1 : 0,
+                    'pending_requests'   => (int) ($ojtAgg->pending_requests ?? 0),
+                ];
+
+                // Task stats — 1 aggregate
+                $studentIds = DB::table('ojt_infomation')
+                    ->whereNull('deleted_at')->where('hte_admin_fname', $hteName)->pluck('student_id');
+
+                $taskAgg = DB::table('tasks')->whereIn('student_id', $studentIds)
+                    ->selectRaw("
+                        SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
+                        SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
+                        SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
+                        SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                    ")->first();
+
+                $evaluationStats = [
+                    'pending'        => (int) ($ojtAgg->pending_requests ?? 0),
+                    'ongoing'        => (int) ($ojtAgg->active_ojts ?? 0),
+                    'completed'      => (int) ($ojtAgg->completed ?? 0),
+                    'total_students' => (int) ($ojtAgg->total_students ?? 0),
+                ];
+
+                $analytics = [
+                    'monthly_registrations' => DB::table('personal_information')
+                        ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
+                        ->whereYear('created_at', date('Y'))
+                        ->whereIn('student_id', $studentIds)
+                        ->groupByRaw('EXTRACT(MONTH FROM created_at)')->get(),
+                    'department_distribution' => DB::table('school_information as si')
+                        ->join('personal_information as pi', 'si.per_id', '=', 'pi.per_id')
+                        ->selectRaw('si.department, COUNT(*) as count')
+                        ->whereIn('pi.student_id', $studentIds)
+                        ->groupBy('si.department')->get(),
+                    'ojt_status_distribution' => DB::table('ojt_infomation')
+                        ->whereNull('deleted_at')->where('hte_admin_fname', $hteName)
+                        ->selectRaw('ojt_status, COUNT(*) as count')
+                        ->groupBy('ojt_status')->get(),
+                ];
+
+            } else {
+                // Super Admin: batched aggregates
+                $ojtAgg = DB::table('ojt_infomation')->whereNull('deleted_at')
+                    ->selectRaw("
+                        SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as active_ojts,
+                        SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending_requests,
+                        SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed
+                    ")->first();
+
+                $roleAgg = DB::table('users')->join('roles', 'users.role_id', '=', 'roles.id')
+                    ->selectRaw("
+                        COUNT(*) as total_users,
+                        SUM(CASE WHEN roles.slug = 'supervisor'  THEN 1 ELSE 0 END) as supervisors,
+                        SUM(CASE WHEN roles.slug = 'coordinator' THEN 1 ELSE 0 END) as coordinators
+                    ")->first();
+
+                $totalStudents = PersonalInformation::count();
+
+                $metrics = [
+                    'total_users'        => (int) ($roleAgg->total_users ?? 0),
+                    'total_students'     => $totalStudents,
+                    'active_ojts'        => (int) ($ojtAgg->active_ojts ?? 0),
+                    'total_supervisors'  => (int) ($roleAgg->supervisors ?? 0),
+                    'total_coordinators' => (int) ($roleAgg->coordinators ?? 0),
+                    'pending_requests'   => (int) ($ojtAgg->pending_requests ?? 0),
+                ];
+
+                $taskAgg = DB::table('tasks')->selectRaw("
+                    SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
+                    SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
+                    SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                ")->first();
+
+                $evaluationStats = [
+                    'pending'        => (int) ($ojtAgg->pending_requests ?? 0),
+                    'ongoing'        => (int) ($ojtAgg->active_ojts ?? 0),
+                    'completed'      => (int) ($ojtAgg->completed ?? 0),
+                    'total_students' => $totalStudents,
+                ];
+
+                $analytics = [
+                    'monthly_registrations' => DB::table('personal_information')
+                        ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
+                        ->whereYear('created_at', date('Y'))
+                        ->groupByRaw('EXTRACT(MONTH FROM created_at)')->get(),
+                    'department_distribution' => DB::table('school_information')
+                        ->selectRaw('department, COUNT(*) as count')->groupBy('department')->get(),
+                    'ojt_status_distribution' => DB::table('ojt_infomation')->whereNull('deleted_at')
+                        ->selectRaw('ojt_status, COUNT(*) as count')->groupBy('ojt_status')->get(),
+                ];
+            }
+
             $taskStats = [
-                'pending' => Task::where('status', 'Assigned')
-                    ->whereIn('student_id', $studentIds)->count(),
-                'in_progress' => Task::where('status', 'In Progress')
-                    ->whereIn('student_id', $studentIds)->count(),
-                'completed' => Task::where('status', 'Completed')
-                    ->whereIn('student_id', $studentIds)->count(),
-                'overdue' => Task::where('status', 'Assigned')
-                    ->where('deadline', '<', now())
-                    ->whereIn('student_id', $studentIds)->count(),
+                'pending'     => (int) ($taskAgg->pending ?? 0),
+                'in_progress' => (int) ($taskAgg->in_progress ?? 0),
+                'completed'   => (int) ($taskAgg->completed ?? 0),
+                'overdue'     => (int) ($taskAgg->overdue ?? 0),
             ];
-        } else {
-            $taskStats = [
-                'pending' => Task::where('status', 'Assigned')->count(),
-                'in_progress' => Task::where('status', 'In Progress')->count(),
-                'completed' => Task::where('status', 'Completed')->count(),
-                'overdue' => Task::where('status', 'Assigned')
-                    ->where('deadline', '<', now())
-                    ->count(),
-            ];
-        }
 
-        // Evaluation statistics - HTE Admin sees only their assigned students
-        if ($currentUser->isHteAdmin()) {
-            // Get coordinator assigned to this HTE admin
-            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
-            $coordinatorName = $coordinator ? $coordinator->name : null;
-            
-            $evaluationStats = [
-                'pending' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->where('ojt_status', 'Pending')
-                    ->where('hte_admin_fname', $currentUser->name)
-                    ->count(),
-                'ongoing' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->where('ojt_status', 'Ongoing')
-                    ->where('hte_admin_fname', $currentUser->name)
-                    ->count(),
-                'completed' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->where('ojt_status', 'Completed')
-                    ->where('hte_admin_fname', $currentUser->name)
-                    ->count(),
-                'total_students' => $totalStudents,
-            ];
-        } else {
-            $evaluationStats = [
-                'pending' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Pending')->count(),
-                'ongoing' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Ongoing')->count(),
-                'completed' => DB::table('ojt_infomation')->whereNull('deleted_at')->where('ojt_status', 'Completed')->count(),
-                'total_students' => PersonalInformation::count(),
-            ];
-        }
+            return [$metrics, $taskStats, $evaluationStats, $analytics];
+        });
 
-        // Recent activities - HTE Admin sees only their assigned students
-        if ($currentUser->isHteAdmin()) {
-            // Get coordinator assigned to this HTE admin
-            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
-            $coordinatorName = $coordinator ? $coordinator->name : null;
-            
+        // Recent activities — always fresh
+        if ($isHte) {
             $recentUsers = User::where('created_by_hte_admin_id', $currentUser->id)
                 ->with('role')->latest()->limit(5)->get();
             $recentOjts = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-                ->where('oi.hte_admin_fname', $currentUser->name)
-                ->whereNull('oi.deleted_at')
-                ->whereNull('pi.deleted_at')
+                ->where('oi.hte_admin_fname', $hteName)
+                ->whereNull('oi.deleted_at')->whereNull('pi.deleted_at')
                 ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
-                ->latest('oi.created_at')
-                ->limit(5)
-                ->get();
+                ->latest('oi.created_at')->limit(5)->get();
         } else {
             $recentUsers = User::with('role')->latest()->limit(5)->get();
             $recentOjts = DB::table('ojt_infomation as oi')
                 ->join('personal_information as pi', 'oi.student_id', '=', 'pi.student_id')
-                ->whereNull('oi.deleted_at')
-                ->whereNull('pi.deleted_at')
+                ->whereNull('oi.deleted_at')->whereNull('pi.deleted_at')
                 ->select('oi.*', 'pi.fname', 'pi.lname', 'pi.student_id', 'pi.per_id')
-                ->latest('oi.created_at')
-                ->limit(5)
-                ->get();
-        }
-
-        // Analytics data for charts - HTE Admin sees only their assigned students
-        if ($currentUser->isHteAdmin()) {
-            // Get coordinator assigned to this HTE admin
-            $coordinator = $currentUser->coordinator_id ? User::find($currentUser->coordinator_id) : null;
-            $coordinatorName = $coordinator ? $coordinator->name : null;
-            
-            // Get student IDs for this HTE admin
-            $studentIds = DB::table('ojt_infomation')
-                ->whereNull('deleted_at')
-                ->where(function($q) use ($currentUser, $coordinatorName) {
-                    $q->where('hte_admin_fname', $currentUser->name);
-                    if ($coordinatorName) {
-                        $q->orWhere('coordinator_fname', $coordinatorName);
-                    }
-                })
-                ->pluck('student_id');
-            
-            $analytics = [
-                'monthly_registrations' => DB::table('personal_information')
-                    ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
-                    ->whereYear('created_at', date('Y'))
-                    ->whereIn('student_id', $studentIds)
-                    ->groupByRaw('EXTRACT(MONTH FROM created_at)')
-                    ->get(),
-                'department_distribution' => DB::table('school_information as si')
-                    ->join('personal_information as pi', 'si.per_id', '=', 'pi.per_id')
-                    ->selectRaw('si.department, COUNT(*) as count')
-                    ->whereIn('pi.student_id', $studentIds)
-                    ->groupBy('si.department')
-                    ->get(),
-                'ojt_status_distribution' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->selectRaw('ojt_status, COUNT(*) as count')
-                    ->where('hte_admin_fname', $currentUser->name)
-                    ->groupBy('ojt_status')
-                    ->get(),
-            ];
-        } else {
-            $analytics = [
-                'monthly_registrations' => DB::table('personal_information')
-                    ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
-                    ->whereYear('created_at', date('Y'))
-                    ->groupByRaw('EXTRACT(MONTH FROM created_at)')
-                    ->get(),
-                'department_distribution' => DB::table('school_information')
-                    ->selectRaw('department, COUNT(*) as count')
-                    ->groupBy('department')
-                    ->get(),
-                'ojt_status_distribution' => DB::table('ojt_infomation')
-                    ->whereNull('deleted_at')
-                    ->selectRaw('ojt_status, COUNT(*) as count')
-                    ->groupBy('ojt_status')
-                    ->get(),
-            ];
+                ->latest('oi.created_at')->limit(5)->get();
         }
 
         return view('hte.dashboard', compact('metrics', 'recentUsers', 'recentOjts', 'analytics', 'taskStats', 'evaluationStats'));

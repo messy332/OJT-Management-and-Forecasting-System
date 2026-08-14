@@ -75,30 +75,37 @@ class CoordinatorController extends Controller
         $user = Auth::user();
         $coordinatorName = $user->name;
 
-        // Single query for all OJT status counts for this coordinator
-        $ojtCounts = DB::table('ojt_infomation')
-            ->where('coordinator_fname', $coordinatorName)
-            ->selectRaw("
-                COUNT(*) as total,
-                SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ongoing,
-                SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending,
-                SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed,
-                COUNT(DISTINCT CASE
-                    WHEN company_institution IS NOT NULL
-                     AND company_institution != ''
-                     AND company_institution != 'To be assigned by HTE'
-                    THEN company_institution END) as active_supervisors
-            ")
-            ->first();
+        // Cache dashboard metrics for 5 minutes per coordinator
+        $metrics = \Illuminate\Support\Facades\Cache::remember(
+            'coordinator_metrics_' . md5($coordinatorName),
+            300,
+            function () use ($coordinatorName) {
+                // Single query for all OJT status counts for this coordinator
+                $ojtCounts = DB::table('ojt_infomation')
+                    ->where('coordinator_fname', $coordinatorName)
+                    ->selectRaw("
+                        COUNT(*) as total,
+                        SUM(CASE WHEN ojt_status = 'Ongoing'   THEN 1 ELSE 0 END) as ongoing,
+                        SUM(CASE WHEN ojt_status = 'Pending'   THEN 1 ELSE 0 END) as pending,
+                        SUM(CASE WHEN ojt_status = 'Completed' THEN 1 ELSE 0 END) as completed,
+                        COUNT(DISTINCT CASE
+                            WHEN company_institution IS NOT NULL
+                             AND company_institution != ''
+                             AND company_institution != 'To be assigned by HTE'
+                            THEN company_institution END) as active_supervisors
+                    ")
+                    ->first();
 
-        $metrics = [
-            'total_students'     => (int) ($ojtCounts->total ?? 0),
-            'ongoing_students'   => (int) ($ojtCounts->ongoing ?? 0),
-            'pending_students'   => (int) ($ojtCounts->pending ?? 0),
-            'completed_students' => (int) ($ojtCounts->completed ?? 0),
-            'active_supervisors' => (int) ($ojtCounts->active_supervisors ?? 0),
-            'partner_companies'  => Office::where('status', 'active')->count(),
-        ];
+                return [
+                    'total_students'     => (int) ($ojtCounts->total ?? 0),
+                    'ongoing_students'   => (int) ($ojtCounts->ongoing ?? 0),
+                    'pending_students'   => (int) ($ojtCounts->pending ?? 0),
+                    'completed_students' => (int) ($ojtCounts->completed ?? 0),
+                    'active_supervisors' => (int) ($ojtCounts->active_supervisors ?? 0),
+                    'partner_companies'  => Office::where('status', 'active')->count(),
+                ];
+            }
+        );
 
         // Recent activities - Students recently assigned/distributed
         $recentStudents = OjtInfomation::where('coordinator_fname', $coordinatorName)
@@ -135,26 +142,24 @@ class CoordinatorController extends Controller
             ->filter()
             ->unique();
         
-        // Only query tasks if there are students
-        if ($studentIds->isNotEmpty() && $studentIds->count() > 0) {
+        // Only query tasks if there are students — single aggregate query
+        if ($studentIds->isNotEmpty()) {
+            $taskRow = DB::table('tasks')
+                ->whereIn('student_id', $studentIds)
+                ->whereNotNull('student_id')
+                ->selectRaw("
+                    SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
+                    SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
+                    SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                ")
+                ->first();
+
             $taskStats = [
-                'pending' => Task::whereIn('student_id', $studentIds)
-                    ->whereNotNull('student_id')
-                    ->where('status', 'Assigned')
-                    ->count(),
-                'in_progress' => Task::whereIn('student_id', $studentIds)
-                    ->whereNotNull('student_id')
-                    ->where('status', 'In Progress')
-                    ->count(),
-                'completed' => Task::whereIn('student_id', $studentIds)
-                    ->whereNotNull('student_id')
-                    ->where('status', 'Completed')
-                    ->count(),
-                'overdue' => Task::whereIn('student_id', $studentIds)
-                    ->whereNotNull('student_id')
-                    ->where('status', 'Assigned')
-                    ->where('deadline', '<', now())
-                    ->count(),
+                'pending'     => (int) ($taskRow->pending ?? 0),
+                'in_progress' => (int) ($taskRow->in_progress ?? 0),
+                'completed'   => (int) ($taskRow->completed ?? 0),
+                'overdue'     => (int) ($taskRow->overdue ?? 0),
             ];
         } else {
             $taskStats = [
@@ -167,9 +172,9 @@ class CoordinatorController extends Controller
 
         // Reuse already-fetched OJT counts
         $evaluationStats = [
-            'pending'        => (int) ($ojtCounts->pending ?? 0),
-            'ongoing'        => (int) ($ojtCounts->ongoing ?? 0),
-            'completed'      => (int) ($ojtCounts->completed ?? 0),
+            'pending'        => $metrics['pending_students'],
+            'ongoing'        => $metrics['ongoing_students'],
+            'completed'      => $metrics['completed_students'],
             'total_students' => $metrics['total_students'],
         ];
 
@@ -423,92 +428,76 @@ class CoordinatorController extends Controller
     }
 
     /**
-     * Get attendance summary for coordinator's students
+     * Get attendance summary for coordinator's students — 2 queries total.
      */
     private function getAttendanceSummary($coordinatorName)
     {
         $studentIds = $this->getCoordinatorStudentsQuery($coordinatorName)->pluck('student_id');
-        
-        $today = Carbon::today();
-        $thisWeek = Carbon::now()->startOfWeek();
-        
+
+        if ($studentIds->isEmpty()) {
+            return ['today_present' => 0, 'today_total' => 0, 'week_attendance_rate' => 0];
+        }
+
+        $today     = Carbon::today();
+        $weekStart = Carbon::now()->startOfWeek();
+        $weekEnd   = Carbon::now()->endOfWeek();
+
+        // Single query covers today stats + week stats
+        $agg = DB::table('daily_time_records')
+            ->whereIn('student_id', $studentIds)
+            ->where(function ($q) use ($today, $weekStart, $weekEnd) {
+                $q->whereDate('date', $today)
+                  ->orWhereBetween('date', [$weekStart, $weekEnd]);
+            })
+            ->selectRaw("
+                SUM(CASE WHEN date::date = ? AND daily_status = 'Present' THEN 1 ELSE 0 END) as today_present,
+                SUM(CASE WHEN date::date = ?                               THEN 1 ELSE 0 END) as today_total,
+                SUM(CASE WHEN date BETWEEN ? AND ?                         THEN 1 ELSE 0 END) as week_total,
+                SUM(CASE WHEN date BETWEEN ? AND ? AND daily_status IN ('Present','Late') THEN 1 ELSE 0 END) as week_present
+            ", [$today, $today, $weekStart, $weekEnd, $weekStart, $weekEnd])
+            ->first();
+
+        $weekRate = ($agg->week_total > 0)
+            ? round(($agg->week_present / $agg->week_total) * 100, 1)
+            : 0;
+
         return [
-            'today_present' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                ->whereDate('date', $today)
-                ->where('daily_status', 'Present')
-                ->count(),
-            'today_total' => DailyTimeRecord::whereIn('student_id', $studentIds)
-                ->whereDate('date', $today)
-                ->count(),
-            'week_attendance_rate' => $this->calculateWeeklyAttendanceRate($studentIds, $thisWeek),
+            'today_present'       => (int) ($agg->today_present ?? 0),
+            'today_total'         => (int) ($agg->today_total ?? 0),
+            'week_attendance_rate' => $weekRate,
         ];
     }
 
     /**
-     * Calculate weekly attendance rate
-     */
-    private function calculateWeeklyAttendanceRate($studentIds, $weekStart)
-    {
-        $weekEnd = $weekStart->copy()->endOfWeek();
-        
-        $totalRecords = DailyTimeRecord::whereIn('student_id', $studentIds)
-            ->whereBetween('date', [$weekStart, $weekEnd])
-            ->count();
-            
-        $presentRecords = DailyTimeRecord::whereIn('student_id', $studentIds)
-            ->whereBetween('date', [$weekStart, $weekEnd])
-            ->whereIn('daily_status', ['Present', 'Late'])
-            ->count();
-            
-        return $totalRecords > 0 ? round(($presentRecords / $totalRecords) * 100, 1) : 0;
-    }
-
-    /**
-     * Get skills statistics from student profiles
+     * Get skills statistics from student profiles — only pulls the one column needed.
      */
     private function getSkillsStatistics($coordinatorName)
     {
-        // Get all OJT records for coordinator's students with skills
-        $ojtRecords = OjtInfomation::where('coordinator_fname', $coordinatorName)
+        $skills = DB::table('ojt_infomation')
+            ->where('coordinator_fname', $coordinatorName)
             ->whereNotNull('skills_specialization')
             ->where('skills_specialization', '!=', '')
-            ->get();
-        
-        if ($ojtRecords->isEmpty()) {
+            ->pluck('skills_specialization');
+
+        if ($skills->isEmpty()) {
             return [];
         }
-        
-        // Count frequency of each skill
+
         $skillCounts = [];
-        $totalStudents = $ojtRecords->count();
-        
-        foreach ($ojtRecords as $ojt) {
-            // Split skills by common delimiters (comma, semicolon, pipe, newline)
-            $skills = preg_split('/[,;\|\n]+/', $ojt->skills_specialization);
-            
-            foreach ($skills as $skill) {
+        foreach ($skills as $raw) {
+            foreach (preg_split('/[,;\|\n]+/', $raw) as $skill) {
                 $skill = trim($skill);
-                if (!empty($skill)) {
-                    // Normalize skill name (capitalize first letter of each word)
-                    $skill = ucwords(strtolower($skill));
-                    
-                    if (!isset($skillCounts[$skill])) {
-                        $skillCounts[$skill] = 0;
-                    }
-                    $skillCounts[$skill]++;
+                if ($skill !== '') {
+                    $skillCounts[ucwords(strtolower($skill))] = ($skillCounts[ucwords(strtolower($skill))] ?? 0) + 1;
                 }
             }
         }
-        
-        // Sort by count (highest first)
+
         arsort($skillCounts);
-        
-        // Take top 10 skills
-        $topSkills = array_slice($skillCounts, 0, 10, true);
-        
+
         return [
-            'skills' => $topSkills,
-            'total_students' => $totalStudents
+            'skills'         => array_slice($skillCounts, 0, 10, true),
+            'total_students' => $skills->count(),
         ];
     }
 
