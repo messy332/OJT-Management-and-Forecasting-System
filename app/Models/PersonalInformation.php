@@ -30,12 +30,16 @@ class PersonalInformation extends Model
         'contact_number',
         'email',
         'username',
-        'password',
         'person_contact',
         'person_contact_number',
         'created_at',
         'updated_at',
     ];
+
+    /**
+     * Attributes that should never be exposed in serialization.
+     */
+    protected $hidden = ['password'];
 
     public function schoolInformation()
     {

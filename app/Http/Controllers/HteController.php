@@ -976,7 +976,16 @@ class HteController extends Controller
             'supervisor_name.regex' => 'Supervisor name must start with a capital letter and contain only letters, spaces, periods, and hyphens. Numbers and special characters are not allowed.'
         ]);
 
-        $office->update($request->all());
+        $office->update([
+            'name'            => $request->name,
+            'address'         => $request->address,
+            'contact_number'  => $request->contact_number,
+            'email'           => $request->email,
+            'supervisor_name' => $request->supervisor_name,
+            'status'          => $request->status,
+            'description'     => $request->description,
+            'capacity'        => $request->capacity,
+        ]);
 
         if ($request->expectsJson()) {
             return response()->json([

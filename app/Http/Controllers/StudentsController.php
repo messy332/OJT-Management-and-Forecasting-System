@@ -418,7 +418,17 @@ class StudentsController extends Controller
 
     public function attendanceByStudent($perId)
     {
-        $personal = PersonalInformation::findOrFail($perId);
+        $user = auth()->user();
+
+        // Students can only view their own attendance
+        if ($user->isOjtStudent()) {
+            $personal = PersonalInformation::where('per_id', $perId)
+                ->where('email', $user->email)
+                ->firstOrFail();
+        } else {
+            $personal = PersonalInformation::findOrFail($perId);
+        }
+
         $records = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
             ->whereHas('ojtInformation.schoolInformation', function ($q) use ($perId) {
                 $q->where('per_id', $perId);
@@ -430,7 +440,18 @@ class StudentsController extends Controller
 
     public function storeAttendance(Request $request, $perId)
     {
-        $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
+        $user = auth()->user();
+
+        // Students can only submit their own attendance
+        if ($user->isOjtStudent()) {
+            $personal = PersonalInformation::with('schoolInformation.ojtInfomation')
+                ->where('per_id', $perId)
+                ->where('email', $user->email)
+                ->firstOrFail();
+        } else {
+            $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
+        }
+
         $school = $personal->schoolInformation;
         if (!$school) {
             return back()->withErrors(['school' => 'No school information found for this student.']);

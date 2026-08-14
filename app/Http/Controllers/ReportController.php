@@ -42,14 +42,43 @@ class ReportController extends Controller
         return compact('student','ojt');
     }
 
+    /**
+     * Authorize: students can only see their own report; staff roles see all.
+     */
+    private function authorizeReportAccess(int $perId): void
+    {
+        $user = auth()->user();
+
+        // Staff roles (admin, hte_admin, coordinator, supervisor) can access any student
+        if ($user->isSuperAdmin() || $user->isHteAdmin() || $user->isCoordinator() || $user->isSupervisor()) {
+            return;
+        }
+
+        // OJT student must own the record
+        if ($user->isOjtStudent()) {
+            $personal = \App\Models\PersonalInformation::where('per_id', $perId)
+                ->where('email', $user->email)
+                ->first();
+
+            if (!$personal) {
+                abort(403, 'You are not authorized to view this report.');
+            }
+            return;
+        }
+
+        abort(403);
+    }
+
     public function profile(int $perId)
     {
+        $this->authorizeReportAccess($perId);
         $bundle = $this->loadStudentBundle($perId);
         return view('reports.profile', $bundle);
     }
 
     public function ojt(int $perId, Request $request)
     {
+        $this->authorizeReportAccess($perId);
         $bundle = $this->loadStudentBundle($perId);
         $ojt = $bundle['ojt'];
         $student = $bundle['student'];
@@ -106,6 +135,7 @@ class ReportController extends Controller
 
     public function overview(int $perId)
     {
+        $this->authorizeReportAccess($perId);
         $bundle = $this->loadStudentBundle($perId);
         $student = $bundle['student'];
         $ojt = $bundle['ojt'];
