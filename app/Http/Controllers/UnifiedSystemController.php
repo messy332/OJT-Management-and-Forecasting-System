@@ -3,15 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User;
 use App\Models\PersonalInformation;
-use App\Models\SchoolInformation;
 use App\Models\OjtInfomation;
 use App\Models\DailyTimeRecord;
 use App\Models\Task;
-use Carbon\Carbon;
 
 class UnifiedSystemController extends Controller
 {
@@ -91,7 +88,7 @@ class UnifiedSystemController extends Controller
      */
     private function getSupervisorData($supervisorName)
     {
-        $studentIds = OjtInfomation::where('supervisor_fname', $supervisorName)->pluck('student_id');
+        $studentIds = OjtInfomation::where('company_institution', $supervisorName)->pluck('student_id');
 
         return [
             'role_access' => 'supervisor',
@@ -162,15 +159,19 @@ class UnifiedSystemController extends Controller
                 break;
             case 'supervisor':
                 // Supervisor sees their assigned students
-                $query->where('supervisor_fname', $user->name);
+                $query->where('company_institution', $user->name);
                 break;
             case 'student':
                 // Student sees only themselves
                 $personalInfo = PersonalInformation::where('email', $user->email)->first();
                 if ($personalInfo) {
                     $query->where('student_id', $personalInfo->student_id);
+                } else {
+                    $query->whereRaw('1 = 0');
                 }
                 break;
+            default:
+                $query->whereRaw('1 = 0');
         }
 
         // Apply filters
@@ -241,7 +242,7 @@ class UnifiedSystemController extends Controller
                 break;
             case 'supervisor':
                 // Supervisor sees attendance of their students
-                $studentIds = OjtInfomation::where('supervisor_fname', $user->name)->pluck('student_id');
+                $studentIds = OjtInfomation::where('company_institution', $user->name)->pluck('student_id');
                 $query->whereIn('student_id', $studentIds);
                 break;
             case 'student':
@@ -249,8 +250,12 @@ class UnifiedSystemController extends Controller
                 $personalInfo = PersonalInformation::where('email', $user->email)->first();
                 if ($personalInfo) {
                     $query->where('student_id', $personalInfo->student_id);
+                } else {
+                    $query->whereRaw('1 = 0');
                 }
                 break;
+            default:
+                $query->whereRaw('1 = 0');
         }
 
         // Apply filters
@@ -301,7 +306,7 @@ class UnifiedSystemController extends Controller
                 break;
             case 'supervisor':
                 // Supervisor sees and can modify tasks of their students
-                $studentIds = OjtInfomation::where('supervisor_fname', $user->name)->pluck('student_id');
+                $studentIds = OjtInfomation::where('company_institution', $user->name)->pluck('student_id');
                 $query->whereIn('student_id', $studentIds);
                 break;
             case 'student':
@@ -309,8 +314,12 @@ class UnifiedSystemController extends Controller
                 $personalInfo = PersonalInformation::where('email', $user->email)->first();
                 if ($personalInfo) {
                     $query->where('student_id', $personalInfo->student_id);
+                } else {
+                    $query->whereRaw('1 = 0');
                 }
                 break;
+            default:
+                $query->whereRaw('1 = 0');
         }
 
         return $query->orderBy('created_at', 'desc')->paginate(20);
@@ -335,6 +344,57 @@ class UnifiedSystemController extends Controller
     }
 
     /**
+     * Get leave requests visible to the current role.
+     */
+    private function getLeaveRequestsByRole($user, $role, $request)
+    {
+        $query = DailyTimeRecord::with(['ojtInformation.schoolInformation.personalInformation'])
+            ->where('daily_status', 'Excused')
+            ->whereNotNull('remarks');
+
+        switch ($role) {
+            case 'super_admin':
+                break;
+            case 'coordinator':
+                $studentIds = OjtInfomation::where('coordinator_fname', $user->name)->pluck('student_id');
+                $query->whereIn('student_id', $studentIds);
+                break;
+            case 'supervisor':
+                $studentIds = OjtInfomation::where('company_institution', $user->name)->pluck('student_id');
+                $query->whereIn('student_id', $studentIds);
+                break;
+            case 'student':
+                $personalInfo = PersonalInformation::where('email', $user->email)->first();
+                if ($personalInfo) {
+                    $query->where('student_id', $personalInfo->student_id);
+                } else {
+                    $query->whereRaw('1 = 0');
+                }
+                break;
+            default:
+                $query->whereRaw('1 = 0');
+        }
+
+        if ($request->filled('status')) {
+            if ($request->status === 'pending') {
+                $query->where('supervisor_approved', false);
+            } elseif ($request->status === 'approved') {
+                $query->where('supervisor_approved', true);
+            }
+        }
+
+        if ($request->filled('date_from')) {
+            $query->where('date', '>=', $request->date_from);
+        }
+
+        if ($request->filled('date_to')) {
+            $query->where('date', '<=', $request->date_to);
+        }
+
+        return $query->orderBy('date', 'desc')->paginate(20);
+    }
+
+    /**
      * Process leave request with role-based permissions
      */
     public function processLeaveRequest(Request $request, $recordId)
@@ -347,7 +407,10 @@ class UnifiedSystemController extends Controller
             abort(403, 'Unauthorized to process leave requests.');
         }
 
-        $leaveRequest = DailyTimeRecord::findOrFail($recordId);
+        $leaveRequest = DailyTimeRecord::whereKey($recordId)
+            ->where('daily_status', 'Excused')
+            ->whereNotNull('remarks')
+            ->firstOrFail();
 
         // Verify user has access to this record
         if ($role === 'coordinator') {
@@ -396,7 +459,7 @@ class UnifiedSystemController extends Controller
         
         if ($model instanceof OjtInfomation) {
             // Update coordinator and supervisor assignments
-            $this->notifyRoleChanges($model, 'admin_update', $changes);
+            $this->notifyRoleChanges($model);
         }
     }
 
@@ -407,22 +470,22 @@ class UnifiedSystemController extends Controller
     {
         // Ensure coordinator sees supervisor modifications
         if ($model instanceof Task || $model instanceof DailyTimeRecord) {
-            $this->notifyRoleChanges($model, 'supervisor_update', $changes);
+            $this->notifyRoleChanges($model);
         }
     }
 
     /**
      * Notify roles about changes
      */
-    private function notifyRoleChanges($model, $changeType, $changes)
+    private function notifyRoleChanges($model)
     {
-        // Add change tracking to model
-        $model->update([
-            'last_modified_by' => auth()->user()->name,
-            'last_modified_role' => auth()->user()->role->slug,
-            'last_modified_at' => now(),
-            'change_type' => $changeType,
-        ]);
+        $user = Auth::user();
+        abort_unless($user, 401);
+        abort_unless($user->role, 403, 'User role is required to record changes.');
+
+        $model->updated_by = $user->id;
+        $model->updated_by_role = $user->role->slug;
+        $model->save();
     }
 
     // ==========================================
@@ -475,7 +538,7 @@ class UnifiedSystemController extends Controller
 
     private function getSupervisorStudents($supervisorName)
     {
-        return OjtInfomation::where('supervisor_fname', $supervisorName)
+        return OjtInfomation::where('company_institution', $supervisorName)
             ->with(['schoolInformation.personalInformation'])
             ->get();
     }
@@ -542,8 +605,8 @@ class UnifiedSystemController extends Controller
     private function getSupervisorMetrics($supervisorName)
     {
         return [
-            'total_students' => OjtInfomation::where('supervisor_fname', $supervisorName)->count(),
-            'active_students' => OjtInfomation::where('supervisor_fname', $supervisorName)
+            'total_students' => OjtInfomation::where('company_institution', $supervisorName)->count(),
+            'active_students' => OjtInfomation::where('company_institution', $supervisorName)
                 ->where('ojt_status', 'Ongoing')->count(),
         ];
     }
@@ -565,9 +628,11 @@ class UnifiedSystemController extends Controller
      */
     private function addAdminOverride($model, $action = 'modified')
     {
-        if (auth()->user()->role->slug === 'super_admin') {
+        $user = Auth::user();
+
+        if ($user && $user->role && $user->role->slug === 'super_admin') {
             $model->admin_override = true;
-            $model->admin_override_by = auth()->id();
+            $model->admin_override_by = $user->id;
             $model->admin_override_at = now();
             $model->admin_override_action = $action;
             $model->save();

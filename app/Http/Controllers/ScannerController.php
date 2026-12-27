@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 use App\Models\PersonalInformation;
@@ -144,7 +145,8 @@ class ScannerController extends Controller
      */
     public function index()
     {
-        $user = auth()->user();
+        /** @var User|null $user */
+        $user = Auth::user();
         if ($user->isSuperAdmin()) {
             return view('admin.scanner', ['apiBase' => '/admin/scanner']);
         }
@@ -182,7 +184,8 @@ class ScannerController extends Controller
                 ->orderBy('ojt_start_date', 'desc')
                 ->first();
 
-            $user = auth()->user();
+            /** @var User|null $user */
+            $user = Auth::user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
             if ($user->isSupervisor() && $assignedOffice) {
@@ -214,7 +217,7 @@ class ScannerController extends Controller
         } catch (\Exception $e) {
             Log::error('Scanner validate error', [
                 'student_id' => $studentId,
-                'user' => auth()->id(),
+                'user' => Auth::id(),
                 'error' => $e->getMessage(),
             ]);
 
@@ -247,7 +250,8 @@ class ScannerController extends Controller
                 ->orderBy('ojt_start_date', 'desc')
                 ->first();
 
-            $user = auth()->user();
+            /** @var User|null $user */
+            $user = Auth::user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
             if ($user->isSupervisor() && $assignedOffice) {
@@ -313,7 +317,7 @@ class ScannerController extends Controller
         } catch (\Exception $e) {
             Log::error('Scanner time-in error', [
                 'student_id' => $studentId,
-                'user'       => auth()->id(),
+                'user'       => Auth::id(),
                 'error'      => $e->getMessage(),
             ]);
 
@@ -346,7 +350,8 @@ class ScannerController extends Controller
                 ->orderBy('ojt_start_date', 'desc')
                 ->first();
 
-            $user = auth()->user();
+            /** @var User|null $user */
+            $user = Auth::user();
             $assignedOffice = $ojt?->assigned_office ?? '';
 
             if ($user->isSupervisor() && $assignedOffice) {
@@ -401,7 +406,7 @@ class ScannerController extends Controller
         } catch (\Exception $e) {
             Log::error('Scanner time-out error', [
                 'student_id' => $studentId,
-                'user'       => auth()->id(),
+                'user'       => Auth::id(),
                 'error'      => $e->getMessage(),
             ]);
 

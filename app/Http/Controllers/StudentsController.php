@@ -104,7 +104,8 @@ class StudentsController extends Controller
 
     public function ojtIndex()
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $q = trim((string) request('q', ''));
         $office = trim((string) request('office', ''));
         $status = trim((string) request('status', ''));
@@ -148,10 +149,11 @@ class StudentsController extends Controller
 
         // Calculate real-time statistics for total students
         $totalStudentsQuery = PersonalInformation::query();
+        $assignedStudentIds = collect();
 
         // HTE Admin can only see their assigned students
         if ($currentUser && $currentUser->isHteAdmin()) {
-            $assignedStudentIds = \DB::table('ojt_infomation')
+            $assignedStudentIds = DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
@@ -159,7 +161,7 @@ class StudentsController extends Controller
 
         // Supervisor can only see their assigned students
         if ($currentUser && $currentUser->isSupervisor()) {
-            $assignedStudentIds = \DB::table('ojt_infomation')
+            $assignedStudentIds = DB::table('ojt_infomation')
                 ->where('company_institution', $currentUser->name)
                 ->pluck('student_id');
             $totalStudentsQuery->whereIn('student_id', $assignedStudentIds);
@@ -179,7 +181,8 @@ class StudentsController extends Controller
 
     public function personalIndex()
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $q = trim((string) request('q', ''));
         $gender = trim((string) request('gender', ''));
         $yearLevel = trim((string) request('year_level', ''));
@@ -204,7 +207,7 @@ class StudentsController extends Controller
 
         // HTE Admin can only see students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
-            $assignedStudentIds = \DB::table('ojt_infomation')
+            $assignedStudentIds = DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
 
@@ -213,7 +216,7 @@ class StudentsController extends Controller
 
         // Supervisor can only see their assigned students
         if ($currentUser && $currentUser->isSupervisor()) {
-            $assignedStudentIds = \DB::table('ojt_infomation')
+            $assignedStudentIds = DB::table('ojt_infomation')
                 ->where('company_institution', $currentUser->name)
                 ->pluck('student_id');
 
@@ -323,7 +326,9 @@ class StudentsController extends Controller
      */
     public function personalCreate()
     {
-        if (auth()->user()->isSupervisor()) {
+        /** @var User $currentUser */
+        $currentUser = Auth::user();
+        if ($currentUser->isSupervisor()) {
             abort(403, 'Supervisors are not allowed to add students.');
         }
 
@@ -332,12 +337,14 @@ class StudentsController extends Controller
 
     public function schoolIndex()
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $q = trim((string) request('q', ''));
         $schoolName = trim((string) request('school_name', ''));
         $department = trim((string) request('department', ''));
         $yearLevel = trim((string) request('year_level', ''));
         $semester = trim((string) request('semester', ''));
+        $assignedStudentIds = collect();
 
         $query = SchoolInformation::with('personalInformation')
             ->when($q !== '', function ($query) use ($q) {
@@ -363,7 +370,7 @@ class StudentsController extends Controller
 
         // HTE Admin can only see school records for students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
-            $assignedStudentIds = \DB::table('ojt_infomation')
+            $assignedStudentIds = DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->pluck('student_id');
 
@@ -374,7 +381,7 @@ class StudentsController extends Controller
 
         // Supervisor can only see school records for their assigned students
         if ($currentUser && $currentUser->isSupervisor()) {
-            $assignedStudentIds = \DB::table('ojt_infomation')
+            $assignedStudentIds = DB::table('ojt_infomation')
                 ->where('company_institution', $currentUser->name)
                 ->pluck('student_id');
 
@@ -418,7 +425,8 @@ class StudentsController extends Controller
 
     public function attendanceByStudent($perId)
     {
-        $user = auth()->user();
+        /** @var User|null $user */
+        $user = Auth::user();
 
         // Students can only view their own attendance
         if ($user->isOjtStudent()) {
@@ -440,7 +448,8 @@ class StudentsController extends Controller
 
     public function storeAttendance(Request $request, $perId)
     {
-        $user = auth()->user();
+        /** @var User|null $user */
+        $user = Auth::user();
 
         // Students can only submit their own attendance
         if ($user->isOjtStudent()) {
@@ -589,13 +598,15 @@ class StudentsController extends Controller
 
     public function personalStore(Request $request)
     {
-        if (auth()->user()->isSupervisor()) {
+        /** @var User $currentUser */
+        $currentUser = Auth::user();
+        if ($currentUser->isSupervisor()) {
             abort(403, 'Supervisors are not allowed to add students.');
         }
 
-        \Log::info('Student Creation Attempt', [
-            'user_id' => auth()->id(),
-            'role' => auth()->user()->role->slug ?? 'unknown',
+        Log::info('Student Creation Attempt', [
+            'user_id' => Auth::id(),
+            'role' => $currentUser->role->slug ?? 'unknown',
             'request_data' => $request->except(['password', 'password_confirmation'])
         ]);
 
@@ -646,6 +657,7 @@ class StudentsController extends Controller
 
         try {
             DB::transaction(function () use ($validated, $request) {
+                /** @var User|null $user */
                 $user = Auth::user();
                 $assignedOffice = $this->resolveAssignedOfficeValue($validated);
                 $hteAdminName = $this->resolveHteAdminName($assignedOffice, $validated['hte_admin_fname'] ?? null);
@@ -723,7 +735,7 @@ class StudentsController extends Controller
 
             return redirect()->route('students.personal.index')->with('status', 'Student added.');
         } catch (\Illuminate\Database\QueryException $e) {
-            \Log::error('Student Creation Query Error', [
+            Log::error('Student Creation Query Error', [
                 'error' => $e->getMessage(),
                 'code' => $e->getCode(),
                 'file' => $e->getFile(),
@@ -735,7 +747,7 @@ class StudentsController extends Controller
             }
             return back()->withInput()->with('error', 'We could not save the student record. Please try again.');
         } catch (\Exception $e) {
-            \Log::error('Student Creation General Error', [
+            Log::error('Student Creation General Error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
@@ -746,7 +758,8 @@ class StudentsController extends Controller
     // Delete School Information by school_id
     public function destroySchool($schoolId)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $school = SchoolInformation::where('school_id', $schoolId)->firstOrFail();
 
         // Only Coordinators and Super Admins can delete school records
@@ -765,7 +778,8 @@ class StudentsController extends Controller
     // Delete OJT Information by ojt_id
     public function destroyOjt($ojtId)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $ojt = OjtInfomation::where('ojt_id', $ojtId)->firstOrFail();
 
         // Only Coordinators and Super Admins can delete OJT records
@@ -784,12 +798,13 @@ class StudentsController extends Controller
 
     public function edit($perId)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $personal = PersonalInformation::with('schoolInformation.ojtInfomation')->findOrFail($perId);
 
         // HTE Admin can only edit students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
-            $isAssigned = \DB::table('ojt_infomation')
+            $isAssigned = DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
@@ -828,12 +843,13 @@ class StudentsController extends Controller
 
     public function update(Request $request, $perId)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $personal = PersonalInformation::findOrFail($perId);
 
         // HTE Admin can only update students assigned to them
         if ($currentUser && $currentUser->isHteAdmin()) {
-            $isAssigned = \DB::table('ojt_infomation')
+            $isAssigned = DB::table('ojt_infomation')
                 ->where('hte_admin_fname', $currentUser->name)
                 ->where('student_id', $personal->student_id)
                 ->exists();
@@ -955,7 +971,7 @@ class StudentsController extends Controller
             $ojt->register_at = now();
             $ojt->save();
             
-            \Log::info('Created new OJT record for student', [
+            Log::info('Created new OJT record for student', [
                 'student_id' => $personal->student_id,
                 'ojt_id' => $ojt->ojt_id,
                 'hte_admin' => $resolvedHteAdminName
@@ -1011,7 +1027,8 @@ class StudentsController extends Controller
 
     public function destroy($perId)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $personal = PersonalInformation::findOrFail($perId);
 
         // Only Coordinators and Super Admins can delete students
@@ -1031,11 +1048,13 @@ class StudentsController extends Controller
     public function updateOJTStatus(Request $request, $ojtId)
     {
         try {
-            \Log::info('OJT Status Update Request', [
+            /** @var User|null $currentUser */
+            $currentUser = Auth::user();
+            Log::info('OJT Status Update Request', [
                 'ojt_id' => $ojtId,
                 'request_data' => $request->all(),
-                'user_id' => auth()->id(),
-                'user_role' => auth()->user()->role->slug ?? 'unknown'
+                'user_id' => Auth::id(),
+                'user_role' => $currentUser?->role?->slug ?? 'unknown'
             ]);
 
             $request->validate([
@@ -1045,14 +1064,14 @@ class StudentsController extends Controller
             $ojt = OjtInfomation::where('ojt_id', $ojtId)->first();
 
             if (!$ojt) {
-                \Log::warning('OJT record not found', ['ojt_id' => $ojtId]);
+                Log::warning('OJT record not found', ['ojt_id' => $ojtId]);
                 return response()->json(['success' => false, 'message' => 'OJT record not found'], 404);
             }
 
             $requestedStatus = $request->status;
             $oldStatus = $ojt->ojt_status;
 
-            \Log::info('OJT Status Change', [
+            Log::info('OJT Status Change', [
                 'ojt_id' => $ojtId,
                 'old_status' => $oldStatus,
                 'new_status' => $requestedStatus
@@ -1062,12 +1081,12 @@ class StudentsController extends Controller
             $ojt->ojt_status = $requestedStatus;
             $ojt->manual_status_override = true;
             $ojt->status_last_modified = now();
-            $ojt->status_modified_by = auth()->id();
+            $ojt->status_modified_by = Auth::id();
             $ojt->updated_at = now();
             $saved = $ojt->save();
 
             if (!$saved) {
-                \Log::error('Failed to save OJT status', ['ojt_id' => $ojtId]);
+                Log::error('Failed to save OJT status', ['ojt_id' => $ojtId]);
                 return response()->json([
                     'success' => false,
                     'message' => 'Failed to update OJT status'
@@ -1077,7 +1096,7 @@ class StudentsController extends Controller
             // Verify the update by re-fetching the record
             $updatedOjt = OjtInfomation::where('ojt_id', $ojtId)->first();
 
-            \Log::info('OJT Status Update Success', [
+            Log::info('OJT Status Update Success', [
                 'ojt_id' => $ojtId,
                 'old_status' => $oldStatus,
                 'requested_status' => $requestedStatus,
@@ -1110,7 +1129,7 @@ class StudentsController extends Controller
             return redirect()->route('students.ojt.index')->with('success', 'OJT status updated successfully!');
 
         } catch (\Exception $e) {
-            \Log::error('OJT Status Update Error', [
+            Log::error('OJT Status Update Error', [
                 'ojt_id' => $ojtId,
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
@@ -1300,6 +1319,7 @@ class StudentsController extends Controller
      */
     public function studentDashboard()
     {
+        /** @var User|null $user */
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
 
@@ -1375,6 +1395,7 @@ class StudentsController extends Controller
      */
     public function studentTasks()
     {
+        /** @var User|null $user */
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
 
@@ -1398,6 +1419,7 @@ class StudentsController extends Controller
      */
     public function studentEvaluation()
     {
+        /** @var User|null $user */
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
 
@@ -1429,6 +1451,7 @@ class StudentsController extends Controller
      */
     public function updateStudentTask(Request $request, $taskId)
     {
+        /** @var User|null $user */
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
 
@@ -1472,6 +1495,7 @@ class StudentsController extends Controller
      */
     public function showProfile()
     {
+        /** @var User|null $user */
         $user = Auth::user();
         $student = $this->getAuthenticatedStudent();
 
@@ -1496,6 +1520,7 @@ class StudentsController extends Controller
      */
     public function updateProfile(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using the same shared lookup logic
@@ -1529,6 +1554,7 @@ class StudentsController extends Controller
      */
     public function changePassword(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Validate new password and confirmation only
@@ -1601,6 +1627,7 @@ class StudentsController extends Controller
      */
     private function getAuthenticatedStudent()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information based on email (primary)
@@ -1639,6 +1666,7 @@ class StudentsController extends Controller
      */
     public function studentAttendance(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -1753,6 +1781,7 @@ class StudentsController extends Controller
      */
     public function studentAttendanceDetail(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -1852,6 +1881,7 @@ class StudentsController extends Controller
      */
     public function studentDtrPrint()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -1901,6 +1931,7 @@ class StudentsController extends Controller
      */
     public function studentCheckin()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -1937,6 +1968,7 @@ class StudentsController extends Controller
      */
     public function storeCheckin(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -1989,6 +2021,7 @@ class StudentsController extends Controller
      */
     public function storeCheckout(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -2041,6 +2074,7 @@ class StudentsController extends Controller
      */
     public function submitAttendanceRequest(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -2091,6 +2125,7 @@ class StudentsController extends Controller
      */
     public function completeTask(Request $request, $taskId)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -2133,6 +2168,7 @@ class StudentsController extends Controller
      */
     public function studentRequests()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -2157,6 +2193,7 @@ class StudentsController extends Controller
      */
     public function submitRequest(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information using consistent method
@@ -2214,6 +2251,7 @@ class StudentsController extends Controller
      */
     public function showRequest($requestId)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student information
@@ -2238,13 +2276,14 @@ class StudentsController extends Controller
      */
     public function showOjtProfile()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Use the same authentication logic as dashboard
         $student = $this->getAuthenticatedStudent();
 
         if (!$student) {
-            \Log::error('Student profile not found', [
+            Log::error('Student profile not found', [
                 'user_id' => $user->id,
                 'user_name' => $user->name,
                 'user_email' => $user->email
@@ -2293,7 +2332,7 @@ class StudentsController extends Controller
         // Check if profile is incomplete
         $isIncomplete = empty($student->fname) || empty($student->lname) || empty($student->email);
 
-        \Log::info('OJT Profile View', [
+        Log::info('OJT Profile View', [
             'student_id' => $student->student_id,
             'student_email' => $student->email,
             'student_name' => $student->fname . ' ' . $student->lname,
@@ -2315,13 +2354,14 @@ class StudentsController extends Controller
      */
     public function editOjtProfile()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Use the same authentication logic as dashboard
         $student = $this->getAuthenticatedStudent();
 
         if (!$student) {
-            \Log::error('Student profile not found for edit', [
+            Log::error('Student profile not found for edit', [
                 'user_id' => $user->id,
                 'user_name' => $user->name,
                 'user_email' => $user->email
@@ -2368,7 +2408,7 @@ class StudentsController extends Controller
             ->orderBy('ojt_start_date', 'desc')
             ->first();
 
-        \Log::info('OJT Profile Edit', [
+        Log::info('OJT Profile Edit', [
             'student_id' => $student->student_id,
             'has_school' => $school !== null,
             'school_id' => $school ? $school->school_id : null,
@@ -2385,6 +2425,7 @@ class StudentsController extends Controller
      */
     public function updateOjtProfile(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Use the same authentication logic as dashboard
@@ -2437,14 +2478,14 @@ class StudentsController extends Controller
 
             // Update the user's name in the users table for display in logout dropdown
             $fullName = trim($validated['fname'] . ' ' . $validated['lname']);
-            \Log::info('Updating user name', [
+            Log::info('Updating user name', [
                 'user_id' => $user->id,
                 'old_name' => $user->name,
                 'new_name' => $fullName
             ]);
             $user->name = $fullName;
             $user->save();
-            \Log::info('User name updated', ['current_name' => $user->fresh()->name]);
+            Log::info('User name updated', ['current_name' => $user->fresh()->name]);
 
             // Update or Create School Information
             $school = $student->schoolInformation;
@@ -2497,6 +2538,7 @@ class StudentsController extends Controller
      */
     public function view($perId)
     {
+        /** @var User|null $user */
         $user = Auth::user();
         $person = PersonalInformation::with(['schoolInformation.ojtInfomation'])->findOrFail($perId);
 
@@ -2549,6 +2591,7 @@ class StudentsController extends Controller
      */
     public function ojtStudentFeedback(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student's personal information
@@ -2622,6 +2665,7 @@ class StudentsController extends Controller
      */
     public function storeOjtFeedback(Request $request)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student's personal information
@@ -2657,6 +2701,7 @@ class StudentsController extends Controller
      */
     public function viewOjtFeedback($id)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student's personal information
@@ -2694,6 +2739,7 @@ class StudentsController extends Controller
      */
     public function updateOjtFeedback(Request $request, $id)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student's personal information
@@ -2743,6 +2789,7 @@ class StudentsController extends Controller
      */
     public function deleteOjtFeedback($id)
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student's personal information
@@ -2777,6 +2824,7 @@ class StudentsController extends Controller
      */
     public function createOjtFeedbackForm()
     {
+        /** @var User|null $user */
         $user = Auth::user();
 
         // Get student's personal information

@@ -2020,7 +2020,7 @@ class SupervisorController extends Controller
      */
     public function ojtFeedback(Request $request)
     {
-        $supervisorId = auth()->id();
+        $supervisorId = Auth::id();
         
         // Get supervisor's office
         $supervisorOffice = DB::table('offices')->where('supervisor_id', $supervisorId)->first();
@@ -2088,7 +2088,7 @@ class SupervisorController extends Controller
      */
     public function viewFeedback($id)
     {
-        $supervisorId = auth()->id();
+        $supervisorId = Auth::id();
         $supervisorOffice = DB::table('offices')->where('supervisor_id', $supervisorId)->first();
         
         $feedback = DB::table('ojt_feedback as of')
@@ -2125,8 +2125,8 @@ class SupervisorController extends Controller
      */
     public function manageOffice(Request $request)
     {
-        $supervisorId = auth()->id();
-        $supervisorName = auth()->user()->name;
+        $supervisorId = Auth::id();
+        $supervisorName = Auth::user()->name;
         
         // Get offices assigned to this supervisor (both by ID and name)
         $query = Office::with('supervisor')
@@ -2177,8 +2177,8 @@ class SupervisorController extends Controller
      */
     public function showOffice(Office $office)
     {
-        $supervisorId = auth()->id();
-        $supervisorName = auth()->user()->name;
+        $supervisorId = Auth::id();
+        $supervisorName = Auth::user()->name;
         
         // Check if this supervisor has access to this office
         if ($office->supervisor_id !== $supervisorId && $office->supervisor_name !== $supervisorName) {

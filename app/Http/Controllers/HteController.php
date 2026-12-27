@@ -67,10 +67,11 @@ class HteController extends Controller
      */
     private function canOverrideRole($targetRole)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // Super Admin can override everything
-        if ($currentUser->role->slug === 'super_admin') {
+        if ($currentUser && $currentUser->role->slug === 'super_admin') {
             return true;
         }
         
@@ -82,9 +83,12 @@ class HteController extends Controller
      */
     private function addAdminOverride($model, $action = 'modified')
     {
-        if (auth()->user()->role->slug === 'super_admin') {
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
+
+        if ($currentUser && $currentUser->role->slug === 'super_admin') {
             $model->admin_override = true;
-            $model->admin_override_by = auth()->id();
+            $model->admin_override_by = Auth::id();
             $model->admin_override_at = now();
             $model->admin_override_action = $action;
             $model->save();
@@ -96,7 +100,8 @@ class HteController extends Controller
      */
     public function dashboard()
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $isHte = $currentUser->isHteAdmin();
         $hteName = $currentUser->name;
 
@@ -272,7 +277,8 @@ class HteController extends Controller
     {
         $month = $request->input('month', date('n'));
         $year = $request->input('year', date('Y'));
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // Get total active OJT students - HTE Admin sees only their assigned students
         if ($currentUser->isHteAdmin()) {
@@ -382,7 +388,8 @@ class HteController extends Controller
      */
     public function manageUsers(Request $request)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $query = User::with('role');
         
         // HTE Admin can only see supervisors they created
@@ -438,7 +445,8 @@ class HteController extends Controller
      */
     public function createUser(Request $request)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         $request->validate([
             'name' => 'required|string|max:255',
@@ -478,7 +486,8 @@ class HteController extends Controller
      */
     public function updateUser(Request $request, User $user)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only update supervisors they created
         if ($currentUser->isHteAdmin()) {
@@ -533,7 +542,8 @@ class HteController extends Controller
      */
     public function toggleUserStatus(User $user)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only toggle status of supervisors they created
         if ($currentUser->isHteAdmin()) {
@@ -557,7 +567,8 @@ class HteController extends Controller
      */
     public function viewUser(User $user)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only view supervisors they created
         if ($currentUser->isHteAdmin()) {
@@ -576,7 +587,8 @@ class HteController extends Controller
      */
     public function editUser(User $user)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only edit supervisors they created
         if ($currentUser->isHteAdmin()) {
@@ -597,10 +609,11 @@ class HteController extends Controller
      */
     public function deleteUser(User $user)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // Prevent deleting the current user
-        if ($user->id === auth()->id()) {
+        if ($user->id === Auth::id()) {
             $route = $currentUser->isHteAdmin() ? 'hte.users' : 'admin.users';
             return redirect()->route($route)->with('error', 'You cannot delete your own account!');
         }
@@ -613,7 +626,7 @@ class HteController extends Controller
         }
 
         // Prevent deleting other super admins (optional security measure)
-        if ($user->isSuperAdmin() && auth()->user()->isSuperAdmin()) {
+        if ($user->isSuperAdmin() && $currentUser && $currentUser->isSuperAdmin()) {
             return redirect()->route('admin.users')->with('error', 'Cannot delete another Super Admin account!');
         }
 
@@ -696,7 +709,7 @@ class HteController extends Controller
 
         // Log the override action
         DB::table('admin_overrides')->insert([
-            'admin_id' => auth()->id(),
+            'admin_id' => Auth::id(),
             'target_role' => $request->target_role,
             'target_record_type' => $request->record_type,
             'target_record_id' => $request->record_id,
@@ -763,7 +776,8 @@ class HteController extends Controller
      */
     public function manageOffices(Request $request)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only see offices they created
         if ($currentUser->isHteAdmin()) {
@@ -834,7 +848,8 @@ class HteController extends Controller
      */
     public function createOffice(Request $request)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         $hteAdminId = $currentUser->isHteAdmin() ? $currentUser->id : null;
 
@@ -885,7 +900,8 @@ class HteController extends Controller
      */
     public function showOffice(Office $office)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only view offices they created
         if ($currentUser->isHteAdmin()) {
@@ -913,7 +929,8 @@ class HteController extends Controller
      */
     public function editOffice(Office $office)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only edit offices they created
         if ($currentUser->isHteAdmin()) {
@@ -951,7 +968,8 @@ class HteController extends Controller
      */
     public function updateOffice(Request $request, Office $office)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only update offices they created
         if ($currentUser->isHteAdmin()) {
@@ -1021,7 +1039,8 @@ class HteController extends Controller
      */
     public function deleteOffice(Office $office)
     {
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         
         // HTE Admin can only delete offices they created
         if ($currentUser->isHteAdmin()) {
@@ -1073,7 +1092,8 @@ class HteController extends Controller
     {
         $this->normalizeIncorrectAutoApprovedAttendance();
 
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
         $approval = $request->get('approval');
         $period = $request->get('period');
         $latestRecordConstraint = "dtr.id = (
@@ -1353,10 +1373,12 @@ class HteController extends Controller
             ]);
             $message = 'Attendance approval revoked.';
         } else {
+            /** @var User $currentUser */
+            $currentUser = Auth::user();
             $dtr->update([
                 'supervisor_approved' => true,
                 'approved_at' => now(),
-                'approved_by' => Auth::user()->name,
+                'approved_by' => $currentUser->name,
             ]);
             $message = 'Attendance verified successfully!';
         }
@@ -1605,7 +1627,8 @@ class HteController extends Controller
     {
         $search = $request->get('search');
         $office = $request->get('office');
-        $currentUser = auth()->user();
+        /** @var User|null $currentUser */
+        $currentUser = Auth::user();
 
         // Use Eloquent with relationships
         $query = PersonalInformation::with(['schoolInformation.ojtInfomation'])
@@ -1748,6 +1771,7 @@ class HteController extends Controller
      */
     public function allEvaluations(Request $request)
     {
+        /** @var User|null $currentUser */
         $currentUser = Auth::user();
         
         // Get supervisor evaluations with student information
@@ -2165,6 +2189,8 @@ class HteController extends Controller
         ]);
 
         $ojt = OjtInfomation::where('student_id', $request->student_id)->latest('ojt_id')->first();
+        /** @var User $currentUser */
+        $currentUser = Auth::user();
 
         Task::create([
             'student_id' => $request->student_id,
@@ -2174,7 +2200,7 @@ class HteController extends Controller
             'deadline' => $request->deadline,
             'priority' => $request->priority,
             'status' => 'Assigned',
-            'assigned_by' => auth()->user()->name,
+            'assigned_by' => $currentUser->name,
             'assigned_at' => now(),
         ]);
 
@@ -2335,6 +2361,8 @@ class HteController extends Controller
         ]);
 
         $ojt = OjtInfomation::where('student_id', $studentId)->latest('ojt_id')->first();
+        /** @var User $currentUser */
+        $currentUser = Auth::user();
 
         Task::create([
             'student_id' => $studentId,
@@ -2344,7 +2372,7 @@ class HteController extends Controller
             'deadline' => $request->deadline,
             'priority' => $request->priority,
             'status' => 'Assigned',
-            'assigned_by' => auth()->user()->name,
+            'assigned_by' => $currentUser->name,
             'assigned_at' => now(),
         ]);
 
@@ -2579,6 +2607,7 @@ class HteController extends Controller
      */
     public function updateFeedback(Request $request, $id)
     {
+        /** @var User|null $currentUser */
         $currentUser = Auth::user();
         
         // Check if feedback exists and user has permission
