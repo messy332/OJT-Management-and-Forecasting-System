@@ -17,7 +17,7 @@ class SupervisorMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::user();
-        if (!$user || !$user->role || $user->role->slug !== 'supervisor') {
+        if (!$user || !$user->role || !in_array($user->role->slug, ['supervisor', 'super_admin'], true)) {
             abort(403, 'Unauthorized access.');
         }
 

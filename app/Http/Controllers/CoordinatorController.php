@@ -151,7 +151,7 @@ class CoordinatorController extends Controller
                     SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
                     SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
                     SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
-                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < CURRENT_TIMESTAMP THEN 1 ELSE 0 END) as overdue
                 ")
                 ->first();
 
@@ -450,8 +450,8 @@ class CoordinatorController extends Controller
                   ->orWhereBetween('date', [$weekStart, $weekEnd]);
             })
             ->selectRaw("
-                SUM(CASE WHEN date::date = ? AND daily_status = 'Present' THEN 1 ELSE 0 END) as today_present,
-                SUM(CASE WHEN date::date = ?                               THEN 1 ELSE 0 END) as today_total,
+                SUM(CASE WHEN date = ? AND daily_status = 'Present' THEN 1 ELSE 0 END) as today_present,
+                SUM(CASE WHEN date = ?                               THEN 1 ELSE 0 END) as today_total,
                 SUM(CASE WHEN date BETWEEN ? AND ?                         THEN 1 ELSE 0 END) as week_total,
                 SUM(CASE WHEN date BETWEEN ? AND ? AND daily_status IN ('Present','Late') THEN 1 ELSE 0 END) as week_present
             ", [$today, $today, $weekStart, $weekEnd, $weekStart, $weekEnd])

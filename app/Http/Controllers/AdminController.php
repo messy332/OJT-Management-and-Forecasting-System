@@ -45,8 +45,15 @@ class AdminController extends Controller
         $query = DailyTimeRecord::where('supervisor_approved', true)
             ->whereIn('approved_by', $adminIdentifiers)
             ->whereNotNull('approved_at')
-            ->whereNotNull('created_at')
-            ->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+            ->whereNotNull('created_at');
+
+        if (DB::getDriverName() === 'sqlite') {
+            $query->whereRaw("ABS(CAST(strftime('%s', approved_at) AS INTEGER) - CAST(strftime('%s', created_at) AS INTEGER)) <= 5");
+        } elseif (DB::getDriverName() === 'pgsql') {
+            $query->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+        } else {
+            $query->whereRaw('ABS(TIMESTAMPDIFF(SECOND, created_at, approved_at)) <= 5');
+        }
 
         if ($studentId !== null) {
             $query->where('student_id', $studentId);
@@ -127,7 +134,7 @@ class AdminController extends Controller
                     SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
                     SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
                     SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
-                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < CURRENT_TIMESTAMP THEN 1 ELSE 0 END) as overdue
                 ")->first();
 
                 $taskStats = [
@@ -144,11 +151,15 @@ class AdminController extends Controller
                     'total_students' => $metrics['total_students'],
                 ];
 
+                $monthExpression = DB::getDriverName() === 'sqlite'
+                    ? "CAST(strftime('%m', created_at) AS INTEGER)"
+                    : 'EXTRACT(MONTH FROM created_at)';
+
                 $analytics = [
                     'monthly_registrations' => DB::table('personal_information')
-                        ->selectRaw('EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count')
+                        ->selectRaw($monthExpression.' as month, COUNT(*) as count')
                         ->whereYear('created_at', date('Y'))
-                        ->groupByRaw('EXTRACT(MONTH FROM created_at)')->get(),
+                        ->groupByRaw($monthExpression)->get(),
                     'department_distribution' => DB::table('school_information')
                         ->selectRaw('department, COUNT(*) as count')->groupBy('department')->get(),
                     'ojt_status_distribution' => DB::table('ojt_infomation')

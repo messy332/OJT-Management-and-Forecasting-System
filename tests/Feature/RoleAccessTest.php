@@ -182,7 +182,7 @@ class RoleAccessTest extends TestCase
         $supervisorRole = Role::where('slug', 'supervisor')->first();
         $studentRole = Role::where('slug', 'ojt_student')->first();
 
-        $this->assertEquals(4, $superAdminRole->hierarchy_level);
+        $this->assertEquals(5, $superAdminRole->hierarchy_level);
         $this->assertEquals(3, $coordinatorRole->hierarchy_level);
         $this->assertEquals(2, $supervisorRole->hierarchy_level);
         $this->assertEquals(1, $studentRole->hierarchy_level);

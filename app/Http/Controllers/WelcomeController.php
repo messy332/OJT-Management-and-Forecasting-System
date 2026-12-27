@@ -9,6 +9,7 @@ use App\Models\OjtInfomation;
 use App\Models\SchoolInformation;
 use App\Models\Role;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class WelcomeController extends Controller
 {
@@ -96,10 +97,22 @@ class WelcomeController extends Controller
 
     private function getAverageInternshipDuration()
     {
-        $result = OjtInfomation::whereNotNull('ojt_start_date')
-            ->whereNotNull('ojt_end_date')
-            ->selectRaw('AVG(ojt_end_date::date - ojt_start_date::date) as avg_days')
-            ->value('avg_days');
+        $driver = DB::getDriverName();
+
+        $result = match ($driver) {
+            'sqlite' => OjtInfomation::whereNotNull('ojt_start_date')
+                ->whereNotNull('ojt_end_date')
+                ->selectRaw('AVG(julianday(ojt_end_date) - julianday(ojt_start_date)) as avg_days')
+                ->value('avg_days'),
+            'pgsql' => OjtInfomation::whereNotNull('ojt_start_date')
+                ->whereNotNull('ojt_end_date')
+                ->selectRaw('AVG(ojt_end_date::date - ojt_start_date::date) as avg_days')
+                ->value('avg_days'),
+            default => OjtInfomation::whereNotNull('ojt_start_date')
+                ->whereNotNull('ojt_end_date')
+                ->selectRaw('AVG(DATEDIFF(ojt_end_date, ojt_start_date)) as avg_days')
+                ->value('avg_days'),
+        };
 
         if ($result === null) {
             return 12; // Default 12 weeks

@@ -39,8 +39,15 @@ class SupervisorController extends Controller
         $query = DailyTimeRecord::where('supervisor_approved', true)
             ->whereIn('approved_by', $supervisorIdentifiers)
             ->whereNotNull('approved_at')
-            ->whereNotNull('created_at')
-            ->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+            ->whereNotNull('created_at');
+
+        if (DB::getDriverName() === 'sqlite') {
+            $query->whereRaw("ABS(CAST(strftime('%s', approved_at) AS INTEGER) - CAST(strftime('%s', created_at) AS INTEGER)) <= 5");
+        } elseif (DB::getDriverName() === 'pgsql') {
+            $query->whereRaw('ABS(EXTRACT(EPOCH FROM (approved_at - created_at))) <= 5');
+        } else {
+            $query->whereRaw('ABS(TIMESTAMPDIFF(SECOND, created_at, approved_at)) <= 5');
+        }
 
         if ($studentId !== null) {
             $query->where('student_id', $studentId);
@@ -92,7 +99,7 @@ class SupervisorController extends Controller
                     SUM(CASE WHEN status = 'Assigned'    THEN 1 ELSE 0 END) as pending,
                     SUM(CASE WHEN status = 'In Progress' THEN 1 ELSE 0 END) as in_progress,
                     SUM(CASE WHEN status = 'Completed'   THEN 1 ELSE 0 END) as completed,
-                    SUM(CASE WHEN status = 'Assigned' AND deadline < NOW() THEN 1 ELSE 0 END) as overdue
+                    SUM(CASE WHEN status = 'Assigned' AND deadline < CURRENT_TIMESTAMP THEN 1 ELSE 0 END) as overdue
                 ")->first();
 
             // --- Evaluation stats: reuse ojtAgg ---

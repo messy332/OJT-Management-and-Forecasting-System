@@ -67,6 +67,18 @@ window.NGIPANotifications = Object.freeze({
     info: (message, title = 'Information') => notify('info', title, message),
 });
 
+window.alert = (message) => {
+    const text = String(message || 'Please try again.');
+    const lowerText = text.toLowerCase();
+    const type = lowerText.includes('error') || lowerText.includes('failed') || lowerText.includes('unable')
+        ? 'error'
+        : lowerText.includes('warning') || lowerText.includes('required')
+            ? 'warning'
+            : 'info';
+
+    notify(type, type === 'error' ? 'Something Went Wrong' : type === 'warning' ? 'Warning' : 'Information', text);
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-ngipa-notification]').forEach((element) => {
         notify(

@@ -17,7 +17,7 @@ class CoordinatorMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         $user = Auth::user();
-        if (!$user || !$user->role || $user->role->slug !== 'coordinator') {
+        if (!$user || !$user->role || !in_array($user->role->slug, ['coordinator', 'super_admin'], true)) {
             abort(403, 'Unauthorized access.');
         }
 

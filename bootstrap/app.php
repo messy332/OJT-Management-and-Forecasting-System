@@ -122,6 +122,17 @@ return Application::configure(basePath: dirname(__DIR__))
             report($exception);
             $status = $exception->getStatusCode();
 
+            if ($status === 403) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'You are not authorized to perform this action.',
+                    ], 403);
+                }
+
+                return response()->view('errors.403', [], 403);
+            }
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
