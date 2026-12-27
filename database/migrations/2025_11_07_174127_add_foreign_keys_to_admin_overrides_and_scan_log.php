@@ -13,6 +13,9 @@ return new class extends Migration
     public function up(): void
     {
         $driver = DB::getDriverName();
+        if ($driver === 'sqlite') {
+            return;
+        }
 
         // Add foreign key to admin_overrides table
         if (Schema::hasTable('admin_overrides')) {
@@ -110,6 +113,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (Schema::hasTable('admin_overrides')) {
             Schema::table('admin_overrides', function (Blueprint $table) {
                 try {

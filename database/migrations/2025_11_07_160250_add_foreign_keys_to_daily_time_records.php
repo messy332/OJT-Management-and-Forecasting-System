@@ -12,9 +12,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // This migration contains MySQL-specific SQL.
-        // Skip it for PostgreSQL because a dedicated pgsql migration exists.
-        if (DB::getDriverName() === 'pgsql') {
+        // Database-specific foreign keys are handled separately.
+        if (in_array(DB::getDriverName(), ['pgsql', 'sqlite'], true)) {
             return;
         }
 
@@ -56,7 +55,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        if (DB::getDriverName() === 'pgsql') {
+        if (in_array(DB::getDriverName(), ['pgsql', 'sqlite'], true)) {
             return;
         }
 

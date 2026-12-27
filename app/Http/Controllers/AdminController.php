@@ -499,9 +499,10 @@ class AdminController extends Controller
             return redirect()->route('admin.users')->with('success', 'User updated successfully!');
             
         } catch (\Exception $e) {
+            report($e);
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating user: ' . $e->getMessage());
+                ->with('error', 'We could not update this user. Please try again.');
         }
     }
 

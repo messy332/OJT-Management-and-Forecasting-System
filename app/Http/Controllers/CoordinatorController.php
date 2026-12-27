@@ -766,13 +766,14 @@ class CoordinatorController extends Controller
                 
         } catch (\Exception $e) {
             DB::rollBack();
+            report($e);
             \Log::error('Failed to create student', [
                 'coordinator' => $coordinatorName,
                 'student_id' => $validated['student_id'] ?? 'unknown',
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return back()->withInput()->withErrors(['error' => 'Failed to create student: ' . $e->getMessage()]);
+            return back()->withInput()->with('error', 'We could not create the student. Please try again.');
         }
     }
 
@@ -932,7 +933,8 @@ class CoordinatorController extends Controller
                 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withInput()->withErrors(['error' => 'Failed to update student: ' . $e->getMessage()]);
+            report($e);
+            return back()->withInput()->with('error', 'We could not update the student. Please try again.');
         }
     }
 

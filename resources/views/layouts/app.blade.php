@@ -1007,6 +1007,7 @@ document.addEventListener('DOMContentLoaded', function () {
             e.target.setCustomValidity('');
         }, true);
     </script>
+        <x-notifications />
     @stack('scripts')
 </body>
 

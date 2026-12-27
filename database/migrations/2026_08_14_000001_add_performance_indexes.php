@@ -3,11 +3,16 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         // ojt_infomation — most queried table
         Schema::table('ojt_infomation', function (Blueprint $table) {
             if (!$this->indexExists('ojt_infomation', 'ojt_student_id_idx')) {
@@ -41,6 +46,10 @@ return new class extends Migration
 
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('ojt_infomation', function (Blueprint $table) {
             $table->dropIndex('ojt_student_id_idx');
             $table->dropIndex('ojt_status_idx');

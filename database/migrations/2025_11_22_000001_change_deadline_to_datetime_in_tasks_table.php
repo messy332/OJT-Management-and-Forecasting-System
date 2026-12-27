@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE tasks ALTER COLUMN deadline TYPE TIMESTAMP USING deadline::timestamp");
             return;
@@ -27,6 +31,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE tasks ALTER COLUMN deadline TYPE DATE USING deadline::date");
             return;

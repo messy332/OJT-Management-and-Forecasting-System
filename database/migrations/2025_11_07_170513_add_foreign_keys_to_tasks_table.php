@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             // PostgreSQL-compatible column adjustments
             DB::statement('ALTER TABLE tasks ALTER COLUMN student_id TYPE VARCHAR(50)');
@@ -48,6 +52,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('tasks', function (Blueprint $table) {
             // Drop foreign keys
             try {

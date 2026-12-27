@@ -1,5 +1,6 @@
 import './bootstrap';
 import initAdminDashboardSearchVoice from './admin/dashboard-search-voice';
+import './notifications';
 
 import Alpine from 'alpinejs';
 

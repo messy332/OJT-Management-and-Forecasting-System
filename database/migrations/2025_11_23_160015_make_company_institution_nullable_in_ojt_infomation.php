@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE ojt_infomation ALTER COLUMN company_institution DROP NOT NULL");
             return;
@@ -28,6 +32,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE ojt_infomation ALTER COLUMN company_institution SET NOT NULL");
             return;

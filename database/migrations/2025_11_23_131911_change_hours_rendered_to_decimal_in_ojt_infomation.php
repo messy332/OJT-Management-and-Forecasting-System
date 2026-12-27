@@ -12,6 +12,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE ojt_infomation ALTER COLUMN hours_rendered TYPE NUMERIC(8,2) USING hours_rendered::numeric");
             DB::statement("ALTER TABLE ojt_infomation ALTER COLUMN hours_rendered SET DEFAULT 0");
@@ -29,6 +33,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         if (DB::getDriverName() === 'pgsql') {
             DB::statement("ALTER TABLE ojt_infomation ALTER COLUMN hours_rendered TYPE INTEGER USING ROUND(hours_rendered)::integer");
             DB::statement("ALTER TABLE ojt_infomation ALTER COLUMN hours_rendered SET DEFAULT 0");

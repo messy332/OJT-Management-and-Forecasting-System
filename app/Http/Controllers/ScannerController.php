@@ -218,7 +218,10 @@ class ScannerController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return response()->json(['error' => 'Database error'], 500);
+            return response()->json([
+                'success' => false,
+                'message' => 'We encountered a problem processing this scan.',
+            ], 500);
         }
     }
 
@@ -314,7 +317,10 @@ class ScannerController extends Controller
                 'error'      => $e->getMessage(),
             ]);
 
-            return response()->json(['error' => 'Database error'], 500);
+            return response()->json([
+                'success' => false,
+                'message' => 'We could not record the time-in. Please try again.',
+            ], 500);
         }
     }
 
@@ -399,7 +405,10 @@ class ScannerController extends Controller
                 'error'      => $e->getMessage(),
             ]);
 
-            return response()->json(['error' => 'Database error'], 500);
+            return response()->json([
+                'success' => false,
+                'message' => 'We could not record the time-out. Please try again.',
+            ], 500);
         }
     }
 }

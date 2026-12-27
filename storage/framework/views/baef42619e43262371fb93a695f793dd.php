@@ -1,0 +1,164 @@
+<?php $__env->startSection('content'); ?>
+<div class="py-6">
+  <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <!-- Navigation Tabs -->
+    <div class="mb-2">
+      <nav class="flex space-x-8" aria-label="Student Management Sections">
+        <a href="<?php echo e(route('supervisor.students.personal.index')); ?>" 
+           class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                  <?php echo e(request()->routeIs('supervisor.students.personal.*') ? 'bg-blue-100 text-blue-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'); ?>">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+          </svg>
+          Student Information
+        </a>
+        <a href="<?php echo e(route('supervisor.students.school.index')); ?>" 
+           class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                  <?php echo e(request()->routeIs('supervisor.students.school.*') ? 'bg-green-100 text-green-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'); ?>">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+          School Information
+        </a>
+        <a href="<?php echo e(route('supervisor.students.ojt.index')); ?>"
+           class="flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors
+                  <?php echo e(request()->routeIs('supervisor.students.ojt.*') ? 'bg-purple-100 text-purple-700' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-100'); ?>">
+          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
+          </svg>
+          OJT Information
+        </a>
+      </nav>
+    </div>
+
+
+    <!-- Student Management Title -->
+    <div class="mb-6">
+      <h2 class="text-2xl font-bold text-gray-900">Student Management</h2>
+    </div>
+
+    <?php if(session('status')): ?>
+      <div class="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+        <div class="flex items-center">
+          <svg class="w-5 h-5 text-green-500 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span class="text-green-700 font-medium"><?php echo e(session('status')); ?></span>
+        </div>
+      </div>
+    <?php endif; ?>
+
+    <!-- OJT Table -->
+    <div class="overflow-x-auto border-t border-gray-300 pt-2">
+      <table class="min-w-full divide-y divide-gray-200">
+        <thead class="bg-gray-50">
+          <tr>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Student</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Assigned Office</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Hours Progress</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Duration</th>
+            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="bg-white divide-y divide-gray-200">
+          <?php $__empty_1 = true; $__currentLoopData = $ojts; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $o): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+            <?php
+              $pi = $o->schoolInformation->personalInformation ?? null;
+              $progress = $o->required_ojt_hours > 0 ? round(($o->hours_rendered / $o->required_ojt_hours) * 100, 1) : 0;
+              // Auto-detect status based on dates
+              $autoStatus = $o->auto_ojt_status;
+              $displayStatus = $autoStatus; // Use auto-detected status
+            ?>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="flex items-center">
+                  <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center mr-3">
+                    <span class="text-purple-600 font-semibold text-sm"><?php echo e(substr($pi?->fname ?? 'N', 0, 1)); ?></span>
+                  </div>
+                  <div>
+                    <div class="text-sm font-medium text-gray-900"><?php echo e($pi?->fname); ?> <?php echo e($pi?->lname); ?></div>
+                    <div class="text-sm text-gray-500"><?php echo e($pi?->student_id ?? 'No ID'); ?></div>
+                  </div>
+                </div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm font-medium text-gray-900"><?php echo e($o->assigned_office); ?></div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <span class="text-xs font-medium rounded-full px-2.5 py-0.5
+                  <?php if($displayStatus == 'Ongoing'): ?> bg-blue-100 text-blue-800
+                  <?php elseif($displayStatus == 'Pending'): ?> bg-yellow-100 text-yellow-800
+                  <?php elseif($displayStatus == 'Completed'): ?> bg-green-100 text-green-800
+                  <?php else: ?> bg-gray-100 text-gray-800 <?php endif; ?>">
+                  <?php echo e($displayStatus); ?>
+
+                </span>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900"><?php echo e($o->hours_rendered); ?>h / <?php echo e($o->required_ojt_hours); ?>h</div>
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                  <div class="bg-purple-600 h-2 rounded-full" style="width: <?php echo e(min($progress, 100)); ?>%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1"><?php echo e($progress); ?>% complete</div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap">
+                <div class="text-sm text-gray-900"><?php echo e($o->ojt_start_date); ?></div>
+                <div class="text-sm text-gray-500">to <?php echo e($o->ojt_end_date ?: 'TBD'); ?></div>
+              </td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm">
+                <?php if($pi): ?>
+                  <div class="flex items-center gap-2">
+                    <!-- OJT Report Button -->
+                    <a href="<?php echo e(route('reports.ojt', $pi->per_id)); ?>" 
+                       class="text-blue-600 hover:text-blue-800 transition-colors" 
+                       title="OJT Report" 
+                       target="_blank">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M4 3a2 2 0 00-2 2v8a2 2 0 002 2h1v-2H4V5h12v8h-1v2h1a2 2 0 002-2V5a2 2 0 00-2-2H4z"/>
+                        <path d="M7 17a1 1 0 001 1h4a1 1 0 001-1v-3H7v3z"/>
+                      </svg>
+                      <span class="sr-only">Report</span>
+                    </a>
+                    
+                    <!-- Edit Button -->
+                    <a href="<?php echo e(route('students.edit', $pi->per_id)); ?>?focus=ojt" 
+                       class="text-yellow-600 hover:text-yellow-800 transition-colors" 
+                       title="Edit (OJT Section)">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M13.586 3.586a2 2 0 112.828 2.828l-9 9A2 2 0 016.172 16H4a1 1 0 01-1-1v-2.172a2 2 0 01.586-1.414l9-9z"/>
+                        <path d="M15 7l-2-2"/>
+                      </svg>
+                      <span class="sr-only">Edit</span>
+                    </a>
+                  </div>
+                <?php endif; ?>
+              </td>
+            </tr>
+          <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+            <tr>
+              <td colspan="6" class="px-6 py-12 text-center">
+                <div class="flex flex-col items-center">
+                  <svg class="w-12 h-12 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2-2v2m8 0V6a2 2 0 012 2v6a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2V6"/>
+                  </svg>
+                  <h3 class="text-lg font-medium text-gray-900 mb-2">No OJT records found</h3>
+                  <p class="text-gray-500">No internship records available.</p>
+                </div>
+              </td>
+            </tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination -->
+    <div class="mt-6">
+      <?php echo e($ojts->links()); ?>
+
+    </div>
+  </div>
+</div>
+<?php $__env->stopSection(); ?>
+
+<?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\Users\parpa\Documents\Project-System\softdev\nextgen\resources\views\supervisor\students\ojt.blade.php ENDPATH**/ ?>

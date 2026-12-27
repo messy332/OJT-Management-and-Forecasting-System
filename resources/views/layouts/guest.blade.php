@@ -41,6 +41,7 @@
     </head>
     <body class="font-sans antialiased bg-slate-50 text-slate-900 min-h-screen flex items-center justify-center">
         {{ $slot }}
+        <x-notifications />
         <script>
             // Global: show "This field is required" on all required inputs when left blank
             document.addEventListener('invalid', function (e) {

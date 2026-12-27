@@ -74,6 +74,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (DB::getDriverName() === 'sqlite') {
+            return;
+        }
+
         Schema::table('daily_time_records', function (Blueprint $table) {
             // Drop foreign keys if they exist
             try {

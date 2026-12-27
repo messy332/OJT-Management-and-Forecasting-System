@@ -505,9 +505,10 @@ class HteController extends Controller
             return redirect()->route($route)->with('success', 'User updated successfully!');
             
         } catch (\Exception $e) {
+            report($e);
             return redirect()->back()
                 ->withInput()
-                ->with('error', 'Error updating user: ' . $e->getMessage());
+                ->with('error', 'We could not update this user. Please try again.');
         }
     }
 

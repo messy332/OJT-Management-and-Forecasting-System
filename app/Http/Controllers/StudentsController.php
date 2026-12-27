@@ -733,14 +733,13 @@ class StudentsController extends Controller
             if ($e->getCode() == 23000 && strpos($e->getMessage(), 'users_email_unique') !== false) {
                 return back()->withInput()->withErrors(['email' => 'This email address is already registered in the system. Please use a different email.']);
             }
-            // Re-throw other database exceptions
-            throw $e;
+            return back()->withInput()->with('error', 'We could not save the student record. Please try again.');
         } catch (\Exception $e) {
             \Log::error('Student Creation General Error', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            throw $e;
+            return back()->withInput()->with('error', 'We could not complete the request. Please try again.');
         }
     }
 
@@ -1119,7 +1118,7 @@ class StudentsController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'An error occurred while updating the status: ' . $e->getMessage()
+                'message' => 'We could not update the OJT status. Please try again.'
             ], 500);
         }
     }
