@@ -181,11 +181,7 @@ npm install
 
 #### Step 4: Environment Configuration
 
-```bash
-cp .env.example .env
-```
-
-The `.env.example` is pre-configured for SQLite. Key settings:
+The `.env` file is already included and pre-configured for SQLite. Key settings:
 
 ```env
 APP_NAME="NextGen NGIPA"
@@ -200,7 +196,7 @@ QUEUE_CONNECTION=database
 CACHE_STORE=file
 ```
 
-> 📖 Full environment reference: [.env.example](.env.example)
+> 📖 Full environment reference: [.env](.env)
 
 #### Step 5: Generate Application Key
 
@@ -286,10 +282,7 @@ docker compose version # 2.x or higher
 #### Step 2: Environment Configuration
 
 ```bash
-cp .env.example .env
-```
-
-The default `.env.example` is already configured for SQLite and works inside Docker without any changes.
+The `.env` file is already included and configured for SQLite — works inside Docker without any changes.
 
 #### Step 3: Build and Start Containers
 
@@ -729,7 +722,7 @@ All documentation is inside the [`docs/`](docs/) directory.
 | [SUPABASE-DEBUG.md](SUPABASE-DEBUG.md) | PostgreSQL / Supabase troubleshooting |
 | [README-CURRENT-STATUS.md](README-CURRENT-STATUS.md) | Current system status |
 | [scripts/README.md](scripts/README.md) | Utility scripts reference |
-| [.env.example](.env.example) | Environment configuration template |
+| [.env](.env) | Environment configuration |
 
 ---
 
