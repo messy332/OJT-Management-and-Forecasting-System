@@ -749,7 +749,7 @@ This project is licensed under the **MIT License**.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 Built with:
 - [Laravel](https://laravel.com/) — The PHP framework for web artisans
